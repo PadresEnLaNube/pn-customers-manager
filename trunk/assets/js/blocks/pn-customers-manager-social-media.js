@@ -10,6 +10,7 @@
   var SelectControl = components.SelectControl;
 
   registerBlockType('pn-customers-manager/social-media', {
+    apiVersion: 3,
     title: __('Social Media pn-customers-manager', 'pn-customers-manager'),
     icon: 'share',
     category: 'widgets',
@@ -129,73 +130,12 @@
           )
         ),
         // Editor preview
-        element.createElement(
-          'div',
-          {
-            style: {
-              padding: '20px',
-              border: '1px solid #e0e0e0',
-              borderRadius: '8px',
-              textAlign: 'center',
-              background: attributes.bgColor || '#f9f9f9'
-            }
-          },
-          [
-            element.createElement('div', {
-              key: 'title',
-              style: {
-                fontSize: '20px',
-                marginBottom: '10px',
-                fontWeight: '600'
-              }
-            }, attributes.title || __('Social Media Links', 'pn-customers-manager')),
-            element.createElement('div', {
-              key: 'subtitle',
-              style: {
-                fontSize: '14px',
-                color: '#666',
-                marginBottom: '20px'
-              }
-            }, attributes.subtitle || __('Configure links in plugin settings', 'pn-customers-manager')),
-            element.createElement('div', {
-              key: 'button',
-              style: {
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '10px',
-                padding: '12px 20px',
-                background: attributes.buttonStyle === 'solid' ? (attributes.buttonColor || '#667eea') : '#fff',
-                color: attributes.buttonStyle === 'solid' ? (attributes.buttonTextColor || '#fff') : (attributes.buttonColor || '#667eea'),
-                border: attributes.buttonStyle === 'outline' ? '2px solid ' + (attributes.buttonColor || '#667eea') : 'none',
-                borderRadius: '8px',
-                maxWidth: '300px',
-                margin: '0 auto'
-              }
-            },
-              (function() {
-                var btnChildren = [];
-                if (attributes.showIcons) {
-                  btnChildren.push(element.createElement('i', {
-                    key: 'icon',
-                    className: 'material-icons-outlined',
-                    style: { fontSize: '20px' }
-                  }, 'share'));
-                }
-                btnChildren.push(element.createElement('span', { key: 'text' }, __('Example Social Link', 'pn-customers-manager')));
-                return btnChildren;
-              })()
-            ),
-            element.createElement('p', {
-              key: 'help',
-              style: {
-                marginTop: '20px',
-                fontSize: '12px',
-                color: '#999'
-              }
-            }, __('Social media links are configured in Marketing > Redes Sociales settings', 'pn-customers-manager'))
-          ]
-        )
+        window.pnCmBlockPreview({
+          icon: 'share',
+          title: __('Social Media', 'pn-customers-manager'),
+          description: __('Displays social media links in Linktree style.', 'pn-customers-manager'),
+          badges: [attributes.style, attributes.buttonStyle, attributes.columns + ' col'],
+        })
       );
     },
 

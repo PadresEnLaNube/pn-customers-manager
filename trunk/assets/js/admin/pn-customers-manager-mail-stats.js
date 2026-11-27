@@ -1,5 +1,5 @@
 /**
- * PN Customers Manager — CRM Statistics Dashboard JS
+ * PN Customers Manager - CRM Statistics Dashboard JS
  *
  * Handles Chart.js rendering, AJAX period switching,
  * stat-card popup modals, and chart updates.

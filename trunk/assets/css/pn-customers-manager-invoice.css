@@ -17,6 +17,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    margin-top: 200px;
     margin-bottom: 16px;
     flex-wrap: wrap;
 }
@@ -85,12 +86,24 @@
 }
 
 /* Hide ALL elements injected outside the wrapper (theme headers, plugin banners, etc.) */
-body.pn-customers-manager-invoice-public > *:not(.pn-cm-invoice-wrapper):not(.pn-cm-invoice-sticky-totals):not(script):not(style):not(.pn-customers-manager-popup):not(#pn-cm-invoice-add-item-modal):not(.pn-customers-manager-tooltip-box) {
+body.pn-customers-manager-invoice-public > *:not(.pn-cm-invoice-wrapper):not(.pn-cm-invoice-sticky-totals):not(script):not(style):not(link):not(.pn-customers-manager-popup):not(#pn-cm-invoice-add-item-modal):not(.pn-customers-manager-tooltip-box) {
     display: none !important;
     height: 0 !important;
     overflow: hidden !important;
     visibility: hidden !important;
     position: absolute !important;
+}
+
+/* Also hide nested shortcode config panels, theme wrappers, etc. that may appear after wp_footer */
+body.pn-customers-manager-invoice-public > div:not(.pn-cm-invoice-wrapper):not(.pn-cm-invoice-sticky-totals):not(.pn-customers-manager-popup):not(.pn-customers-manager-tooltip-box),
+body.pn-customers-manager-invoice-public > section,
+body.pn-customers-manager-invoice-public > article,
+body.pn-customers-manager-invoice-public > aside,
+body.pn-customers-manager-invoice-public > header:not(:first-of-type),
+body.pn-customers-manager-invoice-public > footer,
+body.pn-customers-manager-invoice-public > form,
+body.pn-customers-manager-invoice-public > nav {
+    display: none !important;
 }
 
 /* Box-sizing reset inside wrapper (prevent theme interference) */
@@ -241,6 +254,9 @@ body.pn-customers-manager-invoice-public > *:not(.pn-cm-invoice-wrapper):not(.pn
 
 .pn-cm-invoice-info-block {
     flex: 1;
+    padding: 15px;
+    border: 1px solid #eee;
+    border-radius: 6px;
 }
 
 .pn-cm-invoice-info-block h3 {
@@ -260,11 +276,11 @@ body.pn-customers-manager-invoice-public > *:not(.pn-cm-invoice-wrapper):not(.pn
 
 /* --- Client notes --- */
 .pn-cm-invoice-client-notes {
-    background: #f8f9fa !important;
-    border-left: 3px solid #0a6cba;
-    padding: 15px 20px;
+    background: transparent !important;
+    border: none;
+    padding: 15px 0;
     margin-bottom: 30px;
-    border-radius: 0 8px 8px 0;
+    border-radius: 0;
 }
 
 .pn-cm-invoice-client-notes p {
@@ -276,6 +292,7 @@ body.pn-customers-manager-invoice-public > *:not(.pn-cm-invoice-wrapper):not(.pn
 /* --- Items list (div-based) --- */
 .pn-cm-invoice-items-section {
     margin-bottom: 30px;
+    overflow: hidden;
 }
 
 .pn-cm-invoice-items-list {
@@ -318,9 +335,11 @@ body.pn-customers-manager-invoice-public > *:not(.pn-cm-invoice-wrapper):not(.pn
 
 .pn-cm-invoice-col-desc {
     flex: 1;
+    min-width: 0;
     font-weight: 500;
     color: #222 !important;
     word-break: break-word;
+    overflow-wrap: break-word;
 }
 
 /* --- Item meta row: type, qty, price, total --- */
@@ -410,7 +429,7 @@ body.pn-customers-manager-invoice-public > *:not(.pn-cm-invoice-wrapper):not(.pn
     display: none;
 }
 
-/* Phase items container — visual grouping */
+/* Phase items container - visual grouping */
 .pn-cm-invoice-phase-items {
     border-left: 2px solid #e0e0e0;
     margin-left: 14px;
@@ -427,7 +446,7 @@ body.pn-customers-manager-invoice-public > *:not(.pn-cm-invoice-wrapper):not(.pn
 /* --- Totals section --- */
 .pn-cm-invoice-totals {
     margin-left: auto;
-    max-width: 350px;
+    max-width: 450px;
     margin-bottom: 30px;
 }
 
@@ -550,6 +569,7 @@ body.pn-customers-manager-invoice-public > *:not(.pn-cm-invoice-wrapper):not(.pn
     margin-top: 30px;
     padding-top: 25px;
     border-top: 1px solid #eee;
+    background: transparent !important;
 }
 
 .pn-cm-invoice-payment-details h3 {
@@ -562,6 +582,15 @@ body.pn-customers-manager-invoice-public > *:not(.pn-cm-invoice-wrapper):not(.pn
     font-size: 12px;
     color: #555 !important;
     line-height: 1.6;
+}
+
+/* --- QR Code (inside header-meta, below invoice number & status) --- */
+.pn-cm-invoice-qr-code {
+    margin-top: 10px;
+}
+.pn-cm-invoice-qr-code img {
+    width: 54px;
+    height: 54px;
 }
 
 /* --- Print button wrapper --- */
@@ -855,6 +884,10 @@ body.pn-customers-manager-invoice-public > *:not(.pn-cm-invoice-wrapper):not(.pn
 }
 
 /* --- Admin quick-link block (WP Admin metabox) --- */
+.pn-customers-manager-input-wrapper.pn_cm_invoice_quick_link_block {
+    width: 100%;
+}
+
 .pn-cm-invoice-admin-quick-link {
     display: flex;
     align-items: center;
@@ -1274,8 +1307,16 @@ body.pn-customers-manager-invoice-public > *:not(.pn-cm-invoice-wrapper):not(.pn
     .pn-cm-invoice-file-delete-public,
     .pn-cm-invoice-payments,
     .pn-cm-invoice-files-section,
+    .pn-cm-invoice-field-edit,
+    .pn-cm-invoice-field-empty,
     #wpadminbar,
     .pn-customers-manager-popup {
+        display: none !important;
+    }
+
+    .pn-cm-invoice-client-notes:has(.pn-cm-invoice-field-empty),
+    .pn-cm-invoice-payment-details:has(.pn-cm-invoice-field-empty),
+    .pn-cm-invoice-terms:has(.pn-cm-invoice-field-empty) {
         display: none !important;
     }
 
@@ -1294,7 +1335,7 @@ body.pn-customers-manager-invoice-public > *:not(.pn-cm-invoice-wrapper):not(.pn
         page-break-inside: avoid;
     }
 
-    /* Compact header — mirrors web layout */
+    /* Compact header - mirrors web layout */
     .pn-cm-invoice-header {
         display: flex !important;
         flex-direction: row !important;
@@ -1343,7 +1384,7 @@ body.pn-customers-manager-invoice-public > *:not(.pn-cm-invoice-wrapper):not(.pn
         padding: 3px 10px !important;
     }
 
-    /* Compact info row — two columns side by side */
+    /* Compact info row - two columns side by side */
     .pn-cm-invoice-info-row {
         margin-bottom: 18px;
         display: flex !important;
@@ -1390,7 +1431,7 @@ body.pn-customers-manager-invoice-public > *:not(.pn-cm-invoice-wrapper):not(.pn
         overflow: visible !important;
     }
 
-    /* Items list — bordered container */
+    /* Items list - bordered container */
     .pn-cm-invoice-items-list {
         border: 1px solid #ddd !important;
         border-radius: 6px !important;
@@ -1428,7 +1469,7 @@ body.pn-customers-manager-invoice-public > *:not(.pn-cm-invoice-wrapper):not(.pn
         font-size: 11px !important;
     }
 
-    /* Meta row: type icon, qty, unit price, total — aligned right */
+    /* Meta row: type icon, qty, unit price, total - aligned right */
     .pn-cm-invoice-item-meta {
         display: flex !important;
         align-items: center !important;
@@ -1474,7 +1515,7 @@ body.pn-customers-manager-invoice-public > *:not(.pn-cm-invoice-wrapper):not(.pn
         border-left: 2px solid #ddd !important;
     }
 
-    /* Totals — right-aligned block like the web version */
+    /* Totals - right-aligned block like the web version */
     .pn-cm-invoice-totals {
         page-break-inside: avoid;
         margin-left: auto !important;
@@ -1556,7 +1597,7 @@ body.pn-customers-manager-invoice-public > *:not(.pn-cm-invoice-wrapper):not(.pn
         color: #333 !important;
     }
 
-    /* Terms — styled as footer (final overrides block handles positioning) */
+    /* Terms - styled as footer (final overrides block handles positioning) */
     .pn-cm-invoice-terms {
         margin-top: auto !important;
         padding: 10px 0 0 !important;
@@ -1566,6 +1607,10 @@ body.pn-customers-manager-invoice-public > *:not(.pn-cm-invoice-wrapper):not(.pn
         background: transparent !important;
         text-align: center !important;
         page-break-inside: avoid;
+    }
+
+    .pn-cm-invoice-terms h3 {
+        display: none !important;
     }
 
     .pn-cm-invoice-terms-content {
@@ -1828,7 +1873,7 @@ body.pn-customers-manager-invoice-public > *:not(.pn-cm-invoice-wrapper):not(.pn
 
 
 /* ==========================================================================
-   5. EDIT POPUP FORM (admin only — form styles not in main CSS on standalone page)
+   5. EDIT POPUP FORM (admin only - form styles not in main CSS on standalone page)
    ========================================================================== */
 
 /* --- Popup container & overlay (self-contained, overrides popups CSS) --- */
@@ -2075,9 +2120,10 @@ body.pn-customers-manager-invoice-public .pn-customers-manager-popup-close-wrapp
 
 .pn-cm-invoice-payments {
     margin: 30px 0;
-    padding: 20px;
-    background: #f9f9f9;
-    border-radius: 8px;
+    padding: 20px 0;
+    background: transparent;
+    border-radius: 0;
+    border-top: 1px solid #eee;
 }
 
 .pn-cm-invoice-payments h3 {
@@ -2220,9 +2266,10 @@ body.pn-customers-manager-invoice-public .pn-customers-manager-popup-close-wrapp
 /* --- Public page --- */
 .pn-cm-invoice-files-section {
     margin: 30px 0;
-    padding: 20px;
-    background: #f9f9f9;
-    border-radius: 8px;
+    padding: 20px 0;
+    background: transparent;
+    border-radius: 0;
+    border-top: 1px solid #eee;
 }
 
 .pn-cm-invoice-files-section h3 {
@@ -2270,6 +2317,40 @@ body.pn-customers-manager-invoice-public .pn-customers-manager-popup-close-wrapp
     text-align: right;
 }
 
+.pn-cm-invoice-file-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.pn-cm-invoice-file-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    color: #666;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+    cursor: pointer;
+}
+
+.pn-cm-invoice-file-action i {
+    font-size: 18px;
+}
+
+.pn-cm-invoice-file-action:hover {
+    background: rgba(0, 0, 0, 0.06);
+    color: #333;
+}
+
+.pn-cm-invoice-file-action--danger:hover {
+    background: rgba(220, 53, 69, 0.08);
+    color: #dc3545;
+}
+
 .pn-cm-invoice-files-upload-area {
     margin-top: 15px;
     text-align: right;
@@ -2298,10 +2379,10 @@ body.pn-customers-manager-invoice-public .pn-customers-manager-popup-close-wrapp
     vertical-align: middle;
 }
 
-/* --- Print: hide upload area and delete buttons --- */
+/* --- Print: hide upload area and action buttons --- */
 @media print {
     .pn-cm-invoice-files-upload-area,
-    .pn-cm-invoice-file-delete-public {
+    .pn-cm-invoice-file-actions {
         display: none !important;
     }
 }
@@ -2334,7 +2415,502 @@ body.pn-customers-manager-invoice-public .pn-customers-manager-popup-close-wrapp
 }
 
 /* ==========================================================================
-   6. INVOICE TYPE BADGES & FILTERS
+   6. INVOICE TOOLBAR (Sort / Filter / Search - inside search-wrapper)
+   ========================================================================== */
+
+/* ── Toolbar inside search-wrapper ── */
+.pn-cm-invoice-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  position: relative;
+  width: 100%;
+  margin-bottom: 30px;
+}
+
+/* ── Icon buttons (sort / filter / search / csv / add) ── */
+.pn-cm-invoice-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  color: #50575e;
+  padding: 0;
+  transition: all .2s;
+  position: relative;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.pn-cm-invoice-icon-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: #1d2327;
+}
+
+.pn-cm-invoice-icon-btn .material-icons-outlined {
+  font-size: 26px;
+  pointer-events: none;
+}
+
+.pn-cm-invoice-toolbar a .material-icons-outlined {
+  font-size: 26px;
+  pointer-events: none;
+}
+
+/* ── Search input (toggleable) ── */
+.pn-cm-invoice-search-input {
+  min-width: 120px;
+  max-width: 220px;
+  padding: 7px 12px;
+  border: 1px solid #dcdcde;
+  border-radius: 6px;
+  font-size: 13px;
+  background: #fff;
+  outline: none;
+  transition: border-color .15s;
+}
+
+.pn-cm-invoice-search-input:focus {
+  border-color: #2271b1;
+  box-shadow: 0 0 0 1px #2271b1;
+}
+
+/* ── Sidebar drawer ── */
+.pn-cm-invoice-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999999;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .25s, visibility .25s;
+}
+
+.pn-cm-invoice-drawer-overlay.pn-cm-invoice-drawer-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.pn-cm-invoice-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 320px;
+  max-width: 85vw;
+  height: calc(100% - 100px);
+  background: #fff;
+  z-index: 1000000;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform .25s ease;
+  box-shadow: 4px 0 16px rgba(0, 0, 0, .12);
+  border-radius: 0 8px 0 0;
+}
+
+.pn-cm-invoice-drawer.pn-cm-invoice-drawer-open {
+  transform: translateX(0);
+}
+
+body.pn-cm-invoice-drawer-active {
+  overflow: hidden;
+}
+
+body.admin-bar .pn-cm-invoice-drawer {
+  top: 32px;
+  height: calc(100% - 100px - 32px);
+}
+
+body.admin-bar .pn-cm-invoice-drawer-overlay {
+  top: 32px;
+}
+
+.pn-cm-invoice-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid #f0f0f1;
+  flex-shrink: 0;
+}
+
+.pn-cm-invoice-drawer-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1d2327;
+}
+
+.pn-cm-invoice-drawer-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #50575e;
+  padding: 0;
+  line-height: 1;
+}
+
+.pn-cm-invoice-drawer-close:hover {
+  color: #d63638;
+}
+
+.pn-cm-invoice-drawer-close i {
+  font-size: 20px;
+}
+
+.pn-cm-invoice-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.pn-cm-invoice-drawer-section {
+  margin-bottom: 8px;
+}
+
+.pn-cm-invoice-drawer-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.pn-cm-invoice-drawer-section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1d2327;
+  margin-bottom: 8px;
+}
+
+.pn-cm-invoice-drawer-section-header .pn-cm-invoice-drawer-section-title {
+  margin-bottom: 0;
+}
+
+.pn-cm-invoice-drawer-divider {
+  height: 1px;
+  background: #f0f0f1;
+  margin: 12px 0;
+}
+
+/* ── AND/OR toggle ── */
+.pn-cm-invoice-logic-toggle {
+  display: inline-flex;
+  border: 1px solid #dcdcde;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.pn-cm-invoice-logic-btn {
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border: none;
+  background: #fff;
+  color: #50575e;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+
+.pn-cm-invoice-logic-btn + .pn-cm-invoice-logic-btn {
+  border-left: 1px solid #dcdcde;
+}
+
+.pn-cm-invoice-logic-btn.pn-cm-invoice-logic-active {
+  background: #2271b1;
+  color: #fff;
+}
+
+/* ── Drawer header actions ── */
+.pn-cm-invoice-drawer-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pn-cm-invoice-drawer-header-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #666;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+}
+
+.pn-cm-invoice-drawer-header-btn:hover {
+  background: #f0f0f0;
+  color: #d63638;
+}
+
+/* ── Reused panel controls inside drawer ── */
+.pn-cm-invoice-panel-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #50575e;
+  margin-bottom: 4px;
+}
+
+.pn-cm-invoice-panel-label + .pn-cm-invoice-panel-label {
+  margin-top: 6px;
+}
+
+.pn-cm-invoice-panel-select {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid #dcdcde;
+  border-radius: 4px;
+  font-size: 12px;
+  background: #fff;
+  cursor: pointer;
+  outline: none;
+  transition: border-color .15s;
+  margin-bottom: 6px;
+}
+
+.pn-cm-invoice-panel-select:focus {
+  border-color: #2271b1;
+  box-shadow: 0 0 0 1px #2271b1;
+}
+
+/* ── Active state highlighting ── */
+.pn-cm-invoice-icon-btn.pn-cm-invoice-icon-active {
+  background: rgba(34, 113, 177, 0.12);
+  color: #2271b1;
+}
+
+.pn-cm-invoice-panel-select.pn-cm-invoice-select-active {
+  border-color: #2271b1;
+  background: rgba(34, 113, 177, 0.04);
+}
+
+/* ── Sortable column headers ── */
+.pn-cm-invoice-sortable-col {
+  cursor: pointer;
+  user-select: none;
+}
+
+.pn-cm-invoice-sortable-col:hover {
+  color: #2271b1;
+}
+
+.pn-cm-invoice-sort-indicator {
+  font-size: 16px;
+  vertical-align: middle;
+  opacity: 0.4;
+  margin-left: 2px;
+  pointer-events: none;
+}
+
+.pn-cm-invoice-sortable-col.pn-cm-invoice-col-sorted .pn-cm-invoice-sort-indicator {
+  opacity: 1;
+  color: #2271b1;
+}
+
+/* ── Per-org breakdown in global summary ── */
+.pn-cm-global-summary-extra {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #e0e0e0;
+}
+
+.pn-cm-global-summary-extra span {
+  margin-right: 20px;
+}
+
+.pn-cm-invoice-drawer-body .pn-customers-manager-selector {
+  margin-bottom: 10px;
+}
+
+/* ── Sort direction toggle button ── */
+.pn-cm-invoice-sort-dir-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid #dcdcde;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  color: #50575e;
+  transition: all .15s;
+}
+
+.pn-cm-invoice-sort-dir-btn:hover {
+  border-color: #2271b1;
+  color: #2271b1;
+}
+
+.pn-cm-invoice-sort-dir-btn .material-icons-outlined {
+  font-size: 18px;
+  transition: transform .2s;
+}
+
+.pn-cm-invoice-sort-dir-btn[data-dir="asc"] .material-icons-outlined {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 600px) {
+  .pn-cm-invoice-toolbar {
+    flex-wrap: wrap;
+  }
+  .pn-cm-invoice-toolbar > a,
+  .pn-cm-invoice-toolbar > button {
+    flex-shrink: 0;
+  }
+  .pn-cm-invoice-search-input {
+    max-width: none;
+    width: 100%;
+    order: 10;
+  }
+  .pn-cm-invoice-drawer {
+    width: 100%;
+    max-width: 100vw;
+  }
+}
+
+/* ==========================================================================
+   6b. GUEST ACCESS CTA
+   ========================================================================== */
+
+/* ── Guest wrapper (wraps standard CTA + password form) ── */
+.pn-cm-invoice-guest-wrapper {
+  text-align: center;
+}
+
+.pn-cm-invoice-guest-pw-link-wrapper {
+  text-align: center;
+  margin-top: 8px;
+}
+
+.pn-cm-invoice-guest-pw-toggle {
+  font-size: 13px;
+  color: #666;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pn-cm-invoice-guest-pw-toggle:hover {
+  color: #2271b1;
+}
+
+.pn-cm-invoice-guest-pw-form {
+  max-width: 300px;
+  margin: 16px auto 0;
+  text-align: center;
+}
+
+.pn-cm-invoice-guest-pw-input-wrapper {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.pn-cm-invoice-guest-pw-input {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 10px 40px 10px 14px;
+  border: 1px solid #dcdcde;
+  border-radius: 6px;
+  font-size: 14px;
+  background: #fff;
+  color: #1d2327;
+  outline: none;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.pn-cm-invoice-guest-pw-eye {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  color: #8c9ba5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.pn-cm-invoice-guest-pw-eye:hover {
+  color: #2271b1;
+}
+
+.pn-cm-invoice-guest-pw-input::placeholder {
+  color: #8c9ba5;
+}
+
+.pn-cm-invoice-guest-pw-input:focus {
+  border-color: #2271b1;
+  box-shadow: 0 0 0 1px #2271b1;
+}
+
+.pn-cm-invoice-guest-pw-submit {
+  display: inline-block;
+  padding: 10px 28px;
+  background: #2271b1;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s;
+}
+
+.pn-cm-invoice-guest-pw-submit:hover {
+  background: #135e96;
+}
+
+.pn-cm-invoice-guest-pw-submit:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.pn-cm-invoice-guest-error {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #e65100;
+}
+
+/* Shake animation on error */
+@keyframes pnCmInvoiceGuestShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+.pn-cm-invoice-guest-shake {
+  animation: pnCmInvoiceGuestShake .5s ease;
+}
+
+/* ==========================================================================
+   6c. VIEW-ONLY (READONLY) MODE
+   ========================================================================== */
+
+[data-pn-cm-invoice-readonly="1"] .pn-cm-invoice-list-col-actions {
+  display: none;
+}
+
+[data-pn-cm-invoice-readonly="1"] #pn-cm-invoice-csv-export-btn,
+[data-pn-cm-invoice-readonly="1"] #pn-cm-invoice-csv-import-btn,
+[data-pn-cm-invoice-readonly="1"] .pn-customers-manager-popup-open-ajax[data-pn-customers-manager-ajax-type="pn_cm_invoice_new"] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   7. INVOICE TYPE BADGES & FILTERS
    ========================================================================== */
 
 /* Type badge (admin list + frontend list) */
@@ -2401,7 +2977,7 @@ body.pn-customers-manager-invoice-public .pn-customers-manager-popup-close-wrapp
 }
 
 /* ==========================================================================
-   AI UPLOAD ZONE (expense invoices)
+   AI UPLOAD ZONE (income & expense invoices)
    ========================================================================== */
 
 .pn-cm-invoice-ai-upload-zone {
@@ -2635,7 +3211,7 @@ body.pn-customers-manager-invoice-public .pn-customers-manager-popup-close-wrapp
         min-height: 100vh !important;
     }
 
-    /* Terms — pushed to bottom of the page as a footer */
+    /* Terms - pushed to bottom of the page as a footer */
     .pn-cm-invoice-terms {
         margin-top: auto !important;
         padding: 10px 0 0 !important;
@@ -2643,6 +3219,10 @@ body.pn-customers-manager-invoice-public .pn-customers-manager-popup-close-wrapp
         border-top: 1px solid #ddd !important;
         background: transparent !important;
         text-align: center !important;
+    }
+
+    .pn-cm-invoice-terms h3 {
+        display: none !important;
     }
 
     .pn-cm-invoice-terms-content {
@@ -2654,4 +3234,53 @@ body.pn-customers-manager-invoice-public .pn-customers-manager-popup-close-wrapp
     .pn-cm-invoice-terms-content p {
         margin: 2px 0 !important;
     }
+}
+
+/* ==========================================================================
+   Field-edit buttons (admin inline editing)
+   ========================================================================== */
+.pn-cm-invoice-field-edit {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 8px;
+    color: #999;
+    text-decoration: none;
+    vertical-align: middle;
+}
+
+.pn-cm-invoice-field-edit:hover {
+    color: #2271b1;
+}
+
+.pn-cm-invoice-field-edit i {
+    font-size: 16px;
+}
+
+.pn-cm-invoice-field-empty {
+    color: #999;
+    font-style: italic;
+}
+
+/* WYSIWYG content inside invoice text blocks */
+.pn-cm-invoice-field-content ul,
+.pn-cm-invoice-field-content ol {
+    margin: 4px 0;
+    padding-left: 20px;
+}
+
+.pn-cm-invoice-field-content ul {
+    list-style-type: disc;
+}
+
+.pn-cm-invoice-field-content ol {
+    list-style-type: decimal;
+}
+
+.pn-cm-invoice-field-content li {
+    display: list-item;
+    margin: 2px 0;
+}
+
+.pn-cm-invoice-field-content p {
+    margin: 6px 0;
 }

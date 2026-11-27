@@ -18,7 +18,7 @@
       window.location.href = exportUrl;
     });
 
-    /* Import button — open popup */
+    /* Import button - open popup */
     $('#pn-cm-budget-csv-import-btn').on('click', function(e){
       e.preventDefault();
       openModal();

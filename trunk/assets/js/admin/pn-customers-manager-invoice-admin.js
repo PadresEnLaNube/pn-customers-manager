@@ -36,6 +36,25 @@
     var isPublicPage = $('body').hasClass('pn-customers-manager-invoice-public');
 
     /**
+     * Parse a currency string into a float, auto-detecting European (1.234,56)
+     * or Anglo-Saxon (2,323.20) format by checking which separator comes last.
+     */
+    function parseCurrencyText(str) {
+        var clean = (str || '').replace(/[^\d.,-]/g, '');
+        if (!clean) return 0;
+        var lastComma = clean.lastIndexOf(',');
+        var lastDot   = clean.lastIndexOf('.');
+        if (lastComma > lastDot) {
+            // European: 1.234,56 → remove dots, replace comma with dot.
+            clean = clean.replace(/\./g, '').replace(',', '.');
+        } else {
+            // Anglo-Saxon: 2,323.20 → remove commas.
+            clean = clean.replace(/,/g, '');
+        }
+        return parseFloat(clean) || 0;
+    }
+
+    /**
      * Format a numeric amount as currency.
      * On the public page uses European format (comma decimal, dot thousands).
      */
@@ -177,10 +196,10 @@
             + '</select>'
             + '</td>'
             + '<td class="pn-customers-manager-invoice-col-quantity">'
-            + '<input type="number" name="pn_cm_invoice_item_quantity[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-quantity" value="' + parseFloat(item.quantity).toFixed(2) + '" step="0.01" min="0" />'
+            + '<input type="number" name="pn_cm_invoice_item_quantity[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-quantity" value="' + parseFloat(item.quantity).toFixed(2) + '" step="0.01" />'
             + '</td>'
             + '<td class="pn-customers-manager-invoice-col-price">'
-            + '<input type="number" name="pn_cm_invoice_item_unit_price[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-unit-price" value="' + parseFloat(item.unit_price).toFixed(2) + '" step="0.01" min="0" />'
+            + '<input type="number" name="pn_cm_invoice_item_unit_price[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-unit-price" value="' + parseFloat(item.unit_price).toFixed(2) + '" step="0.01" />'
             + '</td>'
             + '<td class="pn-customers-manager-invoice-col-total">'
             + '<span class="pn-customers-manager-invoice-item-line-total">' + formatCurrency(total) + '</span>'
@@ -325,7 +344,7 @@
 
     /**
      * Recalculate totals on the public page reading from data-item-total attributes.
-     * All items are summed — no optional/deselected filtering.
+     * All items are summed - no optional/deselected filtering.
      */
     function recalculatePublicTotals() {
         var subtotal = 0;
@@ -379,7 +398,6 @@
      * ----------------------------------------------------------------*/
 
     $(document).ready(function () {
-
 
 if (typeof pnCmInvoiceAdmin === 'undefined') return;
 
@@ -992,7 +1010,7 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
 
         } // end isPublicPage
 
-        // Initial calculation on page load (admin popup only — public totals are server-rendered).
+        // Initial calculation on page load (admin popup only - public totals are server-rendered).
         if (!isPublicPage) {
             recalculateTotals();
         }
@@ -1542,7 +1560,7 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
         });
 
         /* ------------------------------------------------------------------
-         * 15. Deliverable files — upload & delete (admin metabox + public page)
+         * 15. Deliverable files - upload & delete (admin metabox + public page)
          * ----------------------------------------------------------------*/
 
         // Upload button click → trigger hidden file input.
@@ -1586,8 +1604,8 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
                                     $adminBody.find('.pn-cm-invoice-files-empty-row').remove();
                                     var aiBtn = '';
                                     if (isExpenseType()) {
-                                        aiBtn = '<a href="#" class="pn-cm-invoice-ai-analyze pn-customers-manager-text-decoration-none" data-file-id="' + f.id + '" title="Analyze with AI" style="margin-right:8px;">'
-                                            + '<i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-cursor-pointer" style="color:#6c5ce7;font-size:18px;">auto_awesome</i>'
+                                        aiBtn = '<a href="#" class="pn-cm-invoice-ai-analyze pn-cm-invoice-file-action pn-customers-manager-tooltip" data-file-id="' + f.id + '" title="' + (pnCmInvoiceAdmin.i18n.analyzeAI || 'Analyze with AI') + '">'
+                                            + '<i class="material-icons-outlined" style="color:#6c5ce7;">auto_awesome</i>'
                                             + '</a>';
                                     }
                                     $adminBody.append(
@@ -1595,44 +1613,34 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
                                         + '<td><i class="material-icons-outlined" style="font-size:16px;vertical-align:middle;margin-right:4px;">description</i>' + escHtml(f.filename) + '</td>'
                                         + '<td>' + escHtml(f.size_formatted) + '</td>'
                                         + '<td>' + escHtml(f.uploaded_at) + '</td>'
-                                        + '<td class="pn-customers-manager-text-align-right">'
+                                        + '<td class="pn-customers-manager-text-align-right"><span class="pn-cm-invoice-file-actions">'
                                         + aiBtn
-                                        + '<a href="#" class="pn-cm-invoice-file-delete pn-customers-manager-text-decoration-none" data-file-id="' + f.id + '">'
-                                        + '<i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-cursor-pointer" style="color:#dc3545;">delete</i>'
-                                        + '</a></td></tr>'
+                                        + '<a href="#" class="pn-cm-invoice-file-delete pn-cm-invoice-file-action pn-cm-invoice-file-action--danger pn-customers-manager-tooltip" data-file-id="' + f.id + '" title="' + (pnCmInvoiceAdmin.i18n.deleteFile || 'Delete') + '">'
+                                        + '<i class="material-icons-outlined">delete</i>'
+                                        + '</a></span></td></tr>'
                                     );
                                 }
                                 // Append to public page list.
                                 var $publicList = $container.find('.pn-cm-invoice-files-list');
-                                if ($publicList.length) {
-                                    $publicList.append(
-                                        '<div class="pn-cm-invoice-file-row" data-file-id="' + f.id + '">'
+                                var fileRowHtml = '<div class="pn-cm-invoice-file-row" data-file-id="' + f.id + '">'
                                         + '<span class="pn-cm-invoice-file-icon"><i class="material-icons-outlined">description</i></span>'
                                         + '<span class="pn-cm-invoice-file-name">' + escHtml(f.filename) + '</span>'
                                         + '<span class="pn-cm-invoice-file-size">' + escHtml(f.size_formatted) + '</span>'
-                                        + '<button type="button" class="pn-cm-invoice-btn pn-cm-invoice-btn-secondary pn-cm-invoice-download-file" data-file-id="' + f.id + '" style="padding:6px 14px;font-size:13px;">'
-                                        + '<i class="material-icons-outlined" style="font-size:16px;">download</i> Download'
-                                        + '</button>'
-                                        + '<a href="#" class="pn-cm-invoice-file-delete-public" data-file-id="' + f.id + '">'
-                                        + '<i class="material-icons-outlined" style="font-size:18px;color:#dc3545;vertical-align:middle;">delete</i>'
+                                        + '<span class="pn-cm-invoice-file-actions">'
+                                        + '<a href="#" class="pn-cm-invoice-download-file pn-cm-invoice-file-action pn-customers-manager-tooltip" data-file-id="' + f.id + '" title="' + (pnCmInvoiceAdmin.i18n.download || 'Download') + '">'
+                                        + '<i class="material-icons-outlined">download</i>'
                                         + '</a>'
-                                        + '</div>'
-                                    );
+                                        + '<a href="#" class="pn-cm-invoice-file-delete-public pn-cm-invoice-file-action pn-cm-invoice-file-action--danger pn-customers-manager-tooltip" data-file-id="' + f.id + '" title="' + (pnCmInvoiceAdmin.i18n.deleteFile || 'Delete') + '">'
+                                        + '<i class="material-icons-outlined">delete</i>'
+                                        + '</a>'
+                                        + '</span>'
+                                        + '</div>';
+                                if ($publicList.length) {
+                                    $publicList.append(fileRowHtml);
                                 } else if ($container.hasClass('pn-cm-invoice-files-section')) {
                                     // No list yet, create one.
                                     $container.find('p').first().replaceWith(
-                                        '<div class="pn-cm-invoice-files-list">'
-                                        + '<div class="pn-cm-invoice-file-row" data-file-id="' + f.id + '">'
-                                        + '<span class="pn-cm-invoice-file-icon"><i class="material-icons-outlined">description</i></span>'
-                                        + '<span class="pn-cm-invoice-file-name">' + escHtml(f.filename) + '</span>'
-                                        + '<span class="pn-cm-invoice-file-size">' + escHtml(f.size_formatted) + '</span>'
-                                        + '<button type="button" class="pn-cm-invoice-btn pn-cm-invoice-btn-secondary pn-cm-invoice-download-file" data-file-id="' + f.id + '" style="padding:6px 14px;font-size:13px;">'
-                                        + '<i class="material-icons-outlined" style="font-size:16px;">download</i> Download'
-                                        + '</button>'
-                                        + '<a href="#" class="pn-cm-invoice-file-delete-public" data-file-id="' + f.id + '">'
-                                        + '<i class="material-icons-outlined" style="font-size:18px;color:#dc3545;vertical-align:middle;">delete</i>'
-                                        + '</a>'
-                                        + '</div></div>'
+                                        '<div class="pn-cm-invoice-files-list">' + fileRowHtml + '</div>'
                                     );
                                 }
                             } else {
@@ -1650,7 +1658,7 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
             $input.val('');
         });
 
-        // Delete file — admin metabox.
+        // Delete file - admin metabox.
         $(document).on('click', '.pn-cm-invoice-file-delete', function (e) {
             e.preventDefault();
             var $link = $(this);
@@ -1676,7 +1684,7 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
             }, 'json');
         });
 
-        // Delete file — public page.
+        // Delete file - public page.
         $(document).on('click', '.pn-cm-invoice-file-delete-public', function (e) {
             e.preventDefault();
             var $link = $(this);
@@ -1703,27 +1711,548 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
         });
 
         /* ==============================================================
-         * Invoice type filters (All / Income / Expense)
+         * Invoice toolbar: Sort, Filter, Search
          * ============================================================*/
 
-        $(document).on('click', '.pn-cm-invoice-type-filter', function (e) {
+        // --- Search icon toggle ---
+        $(document).on('click', '#pn-cm-invoice-search-toggle', function (e) {
             e.preventDefault();
-            var type = $(this).data('type');
-            $('.pn-cm-invoice-type-filter').removeClass('active');
-            $(this).addClass('active');
+            e.stopPropagation();
+            var $input = $('#pn-cm-invoice-search');
+            var visible = $input.is(':visible');
+            $input.toggle(!visible);
+            if (!visible) $input.focus();
+        });
 
-            if (type === 'all') {
-                $('.pn-customers-manager-pn_cm_invoice-list-item').show();
-            } else {
-                $('.pn-customers-manager-pn_cm_invoice-list-item').each(function () {
-                    var rowType = $(this).data('invoice-type') || 'income';
-                    $(this).toggle(rowType === type);
-                });
+        // --- Drawer open / close (separate sort & filter drawers) ---
+        var invoiceSortDrawerInited   = false;
+        var invoiceFilterDrawerInited = false;
+
+        function openInvoiceDrawer(drawerId) {
+            // Close any open drawer first.
+            closeInvoiceDrawer();
+            var $drawer = $('#' + drawerId);
+            if (!$drawer.length) return;
+            $drawer.addClass('pn-cm-invoice-drawer-open');
+            $('#pn-cm-invoice-drawer-overlay').addClass('pn-cm-invoice-drawer-open');
+            $('body').addClass('pn-cm-invoice-drawer-active');
+            // Init Selector plugin on first open.
+            if ($.fn.pn_customers_manager_Selector) {
+                var isSort = drawerId === 'pn-cm-invoice-sort-drawer';
+                if (isSort && !invoiceSortDrawerInited) {
+                    $drawer.find('.pn-customers-manager-select').each(function () {
+                        if (!$(this).data('-selector')) $(this).pn_customers_manager_Selector();
+                    });
+                    invoiceSortDrawerInited = true;
+                } else if (!isSort && !invoiceFilterDrawerInited) {
+                    $drawer.find('.pn-customers-manager-select').each(function () {
+                        if (!$(this).data('-selector')) $(this).pn_customers_manager_Selector();
+                    });
+                    invoiceFilterDrawerInited = true;
+                }
             }
+        }
+
+        function closeInvoiceDrawer() {
+            $('.pn-cm-invoice-drawer').removeClass('pn-cm-invoice-drawer-open');
+            $('#pn-cm-invoice-drawer-overlay').removeClass('pn-cm-invoice-drawer-open');
+            $('body').removeClass('pn-cm-invoice-drawer-active');
+        }
+
+        $(document).on('click', '#pn-cm-invoice-sort-toggle', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            openInvoiceDrawer('pn-cm-invoice-sort-drawer');
+        });
+
+        $(document).on('click', '#pn-cm-invoice-filter-toggle', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            openInvoiceDrawer('pn-cm-invoice-filter-drawer');
+        });
+
+        $(document).on('click', '.pn-cm-invoice-drawer-close, #pn-cm-invoice-drawer-overlay', closeInvoiceDrawer);
+        $(document).on('keydown', function (e) { if (e.key === 'Escape') closeInvoiceDrawer(); });
+
+        // --- AND/OR toggle ---
+        $(document).on('click', '.pn-cm-invoice-logic-btn', function () {
+            $('.pn-cm-invoice-logic-btn').removeClass('pn-cm-invoice-logic-active');
+            $(this).addClass('pn-cm-invoice-logic-active');
+            applyInvoiceFilters();
+        });
+
+        // --- Clear all ---
+        $(document).on('click', '#pn-cm-invoice-clear-filters', function () {
+            $('#pn-cm-invoice-filter-type, #pn-cm-invoice-filter-status, #pn-cm-invoice-filter-org, #pn-cm-invoice-filter-quarter').each(function () {
+                var $sel = $(this);
+                $sel.val($sel.find('option:first').val());
+                var $wrap = $sel.closest('.pn-customers-manager-selector');
+                if ($wrap.length) $wrap.find('.pn-customers-manager-selector-label').text($sel.find('option:first').text());
+            });
+            var $sortSel = $('#pn-cm-invoice-sort-field');
+            $sortSel.val('date');
+            var $sortWrap = $sortSel.closest('.pn-customers-manager-selector');
+            if ($sortWrap.length) $sortWrap.find('.pn-customers-manager-selector-label').text($sortSel.find('option:first').text());
+            $('#pn-cm-invoice-sort-dir').attr('data-dir', 'desc').find('span').text(pnCmInvoiceAdmin.i18n.sortDesc || 'Descending');
+            $('#pn-cm-invoice-sort-dir i').text('arrow_downward');
+            $('.pn-cm-invoice-logic-btn').removeClass('pn-cm-invoice-logic-active');
+            $('.pn-cm-invoice-logic-btn[data-logic="and"]').addClass('pn-cm-invoice-logic-active');
+            $('#pn-cm-invoice-search').val('');
+            applyInvoiceFilters();
+            applyInvoiceSort();
+            closeInvoiceDrawer();
+        });
+
+        // --- Sort direction toggle ---
+        $(document).on('click', '#pn-cm-invoice-sort-dir', function () {
+            var $btn = $(this);
+            var dir = $btn.attr('data-dir') === 'desc' ? 'asc' : 'desc';
+            $btn.attr('data-dir', dir);
+            $btn.find('span').text(dir === 'desc' ? pnCmInvoiceAdmin.i18n.sortDesc || 'Descending' : pnCmInvoiceAdmin.i18n.sortAsc || 'Ascending');
+            applyInvoiceSort();
+            var field = $('#pn-cm-invoice-sort-field').val() || 'date';
+            updateColumnSortIndicators(field, dir);
+            closeInvoiceDrawer();
+        });
+
+        // --- Sort field change ---
+        $(document).on('change', '#pn-cm-invoice-sort-field', function () {
+            applyInvoiceSort();
+            closeInvoiceDrawer();
+        });
+
+        // --- Filter changes ---
+        $(document).on('change', '#pn-cm-invoice-filter-type, #pn-cm-invoice-filter-status, #pn-cm-invoice-filter-org, #pn-cm-invoice-filter-quarter', function () {
+            applyInvoiceFilters();
+            closeInvoiceDrawer();
+        });
+
+        // --- Debounced search ---
+        var invoiceSearchTimer = null;
+        $(document).on('input', '#pn-cm-invoice-search', function () {
+            clearTimeout(invoiceSearchTimer);
+            invoiceSearchTimer = setTimeout(function () {
+                applyInvoiceFilters();
+            }, 300);
+        });
+
+        /**
+         * Apply all filters (type, status, org, quarter) with AND/OR logic.
+         * Search always applies as AND with the filter result.
+         */
+        function applyInvoiceFilters() {
+            var filterType    = $('#pn-cm-invoice-filter-type').val() || 'all';
+            var filterStatus  = $('#pn-cm-invoice-filter-status').val() || 'all';
+            var filterOrg     = $('#pn-cm-invoice-filter-org').val() || 'all';
+            var filterQuarter = $('#pn-cm-invoice-filter-quarter').val() || 'all';
+            var searchText    = ($('#pn-cm-invoice-search').val() || '').toLowerCase().trim();
+
+            var $activeLogic = $('.pn-cm-invoice-logic-btn.pn-cm-invoice-logic-active');
+            var logic = $activeLogic.length ? $activeLogic.attr('data-logic') : 'and';
+
+            // Parse quarter filter (format: YYYY-QN).
+            var qYear = 0, qStart = 0, qEnd = 0;
+            if (filterQuarter !== 'all') {
+                var qParts = filterQuarter.split('-Q');
+                qYear  = parseInt(qParts[0], 10);
+                var qNum = parseInt(qParts[1], 10);
+                qStart = (qNum - 1) * 3 + 1;
+                qEnd   = qStart + 2;
+            }
+
+            $('.pn-customers-manager-pn_cm_invoice-list-item').each(function () {
+                var $row = $(this);
+                var tests = [];
+
+                if (filterType !== 'all') {
+                    tests.push(($row.data('invoice-type') || 'income').toString() === filterType);
+                }
+                if (filterStatus !== 'all') {
+                    tests.push(($row.data('invoice-status') || '').toString() === filterStatus);
+                }
+                if (filterOrg !== 'all') {
+                    tests.push(($row.data('invoice-org') || '').toString() === filterOrg);
+                }
+                if (filterQuarter !== 'all') {
+                    var rowDate = ($row.data('invoice-date') || '').toString();
+                    if (rowDate) {
+                        var d = new Date(rowDate);
+                        var rowYear  = d.getFullYear();
+                        var rowMonth = d.getMonth() + 1;
+                        tests.push(rowYear === qYear && rowMonth >= qStart && rowMonth <= qEnd);
+                    } else {
+                        tests.push(false);
+                    }
+                }
+
+                var filterPass = true;
+                if (tests.length > 0) {
+                    filterPass = logic === 'or'
+                        ? tests.some(function (t) { return t; })
+                        : tests.every(function (t) { return t; });
+                }
+
+                // Search always narrows (AND with filter result).
+                if (filterPass && searchText) {
+                    filterPass = $row.text().toLowerCase().indexOf(searchText) !== -1;
+                }
+
+                $row.toggle(filterPass);
+            });
+
+            updateInvoiceToolbarState();
+        }
+
+        /**
+         * Sort visible rows by the selected field and direction, then re-append.
+         */
+        function applyInvoiceSort() {
+            var field = $('#pn-cm-invoice-sort-field').val() || 'date';
+            var dir   = ($('#pn-cm-invoice-sort-dir').attr('data-dir') || 'desc');
+            var $tbody = $('.pn-cm-invoice-list-table').first().find('tbody');
+            if (!$tbody.length) return;
+
+            var rows = $tbody.find('.pn-customers-manager-pn_cm_invoice-list-item').toArray();
+
+            rows.sort(function (a, b) {
+                var valA, valB;
+
+                switch (field) {
+                    case 'date':
+                        // Use data attribute for reliable parsing (cell text may contain "Due..." sub-lines).
+                        valA = ($(a).data('invoice-date') || '').toString();
+                        valB = ($(b).data('invoice-date') || '').toString();
+                        return valA.localeCompare(valB);
+                    case 'total':
+                        valA = parseCurrencyText($(a).find('.pn-cm-invoice-list-col-total').text());
+                        valB = parseCurrencyText($(b).find('.pn-cm-invoice-list-col-total').text());
+                        return valA - valB;
+                    case 'number':
+                        valA = $(a).find('.pn-cm-invoice-list-col-number').text().trim().toLowerCase();
+                        valB = $(b).find('.pn-cm-invoice-list-col-number').text().trim().toLowerCase();
+                        return valA.localeCompare(valB, undefined, { numeric: true, sensitivity: 'base' });
+                    case 'org':
+                        valA = ($(a).data('invoice-org') || '').toString().toLowerCase();
+                        valB = ($(b).data('invoice-org') || '').toString().toLowerCase();
+                        return valA.localeCompare(valB, undefined, { sensitivity: 'base' });
+                    case 'title':
+                        valA = $(a).find('.pn-cm-invoice-list-col-title').text().trim().toLowerCase();
+                        valB = $(b).find('.pn-cm-invoice-list-col-title').text().trim().toLowerCase();
+                        return valA.localeCompare(valB, undefined, { numeric: true, sensitivity: 'base' });
+                    case 'status':
+                        var statusOrder = { draft: 0, sent: 1, paid: 2 };
+                        valA = statusOrder[$(a).data('invoice-status')] !== undefined ? statusOrder[$(a).data('invoice-status')] : 99;
+                        valB = statusOrder[$(b).data('invoice-status')] !== undefined ? statusOrder[$(b).data('invoice-status')] : 99;
+                        return valA - valB;
+                    default:
+                        return 0;
+                }
+            });
+
+            if (dir === 'desc') rows.reverse();
+
+            $.each(rows, function (i, row) {
+                $tbody.append(row);
+            });
+
+            updateInvoiceToolbarState();
+            updateColumnSortIndicators(field, dir);
+        }
+
+        /**
+         * Update active-state highlighting on toolbar icons and panel selects.
+         */
+        function updateInvoiceToolbarState() {
+            // Filter icon: active if any filter is non-default.
+            var filterActive = ($('#pn-cm-invoice-filter-type').val() || 'all') !== 'all'
+                            || ($('#pn-cm-invoice-filter-status').val() || 'all') !== 'all'
+                            || ($('#pn-cm-invoice-filter-org').val() || 'all') !== 'all'
+                            || ($('#pn-cm-invoice-filter-quarter').val() || 'all') !== 'all';
+            $('#pn-cm-invoice-filter-toggle').toggleClass('pn-cm-invoice-icon-active', filterActive);
+
+            // Sort icon: active if sort is non-default (default: date desc).
+            var sortField = $('#pn-cm-invoice-sort-field').val() || 'date';
+            var sortDir   = ($('#pn-cm-invoice-sort-dir').attr('data-dir') || 'desc');
+            var sortActive = sortField !== 'date' || sortDir !== 'desc';
+            $('#pn-cm-invoice-sort-toggle').toggleClass('pn-cm-invoice-icon-active', sortActive);
+
+            // Search icon: active if search has text.
+            var searchActive = ($('#pn-cm-invoice-search').val() || '').trim().length > 0;
+            $('#pn-cm-invoice-search-toggle').toggleClass('pn-cm-invoice-icon-active', searchActive);
+
+            // Per-select active state.
+            $('.pn-cm-invoice-panel-select').each(function () {
+                var $sel = $(this);
+                var firstVal = $sel.find('option:first').val();
+                $sel.toggleClass('pn-cm-invoice-select-active', $sel.val() !== firstVal);
+            });
+        }
+
+        /**
+         * Update column header sort indicators.
+         */
+        function updateColumnSortIndicators(field, dir) {
+            $('.pn-cm-invoice-sortable-col').each(function () {
+                var $th = $(this);
+                var $icon = $th.find('.pn-cm-invoice-sort-indicator');
+                var colField = ($th.attr('data-sort-field') || '').toString();
+                if (colField === field) {
+                    $th.addClass('pn-cm-invoice-col-sorted');
+                    $icon.text(dir === 'desc' ? 'arrow_downward' : 'arrow_upward');
+                } else {
+                    $th.removeClass('pn-cm-invoice-col-sorted');
+                    $icon.text('unfold_more');
+                }
+            });
+        }
+
+        // --- Column header click sorting ---
+        $(document).on('click', '.pn-cm-invoice-list-table thead .pn-cm-invoice-sortable-col', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var $th = $(this);
+            var field = ($th.attr('data-sort-field') || '').toString();
+            if (!field) return;
+            var currentField = $('#pn-cm-invoice-sort-field').val() || 'date';
+            var currentDir   = ($('#pn-cm-invoice-sort-dir').attr('data-dir') || 'desc');
+
+            var newDir;
+            if (field === currentField) {
+                newDir = currentDir === 'desc' ? 'asc' : 'desc';
+            } else {
+                newDir = 'desc';
+            }
+
+            // Update sort panel controls (native select, not Selector plugin).
+            var $sortSelect = $('#pn-cm-invoice-sort-field');
+            $sortSelect.val(field);
+            // If the Selector plugin has wrapped this, also update its display.
+            var $selectorWrap = $sortSelect.closest('.pn-customers-manager-selector');
+            if ($selectorWrap.length) {
+                $selectorWrap.find('.pn-customers-manager-selector-label').text(
+                    $sortSelect.find('option:selected').text()
+                );
+            }
+            $('#pn-cm-invoice-sort-dir').attr('data-dir', newDir);
+            $('#pn-cm-invoice-sort-dir span').text(newDir === 'desc' ? (pnCmInvoiceAdmin.i18n.sortDesc || 'Descending') : (pnCmInvoiceAdmin.i18n.sortAsc || 'Ascending'));
+            $('#pn-cm-invoice-sort-dir i').text(newDir === 'desc' ? 'arrow_downward' : 'arrow_upward');
+
+            applyInvoiceSort();
         });
 
         /* ==============================================================
-         * AI Upload Zone — drag-and-drop + click to browse
+         * Invoice list bulk PDF download
+         * ============================================================*/
+        $(document).on('click', '#pn-cm-invoice-bulk-pdf-btn', function (e) {
+            e.preventDefault();
+
+            var ids = [];
+            $('.pn-customers-manager-pn_cm_invoice-list-item:visible').each(function () {
+                var id = $(this).data('pn_cm_invoice-id');
+                if (id) {
+                    ids.push(id);
+                }
+            });
+
+            var noInvoicesMsg = (typeof pnCmInvoiceAdmin !== 'undefined' && pnCmInvoiceAdmin.i18n)
+                ? (pnCmInvoiceAdmin.i18n.bulkPdfNoInvoices || 'No visible invoices to download.')
+                : 'No visible invoices to download.';
+
+            if (!ids.length) {
+                if (typeof pn_customers_manager_Main_Message !== 'undefined') {
+                    pn_customers_manager_Main_Message(noInvoicesMsg, 'warning');
+                } else {
+                    alert(noInvoicesMsg);
+                }
+                return;
+            }
+
+            var $btn = $(this);
+            var originalHtml = $btn.html();
+            $btn.html('<span class="pn-customers-manager-waiting"><span class="pn-customers-manager-loader-circle-waiting"><span></span><span></span><span></span><span></span></span></span>');
+            $btn.css('pointer-events', 'none');
+
+            // Detect guest (readonly) mode.
+            var $readonlyContainer = $('[data-pn-cm-invoice-readonly="1"]');
+            var isGuest = $readonlyContainer.length && $readonlyContainer.attr('data-guest-pw');
+
+            var ajaxUrl = (typeof pnCmInvoiceAdmin !== 'undefined') ? pnCmInvoiceAdmin.ajaxUrl : (typeof ajaxurl !== 'undefined' ? ajaxurl : '/wp-admin/admin-ajax.php');
+            var $form = $('<form>', { method: 'POST', action: ajaxUrl, css: { display: 'none' } });
+
+            if (isGuest) {
+                // Guest mode: use nopriv endpoint with password.
+                $form.append($('<input>', { type: 'hidden', name: 'action', value: 'pn_customers_manager_ajax_nopriv' }));
+                $form.append($('<input>', { type: 'hidden', name: 'pn_customers_manager_ajax_nopriv_type', value: 'pn_cm_invoice_guest_bulk_pdf' }));
+                $form.append($('<input>', { type: 'hidden', name: 'pn_customers_manager_ajax_nopriv_nonce', value: $readonlyContainer.attr('data-guest-nonce') || '' }));
+                $form.append($('<input>', { type: 'hidden', name: 'password', value: $readonlyContainer.attr('data-guest-pw') }));
+                $form.append($('<input>', { type: 'hidden', name: 'post_id', value: $readonlyContainer.attr('data-guest-post-id') }));
+            } else {
+                // Admin mode: use authenticated endpoint.
+                $form.append($('<input>', { type: 'hidden', name: 'action', value: 'pn_customers_manager_ajax' }));
+                $form.append($('<input>', { type: 'hidden', name: 'pn_customers_manager_ajax_type', value: 'pn_cm_invoice_bulk_pdf_download' }));
+                $form.append($('<input>', { type: 'hidden', name: 'pn_customers_manager_ajax_nonce', value: pnCmInvoiceAdmin.nonce }));
+            }
+
+            $.each(ids, function (i, id) {
+                $form.append($('<input>', { type: 'hidden', name: 'invoice_ids[]', value: id }));
+            });
+            $('body').append($form);
+            $form.submit();
+            $form.remove();
+
+            // Restore icon after a reasonable delay (the POST triggers a file download).
+            setTimeout(function () {
+                $btn.html(originalHtml);
+                $btn.css('pointer-events', '');
+            }, 5000);
+        });
+
+        /* ==============================================================
+         * Invoice list CSV export
+         * ============================================================*/
+        $(document).on('click', '#pn-cm-invoice-csv-export-btn', function (e) {
+            e.preventDefault();
+            var $form = $('<form>', { method: 'POST', action: pnCmInvoiceAdmin.ajaxUrl, css: { display: 'none' } });
+            $form.append($('<input>', { type: 'hidden', name: 'action', value: 'pn_customers_manager_ajax' }));
+            $form.append($('<input>', { type: 'hidden', name: 'pn_customers_manager_ajax_type', value: 'pn_cm_invoice_list_export_csv' }));
+            $form.append($('<input>', { type: 'hidden', name: 'pn_customers_manager_ajax_nonce', value: pnCmInvoiceAdmin.nonce }));
+            $('body').append($form);
+            $form.submit();
+            $form.remove();
+        });
+
+        /* ==============================================================
+         * Invoice list CSV import
+         * ============================================================*/
+        $(document).on('click', '#pn-cm-invoice-csv-import-btn', function (e) {
+            e.preventDefault();
+
+            var $popup = $('<div class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft">'
+                + '<div class="pn-customers-manager-popup-overlay"></div>'
+                + '<div class="pn-customers-manager-popup-content">'
+                + '<div class="pn-cm-budget-import-popup-inner">'
+                + '<h3>' + (pnCmInvoiceAdmin.i18n.importInvoicesTitle || 'Import invoices from CSV') + '</h3>'
+                + '<p style="font-size:12px;color:#666;">' + (pnCmInvoiceAdmin.i18n.importInvoicesHelp || 'CSV columns: Type, Number, Title, Organization, Date, Due date, Status, Subtotal, Discount (%), Tax (%), IRPF (%), Total') + '</p>'
+                + '<div class="pn-cm-budget-import-dropzone" id="pn-cm-invoice-list-import-dropzone">'
+                + '<i class="material-icons-outlined" style="font-size:48px;color:#999;">upload_file</i>'
+                + '<p>' + (pnCmInvoiceAdmin.i18n.importDropText || 'Drag & drop a CSV file here or click to select') + '</p>'
+                + '</div>'
+                + '<input type="file" accept=".csv,text/csv" class="pn-cm-invoice-list-import-file" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);opacity:0;" />'
+                + '<div class="pn-cm-invoice-list-import-status" style="display:none;"></div>'
+                + '</div>'
+                + '</div></div>');
+
+            $('body').append($popup);
+
+            if (typeof pn_customers_manager_Popups !== 'undefined') {
+                pn_customers_manager_Popups.open($popup, {
+                    afterClose: function () { $popup.remove(); }
+                });
+            } else {
+                $popup.removeClass('pn-customers-manager-display-none-soft').css('display', 'block');
+            }
+
+            var $dropzone = $popup.find('#pn-cm-invoice-list-import-dropzone');
+            var $fileInput = $popup.find('.pn-cm-invoice-list-import-file');
+            var $status = $popup.find('.pn-cm-invoice-list-import-status');
+
+            $popup.find('.pn-customers-manager-popup-overlay').on('click', function () {
+                if (typeof pn_customers_manager_Popups !== 'undefined') {
+                    pn_customers_manager_Popups.close();
+                } else {
+                    $popup.remove();
+                }
+            });
+
+            var $closeBtn = $('<button class="pn-customers-manager-popup-close-wrapper" type="button"><i class="material-icons-outlined">close</i></button>');
+            $closeBtn.on('click', function (ev) {
+                ev.preventDefault();
+                if (typeof pn_customers_manager_Popups !== 'undefined') {
+                    pn_customers_manager_Popups.close();
+                } else {
+                    $popup.remove();
+                }
+            });
+            $popup.find('.pn-customers-manager-popup-content').prepend($closeBtn);
+
+            $dropzone.on('click', function () { $fileInput[0].click(); });
+            $dropzone.on('dragover dragenter', function (ev) {
+                ev.preventDefault(); ev.stopPropagation();
+                $(this).addClass('pn-cm-budget-import-dropzone-active');
+            }).on('dragleave drop', function (ev) {
+                ev.preventDefault(); ev.stopPropagation();
+                $(this).removeClass('pn-cm-budget-import-dropzone-active');
+            }).on('drop', function (ev) {
+                var files = ev.originalEvent.dataTransfer.files;
+                if (files.length) handleInvoiceListImportFile(files[0], $popup, $dropzone, $status);
+            });
+
+            $fileInput.on('change', function () {
+                if (this.files.length) handleInvoiceListImportFile(this.files[0], $popup, $dropzone, $status);
+            });
+        });
+
+        function handleInvoiceListImportFile(file, $popup, $dropzone, $status) {
+            if (!file.name.toLowerCase().endsWith('.csv')) {
+                $status.show().html('<p style="color:#d32f2f;">' + (pnCmInvoiceAdmin.i18n.importInvalidFile || 'Please select a valid CSV file.') + '</p>');
+                return;
+            }
+
+            $dropzone.html('<div class="pn-customers-manager-loader-circle-wrapper"><div class="pn-customers-manager-text-align-center"><div class="pn-customers-manager-loader-circle"><div></div><div></div><div></div><div></div></div></div></div>');
+
+            var formData = new FormData();
+            formData.append('action', 'pn_customers_manager_ajax');
+            formData.append('pn_customers_manager_ajax_type', 'pn_cm_invoice_list_import_csv');
+            formData.append('pn_customers_manager_ajax_nonce', pnCmInvoiceAdmin.nonce);
+            formData.append('csv_file', file);
+
+            $.ajax({
+                url: pnCmInvoiceAdmin.ajaxUrl,
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                dataType: 'json',
+                success: function (response) {
+                    if (response.error_key === '') {
+                        $dropzone.html('<i class="material-icons-outlined" style="font-size:48px;color:#4caf50;">check_circle</i>'
+                            + '<p>' + (response.count || 0) + ' ' + (pnCmInvoiceAdmin.i18n.invoicesImported || 'invoices imported successfully.') + '</p>');
+                        if (response.html) {
+                            $('.pn-customers-manager-pn_cm_invoice-list-wrapper').html(response.html);
+                        }
+                        setTimeout(function () {
+                            if (typeof pn_customers_manager_Popups !== 'undefined') {
+                                pn_customers_manager_Popups.close();
+                            } else {
+                                $popup.remove();
+                            }
+                        }, 1500);
+                    } else {
+                        $status.show().html('<p style="color:#d32f2f;">' + (response.error_content || pnCmInvoiceAdmin.i18n.error || 'An error occurred.') + '</p>');
+                        $dropzone.html('<i class="material-icons-outlined" style="font-size:48px;color:#999;">upload_file</i>'
+                            + '<p>' + (pnCmInvoiceAdmin.i18n.importDropText || 'Drag & drop a CSV file here or click to select') + '</p>');
+                    }
+                },
+                error: function () {
+                    $status.show().html('<p style="color:#d32f2f;">' + (pnCmInvoiceAdmin.i18n.error || 'An error occurred.') + '</p>');
+                    $dropzone.html('<i class="material-icons-outlined" style="font-size:48px;color:#999;">upload_file</i>'
+                        + '<p>' + (pnCmInvoiceAdmin.i18n.importDropText || 'Drag & drop a CSV file here or click to select') + '</p>');
+                }
+            });
+        }
+
+        /* ==============================================================
+         * View-only (readonly) mode
+         * ============================================================*/
+        if ($('[data-pn-cm-invoice-readonly="1"]').length) {
+            // Hide action elements in readonly mode.
+            $('.pn-cm-invoice-list-col-actions').hide();
+            $('#pn-cm-invoice-csv-export-btn, #pn-cm-invoice-csv-import-btn').hide();
+            $('.pn-customers-manager-popup-open-ajax[data-pn-customers-manager-ajax-type="pn_cm_invoice_new"]').hide();
+        }
+
+        /* ==============================================================
+         * AI Upload Zone - drag-and-drop + click to browse
          * Uses delegated events because the zone is loaded via AJAX popup.
          * ============================================================*/
 
@@ -1803,11 +2332,14 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
             $dropzone.removeClass('pn-cm-ai-upload-success pn-cm-ai-upload-error');
             $dropzone.addClass('pn-cm-ai-upload-loading');
 
+            var invoiceType = $('#pn_cm_invoice_type').val() || $zone.data('invoice-type') || 'expense';
+
             var formData = new FormData();
             formData.append('action', 'pn_customers_manager_ajax');
             formData.append('pn_customers_manager_ajax_type', 'pn_cm_invoice_ai_analyze_upload');
             formData.append('pn_customers_manager_ajax_nonce', pnCmInvoiceAdmin.nonce);
             formData.append('invoice_id', invoiceId);
+            formData.append('invoice_type', invoiceType);
             formData.append('file', file);
 
             $.ajax({
@@ -1827,16 +2359,26 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
                         var titleVal = d.description || d.organization || '';
                         if (titleVal) fillFieldAnimated('#title', titleVal);
 
-                        // Supplier invoice number.
-                        if (d.supplier_number) fillFieldAnimated('#pn_cm_invoice_supplier_number', d.supplier_number);
+                        // Invoice title: use the uploaded filename without extension.
+                        var invoiceTitle = file.name.replace(/\.[^/.]+$/, '') || '';
+                        if (invoiceTitle) fillFieldAnimated('#pn_cm_invoice_title', invoiceTitle);
 
+                        // Common fields for both types.
                         if (d.date) fillFieldAnimated('#pn_cm_invoice_date', d.date);
                         if (d.due_date) fillFieldAnimated('#pn_cm_invoice_due_date', d.due_date);
-                        if (d.subtotal != null && d.subtotal !== '') fillFieldAnimated('#pn_cm_invoice_expense_subtotal', parseFloat(d.subtotal).toFixed(2));
                         if (d.tax_rate != null && d.tax_rate !== '') fillFieldAnimated('#pn_cm_invoice_tax_rate', parseFloat(d.tax_rate).toFixed(2));
                         if (d.irpf_rate != null && d.irpf_rate !== '') fillFieldAnimated('#pn_cm_invoice_irpf_rate', parseFloat(d.irpf_rate).toFixed(2));
-                        if (d.category) fillFieldAnimated('#pn_cm_invoice_category', d.category);
-                        if (d.payment_method) fillFieldAnimated('#pn_cm_invoice_payment_method', d.payment_method);
+
+                        // Type-specific fields.
+                        if (invoiceType === 'expense') {
+                            if (d.supplier_number) fillFieldAnimated('#pn_cm_invoice_supplier_number', d.supplier_number);
+                            if (d.subtotal != null && d.subtotal !== '') fillFieldAnimated('#pn_cm_invoice_expense_subtotal', parseFloat(d.subtotal).toFixed(2));
+                            if (d.category) fillFieldAnimated('#pn_cm_invoice_category', d.category);
+                            if (d.payment_method) fillFieldAnimated('#pn_cm_invoice_payment_method', d.payment_method);
+                        } else {
+                            if (d.invoice_number) fillFieldAnimated('#pn_cm_invoice_number', d.invoice_number);
+                            if (d.discount_rate != null && d.discount_rate !== '' && parseFloat(d.discount_rate) > 0) fillFieldAnimated('#pn_cm_invoice_discount_rate', parseFloat(d.discount_rate).toFixed(2));
+                        }
 
                         // Organization: use server-resolved ID (auto-created if needed).
                         if (d.organization_id) {
@@ -1885,6 +2427,19 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
 
                         if (typeof pn_customers_manager_get_main_message === 'function') {
                             pn_customers_manager_get_main_message(pnCmInvoiceAdmin.i18n.aiAnalyzed || 'AI analysis completed. Fields have been filled.');
+                        }
+
+                        // Duplicate invoice warning.
+                        if (response.duplicate_warning) {
+                            var dupMsg = response.duplicate_warning;
+                            if (d.duplicate_invoice_edit_url) {
+                                dupMsg += '\n\n' + (pnCmInvoiceAdmin.i18n.viewDuplicate || 'Do you want to open the existing invoice?');
+                                if (confirm(dupMsg)) {
+                                    window.open(d.duplicate_invoice_edit_url, '_blank');
+                                }
+                            } else {
+                                alert(dupMsg);
+                            }
                         }
                     } else {
                         $dropzone.addClass('pn-cm-ai-upload-error');
@@ -1935,10 +2490,10 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
                     + '</select>'
                     + '</td>'
                     + '<td class="pn-customers-manager-invoice-col-quantity">'
-                    + '<input type="number" name="pn_cm_invoice_item_quantity[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-quantity" value="' + qty + '" step="any" min="0" />'
+                    + '<input type="number" name="pn_cm_invoice_item_quantity[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-quantity" value="' + qty + '" step="any" />'
                     + '</td>'
                     + '<td class="pn-customers-manager-invoice-col-price">'
-                    + '<input type="number" name="pn_cm_invoice_item_unit_price[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-unit-price" value="' + parseFloat(price).toFixed(2) + '" step="any" min="0" />'
+                    + '<input type="number" name="pn_cm_invoice_item_unit_price[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-unit-price" value="' + parseFloat(price).toFixed(2) + '" step="any" />'
                     + '</td>'
                     + '<td class="pn-customers-manager-invoice-col-total">'
                     + '<span class="pn-customers-manager-invoice-item-line-total">' + formatCurrency(parseFloat(lineTotal)) + '</span>'
@@ -1974,10 +2529,10 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
         }
 
         /* ==============================================================
-         * AI Analyze file button for expense invoices
+         * AI Analyze file button for income & expense invoices
          * ============================================================*/
 
-        // After file upload success, append AI analyze button for expense invoices.
+        // After file upload success, append AI analyze button.
         $(document).on('click', '.pn-cm-invoice-ai-analyze', function (e) {
             e.preventDefault();
             var $btn = $(this);
@@ -1990,11 +2545,14 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
             $btn.html('<div class="pn-customers-manager-loader-circle" style="width:18px;height:18px;display:inline-block;"><div></div><div></div><div></div><div></div></div>');
             $btn.addClass('pn-customers-manager-disabled');
 
+            var invoiceType = $('#pn_cm_invoice_type').val() || $('.pn-cm-invoice-ai-upload-zone').data('invoice-type') || 'expense';
+
             $.post(pnCmInvoiceAdmin.ajaxUrl, {
                 action: 'pn_customers_manager_ajax',
                 pn_customers_manager_ajax_type: 'pn_cm_invoice_ai_analyze_file',
                 pn_customers_manager_ajax_nonce: pnCmInvoiceAdmin.nonce,
                 invoice_id: invoiceId,
+                invoice_type: invoiceType,
                 file_id: fileId
             }, function (response) {
                 $btn.html($origContent);
@@ -2006,14 +2564,27 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
                     // Autofill fields.
                     var titleVal = d.description || d.organization || d.title || '';
                     if (titleVal) $('#title').val(titleVal);
-                    if (d.supplier_number) $('#pn_cm_invoice_supplier_number').val(d.supplier_number);
+
+                    // Invoice title: use the filename without extension from the file row.
+                    var fileName = $btn.closest('tr').find('td:first').text().trim();
+                    var invoiceTitle = fileName ? fileName.replace(/\.[^/.]+$/, '') : '';
+                    if (invoiceTitle) $('#pn_cm_invoice_title').val(invoiceTitle);
+
+                    // Common fields for both types.
                     if (d.date) $('#pn_cm_invoice_date').val(d.date);
                     if (d.due_date) $('#pn_cm_invoice_due_date').val(d.due_date);
-                    if (d.subtotal != null && d.subtotal !== '') $('#pn_cm_invoice_expense_subtotal').val(parseFloat(d.subtotal).toFixed(2));
                     if (d.tax_rate != null && d.tax_rate !== '') $('#pn_cm_invoice_tax_rate').val(parseFloat(d.tax_rate).toFixed(2));
                     if (d.irpf_rate != null && d.irpf_rate !== '') $('#pn_cm_invoice_irpf_rate').val(parseFloat(d.irpf_rate).toFixed(2));
-                    if (d.category) $('#pn_cm_invoice_category').val(d.category);
-                    if (d.payment_method) $('#pn_cm_invoice_payment_method').val(d.payment_method);
+
+                    // Type-specific fields.
+                    if (invoiceType === 'expense') {
+                        if (d.supplier_number) $('#pn_cm_invoice_supplier_number').val(d.supplier_number);
+                        if (d.subtotal != null && d.subtotal !== '') $('#pn_cm_invoice_expense_subtotal').val(parseFloat(d.subtotal).toFixed(2));
+                        if (d.category) $('#pn_cm_invoice_category').val(d.category);
+                        if (d.payment_method) $('#pn_cm_invoice_payment_method').val(d.payment_method);
+                    } else {
+                        if (d.discount_rate != null && d.discount_rate !== '' && parseFloat(d.discount_rate) > 0) $('#pn_cm_invoice_discount_rate').val(parseFloat(d.discount_rate).toFixed(2));
+                    }
 
                     // Organization: use server-resolved ID if available.
                     if (d.organization_id) {
@@ -2042,11 +2613,132 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
                     if (typeof pn_customers_manager_get_main_message === 'function') {
                         pn_customers_manager_get_main_message(pnCmInvoiceAdmin.i18n.aiAnalyzed || 'AI analysis completed. Fields have been filled.');
                     }
+
+                    // Duplicate invoice warning.
+                    if (response.duplicate_warning) {
+                        var dupMsg = response.duplicate_warning;
+                        if (d.duplicate_invoice_edit_url) {
+                            dupMsg += '\n\n' + (pnCmInvoiceAdmin.i18n.viewDuplicate || 'Do you want to open the existing invoice?');
+                            if (confirm(dupMsg)) {
+                                window.open(d.duplicate_invoice_edit_url, '_blank');
+                            }
+                        } else {
+                            alert(dupMsg);
+                        }
+                    }
                 } else {
                     alert((response && response.error_content) || pnCmInvoiceAdmin.i18n.error || 'An error occurred.');
                 }
             }, 'json').fail(function () {
                 $btn.html($origContent);
+                $btn.removeClass('pn-customers-manager-disabled');
+                alert(pnCmInvoiceAdmin.i18n.error || 'An error occurred.');
+            });
+        });
+
+        /* ==============================================================
+         * Field editing (Client Notes, Payment Details, Terms)
+         * ============================================================*/
+
+        /**
+         * Initialize Trumbowyg WYSIWYG on textareas inside a container.
+         */
+        function initPopupEditors($container) {
+            if ($.trumbowyg && typeof pn_customers_manager_trumbowyg !== 'undefined') {
+                $.trumbowyg.svgPath = pn_customers_manager_trumbowyg.path;
+                $container.find('.pn-customers-manager-wysiwyg').each(function () {
+                    var opts = {
+                        btns: [
+                            ['formatting'],
+                            ['strong', 'em', 'underline'],
+                            ['unorderedList', 'orderedList'],
+                            ['link'],
+                            ['removeformat'],
+                        ],
+                        autogrow: true,
+                        removeformatPasted: true,
+                    };
+                    var ph = $(this).attr('placeholder');
+                    if (ph) opts.placeholder = ph;
+                    $(this).trumbowyg(opts);
+                });
+            }
+        }
+
+        /**
+         * Extract HTML from a Trumbowyg editor or plain textarea.
+         */
+        function getEditorValue($el) {
+            if ($el.data('trumbowyg')) {
+                return $el.trumbowyg('html');
+            }
+            return $el.val();
+        }
+
+        // --- Click: open field-edit popup ---
+        $(document).on('click', '.pn-cm-invoice-field-edit', function (e) {
+            e.preventDefault();
+            var fieldKey = $(this).data('field');
+            var fieldLabel = $(this).data('label');
+            var $block = $(this).closest('[id]');
+            var currentValue = $block.find('.pn-cm-invoice-field-content').html() || '';
+
+            // Strip the empty placeholder if present.
+            if ($block.find('.pn-cm-invoice-field-empty').length) {
+                currentValue = '';
+            }
+
+            var $popup = createPopupShell();
+            var formHtml = '<div class="pn-cm-invoice-edit-field-popup pn-customers-manager-p-30" data-field-key="' + escHtml(fieldKey) + '">'
+                + '<h4 class="pn-customers-manager-mb-30">' + escHtml(fieldLabel) + '</h4>'
+                + '<div class="pn-customers-manager-input-wrapper pn-customers-manager-mb-15">'
+                + '<textarea id="pn_cm_field_editor" class="pn-customers-manager-wysiwyg pn-customers-manager-input pn-customers-manager-width-100-percent">' + currentValue + '</textarea>'
+                + '</div>'
+                + '<div class="pn-customers-manager-text-align-right pn-customers-manager-mt-15">'
+                + '<a href="#" class="pn-customers-manager-btn pn-cm-invoice-field-save">' + (pnCmInvoiceAdmin.i18n.save || 'Save') + '</a>'
+                + '</div></div>';
+
+            $popup.find('.pn-customers-manager-popup-content').html(formHtml);
+            addCloseButton($popup);
+            initPopupEditors($popup);
+        });
+
+        // --- Click: save field value ---
+        $(document).on('click', '.pn-cm-invoice-field-save', function (e) {
+            e.preventDefault();
+            var $wrapper = $(this).closest('.pn-cm-invoice-edit-field-popup');
+            var fieldKey = $wrapper.data('field-key');
+            var $popup = $(this).closest('.pn-customers-manager-popup');
+            var value = getEditorValue($wrapper.find('#pn_cm_field_editor'));
+
+            var $btn = $(this);
+            $btn.addClass('pn-customers-manager-disabled');
+
+            $.post(pnCmInvoiceAdmin.ajaxUrl, {
+                action: 'pn_customers_manager_ajax',
+                pn_customers_manager_ajax_type: 'pn_cm_invoice_update_field',
+                pn_customers_manager_ajax_nonce: pnCmInvoiceAdmin.nonce,
+                invoice_id: pnCmInvoiceAdmin.invoiceId,
+                field_key: fieldKey,
+                field_value: value
+            }, function (response) {
+                $btn.removeClass('pn-customers-manager-disabled');
+                if (response.error_key === '') {
+                    // Find the block and update content.
+                    var $editLink = $('.pn-cm-invoice-field-edit[data-field="' + fieldKey + '"]');
+                    var $block = $editLink.closest('[id]');
+                    var $content = $block.find('.pn-cm-invoice-field-content');
+
+                    if ($.trim(response.value)) {
+                        $content.html(response.value).removeClass('pn-cm-invoice-field-empty');
+                    } else {
+                        $content.html('<em>-</em>').addClass('pn-cm-invoice-field-empty');
+                    }
+                    closePopup($popup);
+                } else {
+                    alert(response.error_content || pnCmInvoiceAdmin.i18n.error || 'An error occurred.');
+                }
+            }, 'json').fail(function () {
                 $btn.removeClass('pn-customers-manager-disabled');
                 alert(pnCmInvoiceAdmin.i18n.error || 'An error occurred.');
             });

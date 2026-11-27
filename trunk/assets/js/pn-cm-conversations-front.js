@@ -173,7 +173,7 @@
           $resetBadge.attr('class', 'pn-cm-conv-status pn-cm-conv-status-active').text(pnCmConvFrontI18n.active || 'Active');
         }
 
-        // If the card was previously closed, the close button was removed —
+        // If the card was previously closed, the close button was removed -
         // re-add it so the user can close the freshly reset conversation again.
         if (wasClosed && !$card.find('.pn-cm-conv-close-btn').length) {
           var $actions = $card.find('.pn-cm-conv-card-actions');

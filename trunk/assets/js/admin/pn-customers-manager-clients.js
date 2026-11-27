@@ -42,32 +42,47 @@
       loadClients();
     });
 
-    // Sort toggle button.
+    // Drawer open/close helpers.
+    function openClientsDrawer(drawerId) {
+      closeClientsDrawer();
+      var $drawer = $('#' + drawerId);
+      if (!$drawer.length) return;
+      $drawer.addClass('pn-cm-clients-drawer-open');
+      $('#pn-cm-clients-drawer-overlay').addClass('pn-cm-clients-drawer-open');
+      $('body').addClass('pn-cm-clients-drawer-active');
+    }
+    function closeClientsDrawer() {
+      $('.pn-cm-clients-drawer').removeClass('pn-cm-clients-drawer-open');
+      $('#pn-cm-clients-drawer-overlay').removeClass('pn-cm-clients-drawer-open');
+      $('body').removeClass('pn-cm-clients-drawer-active');
+    }
+
+    // Sort drawer toggle.
     $(document).on('click', '#pn-cm-clients-sort-toggle', function (e) {
       e.preventDefault();
       e.stopPropagation();
-      var $panel = $('#pn-cm-clients-sort-panel');
-      $('#pn-cm-clients-filter-panel').hide();
-      $panel.toggle();
+      openClientsDrawer('pn-cm-clients-sort-drawer');
     });
 
-    // Filter toggle button.
+    // Filter drawer toggle.
     $(document).on('click', '#pn-cm-clients-filter-toggle', function (e) {
       e.preventDefault();
       e.stopPropagation();
-      var $panel = $('#pn-cm-clients-filter-panel');
-      $('#pn-cm-clients-sort-panel').hide();
-      $panel.toggle();
+      openClientsDrawer('pn-cm-clients-filter-drawer');
     });
 
-    // Close dropdowns when clicking outside.
-    $(document).on('click', function (e) {
-      if (!$(e.target).closest('#pn-cm-clients-sort-toggle, #pn-cm-clients-sort-panel').length) {
-        $('#pn-cm-clients-sort-panel').hide();
-      }
-      if (!$(e.target).closest('#pn-cm-clients-filter-toggle, #pn-cm-clients-filter-panel').length) {
-        $('#pn-cm-clients-filter-panel').hide();
-      }
+    // Close drawer on overlay click, close button, or Escape key.
+    $(document).on('click', '.pn-cm-clients-drawer-close, #pn-cm-clients-drawer-overlay', closeClientsDrawer);
+    $(document).on('keydown', function (e) { if (e.key === 'Escape') closeClientsDrawer(); });
+
+    // Clear all filters button.
+    $(document).on('click', '#pn-cm-clients-clear-filters', function () {
+      $('#pn-cm-clients-search, .pn-cm-clients-search').val('');
+      $('#pn-cm-clients-source-filter').val('');
+      currentSource = '';
+      currentPage = 1;
+      closeClientsDrawer();
+      loadClients();
     });
 
     // Stage tabs.
@@ -94,6 +109,7 @@
     $(document).on('change', '#pn-cm-clients-source-filter', function () {
       currentSource = $(this).val();
       currentPage = 1;
+      closeClientsDrawer();
       loadClients();
     });
 
@@ -101,6 +117,7 @@
     $(document).on('change', '#pn-cm-clients-orderby', function () {
       currentOrderby = $(this).val();
       currentPage = 1;
+      closeClientsDrawer();
       loadClients();
     });
 
@@ -838,6 +855,22 @@
       $('#pn-cm-clients-edit-body').html('');
     }, 200);
   }
+
+  // ── CSV Export ──────────────────────────────────────────────────
+
+  $(document).on('click', '#pn-cm-clients-csv-export', function (e) {
+    e.preventDefault();
+    var $form = $('<form>', {
+      method: 'POST',
+      action: cfg.ajaxUrl,
+      css: { display: 'none' }
+    });
+    $form.append($('<input>', { type: 'hidden', name: 'action', value: 'pn_customers_manager_ajax' }));
+    $form.append($('<input>', { type: 'hidden', name: 'pn_customers_manager_ajax_nonce', value: cfg.nonce }));
+    $form.append($('<input>', { type: 'hidden', name: 'pn_customers_manager_ajax_type', value: 'pn_cm_client_export_csv' }));
+    $('body').append($form);
+    $form.submit().remove();
+  });
 
   // ── Load clients via AJAX ────────────────────────────────────────
 

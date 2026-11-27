@@ -58,7 +58,7 @@
             $('.pn-cm-budget-item-row').each(function () {
                 var $row = $(this);
 
-                // Skip phase, image and image_compare rows — they have no price.
+                // Skip phase, image and image_compare rows - they have no price.
                 if ($row.hasClass('pn-cm-budget-item-phase') || $row.hasClass('pn-cm-budget-item-image') || $row.hasClass('pn-cm-budget-item-image-compare')) {
                     return;
                 }
@@ -507,7 +507,7 @@
                     }
                 }
             }, 'json').fail(function () {
-                // Revert on failure — only optional items.
+                // Revert on failure - only optional items.
                 $group.find('.pn-cm-budget-phase-items .pn-cm-budget-item-row').each(function () {
                     var $toggle = $(this).find('.pn-cm-budget-toggle-item');
                     if ($toggle.length) {
@@ -566,7 +566,7 @@
         initCompareSliders();
 
         // -------------------------------------------------------
-        // 8. Sticky totals bar — mirror values from main totals
+        // 8. Sticky totals bar - mirror values from main totals
         // -------------------------------------------------------
 
         (function () {

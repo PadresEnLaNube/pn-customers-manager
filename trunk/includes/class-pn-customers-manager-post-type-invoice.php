@@ -92,8 +92,6 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
         'input' => 'html',
         'skip_save' => true,
         'html_content' => $this->render_ai_upload_zone( $invoice_id ),
-        'parent' => 'pn_cm_invoice_type',
-        'parent_option' => 'expense',
       ];
       $pn_customers_manager_fields_meta['pn_cm_invoice_section_details_start'] = [
         'id' => 'pn_cm_invoice_section_details_start',
@@ -298,8 +296,6 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
         'id' => 'pn_cm_invoice_section_recurring_start',
         'section' => 'start',
         'label' => esc_html__('Recurring invoice', 'pn-customers-manager'),
-        'parent' => 'pn_cm_invoice_type',
-        'parent_option' => 'income',
       ];
       $pn_customers_manager_fields_meta['pn_cm_invoice_recurring'] = [
         'id' => 'pn_cm_invoice_recurring',
@@ -308,8 +304,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
         'type' => 'checkbox',
         'label' => esc_html__('Enable recurring billing', 'pn-customers-manager'),
         'description' => esc_html__('When enabled, a new invoice will be automatically generated with the same items and amounts according to the selected frequency. An email notification will be sent to the administrator.', 'pn-customers-manager'),
-        'parent' => 'pn_cm_invoice_type',
-        'parent_option' => 'income',
+        'parent' => 'this',
       ];
       $pn_customers_manager_fields_meta['pn_cm_invoice_recurring_period'] = [
         'id' => 'pn_cm_invoice_recurring_period',
@@ -340,14 +335,10 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
         'id' => 'pn_cm_invoice_last_recurring_date',
         'input' => 'input',
         'type' => 'hidden',
-        'parent' => 'pn_cm_invoice_type',
-        'parent_option' => 'income',
       ];
       $pn_customers_manager_fields_meta['pn_cm_invoice_section_recurring_end'] = [
         'id' => 'pn_cm_invoice_section_recurring_end',
         'section' => 'end',
-        'parent' => 'pn_cm_invoice_type',
-        'parent_option' => 'income',
       ];
       $pn_customers_manager_fields_meta['pn_cm_invoice_items_block'] = [
         'id' => 'pn_cm_invoice_items_block',
@@ -476,15 +467,29 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
         if (empty($existing_number)) {
           $invoice_type_val = !empty($_POST['pn_cm_invoice_type']) ? sanitize_text_field(wp_unslash($_POST['pn_cm_invoice_type'])) : '';
           if ($invoice_type_val === 'expense') {
-            // Expenses use the supplier's own invoice number — never auto-generate.
+            // Expenses use the supplier's own invoice number - never auto-generate.
             $supplier_num = !empty($_POST['pn_cm_invoice_supplier_number']) ? sanitize_text_field(wp_unslash($_POST['pn_cm_invoice_supplier_number'])) : '';
             if (!empty($supplier_num)) {
               update_post_meta($post_id, 'pn_cm_invoice_number', $supplier_num);
             }
           } else {
             $manual_number = !empty($_POST['pn_cm_invoice_number']) ? sanitize_text_field(wp_unslash($_POST['pn_cm_invoice_number'])) : '';
-            $invoice_number = !empty($manual_number) ? $manual_number : self::pn_cm_invoice_generate_number();
-            update_post_meta($post_id, 'pn_cm_invoice_number', $invoice_number);
+            if (!empty($manual_number)) {
+              // Manual number provided - check if it already exists on another invoice.
+              if (self::pn_cm_invoice_number_exists($manual_number, $post_id)) {
+                echo wp_json_encode([
+                  'error_key' => 'pn_cm_invoice_number_duplicate',
+                  /* translators: %s: the duplicate invoice number */
+                  'error_content' => sprintf(esc_html__('Invoice number %s already exists. Please use a different number.', 'pn-customers-manager'), $manual_number),
+                ]);
+                exit;
+              }
+              update_post_meta($post_id, 'pn_cm_invoice_number', $manual_number);
+            } else {
+              // No manual number - auto-generate.
+              $invoice_number = self::pn_cm_invoice_generate_number();
+              update_post_meta($post_id, 'pn_cm_invoice_number', $invoice_number);
+            }
           }
         }
 
@@ -657,6 +662,32 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
    */
   public static function pn_cm_invoice_get_public_url($token) {
     return home_url(self::pn_cm_invoice_get_public_slug() . '/' . $token);
+  }
+
+  /**
+   * Check if an invoice number already exists in the database.
+   *
+   * @param string $number   The invoice number to check.
+   * @param int    $exclude_post_id Post ID to exclude from the check (the current invoice).
+   * @return bool True if the number already exists on another invoice.
+   */
+  public static function pn_cm_invoice_number_exists($number, $exclude_post_id = 0) {
+    global $wpdb;
+
+    $query = $wpdb->prepare(
+      "SELECT pm.post_id FROM {$wpdb->postmeta} pm
+       INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+       WHERE pm.meta_key = 'pn_cm_invoice_number'
+       AND pm.meta_value = %s
+       AND p.post_type = 'pn_cm_invoice'
+       AND p.post_status != 'trash'
+       AND pm.post_id != %d
+       LIMIT 1",
+      $number,
+      $exclude_post_id
+    ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+    return ! empty($wpdb->get_var($query)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
   }
 
   /**
@@ -835,11 +866,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
    * Render admin items editor (no Optional column).
    */
   private function render_admin_items_editor($invoice_id) {
-    if (empty($invoice_id)) {
-      return '<p class="pn-customers-manager-m-0">' . esc_html__('Save the invoice first to add items.', 'pn-customers-manager') . '</p>';
-    }
-
-    $items = self::get_invoice_items($invoice_id);
+    $items = ! empty( $invoice_id ) ? self::get_invoice_items( $invoice_id ) : [];
 
     ob_start();
     ?>
@@ -896,10 +923,10 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
                       </select>
                     </td>
                     <td class="pn-customers-manager-invoice-col-quantity">
-                      <input type="number" name="pn_cm_invoice_item_quantity[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-quantity" value="<?php echo esc_attr($item['quantity']); ?>" step="0.01" min="0" />
+                      <input type="number" name="pn_cm_invoice_item_quantity[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-quantity" value="<?php echo esc_attr($item['quantity']); ?>" step="0.01" />
                     </td>
                     <td class="pn-customers-manager-invoice-col-price">
-                      <input type="number" name="pn_cm_invoice_item_unit_price[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-unit-price" value="<?php echo esc_attr($item['unit_price']); ?>" step="0.01" min="0" />
+                      <input type="number" name="pn_cm_invoice_item_unit_price[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-unit-price" value="<?php echo esc_attr($item['unit_price']); ?>" step="0.01" />
                     </td>
                     <td class="pn-customers-manager-invoice-col-total">
                       <span class="pn-customers-manager-invoice-item-line-total"><?php echo esc_html(self::format_currency(floatval($item['quantity']) * floatval($item['unit_price']))); ?></span>
@@ -938,11 +965,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
    * Render totals display.
    */
   private function render_totals_display($invoice_id) {
-    if (empty($invoice_id)) {
-      return '<p class="pn-customers-manager-m-0">' . esc_html__('Save the invoice first to see totals.', 'pn-customers-manager') . '</p>';
-    }
-
-    $subtotal = floatval(get_post_meta($invoice_id, 'pn_cm_invoice_subtotal', true));
+    $subtotal = ! empty( $invoice_id ) ? floatval(get_post_meta($invoice_id, 'pn_cm_invoice_subtotal', true)) : 0;
     $discount_amount = floatval(get_post_meta($invoice_id, 'pn_cm_invoice_discount_amount', true));
     $discount_rate = floatval(get_post_meta($invoice_id, 'pn_cm_invoice_discount_rate', true));
     $tax_amount = floatval(get_post_meta($invoice_id, 'pn_cm_invoice_tax_amount', true));
@@ -1025,7 +1048,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
     return ob_get_clean();
   }
 
-  // ── Post meta helpers ──
+  // â”€â”€ Post meta helpers â”€â”€
 
   /**
    * Get invoice items from post meta.
@@ -1039,6 +1062,355 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
       return intval($a['sort_order']) - intval($b['sort_order']);
     });
     return $items;
+  }
+
+  /**
+   * Render a self-contained HTML document for an invoice, suitable for PDF generation via DOMPDF.
+   * Uses the actual public template to ensure visual parity with the browser-printed PDF.
+   *
+   * @param int $invoice_id The invoice post ID.
+   * @return string Full HTML document string.
+   */
+  public static function render_invoice_pdf_html( $invoice_id ) {
+    // Set the query var that the template reads.
+    set_query_var( 'pn_cm_invoice_id', $invoice_id );
+
+    // Capture the template output.
+    ob_start();
+    include PN_CUSTOMERS_MANAGER_DIR . 'templates/public/single-pn_cm_invoice.php';
+    $html = ob_get_clean();
+
+    // Load the invoice CSS and inline it into the document.
+    $css_path = PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager-invoice.css';
+    $css      = '';
+    if ( file_exists( $css_path ) ) {
+      // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading local plugin CSS file for PDF generation.
+      $css = file_get_contents( $css_path );
+    }
+
+    // Extract @media print rules and apply them as normal rules (DOMPDF doesn't handle @media print well).
+    if ( preg_match_all( '/@media\s+print\s*\{((?:[^{}]*|\{[^{}]*\})*)\}/s', $css, $matches ) ) {
+      foreach ( $matches[1] as $print_rules ) {
+        $css .= "\n" . $print_rules;
+      }
+    }
+
+    // ── DOMPDF-specific CSS overrides ──────────────────────────────────────
+    // DOMPDF has very limited flexbox support, so we override all flex
+    // layouts with float/table-based alternatives.
+    $css .= '
+      /* --- Hide interactive/non-printable elements --- */
+      .pn-cm-invoice-print-btn-wrapper,
+      .pn-cm-invoice-admin-buttons,
+      .pn-cm-invoice-sticky-totals,
+      .pn-cm-invoice-payments,
+      .pn-cm-invoice-files-section,
+      .pn-cm-admin-nav,
+      .pn-cm-invoice-status-select,
+      .pn-cm-invoice-col-drag,
+      .pn-cm-invoice-col-actions,
+      .pn-cm-invoice-field-edit,
+      .pn-cm-invoice-status-wrapper select,
+      .pn-cm-invoice-client-notes .pn-cm-invoice-field-empty { display: none !important; }
+
+      /* --- Base reset --- */
+      body {
+        margin: 0 !important; padding: 0 !important;
+        background: #fff !important;
+        font-family: DejaVu Sans, sans-serif !important;
+        font-size: 12px !important;
+        line-height: 1.5 !important;
+        color: #333 !important;
+      }
+      /* Hide all body children except wrapper */
+      body > *:not(.pn-cm-invoice-wrapper) { display: none !important; }
+
+      .pn-cm-invoice-wrapper {
+        max-width: 100% !important; padding: 30px !important;
+        box-shadow: none !important; margin: 0 !important;
+        border-radius: 0 !important; background: #fff !important;
+      }
+
+      /* --- Material Icons: hide icon text, DOMPDF can not load the font --- */
+      i.material-icons-outlined,
+      .material-icons-outlined { display: none !important; }
+
+      /* --- Header: two-column via table --- */
+      .pn-cm-invoice-header {
+        display: table !important; width: 100% !important;
+        border-collapse: collapse !important;
+        margin-bottom: 25px !important; padding-bottom: 18px !important;
+        border-bottom: 2px solid #333 !important;
+      }
+      .pn-cm-invoice-header-company {
+        display: table-cell !important; width: 60% !important;
+        vertical-align: top !important;
+      }
+      .pn-cm-invoice-header-meta {
+        display: table-cell !important; width: 40% !important;
+        text-align: right !important; vertical-align: top !important;
+      }
+      .pn-cm-invoice-logo {
+        max-width: 60px !important; max-height: 60px !important;
+        margin-bottom: 8px !important; display: block !important;
+      }
+      .pn-cm-invoice-company-info { display: block !important; }
+      .pn-cm-invoice-company-info h2 {
+        margin: 0 0 4px !important; font-size: 16px !important;
+      }
+      .pn-cm-invoice-company-info p {
+        margin: 0 0 2px !important; font-size: 11px !important; color: #666 !important;
+      }
+      .pn-cm-invoice-header-meta h1 {
+        margin: 0 0 8px !important; font-size: 20px !important; color: #333 !important;
+      }
+      .pn-cm-invoice-status {
+        display: inline-block !important; padding: 3px 10px !important;
+        border-radius: 4px !important; font-size: 11px !important; font-weight: 600 !important;
+      }
+      /* QR code in header */
+      .pn-cm-invoice-qr-code {
+        display: block !important; margin-top: 8px !important;
+      }
+      .pn-cm-invoice-qr-code img {
+        width: 54px !important; height: 54px !important;
+      }
+
+      /* --- Info row: Bill To + Details side by side --- */
+      .pn-cm-invoice-info-row {
+        display: table !important; width: 100% !important;
+        border-collapse: separate !important; border-spacing: 10px 0 !important;
+        margin: 20px -10px !important;
+      }
+      .pn-cm-invoice-info-block {
+        display: table-cell !important; width: 50% !important;
+        vertical-align: top !important;
+        background: #f9f9f9 !important; padding: 12px 15px !important;
+        border: 1px solid #ddd !important; border-radius: 4px !important;
+      }
+      .pn-cm-invoice-info-block h3 {
+        margin: 0 0 8px !important; font-size: 10px !important;
+        text-transform: uppercase !important; letter-spacing: 0.5px !important;
+        color: #999 !important;
+      }
+      .pn-cm-invoice-info-block p {
+        margin: 0 0 3px !important; font-size: 12px !important;
+      }
+
+      /* --- Client notes --- */
+      .pn-cm-invoice-client-notes {
+        background: #f8f9fa !important; border-left: 3px solid #0a6cba !important;
+        padding: 12px 16px !important; margin-bottom: 20px !important;
+      }
+
+      /* --- Items section: full width --- */
+      .pn-cm-invoice-items-section { width: 100% !important; }
+      .pn-cm-invoice-items-list { width: 100% !important; }
+
+      .pn-cm-invoice-item-row {
+        display: block !important; width: 100% !important;
+        padding: 10px 15px !important;
+        border: 1px solid #ddd !important; border-radius: 4px !important;
+        margin-bottom: 8px !important; background: #fff !important;
+        page-break-inside: avoid !important;
+      }
+      .pn-cm-invoice-item-content {
+        display: block !important; width: 100% !important;
+      }
+      .pn-cm-invoice-item-title {
+        display: block !important; margin-bottom: 4px !important;
+      }
+      .pn-cm-invoice-col-desc {
+        font-weight: 600 !important; font-size: 12px !important; color: #222 !important;
+      }
+
+      /* Item meta: table layout for qty / price / total */
+      .pn-cm-invoice-item-meta {
+        display: table !important; width: 100% !important;
+        font-size: 11px !important; color: #555 !important;
+      }
+      .pn-cm-invoice-item-meta > span {
+        display: table-cell !important;
+      }
+      .pn-cm-invoice-col-type { display: none !important; }
+      .pn-cm-invoice-col-qty {
+        width: 50px !important; text-align: left !important;
+      }
+      .pn-cm-invoice-col-price {
+        text-align: left !important;
+      }
+      .pn-cm-invoice-col-total {
+        text-align: right !important; font-weight: 700 !important; color: #333 !important;
+      }
+
+      /* Phase groups */
+      .pn-cm-invoice-phase-group { page-break-inside: avoid !important; }
+      .pn-cm-invoice-item-phase {
+        background: #f5f5f5 !important; border-radius: 4px !important;
+        padding: 8px 14px !important; font-weight: 700 !important;
+      }
+      .pn-cm-invoice-phase-toggle { display: none !important; }
+      .pn-cm-invoice-phase-items {
+        padding-left: 0 !important;
+      }
+
+      /* --- Totals: right-aligned block --- */
+      .pn-cm-invoice-totals {
+        width: 50% !important; margin-left: 50% !important;
+        page-break-inside: avoid !important;
+        margin-top: 20px !important; margin-bottom: 20px !important;
+      }
+      .pn-cm-invoice-totals-row {
+        display: table !important; width: 100% !important;
+        padding: 5px 0 !important; font-size: 12px !important;
+        border-bottom: 1px solid #eee !important; color: #333 !important;
+      }
+      .pn-cm-invoice-totals-row > span {
+        display: table-cell !important;
+      }
+      .pn-cm-invoice-totals-row > span:last-child {
+        text-align: right !important;
+      }
+      .pn-cm-invoice-totals-total {
+        border-top: 2px solid #333 !important; border-bottom: none !important;
+        margin-top: 6px !important; padding-top: 8px !important;
+        font-weight: 700 !important; font-size: 14px !important;
+      }
+
+      /* --- Footer image --- */
+      .pn-cm-invoice-footer-image { margin: 20px 0 !important; text-align: center !important; }
+      .pn-cm-invoice-footer-image img { max-width: 100% !important; }
+
+      /* --- Status messages (Paid / Cancelled) --- */
+      .pn-cm-invoice-status-message {
+        padding: 10px 15px !important; border-radius: 6px !important;
+        margin: 15px 0 !important; font-size: 12px !important;
+        page-break-inside: avoid !important;
+      }
+      .pn-cm-invoice-status-paid-msg {
+        background: #d4edda !important; color: #155724 !important;
+        border: 1px solid #c3e6cb !important;
+      }
+      .pn-cm-invoice-status-cancelled-msg {
+        background: #f8d7da !important; color: #721c24 !important;
+        border: 1px solid #f5c6cb !important;
+      }
+      /* Show check/cancel icon as inline text symbol instead of Material Icon */
+      .pn-cm-invoice-status-message .pn-cm-pdf-icon {
+        display: inline !important; font-style: normal !important;
+        margin-right: 6px !important;
+      }
+
+      /* --- Payment details --- */
+      .pn-cm-invoice-payment-details {
+        background: #f9f9f9 !important; border: 1px solid #ddd !important;
+        border-radius: 6px !important; padding: 15px 20px !important;
+        margin: 15px 0 !important; page-break-inside: avoid !important;
+      }
+      .pn-cm-invoice-payment-details h3 {
+        margin: 0 0 8px !important; font-size: 14px !important;
+      }
+
+      /* --- Terms --- */
+      .pn-cm-invoice-terms {
+        border: 1px solid #ddd !important; border-radius: 6px !important;
+        padding: 15px 20px !important; margin: 15px 0 !important;
+        page-break-inside: avoid !important;
+      }
+      .pn-cm-invoice-terms h3 {
+        margin: 0 0 8px !important; font-size: 14px !important;
+      }
+
+      /* --- Footer text --- */
+      .pn-cm-invoice-footer-text {
+        font-size: 9px !important; color: #999 !important;
+        text-align: center !important; border-top: 1px solid #eee !important;
+        padding-top: 15px !important; margin-top: 20px !important;
+      }
+
+      /* Reset any @media queries that DOMPDF ignores */
+      @page { margin: 15mm 12mm; size: A4; }
+    ';
+
+    // ── HTML post-processing ───────────────────────────────────────────────
+
+    // Remove all <script> tags (DOMPDF doesn't execute JS).
+    $html = preg_replace( '/<script\b[^>]*>.*?<\/script>/is', '', $html );
+
+    // Remove all <link rel="stylesheet"> tags (we inline our own CSS).
+    $html = preg_replace( '/<link\b[^>]*rel=["\']stylesheet["\'][^>]*>/i', '', $html );
+
+    // Remove any existing <style> blocks from wp_head/wp_footer.
+    $html = preg_replace( '/<style\b[^>]*>.*?<\/style>/is', '', $html );
+
+    // Remove all <i class="material-icons-outlined"> tags entirely (they render as text in DOMPDF).
+    $html = preg_replace( '/<i\s+class="material-icons-outlined[^"]*"[^>]*>[^<]*<\/i>/i', '', $html );
+
+    // Replace status message icons with UTF-8 symbols.
+    $html = preg_replace(
+      '/<div class="pn-cm-invoice-status-message pn-cm-invoice-status-paid-msg">\s*/i',
+      '<div class="pn-cm-invoice-status-message pn-cm-invoice-status-paid-msg"><span class="pn-cm-pdf-icon">&#10004;</span> ',
+      $html
+    );
+    $html = preg_replace(
+      '/<div class="pn-cm-invoice-status-message pn-cm-invoice-status-cancelled-msg">\s*/i',
+      '<div class="pn-cm-invoice-status-message pn-cm-invoice-status-cancelled-msg"><span class="pn-cm-pdf-icon">&#10006;</span> ',
+      $html
+    );
+
+    // Generate QR code server-side (the JS-based QR won't run in DOMPDF).
+    $invoice_token = get_post_meta( $invoice_id, 'pn_cm_invoice_token', true );
+    if ( ! empty( $invoice_token ) && get_option( 'pn_cm_invoice_qr_code' ) ) {
+      $invoice_url = self::pn_cm_invoice_get_public_url( $invoice_token );
+      $qr_img_url  = 'https://api.qrserver.com/v1/create-qr-code/?size=108x108&ecc=H&format=png&data=' . rawurlencode( $invoice_url );
+      $qr_img_tag  = '<img src="' . esc_url( $qr_img_url ) . '" width="54" height="54" alt="QR" />';
+      // Replace the empty QR div with the server-generated image.
+      $html = preg_replace(
+        '/<div\s+class="pn-cm-invoice-qr-code"\s+id="pn-cm-invoice-qr"><\/div>/i',
+        '<div class="pn-cm-invoice-qr-code" id="pn-cm-invoice-qr">' . $qr_img_tag . '</div>',
+        $html
+      );
+    }
+
+    // Inject our CSS into the <head>.
+    $style_tag = '<style>' . $css . '</style>';
+    $html      = preg_replace( '/<\/head>/i', $style_tag . '</head>', $html );
+
+    return $html;
+  }
+
+  /**
+   * Build the PDF filename for an invoice, matching the browser print title format.
+   *
+   * @param int $invoice_id The invoice post ID.
+   * @return string Sanitized filename (without extension).
+   */
+  public static function get_invoice_pdf_filename( $invoice_id ) {
+    $invoice_number = get_post_meta( $invoice_id, 'pn_cm_invoice_number', true );
+    $invoice_date   = get_post_meta( $invoice_id, 'pn_cm_invoice_date', true );
+    $invoice_type   = get_post_meta( $invoice_id, 'pn_cm_invoice_type', true );
+    $org_id         = get_post_meta( $invoice_id, 'pn_cm_invoice_organization_id', true );
+    $org_name       = ! empty( $org_id ) ? get_the_title( $org_id ) : '';
+
+    if ( 'expense' === $invoice_type ) {
+      $supplier_number = get_post_meta( $invoice_id, 'pn_cm_invoice_supplier_number', true );
+      $number          = ! empty( $supplier_number ) ? $supplier_number : $invoice_number;
+    } else {
+      $number = $invoice_number;
+    }
+
+    // Match the <title> format from the public template: "{date} {org} Invoice {number}"
+    $parts = array();
+    if ( ! empty( $invoice_date ) ) {
+      $parts[] = $invoice_date;
+    }
+    if ( ! empty( $org_name ) ) {
+      $parts[] = $org_name;
+    }
+    /* translators: %s: invoice reference number */
+    $parts[] = sprintf( __( 'Invoice %s', 'pn-customers-manager' ), $number );
+
+    return sanitize_file_name( implode( ' ', $parts ) );
   }
 
   /**
@@ -1163,7 +1535,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
     return $symbol . $formatted;
   }
 
-  // ── Invoice files (deliverables) ──
+  // â”€â”€ Invoice files (deliverables) â”€â”€
 
   /**
    * Get the protected upload directory for invoice files.
@@ -1310,14 +1682,16 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
                 <td><?php echo esc_html( size_format( $file['size'] ) ); ?></td>
                 <td><?php echo esc_html( $file['uploaded_at'] ); ?></td>
                 <td class="pn-customers-manager-text-align-right">
-                  <?php if ( $current_type === 'expense' ) : ?>
-                  <a href="#" class="pn-cm-invoice-ai-analyze pn-customers-manager-text-decoration-none" data-file-id="<?php echo esc_attr( $file['id'] ); ?>" title="<?php esc_attr_e( 'Analyze with AI', 'pn-customers-manager' ); ?>" style="margin-right:8px;">
-                    <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-cursor-pointer" style="color:#6c5ce7;font-size:18px;">auto_awesome</i>
-                  </a>
-                  <?php endif; ?>
-                  <a href="#" class="pn-cm-invoice-file-delete pn-customers-manager-text-decoration-none" data-file-id="<?php echo esc_attr( $file['id'] ); ?>">
-                    <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-cursor-pointer" style="color:#dc3545;">delete</i>
-                  </a>
+                  <span class="pn-cm-invoice-file-actions">
+                    <?php if ( $current_type === 'expense' ) : ?>
+                    <a href="#" class="pn-cm-invoice-ai-analyze pn-cm-invoice-file-action pn-customers-manager-tooltip" data-file-id="<?php echo esc_attr( $file['id'] ); ?>" title="<?php esc_attr_e( 'Analyze with AI', 'pn-customers-manager' ); ?>">
+                      <i class="material-icons-outlined" style="color:#6c5ce7;">auto_awesome</i>
+                    </a>
+                    <?php endif; ?>
+                    <a href="#" class="pn-cm-invoice-file-delete pn-cm-invoice-file-action pn-cm-invoice-file-action--danger pn-customers-manager-tooltip" data-file-id="<?php echo esc_attr( $file['id'] ); ?>" title="<?php esc_attr_e( 'Delete', 'pn-customers-manager' ); ?>">
+                      <i class="material-icons-outlined">delete</i>
+                    </a>
+                  </span>
                 </td>
               </tr>
             <?php endforeach; ?>
@@ -1363,14 +1737,29 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
 
               $invoice_type_val = isset($key_value['pn_cm_invoice_type']) ? $key_value['pn_cm_invoice_type'] : '';
               if ($invoice_type_val === 'expense') {
-                // Expenses use the supplier's own invoice number — never auto-generate.
+                // Expenses use the supplier's own invoice number - never auto-generate.
                 $supplier_num = isset($key_value['pn_cm_invoice_supplier_number']) ? $key_value['pn_cm_invoice_supplier_number'] : '';
                 if (!empty($supplier_num)) {
                   update_post_meta($invoice_id, 'pn_cm_invoice_number', $supplier_num);
                 }
               } else {
-                $invoice_number = self::pn_cm_invoice_generate_number();
-                update_post_meta($invoice_id, 'pn_cm_invoice_number', $invoice_number);
+                // Income: use manual number if provided, otherwise auto-generate.
+                $manual_number = isset($key_value['pn_cm_invoice_number']) ? $key_value['pn_cm_invoice_number'] : '';
+                if (!empty($manual_number)) {
+                  if (self::pn_cm_invoice_number_exists($manual_number, $invoice_id)) {
+                    wp_delete_post($invoice_id, true);
+                    echo wp_json_encode([
+                      'error_key' => 'pn_cm_invoice_number_duplicate',
+                      /* translators: %s: the duplicate invoice number */
+                      'error_content' => sprintf(esc_html__('Invoice number %s already exists. Please use a different number.', 'pn-customers-manager'), $manual_number),
+                    ]);
+                    exit;
+                  }
+                  update_post_meta($invoice_id, 'pn_cm_invoice_number', $manual_number);
+                } else {
+                  $invoice_number = self::pn_cm_invoice_generate_number();
+                  update_post_meta($invoice_id, 'pn_cm_invoice_number', $invoice_number);
+                }
               }
 
               $token = self::pn_cm_invoice_generate_token();
@@ -1378,6 +1767,10 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
 
               if (!empty($key_value)) {
                 foreach ($key_value as $key => $value) {
+                  // Skip invoice number and token - already handled above.
+                  if (in_array($key, ['pn_cm_invoice_number', 'pn_cm_invoice_token', 'pn_cm_invoice_supplier_number'], true)) {
+                    continue;
+                  }
                   update_post_meta($invoice_id, $key, $value);
                 }
               }
@@ -1449,6 +1842,153 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
   }
 
   /**
+   * Collect organisation names and invoice years for filter dropdowns.
+   *
+   * @return array{org_names: string[], invoice_years: string[]}
+   */
+  private static function get_invoice_filter_data() {
+    $org_names_map  = [];
+    $invoice_years  = [];
+
+    $inv_ids = get_posts( [
+      'fields'      => 'ids',
+      'numberposts' => -1,
+      'post_type'   => 'pn_cm_invoice',
+      'post_status' => 'any',
+    ] );
+
+    foreach ( $inv_ids as $inv_id ) {
+      $oid = get_post_meta( $inv_id, 'pn_cm_invoice_organization_id', true );
+      if ( ! empty( $oid ) ) {
+        $oname = get_the_title( $oid );
+        if ( ! empty( $oname ) ) {
+          $org_names_map[ $oname ] = true;
+        }
+      }
+
+      $inv_date = get_post_meta( $inv_id, 'pn_cm_invoice_date', true );
+      if ( ! empty( $inv_date ) ) {
+        $year = gmdate( 'Y', strtotime( $inv_date ) );
+        if ( $year && $year > 2000 ) {
+          $invoice_years[ $year ] = true;
+        }
+      }
+    }
+
+    $org_names = array_keys( $org_names_map );
+    sort( $org_names );
+
+    $years = array_keys( $invoice_years );
+    rsort( $years );
+
+    return [
+      'org_names'     => $org_names,
+      'invoice_years' => $years,
+    ];
+  }
+
+  /**
+   * Output the two sidebar drawers (sort + filter) with a shared overlay.
+   *
+   * @param array $filter_data Result of self::get_invoice_filter_data().
+   */
+  private static function render_invoice_drawer_html( $filter_data ) {
+    $org_names     = $filter_data['org_names'];
+    $invoice_years = $filter_data['invoice_years'];
+    ?>
+    <!-- Shared overlay -->
+    <div id="pn-cm-invoice-drawer-overlay" class="pn-cm-invoice-drawer-overlay"></div>
+
+    <!-- SORT drawer -->
+    <div id="pn-cm-invoice-sort-drawer" class="pn-cm-invoice-drawer">
+      <div class="pn-cm-invoice-drawer-header">
+        <span class="pn-cm-invoice-drawer-title"><?php esc_html_e( 'Sort', 'pn-customers-manager' ); ?></span>
+        <button type="button" class="pn-cm-invoice-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
+      </div>
+      <div class="pn-cm-invoice-drawer-body">
+        <div class="pn-cm-invoice-drawer-section">
+          <label class="pn-cm-invoice-panel-label"><?php esc_html_e( 'Sort by', 'pn-customers-manager' ); ?></label>
+          <select id="pn-cm-invoice-sort-field" class="pn-cm-invoice-panel-select pn-customers-manager-select">
+            <option value="date" selected><?php esc_html_e( 'Date', 'pn-customers-manager' ); ?></option>
+            <option value="total"><?php esc_html_e( 'Total', 'pn-customers-manager' ); ?></option>
+            <option value="number"><?php esc_html_e( 'Number', 'pn-customers-manager' ); ?></option>
+            <option value="org"><?php esc_html_e( 'Organization', 'pn-customers-manager' ); ?></option>
+            <option value="title"><?php esc_html_e( 'Title', 'pn-customers-manager' ); ?></option>
+            <option value="status"><?php esc_html_e( 'Status', 'pn-customers-manager' ); ?></option>
+          </select>
+          <label class="pn-cm-invoice-panel-label"><?php esc_html_e( 'Order', 'pn-customers-manager' ); ?></label>
+          <button type="button" id="pn-cm-invoice-sort-dir" class="pn-cm-invoice-sort-dir-btn" data-dir="desc">
+            <i class="material-icons-outlined">arrow_downward</i>
+            <span><?php esc_html_e( 'Descending', 'pn-customers-manager' ); ?></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILTER drawer -->
+    <div id="pn-cm-invoice-filter-drawer" class="pn-cm-invoice-drawer">
+      <div class="pn-cm-invoice-drawer-header">
+        <span class="pn-cm-invoice-drawer-title"><?php esc_html_e( 'Filter', 'pn-customers-manager' ); ?></span>
+        <span class="pn-cm-invoice-drawer-header-actions">
+          <button type="button" id="pn-cm-invoice-clear-filters" class="pn-cm-invoice-drawer-header-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Clear all', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">clear_all</i></button>
+          <button type="button" class="pn-cm-invoice-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
+        </span>
+      </div>
+      <div class="pn-cm-invoice-drawer-body">
+        <div class="pn-cm-invoice-drawer-section">
+          <div class="pn-cm-invoice-drawer-section-header">
+            <span class="pn-cm-invoice-drawer-section-title"><?php esc_html_e( 'Combine filters', 'pn-customers-manager' ); ?></span>
+            <span class="pn-cm-invoice-logic-toggle">
+              <button type="button" class="pn-cm-invoice-logic-btn pn-cm-invoice-logic-active" data-logic="and"><?php esc_html_e( 'AND', 'pn-customers-manager' ); ?></button>
+              <button type="button" class="pn-cm-invoice-logic-btn" data-logic="or"><?php esc_html_e( 'OR', 'pn-customers-manager' ); ?></button>
+            </span>
+          </div>
+
+          <label class="pn-cm-invoice-panel-label"><?php esc_html_e( 'Type', 'pn-customers-manager' ); ?></label>
+          <select id="pn-cm-invoice-filter-type" class="pn-cm-invoice-panel-select pn-customers-manager-select">
+            <option value="all"><?php esc_html_e( 'All', 'pn-customers-manager' ); ?></option>
+            <option value="income"><?php esc_html_e( 'Income', 'pn-customers-manager' ); ?></option>
+            <option value="expense"><?php esc_html_e( 'Expenses', 'pn-customers-manager' ); ?></option>
+          </select>
+
+          <label class="pn-cm-invoice-panel-label"><?php esc_html_e( 'Status', 'pn-customers-manager' ); ?></label>
+          <select id="pn-cm-invoice-filter-status" class="pn-cm-invoice-panel-select pn-customers-manager-select">
+            <option value="all"><?php esc_html_e( 'All', 'pn-customers-manager' ); ?></option>
+            <option value="draft"><?php esc_html_e( 'Draft', 'pn-customers-manager' ); ?></option>
+            <option value="sent"><?php esc_html_e( 'Sent', 'pn-customers-manager' ); ?></option>
+            <option value="paid"><?php esc_html_e( 'Paid', 'pn-customers-manager' ); ?></option>
+          </select>
+
+          <label class="pn-cm-invoice-panel-label"><?php esc_html_e( 'Organization', 'pn-customers-manager' ); ?></label>
+          <select id="pn-cm-invoice-filter-org" class="pn-cm-invoice-panel-select pn-customers-manager-select">
+            <option value="all"><?php esc_html_e( 'All', 'pn-customers-manager' ); ?></option>
+            <?php foreach ( $org_names as $oname ) : ?>
+              <option value="<?php echo esc_attr( $oname ); ?>"><?php echo esc_html( $oname ); ?></option>
+            <?php endforeach; ?>
+          </select>
+
+          <label class="pn-cm-invoice-panel-label"><?php esc_html_e( 'Quarter', 'pn-customers-manager' ); ?></label>
+          <select id="pn-cm-invoice-filter-quarter" class="pn-cm-invoice-panel-select pn-customers-manager-select">
+            <option value="all"><?php esc_html_e( 'All', 'pn-customers-manager' ); ?></option>
+            <?php
+            foreach ( $invoice_years as $year ) :
+              for ( $q = 1; $q <= 4; $q++ ) :
+            ?>
+              <option value="<?php echo esc_attr( $year . '-Q' . $q ); ?>">
+                <?php echo esc_html( $year . ' Q' . $q ); ?>
+              </option>
+            <?php
+              endfor;
+            endforeach;
+            ?>
+          </select>
+        </div>
+      </div>
+    </div>
+    <?php
+  }
+
+  /**
    * Render the invoice list wrapper (shortcode callback).
    */
   public function pn_cm_invoice_list_wrapper() {
@@ -1482,7 +2022,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
         'ajaxUrl' => admin_url('admin-ajax.php'),
         'nonce' => wp_create_nonce('pn-customers-manager-nonce'),
         'invoiceId' => 0,
-        'currencySymbol' => get_option('pn_customers_manager_budget_currency_symbol', '€'),
+        'currencySymbol' => get_option('pn_customers_manager_budget_currency_symbol', 'â‚¬'),
         'currencyPosition' => get_option('pn_customers_manager_budget_currency_position', 'after'),
         'defaultHourlyRate' => get_option('pn_customers_manager_budget_default_hourly_rate', '0'),
         'i18n' => [
@@ -1495,10 +2035,22 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
           'noDescription' => esc_html__('Please enter a description.', 'pn-customers-manager'),
           'newPhase' => esc_html__('New phase', 'pn-customers-manager'),
           'aiAnalyzed' => esc_html__('AI analysis completed. Fields have been filled.', 'pn-customers-manager'),
-          'aiUploading' => esc_html__('Analyzing with AI…', 'pn-customers-manager'),
+          'aiUploading' => esc_html__('Analyzing with AIâ€¦', 'pn-customers-manager'),
           'aiUploadInvalidType' => esc_html__('Please upload a PDF, JPG, or PNG file.', 'pn-customers-manager'),
           'aiUploadTooLarge' => esc_html__('File is too large. Maximum size is 10 MB.', 'pn-customers-manager'),
           'aiUploadNoKey' => esc_html__('No AI API key configured.', 'pn-customers-manager'),
+          'sortAsc' => esc_html__('Ascending', 'pn-customers-manager'),
+          'sortDesc' => esc_html__('Descending', 'pn-customers-manager'),
+          'download' => esc_html__('Download', 'pn-customers-manager'),
+          'deleteFile' => esc_html__('Delete', 'pn-customers-manager'),
+          'analyzeAI' => esc_html__('Analyze with AI', 'pn-customers-manager'),
+          'importInvoicesTitle' => esc_html__('Import invoices from CSV', 'pn-customers-manager'),
+          'importInvoicesHelp' => esc_html__('CSV columns: Type, Number, Title, Organization, Date, Due date, Status, Subtotal, Discount (%), Tax (%), IRPF (%), Total', 'pn-customers-manager'),
+          'importDropText' => esc_html__('Drag & drop a CSV file here or click to select', 'pn-customers-manager'),
+          'importInvalidFile' => esc_html__('Please select a valid CSV file.', 'pn-customers-manager'),
+          'invoicesImported' => esc_html__('invoices imported successfully.', 'pn-customers-manager'),
+          'bulkPdfDownloading' => esc_html__('Generating PDFsâ€¦', 'pn-customers-manager'),
+          'bulkPdfNoInvoices' => esc_html__('No visible invoices to download.', 'pn-customers-manager'),
         ],
       ]);
     }
@@ -1507,23 +2059,40 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
     echo wp_kses_post( PN_CUSTOMERS_MANAGER_Post_Type_Budget::render_admin_nav( 'invoices' ) );
     ?>
       <div class="pn-customers-manager-cpt-list pn-customers-manager-pn_cm_invoice-list pn-customers-manager-max-width-1000 pn-customers-manager-margin-auto pn-customers-manager-mb-100 pn-customers-manager-pb-100">
-        <div class="pn-customers-manager-cpt-search-container pn-customers-manager-mb-20 pn-customers-manager-text-align-right">
-          <div class="pn-customers-manager-cpt-search-wrapper">
-            <input type="text" class="pn-customers-manager-cpt-search-input pn-customers-manager-input pn-customers-manager-display-none" placeholder="<?php esc_attr_e('Filter...', 'pn-customers-manager'); ?>" />
-            <i class="material-icons-outlined pn-customers-manager-cpt-search-toggle pn-customers-manager-cursor-pointer pn-customers-manager-font-size-30 pn-customers-manager-vertical-align-middle pn-customers-manager-tooltip" title="<?php esc_attr_e('Search Invoices', 'pn-customers-manager'); ?>">search</i>
+        <div class="pn-customers-manager-cpt-search-container pn-customers-manager-mb-20">
+          <div class="pn-customers-manager-cpt-search-wrapper pn-cm-invoice-toolbar">
+            <!-- Sort / Filter / Search (left group) -->
+            <button type="button" id="pn-cm-invoice-sort-toggle" class="pn-cm-invoice-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Sort', 'pn-customers-manager'); ?>">
+              <i class="material-icons-outlined">unfold_more</i>
+            </button>
+            <button type="button" id="pn-cm-invoice-filter-toggle" class="pn-cm-invoice-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Filter', 'pn-customers-manager'); ?>">
+              <i class="material-icons-outlined">filter_list</i>
+            </button>
+            <button type="button" id="pn-cm-invoice-search-toggle" class="pn-cm-invoice-icon-btn pn-customers-manager-tooltip pn-customers-manager-cpt-search-icon" title="<?php esc_attr_e('Search', 'pn-customers-manager'); ?>">
+              <i class="material-icons-outlined">search</i>
+            </button>
+            <input type="text" id="pn-cm-invoice-search" class="pn-customers-manager-cpt-search pn-cm-invoice-search-input" placeholder="<?php esc_attr_e('Search invoicesâ€¦', 'pn-customers-manager'); ?>" style="display:none;" />
 
-            <a href="#" id="pn-cm-invoice-csv-export-btn" class="pn-customers-manager-text-decoration-none pn-customers-manager-tooltip" title="<?php esc_attr_e('Export CSV', 'pn-customers-manager'); ?>">
-              <i class="material-icons-outlined pn-customers-manager-cursor-pointer pn-customers-manager-font-size-30 pn-customers-manager-vertical-align-middle">cloud_download</i>
+            <!-- Bulk PDF / CSV / Add (right group) -->
+            <a href="#" id="pn-cm-invoice-bulk-pdf-btn" class="pn-cm-invoice-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Download all PDFs', 'pn-customers-manager'); ?>">
+              <i class="material-icons-outlined">picture_as_pdf</i>
             </a>
-            <a href="#" id="pn-cm-invoice-csv-import-btn" class="pn-customers-manager-text-decoration-none pn-customers-manager-tooltip" title="<?php esc_attr_e('Import CSV', 'pn-customers-manager'); ?>">
-              <i class="material-icons-outlined pn-customers-manager-cursor-pointer pn-customers-manager-font-size-30 pn-customers-manager-vertical-align-middle">cloud_upload</i>
+            <a href="#" id="pn-cm-invoice-csv-export-btn" class="pn-cm-invoice-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Export CSV', 'pn-customers-manager'); ?>">
+              <i class="material-icons-outlined">cloud_download</i>
             </a>
-
-            <a href="#" class="pn-customers-manager-popup-open-ajax pn-customers-manager-text-decoration-none" data-pn-customers-manager-popup-id="pn-customers-manager-popup-pn_cm_invoice-add" data-pn-customers-manager-ajax-type="pn_cm_invoice_new">
-              <i class="material-icons-outlined pn-customers-manager-cursor-pointer pn-customers-manager-font-size-30 pn-customers-manager-vertical-align-middle pn-customers-manager-tooltip" title="<?php esc_attr_e('Add new Invoice', 'pn-customers-manager'); ?>">add</i>
+            <a href="#" id="pn-cm-invoice-csv-import-btn" class="pn-cm-invoice-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Import CSV', 'pn-customers-manager'); ?>">
+              <i class="material-icons-outlined">cloud_upload</i>
+            </a>
+            <a href="#" class="pn-cm-invoice-icon-btn pn-customers-manager-popup-open-ajax pn-customers-manager-tooltip" title="<?php esc_attr_e('Add new Invoice', 'pn-customers-manager'); ?>" data-pn-customers-manager-popup-id="pn-customers-manager-popup-pn_cm_invoice-add" data-pn-customers-manager-ajax-type="pn_cm_invoice_new">
+              <i class="material-icons-outlined">add</i>
             </a>
           </div>
         </div>
+
+        <?php
+        $filter_data = self::get_invoice_filter_data();
+        self::render_invoice_drawer_html( $filter_data );
+        ?>
 
         <div class="pn-customers-manager-cpt-list-wrapper pn-customers-manager-pn_cm_invoice-list-wrapper">
           <?php echo wp_kses(self::pn_cm_invoice_list(), PN_CUSTOMERS_MANAGER_KSES); ?>
@@ -1566,7 +2135,8 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
       'numberposts' => -1,
       'post_type' => 'pn_cm_invoice',
       'post_status' => 'any',
-      'orderby' => 'date',
+      'meta_key' => 'pn_cm_invoice_date',
+      'orderby' => 'meta_value',
       'order' => 'DESC',
     ];
 
@@ -1578,22 +2148,35 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
 
     ob_start();
     ?>
-      <div class="pn-cm-invoice-type-filters">
-        <button type="button" class="pn-cm-invoice-type-filter active" data-type="all"><?php esc_html_e('All', 'pn-customers-manager'); ?></button>
-        <button type="button" class="pn-cm-invoice-type-filter" data-type="income"><i class="material-icons-outlined" style="font-size:14px;vertical-align:middle;margin-right:2px;">north_east</i><?php esc_html_e('Income', 'pn-customers-manager'); ?></button>
-        <button type="button" class="pn-cm-invoice-type-filter" data-type="expense"><i class="material-icons-outlined" style="font-size:14px;vertical-align:middle;margin-right:2px;">south_west</i><?php esc_html_e('Expenses', 'pn-customers-manager'); ?></button>
-      </div>
       <?php if (!empty($invoices)): ?>
         <table class="pn-cm-invoice-list-table">
           <thead>
             <tr>
               <th class="pn-cm-invoice-list-col-type"><?php esc_html_e('Type', 'pn-customers-manager'); ?></th>
-              <th class="pn-cm-invoice-list-col-number"><?php esc_html_e('Number', 'pn-customers-manager'); ?></th>
-              <th class="pn-cm-invoice-list-col-title"><?php esc_html_e('Title', 'pn-customers-manager'); ?></th>
-              <th class="pn-cm-invoice-list-col-org"><?php esc_html_e('Organization', 'pn-customers-manager'); ?></th>
-              <th class="pn-cm-invoice-list-col-date"><?php esc_html_e('Date', 'pn-customers-manager'); ?></th>
-              <th class="pn-cm-invoice-list-col-status"><?php esc_html_e('Status', 'pn-customers-manager'); ?></th>
-              <th class="pn-cm-invoice-list-col-total"><?php esc_html_e('Total', 'pn-customers-manager'); ?></th>
+              <th class="pn-cm-invoice-list-col-number pn-cm-invoice-sortable-col" data-sort-field="number">
+                <?php esc_html_e('Number', 'pn-customers-manager'); ?>
+                <i class="material-icons-outlined pn-cm-invoice-sort-indicator">unfold_more</i>
+              </th>
+              <th class="pn-cm-invoice-list-col-title pn-cm-invoice-sortable-col" data-sort-field="title">
+                <?php esc_html_e('Title', 'pn-customers-manager'); ?>
+                <i class="material-icons-outlined pn-cm-invoice-sort-indicator">unfold_more</i>
+              </th>
+              <th class="pn-cm-invoice-list-col-org pn-cm-invoice-sortable-col" data-sort-field="org">
+                <?php esc_html_e('Organization', 'pn-customers-manager'); ?>
+                <i class="material-icons-outlined pn-cm-invoice-sort-indicator">unfold_more</i>
+              </th>
+              <th class="pn-cm-invoice-list-col-date pn-cm-invoice-sortable-col pn-cm-invoice-col-sorted" data-sort-field="date">
+                <?php esc_html_e('Date', 'pn-customers-manager'); ?>
+                <i class="material-icons-outlined pn-cm-invoice-sort-indicator">arrow_downward</i>
+              </th>
+              <th class="pn-cm-invoice-list-col-status pn-cm-invoice-sortable-col" data-sort-field="status">
+                <?php esc_html_e('Status', 'pn-customers-manager'); ?>
+                <i class="material-icons-outlined pn-cm-invoice-sort-indicator">unfold_more</i>
+              </th>
+              <th class="pn-cm-invoice-list-col-total pn-cm-invoice-sortable-col" data-sort-field="total">
+                <?php esc_html_e('Total', 'pn-customers-manager'); ?>
+                <i class="material-icons-outlined pn-cm-invoice-sort-indicator">unfold_more</i>
+              </th>
               <th class="pn-cm-invoice-list-col-actions"></th>
             </tr>
           </thead>
@@ -1613,7 +2196,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
               if (empty($invoice_type)) $invoice_type = 'income';
               $invoice_is_recurring = get_post_meta($invoice_id, 'pn_cm_invoice_recurring', true) === 'on';
             ?>
-              <tr class="pn-customers-manager-pn_cm_invoice-list-item" data-pn_cm_invoice-id="<?php echo esc_attr($invoice_id); ?>" data-invoice-type="<?php echo esc_attr($invoice_type); ?>">
+              <tr class="pn-customers-manager-pn_cm_invoice-list-item" data-pn_cm_invoice-id="<?php echo esc_attr($invoice_id); ?>" data-invoice-type="<?php echo esc_attr($invoice_type); ?>" data-invoice-status="<?php echo esc_attr($invoice_status); ?>" data-invoice-org="<?php echo esc_attr($org_name); ?>" data-invoice-date="<?php echo esc_attr($invoice_date); ?>">
                 <td class="pn-cm-invoice-list-col-type" data-label="<?php esc_attr_e('Type', 'pn-customers-manager'); ?>">
                   <?php if ($invoice_type === 'expense'): ?>
                     <span class="pn-cm-invoice-type-badge pn-cm-invoice-type-expense pn-customers-manager-tooltip" title="<?php echo esc_attr($invoice_is_recurring ? __('Recurring expense', 'pn-customers-manager') : __('Expense', 'pn-customers-manager')); ?>"><i class="material-icons-outlined" style="font-size:14px;vertical-align:middle;">south_west</i><?php if ($invoice_is_recurring): ?><i class="material-icons-outlined" style="font-size:14px;vertical-align:middle;">autorenew</i><?php endif; ?></span>
@@ -1626,7 +2209,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
                     <strong><?php
                       if ($invoice_type === 'expense') {
                         $supplier_num = get_post_meta($invoice_id, 'pn_cm_invoice_supplier_number', true);
-                        echo esc_html(!empty($supplier_num) ? $supplier_num : '—');
+                        echo esc_html(!empty($supplier_num) ? $supplier_num : '-');
                       } else {
                         echo esc_html($invoice_number);
                       }
@@ -1786,6 +2369,676 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
     $pn_customers_manager_return_string = ob_get_contents();
     ob_end_clean();
     return $pn_customers_manager_return_string;
+  }
+
+  // â”€â”€ Gutenberg Block â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+  /**
+   * Register the Invoice List Gutenberg block.
+   */
+  public static function register_invoice_list_block() {
+    if ( ! function_exists( 'register_block_type' ) ) {
+      return;
+    }
+
+    wp_register_script(
+      'pn-cm-invoice-list-block',
+      PN_CUSTOMERS_MANAGER_URL . 'assets/js/blocks/pn-customers-manager-invoice-list.js',
+      [ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'pn-customers-manager-block-preview' ],
+      PN_CUSTOMERS_MANAGER_VERSION,
+      true
+    );
+
+    register_block_type( 'pn-customers-manager/invoice-list', [
+      'editor_script'   => 'pn-cm-invoice-list-block',
+      'render_callback' => [ __CLASS__, 'render_invoice_list_block' ],
+      'attributes'      => [
+        'allowGuestAccess' => [ 'type' => 'boolean', 'default' => false ],
+        'guestPassword'    => [ 'type' => 'string',  'default' => '' ],
+      ],
+    ] );
+  }
+
+  /**
+   * Server-side render callback for the Invoice List block.
+   */
+  public static function render_invoice_list_block( $attributes ) {
+    $allow_guest = ! empty( $attributes['allowGuestAccess'] );
+    $password    = isset( $attributes['guestPassword'] ) ? $attributes['guestPassword'] : '';
+
+    // Store hashed password when block is rendered (on save / page load).
+    if ( $allow_guest && ! empty( $password ) ) {
+      $post_id  = get_the_ID();
+      $pw_hash  = hash( 'sha256', $password );
+      $stored   = get_option( 'pn_cm_invoice_guest_pw_' . $post_id, '' );
+      if ( $stored !== $pw_hash ) {
+        update_option( 'pn_cm_invoice_guest_pw_' . $post_id, $pw_hash, false );
+      }
+    }
+
+    // Logged-in users: full invoice list.
+    if ( is_user_logged_in() ) {
+      $instance = new self();
+      return $instance->pn_cm_invoice_list_wrapper( [] );
+    }
+
+    // Guest access enabled: show same CTA as non-logged-in + password link.
+    if ( $allow_guest && ! empty( $password ) ) {
+      $nonce   = wp_create_nonce( 'pn-customers-manager-nonce' );
+      $post_id = get_the_ID();
+
+      wp_enqueue_style( 'pn-customers-manager-invoice', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-invoice.css', [], PN_CUSTOMERS_MANAGER_VERSION );
+
+      // Render the standard CTA (same as non-logged-in users see).
+      $cta_html = do_shortcode('[pn-customers-manager-call-to-action'
+        . ' pn_customers_manager_call_to_action_icon="admin_panel_settings"'
+        . ' pn_customers_manager_call_to_action_title="' . esc_attr__('Access restricted', 'pn-customers-manager') . '"'
+        . ' pn_customers_manager_call_to_action_content="' . esc_attr__('You do not have permission to access this section.', 'pn-customers-manager') . '"'
+        . ' pn_customers_manager_call_to_action_button_link="#"'
+        . ' pn_customers_manager_call_to_action_button_text="' . esc_attr__('Log in', 'pn-customers-manager') . '"'
+        . ' pn_customers_manager_call_to_action_button_class="userspn-profile-popup-btn"'
+        . ' pn_customers_manager_call_to_action_button_data_key="data-userspn-action"'
+        . ' pn_customers_manager_call_to_action_button_data_value="login"'
+        . ']');
+
+      ob_start();
+      ?>
+      <div class="pn-cm-invoice-guest-wrapper" data-post-id="<?php echo esc_attr( $post_id ); ?>">
+        <?php echo wp_kses_post( $cta_html ); ?>
+        <div class="pn-cm-invoice-guest-pw-link-wrapper">
+          <a href="#" class="pn-cm-invoice-guest-pw-toggle"><?php esc_html_e( 'Access with password', 'pn-customers-manager' ); ?></a>
+        </div>
+        <div class="pn-cm-invoice-guest-pw-form" style="display:none;">
+          <div class="pn-cm-invoice-guest-pw-input-wrapper">
+            <input type="password" class="pn-cm-invoice-guest-pw-input" placeholder="<?php esc_attr_e( 'Password', 'pn-customers-manager' ); ?>" />
+            <button type="button" class="pn-cm-invoice-guest-pw-eye" aria-label="<?php esc_attr_e( 'Show password', 'pn-customers-manager' ); ?>">
+              <svg class="pn-cm-eye-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="pn-cm-eye-closed" style="display:none;" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+          <button type="button" class="pn-cm-invoice-guest-pw-submit"><?php esc_html_e( 'Access', 'pn-customers-manager' ); ?></button>
+          <p class="pn-cm-invoice-guest-error" style="display:none;"></p>
+        </div>
+      </div>
+
+      <script>
+      (function() {
+        var wrapper = document.querySelector('.pn-cm-invoice-guest-wrapper');
+        if (!wrapper) return;
+
+        var toggleLink = wrapper.querySelector('.pn-cm-invoice-guest-pw-toggle');
+        var pwForm     = wrapper.querySelector('.pn-cm-invoice-guest-pw-form');
+        var pwInput    = wrapper.querySelector('.pn-cm-invoice-guest-pw-input');
+        var submitBtn  = wrapper.querySelector('.pn-cm-invoice-guest-pw-submit');
+        var errorEl    = wrapper.querySelector('.pn-cm-invoice-guest-error');
+        var postId     = wrapper.getAttribute('data-post-id');
+
+        var eyeBtn = wrapper.querySelector('.pn-cm-invoice-guest-pw-eye');
+
+        toggleLink.addEventListener('click', function(e) {
+          e.preventDefault();
+          pwForm.style.display = pwForm.style.display === 'none' ? 'block' : 'none';
+          if (pwForm.style.display !== 'none') pwInput.focus();
+        });
+
+        eyeBtn.addEventListener('click', function() {
+          var isPassword = pwInput.type === 'password';
+          pwInput.type = isPassword ? 'text' : 'password';
+          eyeBtn.querySelector('.pn-cm-eye-open').style.display = isPassword ? 'none' : '';
+          eyeBtn.querySelector('.pn-cm-eye-closed').style.display = isPassword ? '' : 'none';
+          pwInput.focus();
+        });
+
+        function submitPassword() {
+          var pw = pwInput.value.trim();
+          if (!pw) return;
+          errorEl.style.display = 'none';
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'â€¦';
+
+          var formData = new FormData();
+          formData.append('action', 'pn_customers_manager_ajax_nopriv');
+          formData.append('pn_customers_manager_ajax_nopriv_type', 'pn_cm_invoice_guest_verify');
+          formData.append('pn_customers_manager_ajax_nopriv_nonce', '<?php echo esc_js( $nonce ); ?>');
+          formData.append('post_id', postId);
+          formData.append('password', pw);
+
+          fetch('<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>', {
+            method: 'POST',
+            body: formData
+          })
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '<?php echo esc_js( __( 'Submit', 'pn-customers-manager' ) ); ?>';
+            if (data.error_key === '' && data.html) {
+              // Insert the readonly list HTML.
+              var temp = document.createElement('div');
+              temp.innerHTML = data.html;
+              var readonlyEl = temp.firstElementChild;
+              // Store guest credentials for bulk PDF download.
+              readonlyEl.setAttribute('data-guest-pw', pw);
+              readonlyEl.setAttribute('data-guest-post-id', postId);
+              readonlyEl.setAttribute('data-guest-nonce', '<?php echo esc_js( $nonce ); ?>');
+              wrapper.parentNode.replaceChild(readonlyEl, wrapper);
+
+              // Initialize sort/filter/search on the newly inserted list.
+              initReadonlyInvoiceList();
+            } else {
+              errorEl.textContent = data.error_content || '<?php echo esc_js( __( 'Incorrect password.', 'pn-customers-manager' ) ); ?>';
+              errorEl.style.display = 'block';
+              pwForm.classList.add('pn-cm-invoice-guest-shake');
+              setTimeout(function() { pwForm.classList.remove('pn-cm-invoice-guest-shake'); }, 600);
+            }
+          })
+          .catch(function() {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '<?php echo esc_js( __( 'Submit', 'pn-customers-manager' ) ); ?>';
+            errorEl.textContent = '<?php echo esc_js( __( 'An error occurred.', 'pn-customers-manager' ) ); ?>';
+            errorEl.style.display = 'block';
+          });
+        }
+
+        submitBtn.addEventListener('click', submitPassword);
+        pwInput.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') submitPassword();
+        });
+
+        function initReadonlyInvoiceList() {
+          var doc = document;
+
+          // Row action menus (more_vert toggle).
+          doc.querySelectorAll('.pn-customers-manager-menu-more-btn').forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+              e.stopPropagation();
+              var menu = btn.nextElementSibling;
+              if (!menu) return;
+              var isOpen = menu.style.display === 'block';
+              // Close all menus first.
+              doc.querySelectorAll('.pn-customers-manager-menu-more').forEach(function(m) { m.style.display = 'none'; });
+              if (!isOpen) menu.style.display = 'block';
+            });
+          });
+          doc.addEventListener('click', function() {
+            doc.querySelectorAll('.pn-customers-manager-menu-more').forEach(function(m) { m.style.display = 'none'; });
+          });
+
+          // Search toggle.
+          var sToggle = doc.getElementById('pn-cm-invoice-search-toggle');
+          var sInput  = doc.getElementById('pn-cm-invoice-search');
+          if (sToggle && sInput) {
+            sToggle.addEventListener('click', function(e) {
+              e.preventDefault();
+              var vis = sInput.style.display !== 'none';
+              sInput.style.display = vis ? 'none' : 'inline-block';
+              if (!vis) sInput.focus();
+            });
+          }
+
+          // Drawer open / close (separate sort & filter drawers).
+          var sortDrawer   = doc.getElementById('pn-cm-invoice-sort-drawer');
+          var filterDrawer = doc.getElementById('pn-cm-invoice-filter-drawer');
+          var overlay      = doc.getElementById('pn-cm-invoice-drawer-overlay');
+          var sortDrawerInited   = false;
+          var filterDrawerInited = false;
+
+          function openDrawer(drawerId) {
+            closeDrawer();
+            var d = doc.getElementById(drawerId);
+            if (!d || !overlay) return;
+            d.classList.add('pn-cm-invoice-drawer-open');
+            overlay.classList.add('pn-cm-invoice-drawer-open');
+            doc.body.classList.add('pn-cm-invoice-drawer-active');
+            if (jQuery.fn.pn_customers_manager_Selector) {
+              var isSort = drawerId === 'pn-cm-invoice-sort-drawer';
+              if (isSort && !sortDrawerInited) {
+                jQuery('#' + drawerId + ' .pn-customers-manager-select').each(function() {
+                  if (!jQuery(this).data('-selector')) jQuery(this).pn_customers_manager_Selector();
+                });
+                sortDrawerInited = true;
+              } else if (!isSort && !filterDrawerInited) {
+                jQuery('#' + drawerId + ' .pn-customers-manager-select').each(function() {
+                  if (!jQuery(this).data('-selector')) jQuery(this).pn_customers_manager_Selector();
+                });
+                filterDrawerInited = true;
+              }
+            }
+          }
+          function closeDrawer() {
+            doc.querySelectorAll('.pn-cm-invoice-drawer').forEach(function(d) { d.classList.remove('pn-cm-invoice-drawer-open'); });
+            if (overlay) overlay.classList.remove('pn-cm-invoice-drawer-open');
+            doc.body.classList.remove('pn-cm-invoice-drawer-active');
+          }
+
+          var sortToggle   = doc.getElementById('pn-cm-invoice-sort-toggle');
+          var filterToggle = doc.getElementById('pn-cm-invoice-filter-toggle');
+          if (sortToggle) sortToggle.addEventListener('click', function(e) { e.preventDefault(); openDrawer('pn-cm-invoice-sort-drawer'); });
+          if (filterToggle) filterToggle.addEventListener('click', function(e) { e.preventDefault(); openDrawer('pn-cm-invoice-filter-drawer'); });
+
+          doc.querySelectorAll('.pn-cm-invoice-drawer-close').forEach(function(btn) {
+            btn.addEventListener('click', closeDrawer);
+          });
+          if (overlay) overlay.addEventListener('click', closeDrawer);
+          doc.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeDrawer(); });
+
+          // AND/OR toggle.
+          doc.querySelectorAll('.pn-cm-invoice-logic-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+              doc.querySelectorAll('.pn-cm-invoice-logic-btn').forEach(function(b) { b.classList.remove('pn-cm-invoice-logic-active'); });
+              btn.classList.add('pn-cm-invoice-logic-active');
+              applyFilters();
+            });
+          });
+
+          // Clear all.
+          var clearBtn = doc.getElementById('pn-cm-invoice-clear-filters');
+          if (clearBtn) {
+            clearBtn.addEventListener('click', function() {
+              ['pn-cm-invoice-filter-type', 'pn-cm-invoice-filter-status', 'pn-cm-invoice-filter-org', 'pn-cm-invoice-filter-quarter'].forEach(function(id) {
+                var el = doc.getElementById(id);
+                if (el) {
+                  el.value = 'all';
+                  var $el = jQuery(el);
+                  if ($el.closest('.pn-customers-manager-selector').length) {
+                    $el.closest('.pn-customers-manager-selector').find('.pn-customers-manager-selector-label').text(el.options[0].text);
+                  }
+                }
+              });
+              if (sortField) {
+                sortField.value = 'date';
+                var $sf = jQuery(sortField);
+                if ($sf.closest('.pn-customers-manager-selector').length) {
+                  $sf.closest('.pn-customers-manager-selector').find('.pn-customers-manager-selector-label').text(sortField.options[0].text);
+                }
+              }
+              if (sortDir) {
+                sortDir.setAttribute('data-dir', 'desc');
+                sortDir.querySelector('span').textContent = '<?php echo esc_js( __( 'Descending', 'pn-customers-manager' ) ); ?>';
+                sortDir.querySelector('i').textContent = 'arrow_downward';
+              }
+              // Reset logic to AND.
+              doc.querySelectorAll('.pn-cm-invoice-logic-btn').forEach(function(b) { b.classList.remove('pn-cm-invoice-logic-active'); });
+              var andBtn = doc.querySelector('.pn-cm-invoice-logic-btn[data-logic="and"]');
+              if (andBtn) andBtn.classList.add('pn-cm-invoice-logic-active');
+              if (sInput) sInput.value = '';
+              applyFilters();
+              applySort();
+              updateColumnIndicators();
+              closeDrawer();
+            });
+          }
+
+          // Filter + Search with AND/OR logic.
+          function applyFilters() {
+            var fType    = (doc.getElementById('pn-cm-invoice-filter-type') || {}).value || 'all';
+            var fStatus  = (doc.getElementById('pn-cm-invoice-filter-status') || {}).value || 'all';
+            var fOrg     = (doc.getElementById('pn-cm-invoice-filter-org') || {}).value || 'all';
+            var fQuarter = (doc.getElementById('pn-cm-invoice-filter-quarter') || {}).value || 'all';
+            var sTxt     = (sInput ? sInput.value : '').toLowerCase().trim();
+
+            var activeLogicBtn = doc.querySelector('.pn-cm-invoice-logic-btn.pn-cm-invoice-logic-active');
+            var logic = activeLogicBtn ? activeLogicBtn.getAttribute('data-logic') : 'and';
+
+            var qYear = 0, qStart = 0, qEnd = 0;
+            if (fQuarter !== 'all') {
+              var qParts = fQuarter.split('-Q');
+              qYear  = parseInt(qParts[0], 10);
+              var qNum = parseInt(qParts[1], 10);
+              qStart = (qNum - 1) * 3 + 1;
+              qEnd   = qStart + 2;
+            }
+
+            doc.querySelectorAll('.pn-customers-manager-pn_cm_invoice-list-item').forEach(function(row) {
+              var tests = [];
+              if (fType !== 'all') tests.push(row.getAttribute('data-invoice-type') === fType);
+              if (fStatus !== 'all') tests.push(row.getAttribute('data-invoice-status') === fStatus);
+              if (fOrg !== 'all') tests.push(row.getAttribute('data-invoice-org') === fOrg);
+              if (fQuarter !== 'all') {
+                var rowDate = row.getAttribute('data-invoice-date') || '';
+                if (rowDate) {
+                  var d = new Date(rowDate);
+                  var rowYear  = d.getFullYear();
+                  var rowMonth = d.getMonth() + 1;
+                  tests.push(rowYear === qYear && rowMonth >= qStart && rowMonth <= qEnd);
+                } else {
+                  tests.push(false);
+                }
+              }
+
+              var filterPass = true;
+              if (tests.length > 0) {
+                filterPass = logic === 'or' ? tests.some(function(t) { return t; }) : tests.every(function(t) { return t; });
+              }
+
+              // Search always narrows (AND with filter result).
+              if (filterPass && sTxt) {
+                filterPass = row.textContent.toLowerCase().indexOf(sTxt) !== -1;
+              }
+
+              row.style.display = filterPass ? '' : 'none';
+            });
+          }
+
+          ['pn-cm-invoice-filter-type', 'pn-cm-invoice-filter-status', 'pn-cm-invoice-filter-org', 'pn-cm-invoice-filter-quarter'].forEach(function(id) {
+            var el = doc.getElementById(id);
+            if (el) jQuery(el).on('change', function() { applyFilters(); closeDrawer(); });
+          });
+
+          if (sInput) {
+            var tm;
+            sInput.addEventListener('input', function() {
+              clearTimeout(tm);
+              tm = setTimeout(applyFilters, 300);
+            });
+          }
+
+          // Sort.
+          var sortField = doc.getElementById('pn-cm-invoice-sort-field');
+          var sortDir   = doc.getElementById('pn-cm-invoice-sort-dir');
+
+          function applySort() {
+            var field = sortField ? sortField.value : 'date';
+            var dir   = sortDir ? sortDir.getAttribute('data-dir') : 'desc';
+            var tbody = doc.querySelector('.pn-cm-invoice-list-table tbody');
+            if (!tbody) return;
+            var rows = Array.from(tbody.querySelectorAll('.pn-customers-manager-pn_cm_invoice-list-item'));
+            rows.sort(function(a, b) {
+              var vA, vB;
+              switch (field) {
+                case 'date':
+                  vA = Date.parse(a.querySelector('.pn-cm-invoice-list-col-date').textContent.trim()) || 0;
+                  vB = Date.parse(b.querySelector('.pn-cm-invoice-list-col-date').textContent.trim()) || 0;
+                  return vA - vB;
+                case 'total':
+                  vA = parseFloat(a.querySelector('.pn-cm-invoice-list-col-total').textContent.replace(/[^\d.,-]/g, '').replace(',', '.')) || 0;
+                  vB = parseFloat(b.querySelector('.pn-cm-invoice-list-col-total').textContent.replace(/[^\d.,-]/g, '').replace(',', '.')) || 0;
+                  return vA - vB;
+                case 'number':
+                  vA = a.querySelector('.pn-cm-invoice-list-col-number').textContent.trim().toLowerCase();
+                  vB = b.querySelector('.pn-cm-invoice-list-col-number').textContent.trim().toLowerCase();
+                  return vA.localeCompare(vB, undefined, { numeric: true });
+                case 'org':
+                  vA = (a.getAttribute('data-invoice-org') || '').toLowerCase();
+                  vB = (b.getAttribute('data-invoice-org') || '').toLowerCase();
+                  return vA.localeCompare(vB);
+                case 'title':
+                  vA = a.querySelector('.pn-cm-invoice-list-col-title').textContent.trim().toLowerCase();
+                  vB = b.querySelector('.pn-cm-invoice-list-col-title').textContent.trim().toLowerCase();
+                  return vA.localeCompare(vB);
+                case 'status':
+                  var statusOrder = { draft: 0, sent: 1, paid: 2 };
+                  vA = statusOrder[a.getAttribute('data-invoice-status')] !== undefined ? statusOrder[a.getAttribute('data-invoice-status')] : 99;
+                  vB = statusOrder[b.getAttribute('data-invoice-status')] !== undefined ? statusOrder[b.getAttribute('data-invoice-status')] : 99;
+                  return vA - vB;
+                default: return 0;
+              }
+            });
+            if (dir === 'desc') rows.reverse();
+            rows.forEach(function(row) { tbody.appendChild(row); });
+          }
+
+          if (sortField) jQuery(sortField).on('change', function() { applySort(); closeDrawer(); });
+
+          if (sortDir) {
+            sortDir.addEventListener('click', function() {
+              var d = sortDir.getAttribute('data-dir') === 'desc' ? 'asc' : 'desc';
+              sortDir.setAttribute('data-dir', d);
+              sortDir.querySelector('span').textContent = d === 'desc' ? '<?php echo esc_js( __( 'Descending', 'pn-customers-manager' ) ); ?>' : '<?php echo esc_js( __( 'Ascending', 'pn-customers-manager' ) ); ?>';
+              sortDir.querySelector('i').textContent = d === 'desc' ? 'arrow_downward' : 'arrow_upward';
+              applySort();
+              updateColumnIndicators();
+              closeDrawer();
+            });
+          }
+
+          // Update column header sort indicators.
+          function updateColumnIndicators() {
+            var field = sortField ? sortField.value : 'date';
+            var dir = sortDir ? sortDir.getAttribute('data-dir') : 'desc';
+            doc.querySelectorAll('.pn-cm-invoice-sortable-col').forEach(function(th) {
+              var icon = th.querySelector('.pn-cm-invoice-sort-indicator');
+              if (!icon) return;
+              if (th.getAttribute('data-sort-field') === field) {
+                th.classList.add('pn-cm-invoice-col-sorted');
+                icon.textContent = dir === 'desc' ? 'arrow_downward' : 'arrow_upward';
+              } else {
+                th.classList.remove('pn-cm-invoice-col-sorted');
+                icon.textContent = 'unfold_more';
+              }
+            });
+          }
+
+          // Column header click handler.
+          doc.querySelectorAll('.pn-cm-invoice-sortable-col').forEach(function(th) {
+            th.addEventListener('click', function(e) {
+              e.preventDefault();
+              e.stopPropagation();
+              var field = th.getAttribute('data-sort-field');
+              if (!field) return;
+              var currentField = sortField ? sortField.value : 'date';
+              var currentDir = sortDir ? sortDir.getAttribute('data-dir') : 'desc';
+              var newDir = (field === currentField) ? (currentDir === 'desc' ? 'asc' : 'desc') : 'desc';
+
+              if (sortField) {
+                sortField.value = field;
+                if (jQuery && jQuery.fn && jQuery(sortField).closest('.pn-customers-manager-selector').length) {
+                  jQuery(sortField).closest('.pn-customers-manager-selector').find('.pn-customers-manager-selector-label').text(
+                    sortField.options[sortField.selectedIndex].text
+                  );
+                }
+              }
+              if (sortDir) {
+                sortDir.setAttribute('data-dir', newDir);
+                sortDir.querySelector('span').textContent = newDir === 'desc' ? '<?php echo esc_js( __( 'Descending', 'pn-customers-manager' ) ); ?>' : '<?php echo esc_js( __( 'Ascending', 'pn-customers-manager' ) ); ?>';
+                sortDir.querySelector('i').textContent = newDir === 'desc' ? 'arrow_downward' : 'arrow_upward';
+              }
+              applySort();
+              updateColumnIndicators();
+            });
+          });
+
+          // Bulk PDF download button (guest mode).
+          var pdfBtn = doc.getElementById('pn-cm-invoice-bulk-pdf-btn');
+          if (pdfBtn) {
+            pdfBtn.addEventListener('click', function(e) {
+              e.preventDefault();
+              var container = doc.querySelector('[data-pn-cm-invoice-readonly="1"]');
+              if (!container) return;
+              var guestPw    = container.getAttribute('data-guest-pw') || '';
+              var guestPost  = container.getAttribute('data-guest-post-id') || '';
+              var guestNonce = container.getAttribute('data-guest-nonce') || '';
+
+              var ids = [];
+              doc.querySelectorAll('.pn-customers-manager-pn_cm_invoice-list-item').forEach(function(row) {
+                if (row.style.display !== 'none') {
+                  var id = row.getAttribute('data-pn_cm_invoice-id');
+                  if (id) ids.push(id);
+                }
+              });
+
+              if (!ids.length) {
+                alert('<?php echo esc_js( __( 'No visible invoices to download.', 'pn-customers-manager' ) ); ?>');
+                return;
+              }
+
+              var origHtml = pdfBtn.innerHTML;
+              pdfBtn.innerHTML = '<span class="pn-customers-manager-waiting"><span class="pn-customers-manager-loader-circle-waiting"><span></span><span></span><span></span><span></span></span></span>';
+              pdfBtn.style.pointerEvents = 'none';
+
+              var form = doc.createElement('form');
+              form.method = 'POST';
+              form.action = '<?php echo esc_js( admin_url( 'admin-ajax.php' ) ); ?>';
+              form.style.display = 'none';
+
+              function addHidden(name, value) {
+                var inp = doc.createElement('input');
+                inp.type = 'hidden'; inp.name = name; inp.value = value;
+                form.appendChild(inp);
+              }
+
+              addHidden('action', 'pn_customers_manager_ajax_nopriv');
+              addHidden('pn_customers_manager_ajax_nopriv_type', 'pn_cm_invoice_guest_bulk_pdf');
+              addHidden('pn_customers_manager_ajax_nopriv_nonce', guestNonce);
+              addHidden('password', guestPw);
+              addHidden('post_id', guestPost);
+              ids.forEach(function(id) { addHidden('invoice_ids[]', id); });
+
+              doc.body.appendChild(form);
+              form.submit();
+              form.remove();
+
+              setTimeout(function() {
+                pdfBtn.innerHTML = origHtml;
+                pdfBtn.style.pointerEvents = '';
+              }, 5000);
+            });
+          }
+        }
+      })();
+      </script>
+      <?php
+      return ob_get_clean();
+    }
+
+    // Not logged in, no guest access: show default CTA.
+    return self::pn_cm_invoice_list();
+  }
+
+  /**
+   * Render the invoice list in view-only (readonly) mode for guests.
+   */
+  public static function render_invoice_list_readonly() {
+    wp_enqueue_style( 'pn-customers-manager-invoice', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-invoice.css', [], PN_CUSTOMERS_MANAGER_VERSION );
+    wp_enqueue_style( 'material-icons-outlined', 'https://fonts.googleapis.com/icon?family=Material+Icons+Outlined', [], null );
+    wp_enqueue_style( 'pn-customers-manager-selector', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-selector.css', [], PN_CUSTOMERS_MANAGER_VERSION );
+    wp_enqueue_script( 'pn-customers-manager-selector', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-selector.js', [ 'jquery' ], PN_CUSTOMERS_MANAGER_VERSION, true );
+
+    $invoices = get_posts([
+      'fields'      => 'ids',
+      'numberposts' => -1,
+      'post_type'   => 'pn_cm_invoice',
+      'post_status' => 'any',
+      'meta_key'    => 'pn_cm_invoice_date',
+      'orderby'     => 'meta_value',
+      'order'       => 'DESC',
+    ]);
+
+    ob_start();
+    ?>
+    <div class="pn-customers-manager-cpt-list pn-customers-manager-pn_cm_invoice-list pn-customers-manager-max-width-1000 pn-customers-manager-margin-auto" data-pn-cm-invoice-readonly="1">
+      <div class="pn-customers-manager-cpt-search-container pn-customers-manager-mb-20">
+        <div class="pn-customers-manager-cpt-search-wrapper pn-cm-invoice-toolbar">
+          <button type="button" id="pn-cm-invoice-sort-toggle" class="pn-cm-invoice-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Sort', 'pn-customers-manager'); ?>">
+            <i class="material-icons-outlined">unfold_more</i>
+          </button>
+          <button type="button" id="pn-cm-invoice-filter-toggle" class="pn-cm-invoice-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Filter', 'pn-customers-manager'); ?>">
+            <i class="material-icons-outlined">filter_list</i>
+          </button>
+          <button type="button" id="pn-cm-invoice-search-toggle" class="pn-cm-invoice-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Search', 'pn-customers-manager'); ?>">
+            <i class="material-icons-outlined">search</i>
+          </button>
+          <input type="text" id="pn-cm-invoice-search" class="pn-cm-invoice-search-input" placeholder="<?php esc_attr_e('Search invoicesâ€¦', 'pn-customers-manager'); ?>" style="display:none;" />
+
+          <a href="#" id="pn-cm-invoice-bulk-pdf-btn" class="pn-cm-invoice-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Download all PDFs', 'pn-customers-manager'); ?>">
+            <i class="material-icons-outlined">picture_as_pdf</i>
+          </a>
+        </div>
+      </div>
+
+      <?php
+      $filter_data = self::get_invoice_filter_data();
+      self::render_invoice_drawer_html( $filter_data );
+      ?>
+
+      <div class="pn-customers-manager-cpt-list-wrapper pn-customers-manager-pn_cm_invoice-list-wrapper">
+        <?php if (!empty($invoices)): ?>
+          <table class="pn-cm-invoice-list-table">
+            <thead>
+              <tr>
+                <th class="pn-cm-invoice-list-col-type"><?php esc_html_e('Type', 'pn-customers-manager'); ?></th>
+                <th class="pn-cm-invoice-list-col-number pn-cm-invoice-sortable-col" data-sort-field="number"><?php esc_html_e('Number', 'pn-customers-manager'); ?> <i class="material-icons-outlined pn-cm-invoice-sort-indicator">unfold_more</i></th>
+                <th class="pn-cm-invoice-list-col-title pn-cm-invoice-sortable-col" data-sort-field="title"><?php esc_html_e('Title', 'pn-customers-manager'); ?> <i class="material-icons-outlined pn-cm-invoice-sort-indicator">unfold_more</i></th>
+                <th class="pn-cm-invoice-list-col-org pn-cm-invoice-sortable-col" data-sort-field="org"><?php esc_html_e('Organization', 'pn-customers-manager'); ?> <i class="material-icons-outlined pn-cm-invoice-sort-indicator">unfold_more</i></th>
+                <th class="pn-cm-invoice-list-col-date pn-cm-invoice-sortable-col pn-cm-invoice-col-sorted" data-sort-field="date"><?php esc_html_e('Date', 'pn-customers-manager'); ?> <i class="material-icons-outlined pn-cm-invoice-sort-indicator">arrow_downward</i></th>
+                <th class="pn-cm-invoice-list-col-status pn-cm-invoice-sortable-col" data-sort-field="status"><?php esc_html_e('Status', 'pn-customers-manager'); ?> <i class="material-icons-outlined pn-cm-invoice-sort-indicator">unfold_more</i></th>
+                <th class="pn-cm-invoice-list-col-total pn-cm-invoice-sortable-col" data-sort-field="total"><?php esc_html_e('Total', 'pn-customers-manager'); ?> <i class="material-icons-outlined pn-cm-invoice-sort-indicator">unfold_more</i></th>
+                <th class="pn-cm-invoice-list-col-actions"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <?php foreach ($invoices as $invoice_id):
+                $invoice_number = get_post_meta($invoice_id, 'pn_cm_invoice_number', true);
+                $invoice_title  = get_the_title($invoice_id);
+                $invoice_status = get_post_meta($invoice_id, 'pn_cm_invoice_status', true);
+                $invoice_date   = get_post_meta($invoice_id, 'pn_cm_invoice_date', true);
+                $invoice_total  = floatval(get_post_meta($invoice_id, 'pn_cm_invoice_total', true));
+                $org_id         = get_post_meta($invoice_id, 'pn_cm_invoice_organization_id', true);
+                $org_name       = !empty($org_id) ? get_the_title($org_id) : '';
+                $invoice_type   = get_post_meta($invoice_id, 'pn_cm_invoice_type', true);
+                if (empty($invoice_type)) $invoice_type = 'income';
+                $invoice_token  = get_post_meta($invoice_id, 'pn_cm_invoice_token', true);
+                $invoice_url    = ! empty( $invoice_token ) ? self::pn_cm_invoice_get_public_url( $invoice_token ) : '';
+              ?>
+                <tr class="pn-customers-manager-pn_cm_invoice-list-item" data-pn_cm_invoice-id="<?php echo esc_attr($invoice_id); ?>" data-invoice-type="<?php echo esc_attr($invoice_type); ?>" data-invoice-status="<?php echo esc_attr($invoice_status); ?>" data-invoice-org="<?php echo esc_attr($org_name); ?>" data-invoice-date="<?php echo esc_attr($invoice_date); ?>">
+                  <td class="pn-cm-invoice-list-col-type">
+                    <?php if ($invoice_type === 'expense'): ?>
+                      <span class="pn-cm-invoice-type-badge pn-cm-invoice-type-expense"><i class="material-icons-outlined" style="font-size:14px;vertical-align:middle;">south_west</i></span>
+                    <?php else: ?>
+                      <span class="pn-cm-invoice-type-badge pn-cm-invoice-type-income"><i class="material-icons-outlined" style="font-size:14px;vertical-align:middle;">north_east</i></span>
+                    <?php endif; ?>
+                  </td>
+                  <td class="pn-cm-invoice-list-col-number"><?php echo esc_html($invoice_number); ?></td>
+                  <td class="pn-cm-invoice-list-col-title"><?php echo esc_html($invoice_title); ?></td>
+                  <td class="pn-cm-invoice-list-col-org"><?php echo esc_html($org_name); ?></td>
+                  <td class="pn-cm-invoice-list-col-date"><?php echo esc_html($invoice_date); ?></td>
+                  <td class="pn-cm-invoice-list-col-status"><?php echo wp_kses(self::get_status_badge($invoice_status), PN_CUSTOMERS_MANAGER_KSES); ?></td>
+                  <td class="pn-cm-invoice-list-col-total"><strong><?php echo esc_html(self::format_currency($invoice_total)); ?></strong></td>
+                  <td class="pn-cm-invoice-list-col-actions">
+                    <?php if ( ! empty( $invoice_url ) ) : ?>
+                    <div class="pn-customers-manager-position-relative">
+                      <i class="material-icons-outlined pn-customers-manager-menu-more-btn pn-customers-manager-cursor-pointer pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-30">more_vert</i>
+                      <div class="pn-customers-manager-menu-more pn-customers-manager-z-index-99 pn-customers-manager-display-none-soft">
+                        <ul class="pn-customers-manager-list-style-none">
+                          <li>
+                            <a href="<?php echo esc_url( $invoice_url ); ?>" target="_blank" class="pn-customers-manager-text-decoration-none">
+                              <div class="pn-customers-manager-display-table pn-customers-manager-width-100-percent">
+                                <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-70-percent">
+                                  <p><?php esc_html_e( 'View Invoice', 'pn-customers-manager' ); ?></p>
+                                </div>
+                                <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-text-align-right">
+                                  <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-30 pn-customers-manager-ml-30">open_in_new</i>
+                                </div>
+                              </div>
+                            </a>
+                          </li>
+                          <li>
+                            <a href="<?php echo esc_url( $invoice_url ); ?>" target="_blank" class="pn-customers-manager-text-decoration-none">
+                              <div class="pn-customers-manager-display-table pn-customers-manager-width-100-percent">
+                                <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-70-percent">
+                                  <p><?php esc_html_e( 'Download', 'pn-customers-manager' ); ?></p>
+                                </div>
+                                <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-text-align-right">
+                                  <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-30 pn-customers-manager-ml-30">download</i>
+                                </div>
+                              </div>
+                            </a>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                    <?php endif; ?>
+                  </td>
+                </tr>
+              <?php endforeach; ?>
+            </tbody>
+          </table>
+        <?php else: ?>
+          <p class="pn-customers-manager-text-align-center pn-customers-manager-mt-30"><?php esc_html_e('No invoices found.', 'pn-customers-manager'); ?></p>
+        <?php endif; ?>
+      </div>
+    </div>
+    <?php
+    return ob_get_clean();
   }
 
   /**
@@ -2295,7 +3548,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
       $org_name = !empty($invoice['organization_id']) ? get_the_title($invoice['organization_id']) : __('No organization', 'pn-customers-manager');
       $invoice_url = admin_url('post.php?post=' . $invoice['new_id'] . '&action=edit');
 
-      $message .= sprintf("- %s → %s (%s)\n   %s: %s\n   %s\n\n",
+      $message .= sprintf("- %s â†’ %s (%s)\n   %s: %s\n   %s\n\n",
         $invoice['original_number'],
         $invoice['new_number'],
         $org_name,
@@ -2318,25 +3571,29 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
     }
   }
 
-  // ── Quick-link block ──
+  // â”€â”€ Quick-link block â”€â”€
 
   /**
    * Render quick-link block for admin metabox.
    */
   /**
-   * Render the AI upload drop-zone for expense invoices.
+   * Render the AI upload drop-zone for income and expense invoices.
    */
   private function render_ai_upload_zone( $invoice_id ) {
+    $invoice_type = $invoice_id ? get_post_meta( $invoice_id, 'pn_cm_invoice_type', true ) : '';
+    if ( empty( $invoice_type ) ) {
+      $invoice_type = 'income';
+    }
     ob_start();
     ?>
-    <div class="pn-cm-invoice-ai-upload-zone" data-invoice-id="<?php echo esc_attr( intval( $invoice_id ) ); ?>">
+    <div class="pn-cm-invoice-ai-upload-zone" data-invoice-id="<?php echo esc_attr( intval( $invoice_id ) ); ?>" data-invoice-type="<?php echo esc_attr( $invoice_type ); ?>">
       <div class="pn-cm-invoice-ai-upload-dropzone">
         <i class="material-icons-outlined pn-cm-ai-upload-icon">auto_awesome</i>
         <div class="pn-cm-ai-upload-text"><?php esc_html_e( 'Drop a PDF or image to auto-fill with AI', 'pn-customers-manager' ); ?></div>
-        <div class="pn-cm-ai-upload-subtext"><?php esc_html_e( 'PDF, JPG or PNG — max 10 MB', 'pn-customers-manager' ); ?></div>
+        <div class="pn-cm-ai-upload-subtext"><?php esc_html_e( 'PDF, JPG or PNG - max 10 MB', 'pn-customers-manager' ); ?></div>
         <div class="pn-cm-ai-upload-loader">
           <div class="pn-customers-manager-loader-circle"><div></div><div></div><div></div><div></div></div>
-          <span class="pn-cm-ai-upload-loader-text"><?php esc_html_e( 'Analyzing with AI…', 'pn-customers-manager' ); ?></span>
+          <span class="pn-cm-ai-upload-loader-text"><?php esc_html_e( 'Analyzing with AIâ€¦', 'pn-customers-manager' ); ?></span>
         </div>
         <div class="pn-cm-ai-upload-success-bar">
           <i class="material-icons-outlined">check_circle</i>
@@ -2377,7 +3634,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
     return ob_get_clean();
   }
 
-  // ── Admin list columns ──
+  // â”€â”€ Admin list columns â”€â”€
 
   /**
    * Custom columns for invoice list table.
@@ -2419,7 +3676,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
         if ( ! empty( $org_id ) ) {
           echo esc_html( get_the_title( $org_id ) );
         } else {
-          echo '—';
+          echo '-';
         }
         break;
 
@@ -2438,7 +3695,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
         if ( ! empty( $date ) ) {
           echo esc_html( date_i18n( get_option( 'date_format' ), strtotime( $date ) ) );
         } else {
-          echo '—';
+          echo '-';
         }
         break;
     }
@@ -2502,29 +3759,147 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
   }
 
   /**
+   * Write a debug log entry for the AI invoice vision process.
+   *
+   * Logs are stored in the invoice files directory as ai-vision-debug.log.
+   * Only writes if the pn_customers_manager_ai_vision_debug option is enabled.
+   *
+   * @param string $message  Log message.
+   * @param mixed  $data     Optional data to dump (array, object, string, etc.).
+   * @param string $level    Log level: INFO, ERROR, WARNING, DEBUG.
+   */
+  public static function ai_vision_log( $message, $data = null, $level = 'INFO' ) {
+    if ( ! get_option( 'pn_customers_manager_ai_vision_debug', false ) ) {
+      return;
+    }
+
+    $dir = self::get_invoice_files_dir();
+    $log_file = $dir . '/ai-vision-debug.log';
+
+    $timestamp = gmdate( 'Y-m-d H:i:s' );
+    $entry = "[{$timestamp}] [{$level}] {$message}";
+
+    if ( $data !== null ) {
+      if ( is_array( $data ) || is_object( $data ) ) {
+        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r -- Debug logging.
+        $entry .= "\n" . print_r( $data, true );
+      } else {
+        $entry .= "\n" . $data;
+      }
+    }
+
+    $entry .= "\n" . str_repeat( '-', 80 ) . "\n";
+
+    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Debug log file write.
+    file_put_contents( $log_file, $entry, FILE_APPEND | LOCK_EX );
+  }
+
+  /**
    * Call AI vision API to analyze an invoice/receipt file.
    *
-   * @param string $file_path Absolute path to the file on disk.
+   * @param string $file_path     Absolute path to the file on disk.
+   * @param string $invoice_type  Invoice type: 'income' or 'expense'. Default 'expense'.
    * @return array|WP_Error Extracted fields array or WP_Error on failure.
    */
-  public static function call_ai_vision( $file_path ) {
+  public static function call_ai_vision( $file_path, $invoice_type = 'expense' ) {
+    self::ai_vision_log( '========== AI VISION CALL START ==========', null, 'INFO' );
+    self::ai_vision_log( 'File path', $file_path );
+    self::ai_vision_log( 'Invoice type', $invoice_type );
+
     if ( ! class_exists( 'PN_CUSTOMERS_MANAGER_WhatsApp_AI' ) || ! method_exists( 'PN_CUSTOMERS_MANAGER_WhatsApp_AI', 'get_ai_providers' ) ) {
+      self::ai_vision_log( 'AI module not available', null, 'ERROR' );
       return new \WP_Error( 'no_ai', __( 'AI module is not available.', 'pn-customers-manager' ) );
     }
 
-    $model    = get_option( 'pn_customers_manager_whatsapp_ai_model', 'gpt-4o-mini' );
+    // Resolve the base (global) model.
+    $base_model = get_option( 'pn_customers_manager_whatsapp_ai_model', 'gpt-4o-mini' );
+
+    // Resolve vision model and its API key (if vision is enabled).
+    $vision_enabled  = get_option( 'pn_customers_manager_invoice_vision_enabled', '' ) === 'on';
+    $vision_provider = get_option( 'pn_customers_manager_invoice_vision_provider', 'openai' );
+    $vision_model    = null;
+    $vision_api_key  = '';
+
+    if ( $vision_enabled ) {
+      $vision_provider_map = [
+        'openai' => [
+          'model'      => 'gpt-4o-mini',
+          'key_option' => 'pn_customers_manager_invoice_vision_openai_key',
+        ],
+        'qwen' => [
+          'model'      => 'qwen-max',
+          'key_option' => 'pn_customers_manager_invoice_vision_qwen_key',
+        ],
+      ];
+
+      $vp = $vision_provider_map[ $vision_provider ] ?? $vision_provider_map['openai'];
+      $vision_model   = $vp['model'];
+      $vision_api_key = get_option( $vp['key_option'], '' );
+
+      self::ai_vision_log( 'Vision enabled', [
+        'vision_provider' => $vision_provider,
+        'vision_model'    => $vision_model,
+        'vision_key_set'  => ! empty( $vision_api_key ) ? 'Yes' : 'No',
+      ] );
+    }
+
+    // Determine which model to use for the first attempt.
+    // Vision-capable models can be used directly; text-only models will be tried first
+    // and if they fail (all-zero items), the vision model retries.
+    $vision_capable = [ 'gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo', 'qwen-max', 'qwen-plus' ];
+    $base_is_vision = in_array( $base_model, $vision_capable, true );
+
+    // If the base model already supports vision, use it directly (no need for fallback).
+    // If vision is not enabled and base is not vision-capable, use it anyway (best effort).
+    $model = $base_model;
+
+    // If vision is enabled and the base model is NOT vision-capable, still try the base
+    // model first (it may extract text from PDFs). We will check the result and retry
+    // with the vision model if items have no prices.
+    // If vision is enabled and the base IS vision-capable, just use it directly.
+
     $provider = PN_CUSTOMERS_MANAGER_WhatsApp_AI::resolve_provider_for_model( $model );
     $api_key  = get_option( $provider['key_option'], '' );
 
+    self::ai_vision_log( 'AI Configuration', [
+      'base_model'     => $base_model,
+      'base_is_vision' => $base_is_vision ? 'Yes' : 'No',
+      'vision_enabled' => $vision_enabled ? 'Yes' : 'No',
+      'model'          => $model,
+      'provider_url'   => $provider['url'] ?? 'N/A',
+      'provider_key'   => $provider['key_option'] ?? 'N/A',
+      'api_key_set'    => ! empty( $api_key ) ? 'Yes (length: ' . strlen( $api_key ) . ')' : 'No',
+    ] );
+
     if ( empty( $api_key ) ) {
-      return new \WP_Error( 'no_key', __( 'No AI API key configured. Please configure an API key in Settings > AI Providers.', 'pn-customers-manager' ) );
+      // If the base model has no key but vision is enabled, skip to the vision model directly.
+      if ( $vision_enabled && ! empty( $vision_api_key ) ) {
+        self::ai_vision_log( 'No base API key, skipping to vision model directly' );
+        $model    = $vision_model;
+        $provider = PN_CUSTOMERS_MANAGER_WhatsApp_AI::resolve_provider_for_model( $model );
+        $api_key  = $vision_api_key;
+      } else {
+        self::ai_vision_log( 'No API key configured', null, 'ERROR' );
+        return new \WP_Error( 'no_key', __( 'No AI API key configured. Please configure an API key in Settings > AI Providers.', 'pn-customers-manager' ) );
+      }
     }
 
-    $mime = mime_content_type( $file_path );
+    // --- Read and prepare the file ---
 
-    // Convert PDF to PNG image for providers that don't support PDF in vision API (e.g. DeepSeek).
-    if ( $mime === 'application/pdf' ) {
+    $mime = mime_content_type( $file_path );
+    self::ai_vision_log( 'File details', [
+      'mime_type' => $mime,
+      'file_size' => file_exists( $file_path ) ? size_format( filesize( $file_path ) ) : 'FILE NOT FOUND',
+      'exists'    => file_exists( $file_path ) ? 'Yes' : 'No',
+    ] );
+
+    $is_pdf = ( $mime === 'application/pdf' );
+
+    // Convert PDF to PNG image for vision API calls.
+    if ( $is_pdf ) {
+      self::ai_vision_log( 'PDF detected, converting to PNG via Imagick' );
       if ( ! class_exists( 'Imagick' ) ) {
+        self::ai_vision_log( 'Imagick not available', null, 'ERROR' );
         return new \WP_Error( 'no_imagick', __( 'PDF analysis requires the Imagick PHP extension. Please upload a JPG or PNG image instead.', 'pn-customers-manager' ) );
       }
       try {
@@ -2533,23 +3908,112 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
         $imagick->readImage( $file_path . '[0]' ); // First page only.
         $imagick->setImageFormat( 'png' );
         $file_contents = $imagick->getImageBlob();
+        self::ai_vision_log( 'PDF converted to PNG', [
+          'png_size' => size_format( strlen( $file_contents ) ),
+        ] );
         $imagick->clear();
         $imagick->destroy();
         $mime = 'image/png';
       } catch ( \Exception $e ) {
+        self::ai_vision_log( 'PDF conversion failed', $e->getMessage(), 'ERROR' );
         // translators: %s is the error message from the PDF conversion library.
         return new \WP_Error( 'pdf_convert', sprintf( __( 'Could not convert PDF to image: %s. Please upload a JPG or PNG image instead.', 'pn-customers-manager' ), $e->getMessage() ) );
       }
     } else {
+      // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading local file for AI processing.
       $file_contents = file_get_contents( $file_path );
       if ( $file_contents === false ) {
+        self::ai_vision_log( 'Could not read file', null, 'ERROR' );
         return new \WP_Error( 'file_read', __( 'Could not read file.', 'pn-customers-manager' ) );
+      }
+      self::ai_vision_log( 'File read successfully', [
+        'content_size' => size_format( strlen( $file_contents ) ),
+      ] );
+    }
+
+    $base64   = base64_encode( $file_contents );
+    $data_url = 'data:' . $mime . ';base64,' . $base64;
+
+    self::ai_vision_log( 'Base64 encoded', [
+      'base64_length' => strlen( $base64 ),
+      'mime_for_api'  => $mime,
+    ] );
+
+    // --- Build the prompt ---
+
+    $prompt = self::build_vision_prompt( $invoice_type );
+
+    // --- First attempt with the resolved model ---
+
+    $parsed = self::send_vision_request( $model, $provider['url'], $api_key, $prompt, $data_url );
+
+    if ( is_wp_error( $parsed ) ) {
+      // If the base model failed and vision is available, try the vision model.
+      if ( $vision_enabled && ! $base_is_vision && $model !== $vision_model && ! empty( $vision_api_key ) ) {
+        self::ai_vision_log( 'Base model failed, retrying with vision model: ' . $vision_model );
+        $vision_prov = PN_CUSTOMERS_MANAGER_WhatsApp_AI::resolve_provider_for_model( $vision_model );
+        $parsed      = self::send_vision_request( $vision_model, $vision_prov['url'], $vision_api_key, $prompt, $data_url );
+      }
+
+      if ( is_wp_error( $parsed ) ) {
+        return $parsed;
       }
     }
 
-    $base64 = base64_encode( $file_contents );
+    // --- Check if items have all-zero prices (sign of a text-only model ignoring the image) ---
 
-    $prompt = 'Analyze this invoice/receipt image and extract the following data. Return ONLY a valid JSON object with these keys:
+    if ( $vision_enabled && ! $base_is_vision && $model !== $vision_model && ! empty( $vision_api_key ) ) {
+      $needs_vision_retry = self::items_have_no_prices( $parsed );
+
+      if ( $needs_vision_retry ) {
+        self::ai_vision_log( 'All item unit_prices are 0 — text-only model likely ignored the image. Retrying with vision model: ' . $vision_model );
+        $vision_prov  = PN_CUSTOMERS_MANAGER_WhatsApp_AI::resolve_provider_for_model( $vision_model );
+        $vision_result = self::send_vision_request( $vision_model, $vision_prov['url'], $vision_api_key, $prompt, $data_url );
+
+        if ( ! is_wp_error( $vision_result ) && ! self::items_have_no_prices( $vision_result ) ) {
+          self::ai_vision_log( 'Vision model returned items with prices, using vision result' );
+          $parsed = $vision_result;
+        } else {
+          self::ai_vision_log( 'Vision model also returned no prices, keeping base result' );
+        }
+      }
+    }
+
+    self::ai_vision_log( 'Parsed AI result', $parsed );
+    self::ai_vision_log( '========== AI VISION CALL END (success) ==========' );
+
+    return $parsed;
+  }
+
+  /**
+   * Build the extraction prompt for the given invoice type.
+   *
+   * @param string $invoice_type 'income' or 'expense'.
+   * @return string
+   */
+  private static function build_vision_prompt( $invoice_type ) {
+    if ( $invoice_type === 'income' ) {
+      return 'Analyze this document image and extract client/billing data for an income invoice. Return ONLY a valid JSON object with these keys:
+- "invoice_number": the invoice number exactly as printed on the document (string)
+- "organization": client/customer company name being billed (string)
+- "organization_address": client street address (string)
+- "organization_city": client city (string)
+- "organization_postal_code": client postal/ZIP code (string)
+- "organization_country": client country ISO 2-letter code, e.g. "ES", "IE", "US" (string)
+- "organization_fiscal_id": client tax ID / VAT number / CIF / NIF (string)
+- "date": invoice/document date in YYYY-MM-DD format (string)
+- "due_date": payment due date in YYYY-MM-DD format, or empty if not found (string)
+- "description": brief summary of all invoiced items/services/concepts, comma-separated (string)
+- "items": array of line items, each with "concept" (string), "quantity" (number), "unit_price" (number). Extract every item/service line from the document.
+- "subtotal": base amount before tax, as a number (number)
+- "tax_rate": tax/VAT percentage, as a number (number). If no VAT/tax is applied, use 0.
+- "irpf_rate": IRPF withholding percentage if present, as a number (number), 0 if not found
+- "discount_rate": discount percentage if present, as a number (number), 0 if not found
+
+If a field cannot be determined, use an empty string for strings or 0 for numbers. For items, use an empty array [] if no individual items can be identified.';
+    }
+
+    return 'Analyze this invoice/receipt image and extract the following data. Return ONLY a valid JSON object with these keys:
 - "organization": vendor/supplier company name (string)
 - "organization_address": vendor street address (string)
 - "organization_city": vendor city (string)
@@ -2568,9 +4032,19 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
 - "payment_method": payment method if visible, e.g. "Bank transfer", "Card", "PayPal", or empty if not found (string)
 
 If a field cannot be determined, use an empty string for strings or 0 for numbers. For items, use an empty array [] if no individual items can be identified.';
+  }
 
-    $data_url = 'data:' . $mime . ';base64,' . $base64;
-
+  /**
+   * Send a single vision API request and return the parsed result or WP_Error.
+   *
+   * @param string $model    Model name.
+   * @param string $url      Provider API URL.
+   * @param string $api_key  API key.
+   * @param string $prompt   Extraction prompt.
+   * @param string $data_url Base64 data URL of the image.
+   * @return array|\WP_Error Parsed JSON result or error.
+   */
+  private static function send_vision_request( $model, $url, $api_key, $prompt, $data_url ) {
     $messages = [
       [
         'role'    => 'system',
@@ -2587,11 +4061,21 @@ If a field cannot be determined, use an empty string for strings or 0 for number
 
     $body = [
       'model'       => $model,
-      'messages'     => $messages,
+      'messages'    => $messages,
       'temperature' => 0.1,
     ];
 
-    $response = wp_remote_post( $provider['url'], [
+    self::ai_vision_log( 'Sending API request', [
+      'url'         => $url,
+      'model'       => $model,
+      'temperature' => 0.1,
+      'timeout'     => 60,
+      'body_size'   => size_format( strlen( wp_json_encode( $body ) ) ),
+    ] );
+
+    $time_start = microtime( true );
+
+    $response = wp_remote_post( $url, [
       'timeout' => 60,
       'headers' => [
         'Content-Type'  => 'application/json',
@@ -2600,34 +4084,90 @@ If a field cannot be determined, use an empty string for strings or 0 for number
       'body' => wp_json_encode( $body ),
     ] );
 
+    $time_elapsed = round( microtime( true ) - $time_start, 2 );
+
     if ( is_wp_error( $response ) ) {
+      self::ai_vision_log( 'API request failed (WP_Error)', [
+        'error_code'    => $response->get_error_code(),
+        'error_message' => $response->get_error_message(),
+        'elapsed_sec'   => $time_elapsed,
+      ], 'ERROR' );
       return $response;
     }
 
     $status_code = wp_remote_retrieve_response_code( $response );
     $body_raw    = wp_remote_retrieve_body( $response );
 
+    self::ai_vision_log( 'API response received', [
+      'status_code' => $status_code,
+      'elapsed_sec' => $time_elapsed,
+      'body_length' => strlen( $body_raw ),
+    ] );
+
     if ( $status_code !== 200 ) {
+      self::ai_vision_log( 'API returned non-200 status', [
+        'status_code' => $status_code,
+        'body'        => substr( $body_raw, 0, 2000 ),
+      ], 'ERROR' );
       // translators: %1$d is the HTTP status code, %2$s is the response body from the AI API.
       return new \WP_Error( 'api_error', sprintf( __( 'AI API returned status %1$d: %2$s', 'pn-customers-manager' ), $status_code, substr( $body_raw, 0, 500 ) ) );
     }
 
     $data = json_decode( $body_raw, true );
+
+    if ( ! empty( $data['usage'] ) ) {
+      self::ai_vision_log( 'API token usage', $data['usage'] );
+    }
+
     if ( empty( $data['choices'][0]['message']['content'] ) ) {
+      self::ai_vision_log( 'AI returned empty content', [
+        'full_response' => substr( $body_raw, 0, 2000 ),
+      ], 'ERROR' );
       return new \WP_Error( 'no_content', __( 'AI returned an empty response.', 'pn-customers-manager' ) );
     }
 
     $content = $data['choices'][0]['message']['content'];
+    self::ai_vision_log( 'AI raw content (before cleanup)', $content, 'DEBUG' );
+
     // Strip markdown code fences if present.
     $content = preg_replace( '/^```(?:json)?\s*/i', '', $content );
     $content = preg_replace( '/\s*```$/', '', $content );
     $content = trim( $content );
 
+    self::ai_vision_log( 'AI content (after cleanup)', $content, 'DEBUG' );
+
     $parsed = json_decode( $content, true );
     if ( ! is_array( $parsed ) ) {
+      self::ai_vision_log( 'JSON parse failed', [
+        'json_last_error'     => json_last_error(),
+        'json_last_error_msg' => json_last_error_msg(),
+        'raw_content'         => $content,
+      ], 'ERROR' );
       return new \WP_Error( 'parse_error', __( 'Could not parse AI response as JSON.', 'pn-customers-manager' ) );
     }
 
     return $parsed;
+  }
+
+  /**
+   * Check whether a parsed AI result has items but all unit_price values are zero.
+   *
+   * This indicates the model could not read the image (text-only model).
+   *
+   * @param array $parsed Parsed AI result.
+   * @return bool True if items exist but all prices are zero.
+   */
+  private static function items_have_no_prices( $parsed ) {
+    if ( empty( $parsed['items'] ) || ! is_array( $parsed['items'] ) ) {
+      return false; // No items at all — nothing to compare.
+    }
+
+    foreach ( $parsed['items'] as $item ) {
+      if ( ! empty( $item['unit_price'] ) && (float) $item['unit_price'] > 0 ) {
+        return false; // At least one item has a price.
+      }
+    }
+
+    return true; // All items have zero or missing prices.
   }
 }

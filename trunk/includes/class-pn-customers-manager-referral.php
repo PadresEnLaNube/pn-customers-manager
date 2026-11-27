@@ -316,7 +316,7 @@ class PN_CUSTOMERS_MANAGER_Referral {
 											<?php foreach ($bizcard_users as $bu) :
 												if ((int) $bu->ID === $user_id) continue;
 											?>
-												<div class="pn-cm-bizcard-user-option" data-value="<?php echo esc_attr($bu->ID); ?>"><?php echo esc_html($bu->display_name . ' — ' . $bu->user_email); ?></div>
+												<div class="pn-cm-bizcard-user-option" data-value="<?php echo esc_attr($bu->ID); ?>"><?php echo esc_html($bu->display_name . ' - ' . $bu->user_email); ?></div>
 											<?php endforeach; ?>
 										</div>
 									</div>

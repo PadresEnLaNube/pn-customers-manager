@@ -4,479 +4,126 @@ Donate link: https://padresenlanube.com/
 Tags: crm, crm plugin, contact management, lead management, sales pipeline
 Requires at least: 5.9
 Tested up to: 7.1
-Stable tag: 1.2.165
+Stable tag: 1.2.210
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
-A powerful CRM with AI WhatsApp/Instagram chat, audio transcription, human support escalation, sales funnels, funnel form builder, CRM clients dashboard, activity log, Go High Level & Zoho CRM sync, contact forms, email campaigns, budgets & invoices with payments tracking, mockup flow viewer, social media links, referral system, CTA injection, WooCommerce CTA block, back-in-stock notifications, product calendar, solidarity purchases, and WooCommerce integration for WordPress.
+A powerful WordPress CRM with AI WhatsApp/Instagram chat, sales funnels, budgets, invoices, PDF generation, GHL/Zoho integrations, and WooCommerce features.
 
 == Description ==
 
-PN Customers Manager is a powerful and intuitive Customer Relationship Management plugin designed specifically for WordPress. It helps businesses collect, organize, and manage their leads and customers directly from their website — without relying on external platforms.
-
-With an easy-to-use dashboard and a complete set of sales, marketing, and AI-powered communication tools, PN Customers Manager allows you to centralize all interactions, track workflows, and automate repetitive tasks so you can focus on what matters most: growing your business.
-
-Whether you run an online store, a service-based business, an agency, or a membership site, PN Customers Manager provides everything you need to turn visitors into loyal customers — including AI chatbots that talk to your clients on WhatsApp and Instagram.
+PN Customers Manager is a powerful CRM plugin for WordPress. Collect, organize, and manage leads and customers directly from your website - with AI-powered chatbots, sales funnels, budgets, invoices, PDF generation, Go High Level and Zoho CRM integrations, and WooCommerce features.
 
 = AI-Powered Conversations =
 
-* **WhatsApp AI Integration**: Connect your WhatsApp Business account and let an OpenAI-powered chatbot handle customer conversations automatically. The AI knows your products, prices, shipping zones, and business hours. It can send product photos, process orders, and escalate complex queries — all through the WhatsApp Cloud API.
-
-* **Instagram AI Integration**: Same AI-powered conversation engine for Instagram Direct Messages. Receive DMs, respond automatically with context-aware answers, and manage all conversations from your WordPress dashboard.
-
-* **WooCommerce Product Knowledge**: The AI automatically loads your top 50 best-selling products (with variations, prices, stock status, and images) so it can answer product questions, recommend items, and share add-to-cart links.
-
-* **Guided Product Recommendations**: Enable a multi-step recommendation protocol where the AI asks qualifying questions (budget, category, preferences) before suggesting products — resulting in more relevant recommendations and higher conversion rates.
-
-* **Order Acceptance Protocol**: The AI can take orders directly in chat with a two-step confirmation flow (summary + explicit confirmation), then notify you by email with the order details.
-
-* **Special Order Forwarding**: For requests that cannot be fulfilled through a standard purchase link (B2B, bulk orders, custom products), the AI collects all the details and forwards them by email to a configurable list of internal users and external email addresses.
-
-* **Shipping Zone Awareness**: The AI automatically knows your WooCommerce shipping zones, methods, and costs. It can answer shipping questions instantly, including postal code validation and free shipping thresholds.
-
-* **Blog & Page Context**: Inject your WordPress posts and pages into the AI's knowledge base so it can reference your content and share links with customers.
-
-* **Conversation Management Dashboard**: View, search, close, delete, and reset all WhatsApp and Instagram conversations from your admin panel and from the funnel builder. Full chat history with timestamps and role indicators.
-
-* **Debug Logging**: Enable or disable debug logging independently for WhatsApp AI and Instagram AI from the settings page. Logs are saved to `wp-content/uploads/pn-customers-manager-logs/`.
-
-* **Audio Transcription**: Automatically transcribe voice notes received via WhatsApp or Instagram and process them as text messages. Supports multiple transcription providers: OpenAI Whisper, Groq, and Deepgram. Configurable per-node with language setting for improved accuracy.
-
-* **Human Support Escalation**: Define situations (complaints, urgent requests, complex queries) where the AI automatically escalates to human support by sending an email to the support team. Each situation has a title, description for the AI, and custom instructions for how the bot should respond. Optionally pause AI responses after escalation.
-
-* **Follow-Up Tracking**: Configure follow-up listeners that monitor conversations for customer commitments (e.g., "I'll send the documents tomorrow"). When detected, the system automatically creates a reminder task in the CRM with configurable delay periods.
-
-* **Message Buffering**: 10-second response delay that buffers multiple consecutive messages from the same customer into a single AI request, making the bot feel more human and reducing unnecessary API calls.
-
-* **WhatsApp Scheduled Template Messages**: Schedule WhatsApp template messages for future delivery with automatic processing on incoming webhooks and WP-Cron fallback.
-
-* **Assistant Personality**: Define a global assistant personality (tone, emotional style, language register) separately from the system prompt. Can be overridden per node in the Funnel Builder.
-
-* **Early Webhook Verification**: WhatsApp webhook GET verification now runs at `init` priority 1, before REST API processing, to avoid output buffering issues that could cause Meta verification to fail.
+* **WhatsApp & Instagram AI**: OpenAI-powered chatbots for WhatsApp Business and Instagram DMs. The AI knows your products, prices, shipping zones, and business hours. It handles product recommendations, order processing, and escalation automatically.
+* **Audio Transcription**: Transcribe voice notes via OpenAI Whisper, Groq, or Deepgram.
+* **AI Personality**: Define global AI personality (tone, emotional style, language register) separately from the system prompt, with per-node override.
+* **Human Support Escalation**: Auto-escalate complaints or complex queries to your team by email, with optional AI pause per user.
+* **Follow-Up Tracking**: Monitor conversations for customer commitments and auto-create CRM reminder tasks.
+* **Message Buffering**: 10-second delay buffers consecutive messages into a single AI request with MySQL cross-process safety.
+* **Scheduled Templates**: Schedule WhatsApp template messages for future delivery.
+* **Off-Hours Handling**: Custom off-hours messages and schedule configuration for Instagram AI.
+* **Conversation Dashboard**: View, search, and manage all WhatsApp and Instagram conversations from admin.
+* **Conversation Statistics**: KPI metrics, messages per day/hour charts, conversations by status, and top contacts ranking per funnel node.
 
 = CRM Clients Dashboard =
 
-* **Unified Client Pipeline**: A dedicated dashboard page that merges WordPress users and organizations into a single client view. Filter by stage, source, and search across all clients.
+* Unified client pipeline merging WordPress users and organizations with visual stage dots, grid/list views, country flag detection, and stage filtering.
+* Configurable funnel states shared across Clients, Organizations, GHL, and Zoho integrations.
+* Available as shortcode `[pn-customers-manager-clients]` or Gutenberg block.
 
-* **Visual Stage Pipeline**: Interactive stage dots with color coding, tooltips, and click-to-change functionality. Stages are fully configurable with custom names, colors, and descriptions.
+= CRM Organizations Dashboard =
 
-* **Grid & List Views**: Switch between a card-based grid view and a compact list view. Cards show client name, email, phone, company, country flag, source badge, and stage pipeline.
+* Dedicated organizations pipeline with grid/list views, stage filtering with count badges, sorting by date/name/email/city, and pagination.
+* Quick-add organization popup, view/edit/delete actions, CSV import/export.
+* Optimized stage counts with transient caching and automatic invalidation.
+* Available as shortcode `[pn-customers-manager-organization-list]` or Gutenberg block.
 
-* **Country Detection**: Automatic country detection from phone number prefixes with flag display using bundled country flag assets.
+= Activity Log =
 
-* **Stage Configuration**: Editable funnel states shared across Clients, Organizations, GHL, and Zoho integrations. Configure stage names, colors, descriptions, and enabled/disabled status from settings.
+* Automatic audit trail recording create, update, delete, and status change actions across all plugin CPTs with user attribution, timestamps, and IP tracking.
 
-* **Shortcode & Gutenberg Block**: Use `[pn-customers-manager-clients]` shortcode or the native Gutenberg block to embed the clients dashboard on any page.
+= CRM Integrations =
 
-= Activity Log (Audit Trail) =
-
-* **Automatic Change Tracking**: Records every significant change made through the plugin — creating, updating, deleting organizations, budgets, invoices, funnels, mockup flows, settings changes, imports, exports, and status changes.
-
-* **Dashboard Section**: A searchable, filterable activity log section on the statistics page with action type icons, badges, timestamps, user attribution, and IP address tracking.
-
-* **Filtering & Search**: Filter by action type (created, updated, deleted, settings, status change, import, export) and object type (organization, budget, invoice, funnel, etc.). Full-text search across titles, descriptions, and user names.
-
-* **Pagination & Load More**: Paginated results with a "Load more" button and sort order toggle.
-
-= Go High Level (GHL) CRM Integration =
-
-* **Bidirectional Sync**: Sync organizations and WordPress users with Go High Level contacts via the GHL REST API. Push contacts to GHL and receive webhook updates.
-
-* **Conversation Mirroring**: WhatsApp conversations processed by the AI bot are automatically mirrored to GHL conversations, keeping both systems in sync.
-
-* **Field Mapping**: Automatic mapping of organization and user fields (name, email, phone, address, city, country, postal code) to GHL contact fields.
-
-* **Webhook Support**: Receive real-time contact updates from GHL via webhooks. Webhook URL is displayed in the funnel builder props panel for easy configuration.
-
-* **Connection Testing**: Built-in test connection button in settings to verify API key and location ID configuration.
-
-= Zoho CRM Integration =
-
-* **OAuth 2.0 Authentication**: Secure connection to Zoho CRM using OAuth 2.0 with automatic token refresh. Connect and disconnect directly from the settings page.
-
-* **Bidirectional Sync**: Sync organizations and WordPress users with Zoho CRM contacts. Push contacts to Zoho and receive webhook updates.
-
-* **Field Mapping**: Automatic mapping of organization and user fields to Zoho contact/account fields including custom field support.
-
-* **Multi-Region Support**: Works with all Zoho data centers (US, EU, IN, AU, CN, JP) with automatic API domain detection.
-
-* **Connection Testing**: Built-in test connection button that verifies OAuth tokens and displays the connected Zoho organization name.
-
-= WooCommerce Checkout Custom Fields =
-
-* **Product-Specific Fields**: Add custom fields to the checkout page for specific products. Configure different fields for different products based on what information you need to collect.
-
-* **Visual Field Builder**: Intuitive drag-and-drop interface in product edit screen to create, reorder, and configure custom fields. Located in a new "Campos de Checkout" tab before the Calendar tab.
-
-* **Multiple Field Types**: Support for text, textarea, email, phone, number, date, select (dropdown), radio buttons, checkboxes, and file uploads.
-
-* **Field Configuration**: Each field can be configured with:
-  * Label and internal name (ID)
-  * Placeholder text
-  * Options for select/radio/checkbox fields
-  * Description/help text
-  * Required/optional status
-
-* **Automatic Display**: Fields automatically appear at checkout when customers purchase products with custom fields enabled.
-
-* **Validation**: Built-in validation for required fields and email format. Integrates seamlessly with WooCommerce checkout validation.
-
-* **Order Storage**: Customer responses are saved to order item metadata and visible in:
-  * Admin order details page
-  * Customer order view (My Account)
-  * Order confirmation emails
-  * Order item meta display
-
-* **Email Integration**: Custom field data is included in order notification emails with proper formatting and labels.
-
-= WooCommerce QR Tickets =
-
-* **QR Code Generation**: Generate unique QR codes for WooCommerce products that can be used as tickets for physical delivery validation, event entry, or item collection.
-
-* **Product Settings**: Enable QR tickets per product with customizable prefix and customer instructions. Settings available in WooCommerce product data tabs.
-
-* **Order Integration**: QR codes are automatically generated when orders are completed and stored as order item metadata.
-
-* **Customer Display**: Customers who purchased products with QR codes enabled can view their QR codes on product pages (when logged in), order confirmation emails, and My Account order details page.
-
-* **Admin Management Panel**: Complete QR tickets management system with:
-  * Interactive table with customer info, products breakdown, and status
-  * Clickable rows - tap anywhere on a row to view full QR details
-  * Real-time filters by product and status (Pending/Processed)
-  * Native popup system for consistent UI experience
-  * Detailed modal view with full QR code image and order information
-  * QR code scanner using device camera with intelligent camera selection
-  * Smart camera detection prioritizes rear camera on mobile devices
-  * Camera switching button when multiple cameras are available
-  * One-click actions to mark as processed, mark as pending, or delete
-  * Confirmation dialogs for all destructive actions
-  * Responsive design with scroll and mobile-optimized layout
-
-* **Shortcode Support**: Use `[pn_qr_manager product_id="123"]` to display the QR management panel on any page (admin only).
-
-* **Status Tracking**: Track QR codes as processed or pending with timestamps, user attribution, and processing history.
-
-* **Mobile Optimized**: Responsive design with stacked filters on mobile, icon-only status badges on tablets, and optimized table layout for small screens.
+* **Go High Level**: Bidirectional contact sync, conversation mirroring, field mapping, webhooks, and connection testing.
+* **Zoho CRM**: OAuth 2.0 authentication with auto-refresh, bidirectional sync, multi-region support, and connection testing.
 
 = Budgets & Invoices =
 
-* **Budget Management**: Create professional proposals and quotations with customizable items, phases, tax rates, and discount rates. Budgets support multiple item types (hours, fixed, phase, image, image compare), optional items that customers can toggle on/off, recurring items with configurable periods (daily, weekly, monthly, yearly), and image galleries for visual references.
-
-* **Item Alternatives**: Each budget item or phase can have an alternative version. Toggle between original and alternative with a single click — totals update automatically, showing only the active version's prices.
-
-* **Before/After Image Compare**: Add side-by-side image comparisons to budgets with an interactive slider that clients can drag to reveal before and after states.
-
-* **Recurring Items**: Mark items as recurring with a period badge. Recurring items are displayed separately from the one-time subtotal for clear pricing breakdowns.
-
-* **Bulk Selection & Actions**: Enter selection mode to check multiple items at once (with Shift+click range selection), then bulk delete, mark as optional, or mark as recurring in a single action.
-
-* **Invoice Management**: Generate invoices linked to organizations with automatic invoice numbering, due dates, status tracking (Draft, Sent, Paid, Cancelled), and payment date recording.
-
-* **Public Sharing via Token**: Share budgets and invoices with customers through secure token-based URLs — no WordPress login required. Clean, standalone templates with company branding, schema.org structured data, and Open Graph meta tags.
-
-* **Customer Acceptance Workflow**: Customers can accept or reject budgets directly from the public view. Non-registered users can provide their email address to confirm acceptance. Acceptance/rejection is timestamped.
-
-* **Optional Items & Phases**: Organize budget items into collapsible phases. Mark individual items or entire phases as optional — customers see a live-updating total as they toggle items on/off with a sticky price bar.
-
-* **PDF Generation**: Generate professional PDF documents from both budgets and invoices directly from the public or admin view.
-
-* **Inline Editing**: Admins can edit budget and invoice items with WYSIWYG rich text descriptions, reorder with drag-and-drop, add new items, upload images via wp.media, and manage status directly from the public-facing template without returning to the admin panel.
-
-* **Payments Tracking**: Record income and expense payments against budgets and invoices. Track payment date, amount, concept, category (client payment, worker, material, supply, other), recipient, method, notes, and client visibility. View payment history with running balance calculations.
-
-* **Invoice Expenses**: Invoices now support an Expense type alongside Income. Expense invoices include supplier invoice number, category, payment method, and editable subtotal fields. Separate default tax and IRPF rates for expenses in settings.
-
-* **IRPF Withholding Tax**: Support for IRPF (income tax withholding) on invoices, common for Spanish freelancers. Configurable default rate (15% standard, 7% new freelancers) with per-invoice override.
-
-* **Configurable Invoice Numbering**: Choose from multiple numbering formats (PREFIX-NUMBER, PREFIX-YEAR-NUMBER, YEAR-NUMBER, etc.) with configurable separator character, number padding, and prefix. Lock numbering format once invoices are issued to ensure correlative integrity. Year-based formats auto-reset on January 1st.
-
-* **Recurring Invoice Frequencies**: Recurring invoices now support monthly, quarterly, biannual, and yearly frequencies (previously only yearly). Configurable next billing date with automatic calculation.
-
-* **Invoice Payment Details**: New field for payment information (bank account, IBAN, payment instructions) shown on invoices.
-
-* **Invoice Footer Image**: Upload a custom footer image displayed at the bottom of the public invoice page.
-
-* **Invoice Terms & Conditions**: WYSIWYG editor for invoice-specific terms and conditions, with fallback to budget terms.
-
-* **Budget Paid Status**: Budgets now include a "Paid" status option in addition to Draft, Sent, Accepted, and Rejected.
-
-* **Global Financial Summary**: Budget and invoice list pages now display a financial summary chart showing totals by status.
-
-* **CSV Import/Export**: Bulk import and export budgets via CSV files. Includes a downloadable template with sample data, a multi-step import wizard with preview, and automatic organization name resolution.
-
-* **Default Content**: Configure default terms and conditions, client notes, and additional information in settings — automatically pre-filled when creating new budgets, with per-budget WYSIWYG overrides.
+* **Budgets**: Professional proposals with items, phases, tax/discount rates, optional items, recurring items, item alternatives, before/after image compare, bulk actions, CSV import/export, customer acceptance workflow, and PDF generation.
+* **Invoices**: Automatic numbering (multiple formats), status tracking (Draft/Sent/Paid/Cancelled), income and expense types, IRPF withholding tax, recurring frequencies, payment details, terms and conditions, footer image, and PDF generation via DOMPDF.
+* **Invoice AI Vision**: Upload expense invoices and extract data automatically with OpenAI GPT-4o Mini or Qwen Max vision providers, with fallback strategy.
+* **Invoice List Block**: Gutenberg block with guest password-protected access for sharing read-only invoice views with non-logged-in visitors.
+* **Public Sharing**: Secure token-based URLs with company branding, Open Graph meta tags, and optional QR code display.
+* **Inline Editing**: WYSIWYG descriptions, drag-and-drop reorder, image uploads, and status management from the public template.
+* **Payments Tracking**: Record payments with date, amount, category, recipient, and method. Running balance calculations.
+* **Financial Summary**: Global chart on budget and invoice list pages showing totals by status.
 
 = Core CRM Features =
 
-* **Funnel Management System**: Create and manage sales funnels with customizable stages. Each funnel can include multimedia content (video, audio, images), dates, times, and custom taxonomies for better organization. Funnels support hierarchical structures and can be linked to organizations for complete pipeline tracking.
+* **Sales Funnels**: Visual funnel builder with multimedia content, custom stages, organization linking, undo/redo, multi-select, search, export/import (full funnel or individual nodes), and node statistics dashboard.
+* **Organizations**: Company management with contact info, billing, lead scoring, geographic data (200+ countries with localized names), tags, and notes.
+* **Contact Messages**: Inbox with Spam and Forms tabs, unread counters, and Akismet spam protection.
+* **Email Campaigns**: Create and send campaigns with template support, audience segmentation, and performance tracking.
 
-* **Organization Management**: Comprehensive organization/company management with advanced features including:
-  * Owner and collaborator assignment
-  * Funnel linking and stage tracking
-  * Contact information management (phone, email, website, LinkedIn)
-  * Billing information fields
-  * Lead source tracking and lifecycle stage management
-  * Priority and health scoring
-  * Lead scoring system
-  * Tags and notes for better organization
-  * Geographic data (country dropdown with 200+ countries and localized names, region, city, address, postal code)
-  * Industry and segment classification
-  * Team size and annual revenue tracking
+= Form Builders =
 
-* **Contact Messages**: A built-in contact form system with inbox management. Messages are organized in Inbox, Spam, and Forms tabs with unread counters, read/unread status, mark as spam, and full sender details including source page and IP address.
+* **Advanced Form Builder**: 15+ field types including file uploads, star ratings, image galleries, audio recorder, conditional fields, and drag-and-drop reordering.
+* **Funnel Form Builder**: Visual drag-and-drop form editor inside the funnel builder with Basic, Sequential, and Fullscreen (Typeform-style) display modes. Submissions dashboard with badge counters, honeypot anti-spam, and email notifications.
 
-* **Akismet Spam Protection**: Contact form submissions are automatically checked against Akismet for spam detection and filtering.
+= WooCommerce Features =
 
-= Email Campaigns =
+* **Checkout Custom Fields**: Per-product custom fields with visual builder, validation, and order integration.
+* **QR Tickets**: Generate QR codes for products with admin management panel, camera scanner, and shortcode support.
+* **CTA Block**: Gutenberg block for promoting products/categories/tags with Card and Banner layouts and color customization.
+* **Back in Stock Notifications**: Email subscription on out-of-stock products with automatic restock emails and CRM integration.
+* **Product Calendar**: Interactive calendar block showing products with booking dates sorted by proximity.
+* **Fila Cero (Solidarity Purchases)**: Allow solidarity purchases without reducing stock.
 
-* **Campaign Management**: Create and send email campaigns directly from WordPress with template support and audience segmentation. Each campaign includes a content preview with a copy button for manual sending.
+= Marketing & Social =
 
-* **Mail Statistics**: Track email campaign performance with open rates, click rates, bounce rates, and unsubscribe tracking on a dedicated dashboard.
-
-= Business Projections =
-
-* **Automated Data Collection**: Automatic daily, hourly, or weekly snapshots of your CRM metrics, user stats, email performance, and social media followers via scheduled cron jobs.
-
-* **Social Media Tracking**: Connect Instagram Graph API, Facebook Insights, and Twitter/X API v2 to track followers, impressions, reach, and engagement over time.
-
-* **Manual Projections**: Set future targets with expected values and dates. Compare projections vs actual performance with deviation percentage calculations.
-
-* **Visual Dashboard**: Interactive Chart.js line charts with projection overlays, metric selectors, source tabs (CRM, Users, Email, Social Media), and status cards showing active integrations.
-
-= Advanced Form Builder =
-
-A powerful form system that supports multiple field types:
-
-* Text inputs (text, email, url, password, date, time, color, hidden)
-* Textarea and rich text editor (WYSIWYG)
-* Select dropdowns (single and multiple selection)
-* Checkboxes and radio buttons
-* Range sliders with custom min/max labels
-* Star rating system
-* File uploads (images, videos, audio, documents)
-* Image galleries with multiple image support
-* Audio recorder with transcription capabilities
-* Tags input with autocomplete suggestions
-* Conditional fields (parent/child relationships)
-* Multiple field groups with drag-and-drop reordering
-* HTML content blocks
-* Form validation and sanitization
-* Forms can save data to WordPress users, custom post types, or options
-
-= Funnel Form Builder =
-
-* **Visual Form Editor**: Build custom forms inside the funnel builder with a drag-and-drop field editor. Add, remove, and reorder fields with an intuitive interface directly in the node settings popup.
-
-* **Multiple Field Types**: Support for text, email, number, phone, URL, date, textarea, select (dropdown), checkbox, radio, file upload, and informational text blocks.
-
-* **Interactive Option Manager**: Configure select and radio field options with individual value/label inputs, drag-and-drop reordering, and add/remove buttons — no more error-prone textareas.
-
-* **Three Display Modes**: Choose how forms are presented to visitors:
-  * **Basic**: All fields displayed at once (default)
-  * **Sequential**: One field at a time with progress bar, step counter, and back/next navigation
-  * **Fullscreen (Typeform-style)**: Immersive full-screen overlay with custom background color and automatic dark/light text detection
-
-* **Loader Overlay & Feedback**: During AJAX submission, a spinner overlay covers the form. On completion, an animated success or error icon with message is displayed for a few seconds before fading out.
-
-* **Form Submissions Dashboard**: All submissions are stored in a dedicated database table and displayed in a new "Forms" tab within Contact Messages. View submitted data, sender email, source page, user, date, and funnel association. Mark as read, expand details, and delete submissions with live badge counters.
-
-* **Anti-Spam Protection**: Optional honeypot field to catch automated bots without requiring CAPTCHAs.
-
-* **Email Notifications**: Optionally send form submissions to a configurable recipient email address.
-
-* **Shortcode**: Embed any funnel form on any page using `[pn-customers-manager-funnel-form funnel_id="123" node_id="abc"]`.
-
-* **Gutenberg Block**: Native block editor support with live preview for funnel forms.
-
-= Referral System =
-
-* Enable referral tracking for your organizations
-* Top referrers ranking display
-* Customizable referral share text
-* QR code generation with custom logo
-* Configurable reminder frequency and limits
-* Business card phrases management
-
-= User Management =
-
-* Custom user roles: Administrator, CRM Manager, Commercial, and Client
-* CRM Manager role with full access to CRM features (messages, statistics, projections, conversations, commercial agents) without requiring full admin privileges
-* User creation and management functions
-* User metadata handling
-* User login tracking
-* User profile management with custom fields
-
-= Social Media Link Display =
-
-* **Linktree-Style Layout**: Display all your social media links and custom URLs in a clean, mobile-friendly, stacked layout similar to Linktree.
-
-* **Multiple Display Styles**: Choose from default (stacked links), grid (2-3 columns), or sidebar (compact with icons only).
-
-* **Button Customization**: Solid or outline button styles with configurable colors and fixed light gray background.
-
-* **15+ Social Networks**: Built-in support for Facebook, Instagram, Twitter/X, LinkedIn, YouTube, TikTok, Snapchat, Pinterest, Reddit, Twitch, Discord, WhatsApp, Telegram, plus email, website, and custom links.
-
-* **Custom Links**: Add unlimited custom links with custom labels and URLs for any platform not in the preset list.
-
-* **Share Functionality**: Integrated share button that opens a popup with native social sharing options (Facebook, Twitter, LinkedIn, WhatsApp, Telegram, email) and a copy-to-clipboard feature.
-
-* **SVG Icon System**: Crisp, scalable vector icons for all platforms with customizable colors.
-
-* **Shortcode & Gutenberg Block**: Use `[pn-customers-manager-social-media]` shortcode or the native Gutenberg block with live preview.
-
-* **Responsive Design**: Automatically adapts to mobile, tablet, and desktop screens with optimized layouts.
-
-= Interactive Tutorial & Onboarding =
-
-* **First-Time User Guidance**: Automatic interactive tutorial that guides new users through the plugin's main features with step-by-step overlays.
-
-* **Spotlight Highlighting**: Visual spotlight effect that highlights the relevant section of the settings page for each tutorial step.
-
-* **5-Step Walkthrough**: Covers Welcome, Marketing & Company Info, Referral System, WooCommerce Integration, and completion.
-
-* **Progress Tracking**: Visual progress bar showing current step out of total steps.
-
-* **Draggable Interface**: Tutorial box can be dragged to any position on screen for better visibility.
-
-* **Auto-Expansion**: Automatically opens collapsed sections when highlighting them in the tutorial.
-
-* **Smart Positioning**: Tutorial box intelligently positions itself next to highlighted elements, or centers on small screens.
-
-* **Skip & Complete Options**: Users can skip the tutorial at any time or mark it as completed, with persistence via AJAX.
-
-= Call to Action (CTA) Injection =
-
-* **Automatic CTA Insertion**: Inject custom HTML content (banners, promotions, signup forms) into any public post type content automatically — no shortcode needed.
-
-* **Flexible Positioning**: Place the CTA at the beginning of the content, at the end, or inside the content after a configurable percentage of paragraphs (e.g., 50% inserts it halfway through).
-
-* **Post Type Targeting**: Select which post types display the CTA from a dynamically generated list of all public post types on your site.
-
-* **WYSIWYG Editor**: Write your CTA content with a rich text editor supporting links, images, formatting, and raw HTML.
-
-* **Settings Integration**: Enable/disable CTA globally, configure position, target post types, and content — all from the Marketing section in plugin settings.
-
-* **Polylang Translation Support**: When Polylang is active, configure separate CTA content for each language with automatic fallback to the default content.
-
-= WooCommerce CTA Block =
-
-* **Gutenberg Block**: A dedicated Call to Action Gutenberg block (`pn-customers-manager/woo-cta`) for promoting WooCommerce products, categories, tags, or the shop page directly in the editor.
-
-* **Two Display Styles**: Choose between a Card layout (horizontal with image + content) or a Banner layout (full-width with background image overlay).
-
-* **Dynamic Data**: The block automatically fetches the product/category/tag name, image, and permalink for the selected target. Falls back to the shop page URL for shop-type CTAs.
-
-* **Color Customization**: Native color picker inputs for background, text, button, and button text colors. Defaults to your plugin's brand colors when not customized.
-
-* **Editor Preview**: Live preview in the Gutenberg editor with real-time color and layout updates as you configure the block settings.
-
-= WooCommerce Back in Stock Notifications =
-
-* **Email Subscription Form**: Displays a configurable email subscription form on out-of-stock WooCommerce product pages. Visitors enter their email to be notified when the product is restocked.
-
-* **Automatic Restock Emails**: When a product returns to in-stock status, all pending subscribers automatically receive an email with the product name and a direct link. Supports MAILPN for email delivery when available.
-
-* **CRM Integration**: Each subscription creates a contact message in the CRM Messages inbox and registers the subscriber as a WordPress user (without overwriting existing user data).
-
-* **Admin Notification**: Shop administrators receive an email notification for each new subscription, with subscriber email, product name, and a link to the product.
-
-* **Admin Subscribers Panel**: Administrators see a collapsible subscribers panel on product pages listing all subscriptions with email, status (pending/notified), date, individual delete buttons, and CSV export.
-
-* **Configurable Texts**: Customize the form heading, description, button text, and success message from the WooCommerce section in plugin settings.
-
-= Mockup Flow Viewer =
-
-* **Figma-Style Flow Viewer**: A custom post type for presenting mockup screens in an interactive canvas. Connect screens with visual flow lines, add labels and annotations, and switch between mobile and desktop versions.
-
-* **Client Comments**: Clients can review mockup screens and leave comments directly on specific screens, with resolved/unresolved status tracking stored in a dedicated database table.
-
-* **Shortcode & Block**: Embed mockup flows on any page using `[pn-customers-manager-mockup-flow]` shortcode or the native Gutenberg block. List all mockup flows with `[pn-customers-manager-mockup-flow-list]`.
-
-* **Settings Integration**: Enable/disable from the Marketing section in plugin settings with a dedicated page manager.
-
-= WooCommerce Product Calendar =
-
-* **Product Calendar Block**: A Gutenberg block and shortcode (`pn-customers-manager-product-calendar`) that displays an interactive calendar showing products with calendar booking dates, sorted by date proximity.
-
-* **Activity Groups**: Organize calendar booking blocks into activity groups with individual capacity, name, and drag-and-drop reordering. Bookings track group-level availability.
-
-* **Per-Block Pricing**: Each calendar block supports individual pricing, member pricing, and configurable discounts (percentage or fixed amount).
-
-= WooCommerce Fila Cero (Solidarity Purchases) =
-
-* **Solidarity Purchase System**: Allow visitors to make a solidarity purchase on products without reducing stock. The buyer's name is displayed on the product page as a supporter.
-
-* **Per-Product Settings**: Enable Fila Cero on individual products from the WooCommerce product editor.
-
-* **Settings Toggle**: Enable/disable globally from the WooCommerce section in plugin settings.
-
-= Shortcodes =
-
-* `[pn-customers-manager-funnel]` — Display individual funnels with all their details
-* `[pn-customers-manager-funnel-list]` — Display lists of funnels with customizable layouts
-* `[pn-customers-manager-organization-list]` — Display lists of organizations
-* `[pn-customers-manager-client-form]` — Public client registration form (also available as Gutenberg block)
-* `[pn-customers-manager-contact-form]` — Contact form with Akismet spam protection
-* `[pn-customers-manager-call-to-action]` — Call-to-action blocks with icons, titles, content, and customizable buttons
-* `[pn-customers-manager-button]` — Customizable buttons (solid/outline/transparent, size, color, icon, image) with Gutenberg block support
-* `[pn-customers-manager-social-media]` — Social media link display with Linktree-style layout (also available as Gutenberg block)
-* `[pn-customers-manager-whatsapp-ai]` — WhatsApp conversations front-end panel (admin only)
-* `[pn-customers-manager-instagram-ai]` — Instagram conversations front-end panel (admin only)
-* `[pn-customers-manager-funnel-form]` — Funnel form with configurable fields, display modes, and AJAX submission (requires funnel_id and node_id parameters)
-* `[pn_qr_manager]` — QR tickets management panel with built-in camera scanner, clickable table rows, and native popup integration (admin only, optional product_id parameter)
-* `[pn-customers-manager-mockup-flow]` — Mockup Flow interactive canvas viewer (loads via ?mockup_flow_id=ID)
-* `[pn-customers-manager-mockup-flow-list]` — List all mockup flows
-* `[pn-customers-manager-clients]` — CRM clients dashboard with stage pipeline, grid/list views, and filtering (also available as Gutenberg block)
-* `[pn-customers-manager-product-calendar]` — Interactive product calendar with date-sorted product excerpts
-
-= CRM Statistics Dashboard =
-
-* **CRM-Centric Analytics**: The statistics dashboard now displays CRM data (organizations, budgets, invoices, conversations, contact messages) instead of MailPn email data. Period selector with day, week, month, year, and all-time views.
-
-* **Activity Log Section**: The statistics page includes the Activity Log audit trail with filtering, search, and pagination.
-
-= Database Update System =
-
-* **Admin Notice**: When the plugin requires a database schema update, a styled admin notice appears with the current and required DB versions, an "Update database" button, a progress bar with step labels, and a success confirmation.
-
-* **Background Processing**: Database updates run via AJAX with visual progress feedback and automatic notice dismissal on completion.
-
-= Settings & Configuration =
-
-* Dedicated settings page in WordPress admin
-* API configuration for OpenAI, WhatsApp, Instagram, Go High Level, Zoho, and social media platforms
-* Built-in API connection testing tools
-* Settings export to JSON and import from JSON
-* Recommended plugins discovery with one-click install and activate
-* Customizable URL slugs for custom post types
-* Plugin activation redirect to settings
+* **CTA Injection**: Auto-insert HTML content into post types at configurable positions with Polylang support.
+* **Social Media Links**: Linktree-style display with 15+ networks, multiple styles, share popup, and SVG icons.
+* **Referral System**: Referral tracking with QR codes, rankings, and configurable reminders.
 
 = More Features =
 
-* **Popup System**: Modal popups for content display, video popups for embedded media, customizable options (close button, overlay close, ESC key), and a JavaScript API for programmatic control.
+* **Mockup Flow Viewer**: Figma-style interactive canvas for presenting mockup screens with client comments, undo/redo, multi-select, image uploads, full-screen mode, and zoom controls.
+* **Business Projections**: Automated CRM metrics snapshots with social media API tracking and Chart.js dashboards.
+* **Statistics Dashboard**: CRM-centric analytics with period selector and activity log section.
+* **Database Migrations**: Automatic schema updates with styled admin notice, progress bar, and AJAX-powered background processing.
+* **User Management**: Custom roles (CRM Manager, Commercial, Client) with capability-based access.
+* **Interactive Tutorial**: 5-step onboarding walkthrough with spotlight highlighting.
+* **Settings**: API configuration, connection testing, JSON export/import, and recommended plugins discovery.
+* **Security**: Nonce verification, input sanitization, capability checks, and secure AJAX endpoints.
+* **Internationalization**: Full translation support with Polylang integration. Spanish translation included.
 
-* **Template System**: Custom single and archive templates for funnels and organizations with a template override system.
+= Shortcodes =
 
-* **Internationalization**: Full translation support with Polylang integration for multilingual sites. Spanish translation included.
-
-* **Security**: Nonce verification, input sanitization, capability-based access control, secure AJAX endpoints, and password strength checking.
-
-* **Developer-Friendly**: Clean object-oriented code, extensible hook system, filter and action hooks throughout, and custom capabilities for fine-grained permissions.
+* `[pn-customers-manager-funnel]` - Display funnels
+* `[pn-customers-manager-funnel-list]` - Funnel lists
+* `[pn-customers-manager-organization-list]` - Organization lists
+* `[pn-customers-manager-client-form]` - Client registration form
+* `[pn-customers-manager-contact-form]` - Contact form
+* `[pn-customers-manager-button]` - Customizable buttons
+* `[pn-customers-manager-social-media]` - Social media links
+* `[pn-customers-manager-whatsapp-ai]` - WhatsApp conversations panel
+* `[pn-customers-manager-instagram-ai]` - Instagram conversations panel
+* `[pn-customers-manager-funnel-form]` - Funnel forms
+* `[pn_qr_manager]` - QR tickets panel
+* `[pn-customers-manager-mockup-flow]` - Mockup Flow viewer
+* `[pn-customers-manager-clients]` - Clients dashboard
+* `[pn-customers-manager-invoice-list]` - Invoice list with optional guest password access
+* `[pn-customers-manager-product-calendar]` - Product calendar
 
 = PN Plugin Ecosystem =
 
-PN Customers Manager is part of a modular plugin ecosystem by Padres en la Nube. Each plugin is independent but designed to work seamlessly together. You can discover, install, and activate companion plugins directly from the Settings page.
+Part of a modular plugin ecosystem by Padres en la Nube. Discover and install companion plugins from Settings:
 
-**MailPN — Email Marketing & Newsletters**
-The shared email engine for the entire ecosystem. Create and schedule email campaigns, personalize content with dynamic fields, track open and click-through rates in real time, set up automated drip campaigns, and connect with popular email services or your own SMTP server. PN Customers Manager uses MailPN as its campaign sending and tracking backend.
-
-**UsersPN — User Management & Registration**
-Complete frontend user management: customizable registration and login forms, advanced profile editing with tabbed interface, profile completion tracking, custom avatar system with Gravatar fallback, CSV import/export, and auto-login for support. Includes Google reCAPTCHA v3, honeypot, rate limiting, and Akismet integration. Provides the user layer that feeds contacts into the CRM. Notifications are powered by MailPN.
-
-**PN Tasks Manager — Task & Project Management**
-Create tasks, assign them to users, track time, and organize workflow with an interactive calendar (day, week, month, year views). Supports recurring tasks, task categories with custom icons and colors, public/joinable tasks, ICS calendar export (Google Calendar, Outlook, Apple Calendar), user rankings based on completed hours, and file attachments. Email notifications powered by MailPN.
-
-**PN Cookies Manager — Cookie Consent & GDPR Compliance**
-Lightweight cookie consent plugin supporting GDPR, CCPA, LGPD, and ePrivacy Directive. Three banner layouts (full-width bar, compact box, floating card), a cookie preferences panel with category toggles (Necessary, Functional, Analytics, Performance, Advertising), a cookie registry with quick-add presets for GA4, Google Ads, Facebook Pixel, and more. Built-in Google Consent Mode v2 integration. Ensures your CRM tracking and analytics cookies are properly disclosed and consent is collected.
+* **MailPN** - Email marketing engine with campaigns, drip sequences, and SMTP integration.
+* **UsersPN** - Frontend user management with registration forms, profiles, and reCAPTCHA.
+* **PN Tasks Manager** - Task management with calendar, time tracking, and ICS export.
+* **PN Cookies Manager** - GDPR/CCPA cookie consent with Google Consent Mode v2.
 
 
 == Credits ==
@@ -569,6 +216,119 @@ Go to the 'Plugins' screen in WordPress, find the PN Customers Manager plugin, a
 
 == Changelog ==
 
+= 1.2.209 =
+
+- Add CRM Clients Dashboard: a unified client pipeline page merging WordPress users and organizations with visual stage dots, grid/list views, country flag detection from phone prefixes, stage filtering, search, and Gutenberg block + shortcode support
+- Add CRM Organizations Dashboard: a companion page to Clients Dashboard for managing organizations with grid/list views, stage filtering, sorting by date/name/email/city, pagination, quick-add organization popup, view/edit/delete actions, CSV import/export, and Gutenberg block + shortcode support
+- Add organizations stage counts optimization with transient-based caching (60-second TTL) and automatic cache invalidation on user/post meta changes
+- Add Activity Log (Audit Trail) system: automatically records create, update, delete, settings, status change, import, and export actions across all plugin CPTs with user attribution, IP address, timestamps, and a searchable dashboard section on the statistics page
+- Add activity log retention policy with configurable duration and daily cron job for automatic pruning of old entries
+- Add Go High Level (GHL) CRM integration: bidirectional sync of organizations and users with GHL contacts via REST API, conversation mirroring for WhatsApp AI messages, field mapping, webhook support with secret validation, connection testing, and funnel builder automation node
+- Add Zoho CRM integration: OAuth 2.0 authentication with automatic token refresh, bidirectional sync of organizations and users with Zoho contacts, field mapping, multi-region support, webhook support with secret validation, connection testing, and funnel builder automation node
+- Add WhatsApp audio transcription: voice notes received via WhatsApp are automatically downloaded, transcribed, and processed as text messages with support for OpenAI Whisper, Groq, and Deepgram providers, configurable language, and per-node enable/disable
+- Add Instagram audio transcription: voice notes received via Instagram DMs are downloaded, transcribed, and processed as text messages using the same multi-provider transcription infrastructure
+- Add human support escalation system: define situations (complaints, urgent requests, complex queries) where the AI bot automatically sends an email to the support team, with per-situation title, description, bot instructions, and optional AI pause after escalation
+- Add follow-up tracking system: configure listeners that monitor conversations for customer commitments and automatically create reminder tasks in the CRM with configurable delay periods
+- Add WhatsApp message buffering with 10-second response delay: buffers multiple consecutive messages from the same customer into a single AI request using MySQL GET_LOCK for cross-process safety, with fallback transient recovery
+- Add WhatsApp scheduled template messages: schedule template messages for future delivery with automatic processing on incoming webhooks and WP-Cron fallback
+- Add early WhatsApp webhook verification: GET verification now runs at init priority 1 before REST API processing to avoid output buffering issues that could cause Meta verification to fail
+- Add assistant personality setting: define global AI personality (tone, emotional style, language register) separately from the system prompt, with per-node override in the Funnel Builder
+- Add WhatsApp AI pause per user: ability to pause AI responses for specific phone numbers after escalation or manual intervention
+- Add off-hours handling for Instagram AI: custom off-hours message, schedule configuration, and business-initiated conversation detection
+- Add invoice expense type: invoices now support Income and Expense types with separate fields for supplier invoice number, category, payment method, and editable subtotal
+- Add IRPF withholding tax support on invoices: configurable default rate (15% standard, 7% new freelancers) with per-invoice override, for Spanish tax compliance
+- Add configurable invoice numbering format: choose from PREFIX-NUMBER, PREFIX-YEAR-NUMBER, YEAR-NUMBER, PREFIX-YEAR/NUMBER, YEAR/NUMBER, PREFIX-YEARMONTH-NUMBER with configurable separator, padding, and prefix; lock numbering format after first invoice for correlative integrity
+- Add invoice number duplicate validation with user-friendly error messages when attempting to reuse existing numbers
+- Add invoice payment details field for bank account, IBAN, and payment instructions shown on invoices
+- Add invoice footer image upload displayed at the bottom of the public invoice page
+- Add invoice terms and conditions WYSIWYG editor with fallback to budget terms
+- Add invoice recurring frequencies: monthly, quarterly, biannual, and yearly with configurable next billing date
+- Add invoice AI upload zone for expense invoices: drag-and-drop area for uploading supplier invoice files
+- Add invoice AI vision analysis: multi-provider support (OpenAI GPT-4o Mini and Qwen Max) for automatic data extraction from uploaded expense invoice images and PDFs, with fallback strategy when text-only parsing misses prices
+- Add invoice PDF generation with DOMPDF: server-side rendering of complete self-contained HTML with inline styles, DOMPDF-specific CSS overrides for flexbox-to-table conversion, DejaVu Sans fallback font, and multi-page layout support
+- Add Invoice List Gutenberg block (`pn-customers-manager/invoice-list`) with guest password-protected access mode for sharing read-only invoice views with non-logged-in visitors
+- Add invoice deliverable files block for managing attached files on invoices
+- Add invoice counter reset button and numbering format lock checkbox in settings
+- Add invoice client notes field upgraded from textarea to WYSIWYG editor
+- Add budget and invoice payments tracking: record income and expense payments with date, amount, concept, category (client payment, worker, material, supply, other), recipient, method, notes, and client visibility
+- Add budget "Paid" status option alongside Draft, Sent, Accepted, and Rejected
+- Add global financial summary chart on budget and invoice list pages showing totals by status
+- Add budget and invoice admin navigation tabs for switching between budgets and invoices list views
+- Add expense settings subsection with default tax rate and IRPF configuration for supplier invoices
+- Add shared accounting defaults (payment details, terms, and client notes) configurable from settings and inherited by both budgets and invoices
+- Add QR code display option for public budget and invoice pages
+- Add CRM statistics dashboard: replaced MailPn email analytics with CRM-centric data (organizations, budgets, invoices, conversations, contact messages) with period selector and activity log section
+- Add database update notice system: styled admin notice with progress bar, step labels, and AJAX-powered background database migration when schema version is outdated
+- Add Polylang translation support for CTA content: separate CTA content per language with automatic fallback to default
+- Add funnel builder undo/redo system with Ctrl+Z / Ctrl+Shift+Z keyboard shortcuts
+- Add funnel builder multi-select mode for selecting and bulk-deleting multiple elements
+- Add funnel builder rename funnel button with inline prompt
+- Add funnel builder canvas search field in topbar to filter nodes by name
+- Add funnel builder export/import funnel as JSON file
+- Add funnel builder export/import individual nodes via JSON
+- Add funnel builder statistics popup for WhatsApp/Instagram nodes showing KPI metrics grid, messages per day chart, messages by hour chart, conversations by status pie chart, and top contacts ranking with custom date range selector
+- Add funnel builder conversation dashboard links directly from props panel
+- Add funnel builder Automations section with GHL New Contact and Zoho New Contact nodes
+- Add funnel builder Email and Email Sequence nodes moved to Communication section
+- Add funnel builder webhook URL display in props panel for GHL/Zoho nodes with copy button
+- Add funnel builder settings popup upgraded to full-size layout
+- Add funnel builder canvas data repair for corrupted JSON with control character escaping
+- Add funnel builder fix for empty node config objects where PHP json_decode converts `{}` to `[]`
+- Add funnel builder settings popup title now reflects the node name
+- Add editable funnel states configuration shared across Clients, Organizations, GHL, and Zoho integrations with custom names, colors, descriptions, and enabled/disabled status
+- Add organization country field upgraded from text input to dropdown with 200+ countries and localized display name support via PHP Intl
+- Add organization country-to-name resolver using PHP Intl `locale_get_display_region` with fallback
+- Add auto-detect pages by shortcode/block content for managed page settings
+- Add Clients page manager in Pages settings section
+- Add shared Gutenberg block preview infrastructure: standardized `.pn-cm-block-preview` styles and reusable `window.pnCmBlockPreview()` function with Material Icons injection into editor iframe, used by all plugin blocks for consistent editor previews
+- Add mockup flow undo/redo system with Ctrl+Z / Ctrl+Shift+Z keyboard shortcuts
+- Add mockup flow multi-select mode for selecting and bulk-deleting multiple elements
+- Add mockup flow image upload feature with AJAX handler, MIME type validation, and WordPress media library integration
+- Add mockup flow image import from JSON mapping external URLs to local attachments
+- Add mockup flow full-screen mode button with keyboard shortcut
+- Add mockup flow zoom controls (zoom in/out/reset) with visual feedback
+- Add mockup flow toolbar buttons changed to icon-only with plugin tooltips, and "Download all mockups" button added
+- Add mockup flow tooltips assets (CSS/JS) enqueued on both admin and public views
+- Add budget settings field filtering via `pn_customers_manager_filter_cpt_fields` for CPT metabox customization
+- Add budget number and token fields marked as `skip_save` to prevent overwriting with empty values on save
+- Add transcription OpenAI key mirror that syncs with the main OpenAI API key
+- Add Composer autoloader support: loads `vendor/autoload.php` at plugin startup if present
+- Add devtools loader (`devtools/loader.php`) that loads only when `WP_DEBUG` is true
+- Add `pn_cm_activity_log` database table for audit trail entries
+- Add `pn_cm_whatsapp_message_queue` database table for scheduled template messages
+- Change default budget tax rate from 21% to 0%
+- Change budget settings subsection label from "Budgets & Invoices" to "Budgets"
+- Change invoice settings subsection label from "Invoice settings" to "Invoices"
+- Change WhatsApp webhook message processing to support both text and audio message types
+- Change Instagram webhook to accept audio attachments alongside text messages
+- Change AI system prompt examples to use generic product references instead of flower-shop-specific examples
+- Change WhatsApp AI to use `ignore_user_abort` and `set_time_limit(120)` for reliable background processing
+- Change WhatsApp AI to flush output for non-FPM environments during deferred processing
+- Change WhatsApp webhook REST route to include explicit parameter sanitization args
+- Change budget edit popup to skip items_block, totals_block, and quick_link_block fields
+- Change budget AI prompt block output to use `wp_kses_post` for proper escaping
+- Change invoice quantity and price inputs to accept decimals (step="0.01") and allow negative values for credits/returns
+- Bump Requires at least from 3.0 to 5.9
+- Bump Tested up to from 7.0 to 7.1
+- Remove UTF-8 BOM from class-pn-customers-manager-ajax.php
+- Remove the Financial Management module entirely: delete `class-pn-customers-manager-financial.php`, its admin and front-end CSS, its admin and front-end JS, all financial AJAX handlers, settings section, hook registrations, and asset enqueue calls
+- Add ABSPATH direct access protection to class-pn-customers-manager-ajax.php
+- Replace all `_e()` with `esc_html_e()` across QR, checkout-fields, and calendar-booking files for proper output escaping
+- Add proper escaping (`esc_html`, `esc_attr`, `esc_url`, `wp_kses_post`) to all unescaped output across 20+ files
+- Add translators comments above all i18n calls with placeholders across all plugin files
+- Fix unordered `sprintf` placeholders (`%s` to `%1$s`) in GHL, Zoho, invoice, CSV, tutorial, WhatsApp AI, checkout-fields, calendar-booking
+- Replace all `strip_tags()` with `wp_strip_all_tags()` in AI chat common trait
+- Replace all `date()` with `gmdate()` in invoice, accounting, calendar-block, checkout-fields
+- Add `phpcs:ignore` comments for legitimate filesystem operations (fopen/fclose/readfile in CSV processing)
+- Add `phpcs:ignore` comments for safe DB queries using `$wpdb->prefix` table names
+- Add `phpcs:ignore` comments for external QR code library enqueues
+- Replace `unlink()` with `wp_delete_file()` in WhatsApp AI and mockup flow
+- Fix interpolated variables in i18n strings in GHL and Zoho integrations
+- Add SVG kses allowlist helper for social media icons escaping
+- Add KSES updates for `data-sort-field` on table headers and `data-invoice-status`, `data-invoice-org`, `data-invoice-date` on table rows
+- Fix admin database update notice stacking vertically instead of displaying horizontally with proper flexbox layout and `!important` overrides
+- Update translation files (POT, PO, MO) for Spanish with all new strings
+
 = 1.2.52 =
 
 - Add WooCommerce Back in Stock notification system: email subscription form on out-of-stock products with configurable heading, description, button text, and success message
@@ -650,7 +410,7 @@ Go to the 'Plugins' screen in WordPress, find the PN Customers Manager plugin, a
 - Remove the Financial Management module entirely: delete `class-pn-customers-manager-financial.php`, its admin and front-end CSS, its admin and front-end JS, all financial AJAX handlers, settings section, hook registrations, and asset enqueue calls
 - Remove `pn-customers-manager-public` script and style from the public budget page to prevent `owlCarousel is not a function` console error
 - Remove Trumbowyg from the always-remove list on the public budget page for admin users so the WYSIWYG editor loads correctly
-- Fix settings popup save button not persisting data to server — the save button now calls saveCanvas() after closing the popup
+- Fix settings popup save button not persisting data to server - the save button now calls saveCanvas() after closing the popup
 - Fix select fields in the funnel builder settings popup not saving: the custom pn_customers_manager_Selector jQuery plugin fires jQuery .trigger('change') events which native addEventListener('change') cannot capture; changed to jQuery(el).on('change') for SELECT elements
 - Fix select/radio options appearing concatenated as a single option: changed storage format from newline-separated string to JSON array of {value, label} objects to prevent data loss during JSON serialization, with backward-compatible parsing for the legacy string format
 - Fix sequential form navigation layout jumping when buttons are hidden/shown: back button is now disabled instead of hidden on the first step, and next button is disabled on the last step, maintaining consistent layout

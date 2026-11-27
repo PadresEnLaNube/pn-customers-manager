@@ -743,8 +743,9 @@ class PN_CUSTOMERS_MANAGER_Forms {
             </div>
           <?php else: ?>
             <div class="pn-customers-manager-page-manager-create">
-              <div class="pn-customers-manager-page-manager-create-form pn-customers-manager-display-flex pn-customers-manager-gap-10">
-                <input type="text" class="pn-customers-manager-input pn-customers-manager-page-manager-title-input pn-customers-manager-flex-1" placeholder="<?php esc_attr_e('Page title', 'pn-customers-manager'); ?>" value="<?php echo esc_attr(isset($pn_customers_manager_input['label']) ? $pn_customers_manager_input['label'] : ''); ?>">
+              <div class="pn-customers-manager-page-manager-create-form pn-customers-manager-display-flex pn-customers-manager-gap-10" style="position:relative;">
+                <input type="text" class="pn-customers-manager-input pn-customers-manager-page-manager-title-input pn-customers-manager-flex-1" placeholder="<?php esc_attr_e('Page title', 'pn-customers-manager'); ?>" value="<?php echo esc_attr(isset($pn_customers_manager_input['label']) ? $pn_customers_manager_input['label'] : ''); ?>" autocomplete="off">
+                <div class="pn-customers-manager-page-manager-suggestions" style="display:none;"></div>
                 <button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-customers-manager-page-manager-create-btn"><?php esc_html_e('Create page', 'pn-customers-manager'); ?></button>
               </div>
             </div>

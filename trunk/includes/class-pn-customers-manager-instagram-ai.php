@@ -88,7 +88,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
 
     $stored_token = get_option('pn_customers_manager_instagram_verify_token', '');
 
-    self::log('Webhook verify attempt — mode=' . $mode . ' token_match=' . ($token === $stored_token ? 'yes' : 'no'));
+    self::log('Webhook verify attempt - mode=' . $mode . ' token_match=' . ($token === $stored_token ? 'yes' : 'no'));
 
     if ($mode === 'subscribe' && $token === $stored_token && !empty($stored_token)) {
       status_header(200);
@@ -107,10 +107,10 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
   public static function handle_webhook_message($request) {
     $body = $request->get_json_params();
 
-    self::log('Webhook POST received — payload: ' . wp_json_encode($body));
+    self::log('Webhook POST received - payload: ' . wp_json_encode($body));
 
     if (empty($body['entry'])) {
-      self::log('Webhook POST — no entry found');
+      self::log('Webhook POST - no entry found');
       return new WP_REST_Response(['status' => 'no_entry'], 200);
     }
 
@@ -161,7 +161,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
 
         // For audio: check if transcription is enabled
         if (!empty($audio_url) && empty(get_option('pn_customers_manager_audio_transcription_enabled', ''))) {
-          self::log('Webhook — audio message ignored (transcription disabled)');
+          self::log('Webhook - audio message ignored (transcription disabled)');
           continue;
         }
 
@@ -169,16 +169,16 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
         if (!empty($mid)) {
           $transient_key = 'pn_cm_ig_msg_' . md5($mid);
           if (get_transient($transient_key)) {
-            self::log('Webhook — SKIPPING duplicate message mid=' . $mid);
+            self::log('Webhook - SKIPPING duplicate message mid=' . $mid);
             continue;
           }
           set_transient($transient_key, 1, 300);
         }
 
         if (!empty($text)) {
-          self::log('Webhook — message from: ' . $sender_id . ' text: ' . mb_substr($text, 0, 50));
+          self::log('Webhook - message from: ' . $sender_id . ' text: ' . mb_substr($text, 0, 50));
         } else {
-          self::log('Webhook — audio message from: ' . $sender_id);
+          self::log('Webhook - audio message from: ' . $sender_id);
         }
 
         $pending_messages[] = [
@@ -222,19 +222,19 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
 
   private static function process_incoming_message($sender_id, $text, $audio_url = '', $audio_mime = '') {
     $is_audio = !empty($audio_url);
-    self::log('Processing message — sender_id=' . $sender_id . ($is_audio ? ' (audio)' : ' text=' . mb_substr($text, 0, 50)));
+    self::log('Processing message - sender_id=' . $sender_id . ($is_audio ? ' (audio)' : ' text=' . mb_substr($text, 0, 50)));
 
     $conversation = self::get_or_create_conversation($sender_id);
 
     if (!$conversation) {
-      self::log('ERROR — could not get/create conversation for ' . $sender_id);
+      self::log('ERROR - could not get/create conversation for ' . $sender_id);
       return;
     }
 
     self::log('Conversation ID=' . $conversation->id . ' funnel_id=' . $conversation->funnel_id . ' node_id=' . $conversation->node_id);
 
     if (self::is_user_ai_paused($sender_id)) {
-      self::log('process_incoming_message — AI PAUSED for sender_id=' . $sender_id . ', skipping');
+      self::log('process_incoming_message - AI PAUSED for sender_id=' . $sender_id . ', skipping');
       return;
     }
 
@@ -250,25 +250,25 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     // Handle audio: check node-level enable, download, and transcribe
     if ($is_audio) {
       if (empty($node_config['ig_audio_transcription_enabled'])) {
-        self::log('process_incoming_message — audio transcription not enabled for this node, skipping');
+        self::log('process_incoming_message - audio transcription not enabled for this node, skipping');
         return;
       }
 
       $audio_response = wp_remote_get($audio_url, ['timeout' => 30]);
       if (is_wp_error($audio_response)) {
-        self::log_always('process_incoming_message — failed to download IG audio: ' . $audio_response->get_error_message());
+        self::log_always('process_incoming_message - failed to download IG audio: ' . $audio_response->get_error_message());
         return;
       }
 
       $http_code = wp_remote_retrieve_response_code($audio_response);
       if ($http_code < 200 || $http_code >= 300) {
-        self::log_always('process_incoming_message — IG audio download HTTP ' . $http_code);
+        self::log_always('process_incoming_message - IG audio download HTTP ' . $http_code);
         return;
       }
 
       $audio_data = wp_remote_retrieve_body($audio_response);
       if (empty($audio_data)) {
-        self::log_always('process_incoming_message — IG audio download empty body');
+        self::log_always('process_incoming_message - IG audio download empty body');
         return;
       }
 
@@ -282,7 +282,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
 
       $text = self::transcribe_audio($audio_data, $audio_mime, $language, $provider);
       if (empty($text)) {
-        self::log_always('process_incoming_message — IG audio transcription failed or empty');
+        self::log_always('process_incoming_message - IG audio transcription failed or empty');
         return;
       }
 
@@ -322,7 +322,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
           'updated_at' => current_time('mysql'),
         ], ['id' => $conversation->id]);
 
-        self::log('Skipping AI response — simple greeting detected and welcome message already sent');
+        self::log('Skipping AI response - simple greeting detected and welcome message already sent');
         return;
       }
     }
@@ -334,11 +334,11 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
 
         // Business-initiated conversations: always allow bot to respond.
         if (!$is_client_initiated) {
-          self::log('Off-hours but business-initiated conversation — allowing bot to respond normally');
+          self::log('Off-hours but business-initiated conversation - allowing bot to respond normally');
         }
         // Option 1: Allow bot when client initiates
         elseif (!empty($node_config['ig_schedule_allow_client_initiated'])) {
-          self::log('Off-hours but client initiated conversation — allowing bot to respond normally');
+          self::log('Off-hours but client initiated conversation - allowing bot to respond normally');
         }
         // Option 2: Send custom off-hours message
         elseif (!empty($node_config['ig_schedule_offhours_message_enabled'])) {
@@ -348,7 +348,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
             if (!empty($m['offhours'])) { $already_sent = true; break; }
           }
           if (!empty($offhours_msg) && !$already_sent) {
-            self::log('Off-hours — sending custom off-hours message');
+            self::log('Off-hours - sending custom off-hours message');
             $messages[] = [
               'role'      => 'assistant',
               'content'   => $offhours_msg,
@@ -368,7 +368,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     }
 
     $require_postal = !empty($node_config['ig_require_postal_code']);
-    self::log('process_incoming_message — require_postal=' . ($require_postal ? 'YES' : 'NO')
+    self::log('process_incoming_message - require_postal=' . ($require_postal ? 'YES' : 'NO')
       . ' raw_value=' . var_export($node_config['ig_require_postal_code'] ?? null, true)
       . ' node_config_keys=' . implode(',', array_keys($node_config)));
 
@@ -405,12 +405,12 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
       if ($ai_response === false) {
         $ai_response = self::get_error_fallback_message($node_config);
         $is_fallback = true;
-        self::log('call_openai returned false — using configured error fallback message');
+        self::log('call_openai returned false - using configured error fallback message');
       }
     }
 
     if ($is_fallback) {
-      // Static error message — skip all post-processing that is meant for
+      // Static error message - skip all post-processing that is meant for
       // model output and send it as-is (only light Markdown conversion).
       $ai_response = self::markdown_to_instagram($ai_response);
     } else {
@@ -425,11 +425,14 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
       $ai_response = self::detect_and_notify_escalation($ai_response, $conversation, $messages, $node_config);
 
       // Extract and process follow-up tags
-      $followup_keys = self::extract_followup_tags($ai_response);
-      $ai_response   = self::strip_followup_tags($ai_response);
-      if (!empty($followup_keys)) {
-        // Instagram uses sender_id, not phone — log and skip if unresolvable
-        self::log('FOLLOWUP — Instagram follow-up keys detected: ' . implode(', ', $followup_keys) . ' (sender_id=' . $sender_id . ')');
+      $followup_items = self::extract_followup_tags($ai_response);
+      $ai_response    = self::strip_followup_tags($ai_response);
+      if (!empty($followup_items)) {
+        // Instagram uses sender_id, not phone - log detected items
+        $followup_descriptions = array_map(function ($item) {
+          return $item['type'] === 'auto' ? 'auto:"' . $item['task'] . '"' : 'legacy:' . $item['key'];
+        }, $followup_items);
+        self::log('FOLLOWUP - Instagram follow-up items detected: ' . implode(', ', $followup_descriptions) . ' (sender_id=' . $sender_id . ')');
       }
     }
 
@@ -472,7 +475,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     $page_id      = get_option('pn_customers_manager_instagram_page_id', '');
 
     if (empty($access_token) || empty($page_id)) {
-      self::log('send_instagram_message — missing token or page_id');
+      self::log('send_instagram_message - missing token or page_id');
       return false;
     }
 
@@ -483,7 +486,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
       'message'   => ['text' => $text],
     ];
 
-    self::log('send_instagram_message — to=' . $to . ' payload=' . wp_json_encode($payload));
+    self::log('send_instagram_message - to=' . $to . ' payload=' . wp_json_encode($payload));
 
     $response = wp_remote_post($url, [
       'timeout' => 30,
@@ -495,13 +498,13 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     ]);
 
     if (is_wp_error($response)) {
-      self::log('send_instagram_message — WP_Error: ' . $response->get_error_message());
+      self::log('send_instagram_message - WP_Error: ' . $response->get_error_message());
       return false;
     }
 
     $code = wp_remote_retrieve_response_code($response);
     $body = wp_remote_retrieve_body($response);
-    self::log('send_instagram_message — response code=' . $code . ' body=' . $body);
+    self::log('send_instagram_message - response code=' . $code . ' body=' . $body);
 
     return $code >= 200 && $code < 300;
   }
@@ -1178,6 +1181,247 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
       'status'    => $conv->status,
       'model'     => $conv->ai_model,
       'messages'  => $messages,
+    ];
+  }
+
+  /**
+   * AJAX handler: return aggregated Instagram AI statistics for a date range.
+   *
+   * @param string $date_from Y-m-d start date.
+   * @param string $date_to   Y-m-d end date.
+   * @return array
+   */
+  public static function ajax_get_statistics( $date_from, $date_to ) {
+    global $wpdb;
+    $table = $wpdb->prefix . 'pn_cm_instagram_conversations';
+
+    $date_from = sanitize_text_field( $date_from );
+    $date_to   = sanitize_text_field( $date_to );
+    if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date_from ) ) {
+      $date_from = gmdate( 'Y-m-d', strtotime( '-30 days' ) );
+    }
+    if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date_to ) ) {
+      $date_to = gmdate( 'Y-m-d' );
+    }
+
+    $date_from_start = $date_from . ' 00:00:00';
+    $date_to_end     = $date_to . ' 23:59:59';
+
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $total = (int) $wpdb->get_var( $wpdb->prepare(
+      "SELECT COUNT(*) FROM {$table} WHERE created_at <= %s AND updated_at >= %s",
+      $date_to_end,
+      $date_from_start
+    ) );
+
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $active = (int) $wpdb->get_var( $wpdb->prepare(
+      "SELECT COUNT(*) FROM {$table} WHERE status = 'active' AND created_at <= %s AND updated_at >= %s",
+      $date_to_end,
+      $date_from_start
+    ) );
+
+    $closed = $total - $active;
+
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $unique_contacts = (int) $wpdb->get_var( $wpdb->prepare(
+      "SELECT COUNT(DISTINCT ig_user_id) FROM {$table} WHERE created_at <= %s AND updated_at >= %s",
+      $date_to_end,
+      $date_from_start
+    ) );
+
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $funnel_rows = $wpdb->get_results( $wpdb->prepare(
+      "SELECT funnel_id, COUNT(*) AS cnt FROM {$table} WHERE created_at <= %s AND updated_at >= %s GROUP BY funnel_id ORDER BY cnt DESC",
+      $date_to_end,
+      $date_from_start
+    ) );
+
+    $by_funnel_labels = [];
+    $by_funnel_values = [];
+    foreach ( $funnel_rows as $row ) {
+      $fid   = (int) $row->funnel_id;
+      $label = $fid ? get_the_title( $fid ) : '';
+      if ( ! $label ) {
+        $label = $fid ? sprintf( '#%d', $fid ) : '';
+      }
+      $by_funnel_labels[] = $label;
+      $by_funnel_values[] = (int) $row->cnt;
+    }
+
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $conversations = $wpdb->get_results( $wpdb->prepare(
+      "SELECT ig_user_id, contact_name, messages FROM {$table} WHERE created_at <= %s AND updated_at >= %s ORDER BY updated_at DESC LIMIT 1000",
+      $date_to_end,
+      $date_from_start
+    ) );
+
+    $truncated = $total > 1000;
+
+    $messages_per_day  = [];
+    $messages_per_hour = array_fill( 0, 24, 0 );
+    $sent_count        = 0;
+    $received_count    = 0;
+    $contact_counts    = [];
+    $response_times    = [];
+    $total_messages    = 0;
+    $conv_count        = count( $conversations );
+
+    foreach ( $conversations as $conv ) {
+      $msgs = json_decode( $conv->messages, true );
+      if ( ! is_array( $msgs ) ) {
+        continue;
+      }
+
+      $contact_key  = $conv->ig_user_id ?: $conv->contact_name;
+      $conv_msgs    = 0;
+      $last_user_ts = null;
+
+      foreach ( $msgs as $msg ) {
+        $role = isset( $msg['role'] ) ? $msg['role'] : '';
+        $ts   = null;
+
+        if ( ! empty( $msg['timestamp'] ) ) {
+          $ts = strtotime( $msg['timestamp'] );
+        } elseif ( ! empty( $msg['time'] ) ) {
+          $ts = strtotime( $msg['time'] );
+        } elseif ( ! empty( $msg['date'] ) ) {
+          $ts = strtotime( $msg['date'] );
+        }
+
+        if ( $ts ) {
+          $from_ts = strtotime( $date_from_start );
+          $to_ts   = strtotime( $date_to_end );
+          if ( $ts < $from_ts || $ts > $to_ts ) {
+            if ( 'user' === $role ) {
+              $last_user_ts = $ts;
+            }
+            continue;
+          }
+        }
+
+        $conv_msgs++;
+        $total_messages++;
+
+        if ( 'user' === $role ) {
+          $received_count++;
+          $last_user_ts = $ts;
+        } elseif ( 'assistant' === $role ) {
+          $sent_count++;
+          if ( $last_user_ts && $ts ) {
+            $diff = $ts - $last_user_ts;
+            if ( $diff >= 0 && $diff < 86400 ) {
+              $response_times[] = $diff;
+            }
+          }
+          $last_user_ts = null;
+        }
+
+        if ( $ts ) {
+          $day_key = gmdate( 'Y-m-d', $ts );
+          if ( ! isset( $messages_per_day[ $day_key ] ) ) {
+            $messages_per_day[ $day_key ] = 0;
+          }
+          $messages_per_day[ $day_key ]++;
+
+          $hour = (int) gmdate( 'G', $ts );
+          $messages_per_hour[ $hour ]++;
+        }
+      }
+
+      if ( $contact_key && $conv_msgs > 0 ) {
+        $display_name = $conv->contact_name ?: $conv->ig_user_id;
+        if ( ! isset( $contact_counts[ $contact_key ] ) ) {
+          $contact_counts[ $contact_key ] = [
+            'name'  => $display_name,
+            'count' => 0,
+          ];
+        }
+        $contact_counts[ $contact_key ]['count'] += $conv_msgs;
+      }
+    }
+
+    $day_labels = [];
+    $day_values = [];
+    $current    = strtotime( $date_from );
+    $end        = strtotime( $date_to );
+    while ( $current <= $end ) {
+      $key          = gmdate( 'Y-m-d', $current );
+      $day_labels[] = $key;
+      $day_values[] = isset( $messages_per_day[ $key ] ) ? $messages_per_day[ $key ] : 0;
+      $current      = strtotime( '+1 day', $current );
+    }
+
+    $hour_labels = [];
+    for ( $h = 0; $h < 24; $h++ ) {
+      $hour_labels[] = sprintf( '%d:00', $h );
+    }
+
+    usort( $contact_counts, function ( $a, $b ) {
+      return $b['count'] - $a['count'];
+    } );
+    $top_contacts        = array_slice( $contact_counts, 0, 10 );
+    $top_contacts_labels = wp_list_pluck( $top_contacts, 'name' );
+    $top_contacts_values = wp_list_pluck( $top_contacts, 'count' );
+
+    $avg_msgs_per_conv = $conv_count > 0 ? round( $total_messages / $conv_count, 1 ) : 0;
+
+    $avg_response_time = 0;
+    if ( ! empty( $response_times ) ) {
+      $avg_response_time = round( array_sum( $response_times ) / count( $response_times ) );
+    }
+
+    $avg_response_formatted = '-';
+    if ( $avg_response_time > 0 ) {
+      if ( $avg_response_time < 60 ) {
+        /* translators: %d: number of seconds */
+        $avg_response_formatted = sprintf( _n( '%ds', '%ds', $avg_response_time, 'pn-customers-manager' ), $avg_response_time );
+      } elseif ( $avg_response_time < 3600 ) {
+        $mins = round( $avg_response_time / 60 );
+        /* translators: %d: number of minutes */
+        $avg_response_formatted = sprintf( _n( '%dm', '%dm', $mins, 'pn-customers-manager' ), $mins );
+      } else {
+        $hrs = round( $avg_response_time / 3600, 1 );
+        /* translators: %s: number of hours */
+        $avg_response_formatted = sprintf( __( '%sh', 'pn-customers-manager' ), $hrs );
+      }
+    }
+
+    return [
+      'error_key' => '',
+      'kpi'       => [
+        'total'              => $total,
+        'active'             => $active,
+        'closed'             => $closed,
+        'received'           => $received_count,
+        'sent'               => $sent_count,
+        'unique_contacts'    => $unique_contacts,
+        'avg_msgs_per_conv'  => $avg_msgs_per_conv,
+        'avg_response_time'  => $avg_response_formatted,
+      ],
+      'charts'    => [
+        'messages_day'   => [
+          'labels' => $day_labels,
+          'values' => $day_values,
+        ],
+        'messages_hour'  => [
+          'labels' => $hour_labels,
+          'values' => $messages_per_hour,
+        ],
+        'by_status'      => [
+          'labels' => [ 'active', 'closed' ],
+          'values' => [ $active, $closed ],
+        ],
+        'top_contacts'   => [
+          'labels' => array_values( $top_contacts_labels ),
+          'values' => array_values( $top_contacts_values ),
+        ],
+        'by_funnel'      => [
+          'labels' => $by_funnel_labels,
+          'values' => $by_funnel_values,
+        ],
+      ],
+      'truncated' => $truncated,
     ];
   }
 

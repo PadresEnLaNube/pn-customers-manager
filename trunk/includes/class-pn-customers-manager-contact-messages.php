@@ -22,6 +22,42 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
   }
 
   /**
+   * Get all message and form counts in 2 queries instead of 4.
+   *
+   * @return array {unread: int, spam: int, forms_count: int, forms_unread: int}
+   */
+  public static function get_all_counts() {
+    global $wpdb;
+
+    // Single query for messages: unread + spam counts.
+    $msg_table = $wpdb->prefix . 'pn_cm_contact_messages';
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $msg_table is safely built from $wpdb->prefix.
+    $msg_row = $wpdb->get_row(
+      "SELECT
+        SUM(CASE WHEN is_read = 0 AND is_spam = 0 THEN 1 ELSE 0 END) AS unread,
+        SUM(CASE WHEN is_spam = 1 THEN 1 ELSE 0 END) AS spam
+       FROM {$msg_table}"
+    );
+
+    // Single query for form submissions: total (excl spam) + unread counts.
+    $form_table = $wpdb->prefix . 'pn_cm_funnel_form_submissions';
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $form_table is safely built from $wpdb->prefix.
+    $form_row = $wpdb->get_row(
+      "SELECT
+        SUM(CASE WHEN is_spam = 0 THEN 1 ELSE 0 END) AS forms_count,
+        SUM(CASE WHEN is_read = 0 AND is_spam = 0 THEN 1 ELSE 0 END) AS forms_unread
+       FROM {$form_table}"
+    );
+
+    return [
+      'unread'       => $msg_row ? (int) $msg_row->unread : 0,
+      'spam'         => $msg_row ? (int) $msg_row->spam : 0,
+      'forms_count'  => $form_row ? (int) $form_row->forms_count : 0,
+      'forms_unread' => $form_row ? (int) $form_row->forms_unread : 0,
+    ];
+  }
+
+  /**
    * Get number of unread messages (excluding spam).
    *
    * @return int
@@ -83,10 +119,11 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
    * @return string
    */
   public static function render_tabs($view) {
-    $view                = self::normalize_view($view);
-    $unread_count        = self::get_unread_count();
-    $spam_count          = self::get_spam_count();
-    $forms_unread_count  = self::get_forms_unread_count();
+    $view    = self::normalize_view($view);
+    $all     = self::get_all_counts();
+    $unread_count       = $all['unread'];
+    $spam_count         = $all['spam'];
+    $forms_unread_count = $all['forms_unread'];
     $base_url            = admin_url('admin.php?page=pn_customers_manager_contact_messages');
 
     ob_start();
@@ -186,14 +223,14 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
               </td>
               <td><?php echo esc_html($msg->contact_name); ?></td>
               <td><a href="mailto:<?php echo esc_attr($msg->contact_email); ?>"><?php echo esc_html($msg->contact_email); ?></a></td>
-              <td><?php echo esc_html($msg->contact_subject ?: '—'); ?></td>
+              <td><?php echo esc_html($msg->contact_subject ?: '-'); ?></td>
               <td>
                 <?php if (!empty($msg->source_url)): ?>
                   <a href="<?php echo esc_url($msg->source_url); ?>" target="_blank" title="<?php echo esc_attr($msg->source_url); ?>">
                     <?php echo esc_html($msg->source_title ?: wp_parse_url($msg->source_url, PHP_URL_PATH)); ?>
                   </a>
                 <?php else: ?>
-                  —
+                  -
                 <?php endif; ?>
               </td>
               <td><?php echo esc_html(wp_date(get_option('date_format') . ' ' . get_option('time_format'), strtotime($msg->created_at))); ?></td>
@@ -303,7 +340,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
         <tbody>
           <?php foreach ($submissions as $sub): ?>
             <?php
-              $user_display = '—';
+              $user_display = '-';
               if (!empty($sub->user_id) && $sub->user_id > 0) {
                 $user = get_userdata($sub->user_id);
                 if ($user) {
@@ -325,7 +362,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
                 <?php if (!empty($sub->sender_email)): ?>
                   <a href="mailto:<?php echo esc_attr($sub->sender_email); ?>"><?php echo esc_html($sub->sender_email); ?></a>
                 <?php else: ?>
-                  —
+                  -
                 <?php endif; ?>
               </td>
               <td><?php echo wp_kses($user_display, ['a' => ['href' => []]]); ?></td>
@@ -335,7 +372,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
                     <?php echo esc_html(!empty($sub->source_title) ? $sub->source_title : wp_parse_url($sub->source_url, PHP_URL_PATH)); ?>
                   </a>
                 <?php else: ?>
-                  —
+                  -
                 <?php endif; ?>
               </td>
               <td><?php echo esc_html(wp_date(get_option('date_format') . ' ' . get_option('time_format'), strtotime($sub->created_at))); ?></td>

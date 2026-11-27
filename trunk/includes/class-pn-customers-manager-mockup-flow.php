@@ -67,7 +67,6 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 	 */
 	public static function render_meta_box($post)
 	{
-		wp_enqueue_media();
 
 		// Tooltips assets
 		wp_enqueue_style('pn-customers-manager-tooltips', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-tooltips.css', [], PN_CUSTOMERS_MANAGER_VERSION);
@@ -129,6 +128,8 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 				'importError'     => __('Invalid JSON file.', 'pn-customers-manager'),
 				'importSuccess'   => __('Mockup flow imported successfully. Remember to save.', 'pn-customers-manager'),
 				'importingImages' => __('Importing images…', 'pn-customers-manager'),
+				'undo'            => __('Undo', 'pn-customers-manager'),
+				'redo'            => __('Redo', 'pn-customers-manager'),
 			],
 		]);
 
@@ -136,13 +137,13 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 		<div class="pn-cm-mf-admin-wrap">
 			<div class="pn-cm-mf-toolbar">
 				<button type="button" class="button pn-cm-mf-btn pn-cm-mf-btn-add-mockup pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Add Mockup', 'pn-customers-manager'); ?>">
-					<span class="dashicons dashicons-format-image"></span>
+					<i class="material-icons-outlined">add_photo_alternate</i>
 				</button>
 				<button type="button" class="button pn-cm-mf-btn pn-cm-mf-btn-add-label pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Add Label', 'pn-customers-manager'); ?>">
-					<span class="dashicons dashicons-text"></span>
+					<i class="material-icons-outlined">title</i>
 				</button>
 				<button type="button" class="button pn-cm-mf-btn pn-cm-mf-btn-connect pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Connect', 'pn-customers-manager'); ?>">
-					<span class="dashicons dashicons-arrow-right-alt"></span>
+					<i class="material-icons-outlined">arrow_right_alt</i>
 				</button>
 				<span class="pn-cm-mf-connect-status" style="display:none;"></span>
 				<button type="button" class="button pn-cm-mf-btn pn-cm-mf-btn-cancel-connect" style="display:none;">
@@ -155,34 +156,45 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 				</div>
 				<span class="pn-cm-mf-zoom-display">100%</span>
 				<button type="button" class="button pn-cm-mf-btn pn-cm-mf-btn-download-all pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Download all mockups', 'pn-customers-manager'); ?>">
-					<span class="dashicons dashicons-download"></span>
+					<i class="material-icons-outlined">download</i>
 				</button>
 				<button type="button" class="button pn-cm-mf-btn pn-cm-mf-btn-export pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Export JSON', 'pn-customers-manager'); ?>">
-					<span class="dashicons dashicons-database-export"></span>
+					<i class="material-icons-outlined">cloud_download</i>
 				</button>
 				<button type="button" class="button pn-cm-mf-btn pn-cm-mf-btn-import pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Import JSON', 'pn-customers-manager'); ?>">
-					<span class="dashicons dashicons-database-import"></span>
+					<i class="material-icons-outlined">cloud_upload</i>
 				</button>
 				<input type="file" class="pn-cm-mf-import-file" accept=".json" style="display:none;" />
-				<button type="button" class="button pn-cm-mf-btn pn-cm-mf-btn-fullscreen pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Fullscreen', 'pn-customers-manager'); ?>">
-					<span class="dashicons dashicons-fullscreen-alt"></span>
-				</button>
 				<button type="button" class="button button-primary pn-cm-mf-btn-save pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Save', 'pn-customers-manager'); ?>">
-					<span class="dashicons dashicons-saved"></span>
+					<i class="material-icons-outlined">save</i>
 				</button>
 			</div>
 			<div class="pn-cm-mf-body">
 				<div class="pn-cm-mf-canvas-wrap">
 					<div class="pn-cm-mf-zoom-controls">
-						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-out" title="<?php esc_attr_e('Zoom out', 'pn-customers-manager'); ?>">
-							<span class="dashicons dashicons-minus"></span>
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-undo pn-customers-manager-tooltip" title="<?php esc_attr_e('Undo', 'pn-customers-manager'); ?>" disabled>
+							<i class="material-icons-outlined">undo</i>
+						</button>
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-redo pn-customers-manager-tooltip" title="<?php esc_attr_e('Redo', 'pn-customers-manager'); ?>" disabled>
+							<i class="material-icons-outlined">redo</i>
+						</button>
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-multiselect pn-customers-manager-tooltip" title="<?php esc_attr_e('Multi-select', 'pn-customers-manager'); ?>">
+							<i class="material-icons-outlined">select_all</i>
+						</button>
+						<span class="pn-cm-mf-zoom-controls-sep"></span>
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-out pn-customers-manager-tooltip" title="<?php esc_attr_e('Zoom out', 'pn-customers-manager'); ?>">
+							<i class="material-icons-outlined">remove</i>
 						</button>
 						<span class="pn-cm-mf-zoom-controls-level">100%</span>
-						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-in" title="<?php esc_attr_e('Zoom in', 'pn-customers-manager'); ?>">
-							<span class="dashicons dashicons-plus-alt2"></span>
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-in pn-customers-manager-tooltip" title="<?php esc_attr_e('Zoom in', 'pn-customers-manager'); ?>">
+							<i class="material-icons-outlined">add</i>
 						</button>
-						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-reset" title="<?php esc_attr_e('Reset zoom', 'pn-customers-manager'); ?>">
-							<span class="dashicons dashicons-image-rotate"></span>
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-reset pn-customers-manager-tooltip" title="<?php esc_attr_e('Reset zoom', 'pn-customers-manager'); ?>">
+							<i class="material-icons-outlined">restart_alt</i>
+						</button>
+						<span class="pn-cm-mf-zoom-controls-sep"></span>
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-fullscreen pn-customers-manager-tooltip" title="<?php esc_attr_e('Fullscreen', 'pn-customers-manager'); ?>">
+							<i class="material-icons-outlined">fullscreen</i>
 						</button>
 					</div>
 					<div class="pn-cm-mf-zoom-layer">
@@ -233,7 +245,7 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 		wp_register_script(
 			'pn-customers-manager-mockup-flow-block',
 			PN_CUSTOMERS_MANAGER_URL . 'assets/js/blocks/pn-customers-manager-mockup-flow.js',
-			['wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components'],
+			['wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'pn-customers-manager-block-preview'],
 			PN_CUSTOMERS_MANAGER_VERSION,
 			true
 		);
@@ -331,16 +343,9 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 		wp_enqueue_script('pn-customers-manager-popups', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-popups.js', ['jquery'], PN_CUSTOMERS_MANAGER_VERSION, true);
 
 		// Mockup Flow assets
+		$mf_deps = ['jquery', 'pn-customers-manager-tooltips'];
 		wp_enqueue_style('pn-customers-manager-mockup-flow', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-mockup-flow.css', [], PN_CUSTOMERS_MANAGER_VERSION);
-		wp_enqueue_script('pn-customers-manager-mockup-flow-public', PN_CUSTOMERS_MANAGER_URL . 'assets/js/admin/pn-customers-manager-mockup-flow.js', ['jquery', 'pn-customers-manager-tooltips'], PN_CUSTOMERS_MANAGER_VERSION, true);
-
-		// Dashicons for zoom control buttons
-		wp_enqueue_style('dashicons');
-
-		// Admin editors need wp.media for the image picker
-		if ($is_admin_editor) {
-			wp_enqueue_media();
-		}
+		wp_enqueue_script('pn-customers-manager-mockup-flow-public', PN_CUSTOMERS_MANAGER_URL . 'assets/js/admin/pn-customers-manager-mockup-flow.js', $mf_deps, PN_CUSTOMERS_MANAGER_VERSION, true);
 
 		$canvas_data = get_post_meta($id, 'pn_cm_mockup_flow_canvas_data', true);
 		if (empty($canvas_data)) {
@@ -413,6 +418,8 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 				'importError'     => __('Invalid JSON file.', 'pn-customers-manager'),
 				'importSuccess'   => __('Mockup flow imported successfully. Remember to save.', 'pn-customers-manager'),
 				'importingImages' => __('Importing images…', 'pn-customers-manager'),
+				'undo'            => __('Undo', 'pn-customers-manager'),
+				'redo'            => __('Redo', 'pn-customers-manager'),
 			]);
 		}
 
@@ -435,13 +442,13 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 		<div id="<?php echo esc_attr($unique_id); ?>" class="pn-cm-mf-admin-wrap pn-cm-mf-public-wrap" data-mockup-flow-id="<?php echo esc_attr($id); ?>">
 			<div class="pn-cm-mf-toolbar">
 				<button type="button" class="button pn-cm-mf-btn pn-cm-mf-btn-add-mockup pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Add Mockup', 'pn-customers-manager'); ?>">
-					<span class="dashicons dashicons-format-image"></span>
+					<i class="material-icons-outlined">add_photo_alternate</i>
 				</button>
 				<button type="button" class="button pn-cm-mf-btn pn-cm-mf-btn-add-label pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Add Label', 'pn-customers-manager'); ?>">
-					<span class="dashicons dashicons-text"></span>
+					<i class="material-icons-outlined">title</i>
 				</button>
 				<button type="button" class="button pn-cm-mf-btn pn-cm-mf-btn-connect pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Connect', 'pn-customers-manager'); ?>">
-					<span class="dashicons dashicons-arrow-right-alt"></span>
+					<i class="material-icons-outlined">arrow_right_alt</i>
 				</button>
 				<span class="pn-cm-mf-connect-status" style="display:none;"></span>
 				<button type="button" class="button pn-cm-mf-btn pn-cm-mf-btn-cancel-connect" style="display:none;">
@@ -454,34 +461,45 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 				</div>
 				<span class="pn-cm-mf-zoom-display">100%</span>
 				<button type="button" class="button pn-cm-mf-btn pn-cm-mf-btn-download-all pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Download all mockups', 'pn-customers-manager'); ?>">
-					<span class="dashicons dashicons-download"></span>
+					<i class="material-icons-outlined">download</i>
 				</button>
 				<button type="button" class="button pn-cm-mf-btn pn-cm-mf-btn-export pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Export JSON', 'pn-customers-manager'); ?>">
-					<span class="dashicons dashicons-database-export"></span>
+					<i class="material-icons-outlined">cloud_download</i>
 				</button>
 				<button type="button" class="button pn-cm-mf-btn pn-cm-mf-btn-import pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Import JSON', 'pn-customers-manager'); ?>">
-					<span class="dashicons dashicons-database-import"></span>
+					<i class="material-icons-outlined">cloud_upload</i>
 				</button>
 				<input type="file" class="pn-cm-mf-import-file" accept=".json" style="display:none;" />
-				<button type="button" class="button pn-cm-mf-btn pn-cm-mf-btn-fullscreen pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Fullscreen', 'pn-customers-manager'); ?>">
-					<span class="dashicons dashicons-fullscreen-alt"></span>
-				</button>
 				<button type="button" class="button button-primary pn-cm-mf-btn-save pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Save', 'pn-customers-manager'); ?>">
-					<span class="dashicons dashicons-saved"></span>
+					<i class="material-icons-outlined">save</i>
 				</button>
 			</div>
 			<div class="pn-cm-mf-body">
 				<div class="pn-cm-mf-canvas-wrap">
 					<div class="pn-cm-mf-zoom-controls">
-						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-out" title="<?php esc_attr_e('Zoom out', 'pn-customers-manager'); ?>">
-							<span class="dashicons dashicons-minus"></span>
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-undo pn-customers-manager-tooltip" title="<?php esc_attr_e('Undo', 'pn-customers-manager'); ?>" disabled>
+							<i class="material-icons-outlined">undo</i>
+						</button>
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-redo pn-customers-manager-tooltip" title="<?php esc_attr_e('Redo', 'pn-customers-manager'); ?>" disabled>
+							<i class="material-icons-outlined">redo</i>
+						</button>
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-multiselect pn-customers-manager-tooltip" title="<?php esc_attr_e('Multi-select', 'pn-customers-manager'); ?>">
+							<i class="material-icons-outlined">select_all</i>
+						</button>
+						<span class="pn-cm-mf-zoom-controls-sep"></span>
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-out pn-customers-manager-tooltip" title="<?php esc_attr_e('Zoom out', 'pn-customers-manager'); ?>">
+							<i class="material-icons-outlined">remove</i>
 						</button>
 						<span class="pn-cm-mf-zoom-controls-level">100%</span>
-						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-in" title="<?php esc_attr_e('Zoom in', 'pn-customers-manager'); ?>">
-							<span class="dashicons dashicons-plus-alt2"></span>
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-in pn-customers-manager-tooltip" title="<?php esc_attr_e('Zoom in', 'pn-customers-manager'); ?>">
+							<i class="material-icons-outlined">add</i>
 						</button>
-						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-reset" title="<?php esc_attr_e('Reset zoom', 'pn-customers-manager'); ?>">
-							<span class="dashicons dashicons-image-rotate"></span>
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-reset pn-customers-manager-tooltip" title="<?php esc_attr_e('Reset zoom', 'pn-customers-manager'); ?>">
+							<i class="material-icons-outlined">restart_alt</i>
+						</button>
+						<span class="pn-cm-mf-zoom-controls-sep"></span>
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-fullscreen pn-customers-manager-tooltip" title="<?php esc_attr_e('Fullscreen', 'pn-customers-manager'); ?>">
+							<i class="material-icons-outlined">fullscreen</i>
 						</button>
 					</div>
 					<div class="pn-cm-mf-zoom-layer">
@@ -517,18 +535,19 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 			</div>
 			<div class="pn-cm-mf-public-canvas-wrap">
 				<div class="pn-cm-mf-zoom-controls">
-					<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-out" title="<?php esc_attr_e('Zoom out', 'pn-customers-manager'); ?>">
-						<span class="dashicons dashicons-minus"></span>
+					<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-out pn-customers-manager-tooltip" title="<?php esc_attr_e('Zoom out', 'pn-customers-manager'); ?>">
+						<i class="material-icons-outlined">remove</i>
 					</button>
 					<span class="pn-cm-mf-zoom-controls-level">100%</span>
-					<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-in" title="<?php esc_attr_e('Zoom in', 'pn-customers-manager'); ?>">
-						<span class="dashicons dashicons-plus-alt2"></span>
+					<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-in pn-customers-manager-tooltip" title="<?php esc_attr_e('Zoom in', 'pn-customers-manager'); ?>">
+						<i class="material-icons-outlined">add</i>
 					</button>
-					<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-reset" title="<?php esc_attr_e('Reset zoom', 'pn-customers-manager'); ?>">
-						<span class="dashicons dashicons-image-rotate"></span>
+					<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-reset pn-customers-manager-tooltip" title="<?php esc_attr_e('Reset zoom', 'pn-customers-manager'); ?>">
+						<i class="material-icons-outlined">restart_alt</i>
 					</button>
-					<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-fullscreen" title="<?php esc_attr_e('Fullscreen', 'pn-customers-manager'); ?>">
-						<span class="dashicons dashicons-fullscreen-alt"></span>
+					<span class="pn-cm-mf-zoom-controls-sep"></span>
+					<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-fullscreen pn-customers-manager-tooltip" title="<?php esc_attr_e('Fullscreen', 'pn-customers-manager'); ?>">
+						<i class="material-icons-outlined">fullscreen</i>
 					</button>
 				</div>
 				<div class="pn-cm-mf-zoom-layer">
@@ -576,17 +595,29 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 		$ids = array_unique($ids);
 		$map = [];
 
-		// Load thumbnail for canvas cards; include full URL string for export
-		// portability (the browser only downloads an image when rendered in <img>).
-		// Medium/full are loaded on demand via AJAX when the popup opens.
-		foreach ($ids as $att_id) {
+			foreach ($ids as $att_id) {
 			$thumbnail = wp_get_attachment_image_url($att_id, 'thumbnail');
+			$medium    = wp_get_attachment_image_url($att_id, 'medium');
+			$large     = wp_get_attachment_image_url($att_id, 'large');
 			$full      = wp_get_attachment_image_url($att_id, 'full');
 
-			if ($thumbnail || $full) {
+			// Get the true original (non-scaled) URL for the lightbox.
+			$original_url = '';
+			if (function_exists('wp_get_original_image_path')) {
+				$original_path = wp_get_original_image_path($att_id);
+				if ($original_path && file_exists($original_path)) {
+					$upload_dir   = wp_get_upload_dir();
+					$original_url = str_replace($upload_dir['basedir'], $upload_dir['baseurl'], $original_path);
+				}
+			}
+
+			if ($thumbnail || $medium || $large || $full) {
 				$map[$att_id] = [
 					'thumbnail' => $thumbnail ?: '',
+					'medium'    => $medium ?: '',
+					'large'     => $large ?: '',
 					'full'      => $full ?: '',
+					'original'  => ($original_url && $original_url !== $full) ? $original_url : '',
 				];
 			}
 		}
@@ -775,6 +806,66 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 	 * downloads each image into the local Media Library via media_sideload_image,
 	 * and returns a mapping of old IDs to new local attachment IDs.
 	 */
+	/**
+	 * AJAX: Upload a single image file and insert it into the media library.
+	 * Returns the new attachment ID and thumbnail/medium/full URLs.
+	 */
+	public static function ajax_upload_image()
+	{
+		if ( ! current_user_can( 'upload_files' ) ) {
+			echo wp_json_encode( [ 'error_key' => 'pn_cm_mf_upload_error', 'error_content' => esc_html__( 'You do not have permission to upload files.', 'pn-customers-manager' ) ] );
+			exit;
+		}
+
+		if ( empty( $_FILES['pn_cm_mf_image'] ) || $_FILES['pn_cm_mf_image']['error'] !== UPLOAD_ERR_OK ) {
+			echo wp_json_encode( [ 'error_key' => 'pn_cm_mf_upload_error', 'error_content' => esc_html__( 'No file received or upload error.', 'pn-customers-manager' ) ] );
+			exit;
+		}
+
+		// Validate MIME type — only images.
+		$allowed = [ 'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml' ];
+		$finfo   = finfo_open( FILEINFO_MIME_TYPE );
+		$mime    = finfo_file( $finfo, $_FILES['pn_cm_mf_image']['tmp_name'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		finfo_close( $finfo );
+		if ( ! in_array( $mime, $allowed, true ) ) {
+			echo wp_json_encode( [ 'error_key' => 'pn_cm_mf_upload_error', 'error_content' => esc_html__( 'Invalid file type. Only images are allowed.', 'pn-customers-manager' ) ] );
+			exit;
+		}
+
+		if ( ! function_exists( 'media_handle_upload' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/media.php';
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			require_once ABSPATH . 'wp-admin/includes/image.php';
+		}
+
+		$mockup_flow_id = ! empty( $_POST['mockup_flow_id'] ) ? absint( $_POST['mockup_flow_id'] ) : 0;
+		$attachment_id  = media_handle_upload( 'pn_cm_mf_image', $mockup_flow_id );
+
+		if ( is_wp_error( $attachment_id ) ) {
+			echo wp_json_encode( [ 'error_key' => 'pn_cm_mf_upload_error', 'error_content' => esc_html( $attachment_id->get_error_message() ) ] );
+			exit;
+		}
+
+		$urls = [];
+		foreach ( [ 'thumbnail', 'medium', 'full' ] as $size ) {
+			$src = wp_get_attachment_image_src( $attachment_id, $size );
+			if ( $src ) {
+				$urls[ $size ] = $src[0];
+			}
+		}
+
+		echo wp_json_encode( [
+			'error_key'     => '',
+			'attachment_id' => $attachment_id,
+			'urls'          => $urls,
+		] );
+		exit;
+	}
+
+	/**
+	 * AJAX: Import images from a JSON map of external URLs,
+	 * and returns a mapping of old IDs to new local attachment IDs.
+	 */
 	public static function ajax_import_images()
 	{
 		if (!current_user_can('upload_files')) {
@@ -881,8 +972,93 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 		return add_query_arg('mockup_flow_id', $flow_id, $page_url);
 	}
 
+	/**
+	 * Output Open Graph meta tags for WhatsApp / social media link previews.
+	 */
+	public static function output_og_meta_tags()
+	{
+		if (empty($_GET['mockup_flow_id'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return;
+		}
+
+		$flow_id = absint($_GET['mockup_flow_id']); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if (!$flow_id) {
+			return;
+		}
+
+		$post = get_post($flow_id);
+		if (!$post || $post->post_type !== 'pn_cm_mockup_flow') {
+			return;
+		}
+
+		$canvas_json = get_post_meta($flow_id, 'pn_cm_mockup_flow_canvas_data', true);
+		$data        = !empty($canvas_json) ? json_decode($canvas_json, true) : [];
+
+		// Project name from canvas data or post title fallback
+		$project_name = '';
+		if (!empty($data['projectName'])) {
+			$project_name = $data['projectName'];
+		}
+		if (empty($project_name)) {
+			$project_name = get_the_title($flow_id);
+		}
+
+		/* translators: %s: project name */
+		$og_title = sprintf(__('Mockup %s', 'pn-customers-manager'), $project_name);
+
+		$description = get_post_meta($flow_id, 'pn_cm_mockup_flow_description', true);
+		if (empty($description)) {
+			$mockup_count = is_array($data) && !empty($data['mockups']) ? count($data['mockups']) : 0;
+			/* translators: %d: number of mockups */
+			$description = sprintf(__('%d mockups', 'pn-customers-manager'), $mockup_count);
+		}
+
+		$public_url = self::get_public_url($flow_id);
+
+		// Try to get the first mockup's desktop image as OG image
+		$og_image = '';
+		if (is_array($data) && !empty($data['mockups'])) {
+			// Sort by order to get the first mockup
+			$mockups = $data['mockups'];
+			usort($mockups, function ($a, $b) {
+				return (int) ($a['order'] ?? 0) - (int) ($b['order'] ?? 0);
+			});
+			foreach ($mockups as $mockup) {
+				$img_id = !empty($mockup['desktop_image_id']) ? (int) $mockup['desktop_image_id'] : 0;
+				if (!$img_id && !empty($mockup['mobile_image_id'])) {
+					$img_id = (int) $mockup['mobile_image_id'];
+				}
+				if ($img_id) {
+					$img_url = wp_get_attachment_image_url($img_id, 'large');
+					if ($img_url) {
+						$og_image = $img_url;
+						break;
+					}
+				}
+			}
+		}
+
+		echo '<meta property="og:type" content="website" />' . "\n";
+		echo '<meta property="og:title" content="' . esc_attr($og_title) . '" />' . "\n";
+		echo '<meta property="og:description" content="' . esc_attr(wp_strip_all_tags($description)) . '" />' . "\n";
+		if (!empty($public_url)) {
+			echo '<meta property="og:url" content="' . esc_url($public_url) . '" />' . "\n";
+		}
+		if (!empty($og_image)) {
+			echo '<meta property="og:image" content="' . esc_url($og_image) . '" />' . "\n";
+		}
+	}
+
 	public static function list_wrapper()
 	{
+		// If a specific mockup flow is requested via URL, render it instead of the list.
+		if ( ! empty( $_GET['mockup_flow_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$flow_id = absint( $_GET['mockup_flow_id'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			if ( $flow_id ) {
+				return self::render_public_view( $flow_id );
+			}
+		}
+
 		if (!is_user_logged_in()) {
 			return do_shortcode('[pn-customers-manager-call-to-action'
 				. ' pn_customers_manager_call_to_action_icon="admin_panel_settings"'
@@ -911,13 +1087,13 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 		ob_start();
 		?>
 		<div class="pn-customers-manager-cpt-list pn-customers-manager-pn_cm_mockup_flow-list pn-customers-manager-max-width-1000 pn-customers-manager-margin-auto pn-customers-manager-mb-100 pn-customers-manager-pb-100">
-			<div class="pn-customers-manager-cpt-search-container pn-customers-manager-mb-20 pn-customers-manager-text-align-right">
+			<div class="pn-customers-manager-cpt-search-container pn-customers-manager-mb-20">
 				<div class="pn-customers-manager-cpt-search-wrapper">
 					<input type="text" class="pn-customers-manager-cpt-search-input pn-customers-manager-input pn-customers-manager-display-none" placeholder="<?php esc_attr_e('Filter...', 'pn-customers-manager'); ?>" />
-					<i class="material-icons-outlined pn-customers-manager-cpt-search-toggle pn-customers-manager-cursor-pointer pn-customers-manager-font-size-30 pn-customers-manager-vertical-align-middle pn-customers-manager-tooltip" title="<?php esc_attr_e('Search Mockup Flows', 'pn-customers-manager'); ?>">search</i>
+					<i class="material-icons-outlined pn-customers-manager-cpt-search-toggle pn-customers-manager-tooltip" title="<?php esc_attr_e('Search Mockup Flows', 'pn-customers-manager'); ?>">search</i>
 
-					<a href="#" class="pn-customers-manager-popup-open-ajax pn-customers-manager-text-decoration-none" data-pn-customers-manager-popup-id="pn-customers-manager-popup-pn_cm_mockup_flow-add" data-pn-customers-manager-ajax-type="pn_cm_mockup_flow_new">
-						<i class="material-icons-outlined pn-customers-manager-cursor-pointer pn-customers-manager-font-size-30 pn-customers-manager-vertical-align-middle pn-customers-manager-tooltip" title="<?php esc_attr_e('Add new Mockup Flow', 'pn-customers-manager'); ?>">add</i>
+					<a href="#" class="pn-customers-manager-popup-open-ajax pn-customers-manager-tooltip" title="<?php esc_attr_e('Add new Mockup Flow', 'pn-customers-manager'); ?>" data-pn-customers-manager-popup-id="pn-customers-manager-popup-pn_cm_mockup_flow-add" data-pn-customers-manager-ajax-type="pn_cm_mockup_flow_new">
+						<i class="material-icons-outlined">add</i>
 					</a>
 				</div>
 			</div>

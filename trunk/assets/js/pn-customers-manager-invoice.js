@@ -58,7 +58,7 @@
             $('.pn-cm-invoice-item-row').each(function () {
                 var $row = $(this);
 
-                // Skip phase rows — they are section headers with no price.
+                // Skip phase rows - they are section headers with no price.
                 if ($row.hasClass('pn-cm-invoice-item-phase')) {
                     return;
                 }

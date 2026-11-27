@@ -1,23 +1,11 @@
 (function ($) {
 	'use strict';
 
-	console.log('[pn-cm-mf] Script loaded. typeof pnCmMockupFlow:', typeof pnCmMockupFlow);
-
 	if (typeof pnCmMockupFlow === 'undefined') {
-		console.warn('[pn-cm-mf] pnCmMockupFlow is undefined - wp_localize_script did not run. Aborting.');
 		return;
 	}
 
 	var cfg = pnCmMockupFlow;
-	console.log('[pn-cm-mf] Config:', {
-		isAdmin: cfg.isAdmin,
-		mockupFlowId: cfg.mockupFlowId,
-		canvasDataType: typeof cfg.canvasData,
-		canvasDataLength: cfg.canvasData ? cfg.canvasData.length : 0,
-		imageUrlsKeys: Object.keys(cfg.imageUrls || {}),
-		canComment: cfg.canComment,
-		ajaxUrl: cfg.ajaxUrl
-	});
 
 	var i18n = cfg.i18n || {};
 	var isAdmin = cfg.isAdmin;
@@ -47,8 +35,77 @@
 		pinchStartZoom: 1,
 		pinchMidX: 0,
 		pinchMidY: 0,
-		isTouchDrag: false
+		isTouchDrag: false,
+		// Multi-select
+		multiSelectMode: false,
+		multiSelected: [], // array of { id, type } pairs
+		// Rectangle selection
+		rectSelect: null, // { startX, startY } in canvas coords while drawing
+		// Group drag
+		groupDrag: null // { startX, startY, offsets: [{id, type, ox, oy}] }
 	};
+
+	// ── Undo / Redo stacks ─────────────────────────────────
+	var undoStack = [];
+	var redoStack = [];
+	var MAX_UNDO = 50;
+
+	function snapshotState() {
+		return JSON.stringify({
+			mockups: state.mockups,
+			connections: state.connections,
+			labels: state.labels,
+			projectName: state.projectName
+		});
+	}
+
+	function pushUndo() {
+		undoStack.push(snapshotState());
+		if (undoStack.length > MAX_UNDO) undoStack.shift();
+		redoStack.length = 0;
+		state.dirty = true;
+		updateUndoRedoButtons();
+	}
+
+	function performUndo() {
+		if (!undoStack.length) return;
+		redoStack.push(snapshotState());
+		var snap = JSON.parse(undoStack.pop());
+		state.mockups = snap.mockups || [];
+		state.connections = snap.connections || [];
+		state.labels = snap.labels || [];
+		state.projectName = snap.projectName || '';
+		state.dirty = true;
+		state.selectedNode = null;
+		state.selectedType = null;
+		$wrap.find('.pn-cm-mf-project-name-input').val(state.projectName);
+		renderAll();
+		if ($sidebar) $sidebar.empty();
+		updateUndoRedoButtons();
+	}
+
+	function performRedo() {
+		if (!redoStack.length) return;
+		undoStack.push(snapshotState());
+		var snap = JSON.parse(redoStack.pop());
+		state.mockups = snap.mockups || [];
+		state.connections = snap.connections || [];
+		state.labels = snap.labels || [];
+		state.projectName = snap.projectName || '';
+		state.dirty = true;
+		state.selectedNode = null;
+		state.selectedType = null;
+		$wrap.find('.pn-cm-mf-project-name-input').val(state.projectName);
+		renderAll();
+		if ($sidebar) $sidebar.empty();
+		updateUndoRedoButtons();
+	}
+
+	function updateUndoRedoButtons() {
+		if (!$wrap) return;
+		$wrap.find('.pn-cm-mf-btn-undo').prop('disabled', !undoStack.length);
+		$wrap.find('.pn-cm-mf-btn-redo').prop('disabled', !redoStack.length);
+	}
 
 	// Parse canvas data
 	try {
@@ -57,9 +114,7 @@
 		state.connections = parsed.connections || [];
 		state.labels = parsed.labels || [];
 		state.projectName = parsed.projectName || '';
-		console.log('[pn-cm-mf] Parsed canvas data:', { mockups: state.mockups.length, connections: state.connections.length, labels: state.labels.length });
 	} catch (e) {
-		console.error('[pn-cm-mf] Error parsing canvasData:', e, 'raw:', cfg.canvasData);
 		state.mockups = [];
 		state.connections = [];
 		state.labels = [];
@@ -68,7 +123,6 @@
 	var $wrap, $canvasWrap, $zoomLayer, $canvas, $svg, $sidebar;
 
 	$(document).ready(function () {
-		console.log('[pn-cm-mf] DOM ready. isAdmin:', isAdmin);
 		if (isAdmin) {
 			initAdmin();
 		} else {
@@ -80,7 +134,6 @@
 
 	function initAdmin() {
 		$wrap = $('.pn-cm-mf-admin-wrap');
-		console.log('[pn-cm-mf] initAdmin: .pn-cm-mf-admin-wrap found:', $wrap.length);
 		if (!$wrap.length) return;
 
 		$canvasWrap = $wrap.find('.pn-cm-mf-canvas-wrap');
@@ -88,14 +141,6 @@
 		$canvas = $wrap.find('.pn-cm-mf-canvas');
 		$svg = $wrap.find('.pn-cm-mf-canvas-svg');
 		$sidebar = $wrap.find('.pn-cm-mf-sidebar-content');
-
-		console.log('[pn-cm-mf] initAdmin elements:', {
-			canvasWrap: $canvasWrap.length,
-			zoomLayer: $zoomLayer.length,
-			canvas: $canvas.length,
-			svg: $svg.length,
-			sidebar: $sidebar.length
-		});
 
 		state.panX = 40;
 		state.panY = 40;
@@ -105,13 +150,13 @@
 		bindCanvasEvents($canvasWrap);
 		bindTouchEvents($canvasWrap);
 		bindAdminToolbar();
-		console.log('[pn-cm-mf] initAdmin: done');
 	}
 
 	function bindAdminToolbar() {
 		// Project name
 		var $projectInput = $wrap.find('.pn-cm-mf-project-name-input');
 		$projectInput.val(state.projectName);
+		$projectInput.on('focus', function () { pushUndo(); });
 		$projectInput.on('input', function () {
 			state.projectName = $(this).val();
 			state.dirty = true;
@@ -123,6 +168,7 @@
 				id: 'm_' + Date.now(),
 				order: state.mockups.length + 1,
 				title: i18n.newMockup || 'New Mockup',
+				slug: '',
 				description: '',
 				desktop_image_id: 0,
 				mobile_image_id: 0,
@@ -131,8 +177,8 @@
 				width: 220,
 				height: 170
 			};
+			pushUndo();
 			state.mockups.push(mockup);
-			state.dirty = true;
 			renderAll();
 			selectNode(mockup.id, 'mockup');
 		});
@@ -147,8 +193,8 @@
 				fontSize: 16,
 				color: '#333333'
 			};
+			pushUndo();
 			state.labels.push(label);
-			state.dirty = true;
 			renderAll();
 			selectNode(label.id, 'label');
 		});
@@ -166,6 +212,64 @@
 
 		$wrap.on('click', '.pn-cm-mf-btn-save', function () {
 			saveCanvas();
+		});
+
+		// Undo / Redo
+		$wrap.on('click', '.pn-cm-mf-btn-undo', function () { performUndo(); });
+		$wrap.on('click', '.pn-cm-mf-btn-redo', function () { performRedo(); });
+
+		// Multi-select toggle
+		$wrap.on('click', '.pn-cm-mf-btn-multiselect', function () {
+			state.multiSelectMode = !state.multiSelectMode;
+			state.multiSelected = [];
+			state.rectSelect = null;
+			state.groupDrag = null;
+			$canvas.find('.pn-cm-mf-select-rect').remove();
+			$(this).toggleClass('active', state.multiSelectMode);
+			$wrap.toggleClass('pn-cm-mf-multiselect-on', state.multiSelectMode);
+			selectNode(null, null);
+		});
+
+		$(document).on('keydown.pnCmMfUndoRedo', function (e) {
+			// Only handle when our wrap is visible
+			if (!$wrap.is(':visible')) return;
+			// Don't capture when typing in inputs
+			if ($(e.target).is('input, textarea, select, [contenteditable="true"]')) return;
+
+			if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+				if (e.key === 'z' || e.key === 'Z') {
+					if (e.shiftKey) {
+						e.preventDefault();
+						performRedo();
+					} else {
+						e.preventDefault();
+						performUndo();
+					}
+				} else if (e.key === 'y' || e.key === 'Y') {
+					if (!e.shiftKey) {
+						e.preventDefault();
+						performRedo();
+					}
+				}
+			}
+
+			// Delete / Backspace to bulk-delete in multi-select mode
+			if (state.multiSelectMode && state.multiSelected.length && (e.key === 'Delete' || e.key === 'Backspace')) {
+				e.preventDefault();
+				deleteMultiSelected();
+			}
+
+			// Escape exits multi-select mode
+			if (e.key === 'Escape' && state.multiSelectMode) {
+				state.multiSelectMode = false;
+				state.multiSelected = [];
+				state.rectSelect = null;
+				state.groupDrag = null;
+				$canvas.find('.pn-cm-mf-select-rect').remove();
+				$wrap.find('.pn-cm-mf-btn-multiselect').removeClass('active');
+				$wrap.removeClass('pn-cm-mf-multiselect-on');
+				selectNode(null, null);
+			}
 		});
 
 		// Export canvas as JSON file (includes image URLs for cross-site portability)
@@ -223,7 +327,7 @@
 
 					applyImport(parsed);
 				} catch (err) {
-					console.error('[pn-cm-mf] Import parse error:', err);
+					void 0;
 					showMsg(i18n.importError || 'Invalid JSON file.', 'error');
 				}
 			};
@@ -243,7 +347,7 @@
 			var hasImages = Object.keys(importedImageUrls).length > 0;
 
 			if (!hasImages) {
-				// No images to import — apply directly
+				// No images to import - apply directly
 				finishImport(parsed, {});
 				return;
 			}
@@ -269,10 +373,10 @@
 					}
 					finishImport(parsed, res.id_map || {});
 					if (res.warnings && res.warnings.length) {
-						console.warn('[pn-cm-mf] Import image warnings:', res.warnings);
+						void 0;
 					}
 				} catch (err) {
-					console.error('[pn-cm-mf] Import images parse error:', err);
+					void 0;
 					// Apply import anyway without remapping
 					finishImport(parsed, {});
 				}
@@ -297,16 +401,16 @@
 				});
 			}
 
+			pushUndo();
 			state.mockups = mockups;
 			state.connections = parsed.connections || [];
 			state.labels = parsed.labels || [];
 			state.projectName = parsed.projectName || '';
-			state.dirty = true;
 
 			// Update project name input
 			$wrap.find('.pn-cm-mf-project-name-input').val(state.projectName);
 
-			// Refresh imageUrls cache — fetch thumbnails for all new IDs
+			// Refresh imageUrls cache - fetch thumbnails for all new IDs
 			var allIds = [];
 			state.mockups.forEach(function (m) {
 				if (m.desktop_image_id) allIds.push(m.desktop_image_id);
@@ -391,24 +495,12 @@
 
 	function initPublic() {
 		$wrap = $('.pn-cm-mf-public-wrap');
-		console.log('[pn-cm-mf] initPublic: .pn-cm-mf-public-wrap found:', $wrap.length);
-		if (!$wrap.length) {
-			console.warn('[pn-cm-mf] initPublic: NO .pn-cm-mf-public-wrap element found in the DOM. Check if the shortcode/block rendered the HTML.');
-			return;
-		}
+		if (!$wrap.length) return;
 
 		$canvasWrap = $wrap.find('.pn-cm-mf-public-canvas-wrap');
 		$zoomLayer = $wrap.find('.pn-cm-mf-zoom-layer');
 		$canvas = $wrap.find('.pn-cm-mf-canvas');
 		$svg = $wrap.find('.pn-cm-mf-canvas-svg');
-
-		console.log('[pn-cm-mf] initPublic elements:', {
-			canvasWrap: $canvasWrap.length,
-			zoomLayer: $zoomLayer.length,
-			canvas: $canvas.length,
-			svg: $svg.length,
-			mockupsCount: state.mockups.length
-		});
 
 		state.panX = 40;
 		state.panY = 40;
@@ -418,7 +510,6 @@
 		bindCanvasEvents($canvasWrap);
 		bindTouchEvents($canvasWrap);
 		bindPublicEvents();
-		console.log('[pn-cm-mf] initPublic: done, rendered', state.mockups.length, 'mockups');
 	}
 
 	function bindPublicEvents() {
@@ -548,9 +639,7 @@
 
 		function updateFullscreenIcon() {
 			var isFs = $wrap.hasClass('pn-cm-mf-is-fullscreen');
-			$wrap.find('.pn-cm-mf-btn-fullscreen .dashicons')
-				.toggleClass('dashicons-fullscreen-alt', !isFs)
-				.toggleClass('dashicons-fullscreen-exit-alt', isFs);
+			$wrap.find('.pn-cm-mf-btn-fullscreen .material-icons-outlined').text(isFs ? 'fullscreen_exit' : 'fullscreen');
 			$wrap.find('.pn-cm-mf-btn-fullscreen').attr('title', isFs ? (i18n.exitFullscreen || 'Exit fullscreen') : (i18n.fullscreen || 'Fullscreen'));
 		}
 
@@ -587,6 +676,45 @@
 					return;
 				}
 
+				// Multi-select mode
+				if (state.multiSelectMode) {
+					// Click on a multi-selected node/label → start group drag
+					if ($node.length && isMultiSelected($node.data('mockup-id'))) {
+						e.preventDefault();
+						startGroupDrag(e);
+						return;
+					}
+					if ($label.length && isMultiSelected($label.data('label-id'))) {
+						e.preventDefault();
+						startGroupDrag(e);
+						return;
+					}
+
+					// Click on empty canvas → start rectangle selection
+					if (!$node.length && !$label.length && !$connLabel.length && !$target.is('path')) {
+						e.preventDefault();
+						var rPos = canvasFromClient(e.clientX, e.clientY);
+						state.rectSelect = { startX: rPos.x, startY: rPos.y, curX: rPos.x, curY: rPos.y };
+						// Create visual rectangle
+						var $rect = $('<div class="pn-cm-mf-select-rect"></div>');
+						$canvas.append($rect);
+						return;
+					}
+
+					// Click individual unselected item → toggle it
+					if ($node.length) {
+						e.preventDefault();
+						toggleMultiSelect($node.data('mockup-id'), 'mockup');
+						return;
+					}
+					if ($label.length) {
+						e.preventDefault();
+						toggleMultiSelect($label.data('label-id'), 'label');
+						return;
+					}
+					return;
+				}
+
 				// Drag node
 				if ($node.length) {
 					e.preventDefault();
@@ -594,6 +722,7 @@
 					selectNode(mockupId, 'mockup');
 					var m = findMockup(mockupId);
 					if (m) {
+						pushUndo();
 						state.dragNode = { type: 'mockup', id: mockupId };
 						var pos = canvasFromClient(e.clientX, e.clientY);
 						state.dragOffsetX = pos.x - m.x;
@@ -609,6 +738,7 @@
 					selectNode(labelId, 'label');
 					var lbl = findLabel(labelId);
 					if (lbl) {
+						pushUndo();
 						state.dragNode = { type: 'label', id: labelId };
 						var pos = canvasFromClient(e.clientX, e.clientY);
 						state.dragOffsetX = pos.x - lbl.x;
@@ -656,21 +786,57 @@
 				return;
 			}
 
+			// Rectangle selection drawing
+			if (state.rectSelect) {
+				var rPos = canvasFromClient(e.clientX, e.clientY);
+				state.rectSelect.curX = rPos.x;
+				state.rectSelect.curY = rPos.y;
+				updateSelectRect();
+				return;
+			}
+
+			// Group drag
+			if (state.groupDrag) {
+				var gPos = canvasFromClient(e.clientX, e.clientY);
+				var dx = snapToGrid(gPos.x - state.groupDrag.startX);
+				var dy = snapToGrid(gPos.y - state.groupDrag.startY);
+				state.groupDrag.offsets.forEach(function (item) {
+					if (item.type === 'mockup') {
+						var m = findMockup(item.id);
+						if (m) {
+							m.x = item.ox + dx;
+							m.y = item.oy + dy;
+							positionNode($('.pn-cm-mf-node[data-mockup-id="' + m.id + '"]'), m);
+						}
+					} else if (item.type === 'label') {
+						var lbl = findLabel(item.id);
+						if (lbl) {
+							lbl.x = item.ox + dx;
+							lbl.y = item.oy + dy;
+							$('.pn-cm-mf-label[data-label-id="' + lbl.id + '"]').css({ left: lbl.x + 'px', top: lbl.y + 'px' });
+						}
+					}
+				});
+				renderConnections(getCurrentFilter());
+				state.dirty = true;
+				return;
+			}
+
 			if (state.dragNode && isAdmin) {
 				var pos = canvasFromClient(e.clientX, e.clientY);
 				if (state.dragNode.type === 'mockup') {
 					var m = findMockup(state.dragNode.id);
 					if (m) {
-						m.x = snapToGrid(Math.max(0, pos.x - state.dragOffsetX));
-						m.y = snapToGrid(Math.max(0, pos.y - state.dragOffsetY));
+						m.x = snapToGrid(pos.x - state.dragOffsetX);
+						m.y = snapToGrid(pos.y - state.dragOffsetY);
 						positionNode($('.pn-cm-mf-node[data-mockup-id="' + m.id + '"]'), m);
 						renderConnections();
 					}
 				} else if (state.dragNode.type === 'label') {
 					var lbl = findLabel(state.dragNode.id);
 					if (lbl) {
-						lbl.x = snapToGrid(Math.max(0, pos.x - state.dragOffsetX));
-						lbl.y = snapToGrid(Math.max(0, pos.y - state.dragOffsetY));
+						lbl.x = snapToGrid(pos.x - state.dragOffsetX);
+						lbl.y = snapToGrid(pos.y - state.dragOffsetY);
 						$('.pn-cm-mf-label[data-label-id="' + lbl.id + '"]').css({ left: lbl.x + 'px', top: lbl.y + 'px' });
 					}
 				}
@@ -679,6 +845,14 @@
 		});
 
 		$(document).on('mouseup', function () {
+			// Finish rectangle selection
+			if (state.rectSelect) {
+				finishRectSelect();
+			}
+			// Finish group drag
+			if (state.groupDrag) {
+				state.groupDrag = null;
+			}
 			state.isPanning = false;
 			state.dragNode = null;
 		});
@@ -688,6 +862,7 @@
 			$container.on('dblclick', '.pn-cm-mf-label', function () {
 				var $el = $(this);
 				if ($el.attr('contenteditable') === 'true') return;
+				pushUndo();
 				$el.attr('contenteditable', 'true').addClass('pn-cm-mf-label-editing').focus();
 
 				$el.one('blur', function () {
@@ -725,7 +900,7 @@
 			// Let taps on UI controls (zoom, fullscreen, toolbar) pass through
 			var touchTarget = e.touches[0] ? document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY) : null;
 			if (touchTarget && $(touchTarget).closest('.pn-cm-mf-zoom-controls, .pn-cm-mf-toolbar, button, a, input, select, textarea').length) {
-				return; // Don't intercept — let native click fire
+				return; // Don't intercept - let native click fire
 			}
 
 			if (e.touches.length === 2) {
@@ -767,6 +942,7 @@
 					selectNode(mockupId, 'mockup');
 					var m = findMockup(mockupId);
 					if (m) {
+						pushUndo();
 						state.dragNode = { type: 'mockup', id: mockupId };
 						state.isTouchDrag = true;
 						var pos = canvasFromClient(touch.clientX, touch.clientY);
@@ -784,6 +960,7 @@
 					selectNode(labelId, 'label');
 					var lbl = findLabel(labelId);
 					if (lbl) {
+						pushUndo();
 						state.dragNode = { type: 'label', id: labelId };
 						state.isTouchDrag = true;
 						var pos = canvasFromClient(touch.clientX, touch.clientY);
@@ -846,16 +1023,16 @@
 				if (state.dragNode.type === 'mockup') {
 					var m = findMockup(state.dragNode.id);
 					if (m) {
-						m.x = snapToGrid(Math.max(0, pos.x - state.dragOffsetX));
-						m.y = snapToGrid(Math.max(0, pos.y - state.dragOffsetY));
+						m.x = snapToGrid(pos.x - state.dragOffsetX);
+						m.y = snapToGrid(pos.y - state.dragOffsetY);
 						positionNode($('.pn-cm-mf-node[data-mockup-id="' + m.id + '"]'), m);
 						renderConnections();
 					}
 				} else if (state.dragNode.type === 'label') {
 					var lbl = findLabel(state.dragNode.id);
 					if (lbl) {
-						lbl.x = snapToGrid(Math.max(0, pos.x - state.dragOffsetX));
-						lbl.y = snapToGrid(Math.max(0, pos.y - state.dragOffsetY));
+						lbl.x = snapToGrid(pos.x - state.dragOffsetX);
+						lbl.y = snapToGrid(pos.y - state.dragOffsetY);
 						$('.pn-cm-mf-label[data-label-id="' + lbl.id + '"]').css({ left: lbl.x + 'px', top: lbl.y + 'px' });
 					}
 				}
@@ -941,7 +1118,6 @@
 
 	function renderAll(filter) {
 		filter = filter || 'all';
-		console.log('[pn-cm-mf] renderAll: filter=' + filter, 'mockups=' + state.mockups.length, 'connections=' + state.connections.length, 'labels=' + state.labels.length);
 		renderMockups(filter);
 		renderLabels();
 		renderConnections(filter);
@@ -953,26 +1129,25 @@
 		$canvas.find('.pn-cm-mf-node').remove();
 
 		state.mockups.forEach(function (m) {
-			// Filtering
-			if (filter === 'desktop' && !m.desktop_image_id) return;
-			if (filter === 'mobile' && !m.mobile_image_id) return;
-
+			// Choose which image to display based on filter (never hide nodes)
 			var imgId = m.desktop_image_id;
-			if (filter === 'mobile') imgId = m.mobile_image_id;
+			if (filter === 'mobile') imgId = m.mobile_image_id || m.desktop_image_id;
+			else if (filter === 'desktop') imgId = m.desktop_image_id || m.mobile_image_id;
 			else if (filter === 'all' && !m.desktop_image_id && m.mobile_image_id) imgId = m.mobile_image_id;
 
 			var thumbUrl = '';
 			if (imgId && imageUrls[imgId]) {
-				thumbUrl = imageUrls[imgId].thumbnail || imageUrls[imgId].medium || '';
+				thumbUrl = imageUrls[imgId].full || imageUrls[imgId].large || imageUrls[imgId].medium || imageUrls[imgId].thumbnail || '';
 			}
 
 			var selectedClass = (state.selectedNode === m.id && state.selectedType === 'mockup') ? ' pn-cm-mf-node-selected' : '';
+			if (state.multiSelectMode && isMultiSelected(m.id)) selectedClass += ' pn-cm-mf-node-multiselected';
 
 			var html = '<div class="pn-cm-mf-node' + selectedClass + '" data-mockup-id="' + m.id + '">';
 			if (thumbUrl) {
 				html += '<img class="pn-cm-mf-node-thumbnail" src="' + thumbUrl + '" alt="" draggable="false" />';
 			} else {
-				html += '<div class="pn-cm-mf-node-no-image"><span class="dashicons dashicons-format-image"></span></div>';
+				html += '<div class="pn-cm-mf-node-no-image"><i class="material-icons-outlined">image</i></div>';
 			}
 			html += '<div class="pn-cm-mf-node-title">' + escHtml(m.title) + '</div>';
 			html += '<div class="pn-cm-mf-node-order">' + m.order + '</div>';
@@ -989,6 +1164,7 @@
 
 		state.labels.forEach(function (lbl) {
 			var selectedClass = (state.selectedNode === lbl.id && state.selectedType === 'label') ? ' pn-cm-mf-label-selected' : '';
+			if (state.multiSelectMode && isMultiSelected(lbl.id)) selectedClass += ' pn-cm-mf-label-multiselected';
 			var $el = $('<div class="pn-cm-mf-label' + selectedClass + '" data-label-id="' + lbl.id + '">' + escHtml(lbl.text) + '</div>');
 			$el.css({
 				left: lbl.x + 'px',
@@ -1010,9 +1186,7 @@
 			var toM = findMockup(conn.to);
 			if (!fromM || !toM) return;
 
-			// Skip connections to filtered-out mockups
-			if (filter === 'desktop' && (!fromM.desktop_image_id || !toM.desktop_image_id)) return;
-			if (filter === 'mobile' && (!fromM.mobile_image_id || !toM.mobile_image_id)) return;
+			// Connections always render — the filter only changes mockup thumbnails
 
 			var anchors = getBestAnchors(fromM, toM);
 			var path = buildBezierPath(anchors.from, anchors.to);
@@ -1125,6 +1299,107 @@
 		renderAll(getCurrentFilter());
 	}
 
+	function isMultiSelected(id) {
+		return state.multiSelected.some(function (s) { return s.id === id; });
+	}
+
+	function toggleMultiSelect(id, type) {
+		var idx = -1;
+		for (var i = 0; i < state.multiSelected.length; i++) {
+			if (state.multiSelected[i].id === id) { idx = i; break; }
+		}
+		if (idx >= 0) {
+			state.multiSelected.splice(idx, 1);
+		} else {
+			state.multiSelected.push({ id: id, type: type });
+		}
+		renderAll(getCurrentFilter());
+	}
+
+	function updateSelectRect() {
+		var r = state.rectSelect;
+		if (!r) return;
+		var x = Math.min(r.startX, r.curX);
+		var y = Math.min(r.startY, r.curY);
+		var w = Math.abs(r.curX - r.startX);
+		var h = Math.abs(r.curY - r.startY);
+		$canvas.find('.pn-cm-mf-select-rect').css({ left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+	}
+
+	function finishRectSelect() {
+		var r = state.rectSelect;
+		state.rectSelect = null;
+		$canvas.find('.pn-cm-mf-select-rect').remove();
+		if (!r) return;
+
+		var x1 = Math.min(r.startX, r.curX);
+		var y1 = Math.min(r.startY, r.curY);
+		var x2 = Math.max(r.startX, r.curX);
+		var y2 = Math.max(r.startY, r.curY);
+
+		// Ignore tiny rectangles (accidental clicks)
+		if (Math.abs(x2 - x1) < 5 && Math.abs(y2 - y1) < 5) return;
+
+		var selected = [];
+
+		state.mockups.forEach(function (m) {
+			var mx1 = m.x, my1 = m.y, mx2 = m.x + m.width, my2 = m.y + m.height;
+			// Check overlap
+			if (mx2 > x1 && mx1 < x2 && my2 > y1 && my1 < y2) {
+				selected.push({ id: m.id, type: 'mockup' });
+			}
+		});
+
+		state.labels.forEach(function (lbl) {
+			if (lbl.x >= x1 && lbl.x <= x2 && lbl.y >= y1 && lbl.y <= y2) {
+				selected.push({ id: lbl.id, type: 'label' });
+			}
+		});
+
+		state.multiSelected = selected;
+		renderAll(getCurrentFilter());
+	}
+
+	function startGroupDrag(e) {
+		if (!state.multiSelected.length) return;
+		pushUndo();
+		var pos = canvasFromClient(e.clientX, e.clientY);
+		var offsets = [];
+		state.multiSelected.forEach(function (s) {
+			if (s.type === 'mockup') {
+				var m = findMockup(s.id);
+				if (m) offsets.push({ id: s.id, type: 'mockup', ox: m.x, oy: m.y });
+			} else if (s.type === 'label') {
+				var lbl = findLabel(s.id);
+				if (lbl) offsets.push({ id: s.id, type: 'label', ox: lbl.x, oy: lbl.y });
+			}
+		});
+		state.groupDrag = { startX: pos.x, startY: pos.y, offsets: offsets };
+	}
+
+	function deleteMultiSelected() {
+		if (!state.multiSelected.length) return;
+		if (!confirm(i18n.confirmDelete || 'Delete selected items?')) return;
+		pushUndo();
+
+		var ids = {};
+		state.multiSelected.forEach(function (s) { ids[s.id] = s.type; });
+
+		// Remove mockups and their connections
+		var mockupIds = {};
+		state.multiSelected.forEach(function (s) { if (s.type === 'mockup') mockupIds[s.id] = true; });
+		state.mockups = state.mockups.filter(function (m) { return !mockupIds[m.id]; });
+		state.connections = state.connections.filter(function (c) {
+			if (ids[c.id] === 'connection') return false;
+			if (mockupIds[c.from] || mockupIds[c.to]) return false;
+			return true;
+		});
+		state.labels = state.labels.filter(function (l) { return ids[l.id] !== 'label'; });
+
+		state.multiSelected = [];
+		selectNode(null, null);
+	}
+
 	function getCurrentFilter() {
 		if (!$wrap) return 'all';
 		var $active = $wrap.find('.pn-cm-mf-filter-btn.active');
@@ -1134,6 +1409,22 @@
 	function renderSidebar() {
 		if (!$sidebar) return;
 		$sidebar.empty();
+
+		// Multi-select sidebar
+		if (state.multiSelectMode) {
+			var count = state.multiSelected.length;
+			if (!count) {
+				$sidebar.html('<p class="pn-cm-mf-no-selection">' + (i18n.multiSelectHint || 'Click items to select them.') + '</p>');
+			} else {
+				var html = '<p class="pn-cm-mf-multiselect-count"><strong>' + count + '</strong> ' + (count === 1 ? (i18n.itemSelected || 'item selected') : (i18n.itemsSelected || 'items selected')) + '</p>';
+				html += '<div class="pn-cm-mf-sidebar-actions">';
+				html += '<button type="button" class="button button-link-delete pn-cm-mf-sb-delete-multi">' + (i18n.deleteSelected || 'Delete selected') + '</button>';
+				html += '</div>';
+				$sidebar.html(html);
+				$sidebar.find('.pn-cm-mf-sb-delete-multi').on('click', function () { deleteMultiSelected(); });
+			}
+			return;
+		}
 
 		if (!state.selectedNode) {
 			$sidebar.html('<p class="pn-cm-mf-no-selection">' + (i18n.noSelection || '') + '</p>');
@@ -1152,49 +1443,56 @@
 		var html = '';
 		html += sidebarField(i18n.title, '<input type="text" class="pn-customers-manager-input pn-cm-mf-sb-title" value="' + escAttr(m.title) + '" />');
 		html += sidebarField(i18n.order, '<input type="number" class="pn-customers-manager-input pn-cm-mf-sb-order" value="' + m.order + '" min="1" />');
+		html += sidebarField('Slug', '<input type="text" class="pn-customers-manager-input pn-cm-mf-sb-slug" value="' + escAttr(m.slug || '') + '" placeholder="/pagina/" />');
 		html += sidebarField(i18n.description, '<textarea class="pn-customers-manager-input pn-cm-mf-sb-desc">' + escHtml(m.description) + '</textarea>');
 
 		// Desktop image
-		var dThumb = (m.desktop_image_id && imageUrls[m.desktop_image_id]) ? imageUrls[m.desktop_image_id].thumbnail : '';
+		var dThumb = (m.desktop_image_id && imageUrls[m.desktop_image_id]) ? (imageUrls[m.desktop_image_id].medium || imageUrls[m.desktop_image_id].thumbnail) : '';
 		html += sidebarField(i18n.desktopImage,
 			(dThumb ? '<img class="pn-cm-mf-sidebar-image-preview" src="' + dThumb + '" />' : '') +
-			'<div class="pn-cm-mf-sidebar-image-row"><button type="button" class="button pn-cm-mf-sb-pick-desktop">' + (i18n.selectImage || 'Select') + '</button>' +
-			(m.desktop_image_id ? '<button type="button" class="button button-link-delete pn-cm-mf-sb-remove-desktop">' + (i18n.removeImage || 'Remove') + '</button>' : '') + '</div>');
+			'<div class="pn-cm-mf-sidebar-image-row">' +
+			'<button type="button" class="button pn-cm-mf-sb-icon-btn pn-cm-mf-sb-pick-desktop pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.selectImage || 'Select image') + '"><i class="material-icons-outlined">add_photo_alternate</i></button>' +
+			(m.desktop_image_id ? '<button type="button" class="button pn-cm-mf-sb-icon-btn pn-cm-mf-sb-icon-btn-danger pn-cm-mf-sb-remove-desktop pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.removeImage || 'Remove') + '"><i class="material-icons-outlined">delete_outline</i></button>' : '') +
+			'</div>');
 
 		// Mobile image
-		var mThumb = (m.mobile_image_id && imageUrls[m.mobile_image_id]) ? imageUrls[m.mobile_image_id].thumbnail : '';
+		var mThumb = (m.mobile_image_id && imageUrls[m.mobile_image_id]) ? (imageUrls[m.mobile_image_id].medium || imageUrls[m.mobile_image_id].thumbnail) : '';
 		html += sidebarField(i18n.mobileImage,
 			(mThumb ? '<img class="pn-cm-mf-sidebar-image-preview" src="' + mThumb + '" />' : '') +
-			'<div class="pn-cm-mf-sidebar-image-row"><button type="button" class="button pn-cm-mf-sb-pick-mobile">' + (i18n.selectImage || 'Select') + '</button>' +
-			(m.mobile_image_id ? '<button type="button" class="button button-link-delete pn-cm-mf-sb-remove-mobile">' + (i18n.removeImage || 'Remove') + '</button>' : '') + '</div>');
+			'<div class="pn-cm-mf-sidebar-image-row">' +
+			'<button type="button" class="button pn-cm-mf-sb-icon-btn pn-cm-mf-sb-pick-mobile pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.selectImage || 'Select image') + '"><i class="material-icons-outlined">add_photo_alternate</i></button>' +
+			(m.mobile_image_id ? '<button type="button" class="button pn-cm-mf-sb-icon-btn pn-cm-mf-sb-icon-btn-danger pn-cm-mf-sb-remove-mobile pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.removeImage || 'Remove') + '"><i class="material-icons-outlined">delete_outline</i></button>' : '') +
+			'</div>');
 
 		html += '<div class="pn-cm-mf-sidebar-actions">';
-		html += '<button type="button" class="button button-link-delete pn-cm-mf-sb-delete">' + (i18n.delete || 'Delete') + '</button>';
+		html += '<button type="button" class="button pn-cm-mf-sb-icon-btn pn-cm-mf-sb-icon-btn-danger pn-cm-mf-sb-delete pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.deleteMockup || 'Delete mockup') + '"><i class="material-icons-outlined">delete_forever</i></button>';
 		html += '</div>';
 
 		$sidebar.html(html);
 
-		// Bind sidebar events
+		// Bind sidebar events - push undo on first focus for continuous inputs
+		$sidebar.find('.pn-cm-mf-sb-title, .pn-cm-mf-sb-order, .pn-cm-mf-sb-slug, .pn-cm-mf-sb-desc').one('focus', function () { pushUndo(); });
 		$sidebar.find('.pn-cm-mf-sb-title').on('input', function () { m.title = $(this).val(); state.dirty = true; renderMockups(getCurrentFilter()); });
 		$sidebar.find('.pn-cm-mf-sb-order').on('input', function () { m.order = parseInt($(this).val()) || 1; state.dirty = true; renderMockups(getCurrentFilter()); });
+		$sidebar.find('.pn-cm-mf-sb-slug').on('input', function () { m.slug = $(this).val(); state.dirty = true; });
 		$sidebar.find('.pn-cm-mf-sb-desc').on('input', function () { m.description = $(this).val(); state.dirty = true; });
 
-		$sidebar.find('.pn-cm-mf-sb-pick-desktop').on('click', function () { pickImage(m, 'desktop_image_id'); });
-		$sidebar.find('.pn-cm-mf-sb-pick-mobile').on('click', function () { pickImage(m, 'mobile_image_id'); });
+		$sidebar.find('.pn-cm-mf-sb-pick-desktop').on('click', function () { pushUndo(); pickImage(m, 'desktop_image_id'); });
+		$sidebar.find('.pn-cm-mf-sb-pick-mobile').on('click', function () { pushUndo(); pickImage(m, 'mobile_image_id'); });
 		$sidebar.find('.pn-cm-mf-sb-remove-desktop').on('click', function () {
 			if (!confirm(i18n.confirmRemoveImage || i18n.confirmDelete)) return;
-			m.desktop_image_id = 0; state.dirty = true; renderAll(); selectNode(m.id, 'mockup');
+			pushUndo(); m.desktop_image_id = 0; renderAll(); selectNode(m.id, 'mockup');
 		});
 		$sidebar.find('.pn-cm-mf-sb-remove-mobile').on('click', function () {
 			if (!confirm(i18n.confirmRemoveImage || i18n.confirmDelete)) return;
-			m.mobile_image_id = 0; state.dirty = true; renderAll(); selectNode(m.id, 'mockup');
+			pushUndo(); m.mobile_image_id = 0; renderAll(); selectNode(m.id, 'mockup');
 		});
 
 		$sidebar.find('.pn-cm-mf-sb-delete').on('click', function () {
 			if (!confirm(i18n.confirmDelete)) return;
+			pushUndo();
 			state.mockups = state.mockups.filter(function (x) { return x.id !== m.id; });
 			state.connections = state.connections.filter(function (c) { return c.from !== m.id && c.to !== m.id; });
-			state.dirty = true;
 			selectNode(null, null);
 		});
 	}
@@ -1211,14 +1509,15 @@
 
 		$sidebar.html(html);
 
+		$sidebar.find('.pn-cm-mf-sb-label-text, .pn-cm-mf-sb-font-size, .pn-cm-mf-sb-color').one('focus', function () { pushUndo(); });
 		$sidebar.find('.pn-cm-mf-sb-label-text').on('input', function () { lbl.text = $(this).val(); state.dirty = true; renderLabels(); });
 		$sidebar.find('.pn-cm-mf-sb-font-size').on('input', function () { lbl.fontSize = parseInt($(this).val()) || 16; state.dirty = true; renderLabels(); });
 		$sidebar.find('.pn-cm-mf-sb-color').on('input', function () { lbl.color = $(this).val(); state.dirty = true; renderLabels(); });
 
 		$sidebar.find('.pn-cm-mf-sb-delete-label').on('click', function () {
 			if (!confirm(i18n.confirmDelete)) return;
+			pushUndo();
 			state.labels = state.labels.filter(function (x) { return x.id !== lbl.id; });
-			state.dirty = true;
 			selectNode(null, null);
 		});
 	}
@@ -1233,12 +1532,13 @@
 
 		$sidebar.html(html);
 
+		$sidebar.find('.pn-cm-mf-sb-conn-label').one('focus', function () { pushUndo(); });
 		$sidebar.find('.pn-cm-mf-sb-conn-label').on('input', function () { conn.label = $(this).val(); state.dirty = true; renderConnections(getCurrentFilter()); });
 
 		$sidebar.find('.pn-cm-mf-sb-delete-conn').on('click', function () {
 			if (!confirm(i18n.confirmDelete)) return;
+			pushUndo();
 			state.connections = state.connections.filter(function (x) { return x.id !== conn.id; });
-			state.dirty = true;
 			selectNode(null, null);
 		});
 	}
@@ -1260,13 +1560,13 @@
 					return c.from === state.connectingFrom && c.to === mockupId;
 				});
 				if (!exists) {
+					pushUndo();
 					state.connections.push({
 						id: 'c_' + Date.now(),
 						from: state.connectingFrom,
 						to: mockupId,
 						label: ''
 					});
-					state.dirty = true;
 				}
 			}
 			cancelConnect();
@@ -1288,27 +1588,77 @@
 	}
 
 
-	function pickImage(mockup, field) {
-		var frame = wp.media({
-			title: i18n.selectImage || 'Select Image',
-			multiple: false,
-			library: { type: 'image' }
+	/**
+	 * Upload an image via a hidden <input type="file"> and AJAX,
+	 * then update the mockup field with the new attachment ID.
+	 *
+	 * @param {Object}  mockup   The mockup state object.
+	 * @param {string}  field    'desktop_image_id' or 'mobile_image_id'.
+	 * @param {jQuery=} $preview Optional preview container to update inline.
+	 */
+	function pickImage(mockup, field, $preview) {
+		var $input = $('<input type="file" accept="image/*" style="display:none" />');
+		$('body').append($input);
+
+		$input.on('change', function () {
+			var file = this.files[0];
+			$input.remove();
+			if (!file) return;
+
+			var fd = new FormData();
+			fd.append('action', 'pn_customers_manager_ajax');
+			fd.append('pn_customers_manager_ajax_type', 'pn_cm_mockup_flow_upload_image');
+			fd.append('pn_customers_manager_ajax_nonce', cfg.nonce);
+			fd.append('mockup_flow_id', cfg.mockupFlowId);
+			fd.append('pn_cm_mf_image', file);
+
+			// Show a small loader on the Select button
+			var $btn = $sidebar ? $sidebar.find('.pn-cm-mf-sb-pick-' + (field === 'desktop_image_id' ? 'desktop' : 'mobile')) : $();
+			var btnText = $btn.length ? $btn.text() : '';
+			if ($btn.length) $btn.prop('disabled', true).html('<span class="pn-cm-mf-spinner" style="width:14px;height:14px;"></span>');
+
+			$.ajax({
+				url: cfg.ajaxUrl,
+				type: 'POST',
+				data: fd,
+				processData: false,
+				contentType: false,
+				success: function (response) {
+					var res = typeof response === 'string' ? JSON.parse(response) : response;
+					if (res.error_key !== '') {
+						if (typeof pn_customers_manager_get_main_message === 'function') {
+							pn_customers_manager_get_main_message(res.error_content || (i18n.saveError || 'Error'), 'error');
+						} else {
+							alert(res.error_content || i18n.saveError || 'Error');
+						}
+						if ($btn.length) $btn.prop('disabled', false).text(btnText);
+						return;
+					}
+
+					mockup[field] = res.attachment_id;
+					imageUrls[res.attachment_id] = res.urls || {};
+					state.dirty = true;
+
+					if ($preview && $preview.length) {
+						var thumb = (res.urls && (res.urls.medium || res.urls.thumbnail)) || '';
+						$preview.html(thumb ? '<img src="' + thumb + '" style="max-height:80px;margin-bottom:6px;" />' : '');
+					} else {
+						renderAll();
+						selectNode(mockup.id, 'mockup');
+					}
+
+					if ($btn.length) $btn.prop('disabled', false).text(btnText);
+				},
+				error: function () {
+					if (typeof pn_customers_manager_get_main_message === 'function') {
+						pn_customers_manager_get_main_message(i18n.saveError || 'Upload failed.', 'error');
+					}
+					if ($btn.length) $btn.prop('disabled', false).text(btnText);
+				}
+			});
 		});
 
-		frame.on('select', function () {
-			var attachment = frame.state().get('selection').first().toJSON();
-			mockup[field] = attachment.id;
-			imageUrls[attachment.id] = {
-				thumbnail: (attachment.sizes && attachment.sizes.thumbnail) ? attachment.sizes.thumbnail.url : attachment.url,
-				medium: (attachment.sizes && attachment.sizes.medium) ? attachment.sizes.medium.url : attachment.url,
-				full: attachment.url
-			};
-			state.dirty = true;
-			renderAll();
-			selectNode(mockup.id, 'mockup');
-		});
-
-		frame.open();
+		$input.trigger('click');
 	}
 
 	// ── Edit mockup popup (admin double-click) ──────────────
@@ -1317,12 +1667,13 @@
 		var m = findMockup(mockupId);
 		if (!m) return;
 
-		var dThumb = (m.desktop_image_id && imageUrls[m.desktop_image_id]) ? imageUrls[m.desktop_image_id].thumbnail : '';
-		var mThumb = (m.mobile_image_id && imageUrls[m.mobile_image_id]) ? imageUrls[m.mobile_image_id].thumbnail : '';
+		var dThumb = (m.desktop_image_id && imageUrls[m.desktop_image_id]) ? (imageUrls[m.desktop_image_id].medium || imageUrls[m.desktop_image_id].thumbnail) : '';
+		var mThumb = (m.mobile_image_id && imageUrls[m.mobile_image_id]) ? (imageUrls[m.mobile_image_id].medium || imageUrls[m.mobile_image_id].thumbnail) : '';
 
 		var html = '<div class="pn-cm-mf-popup-inner" style="padding:20px; max-width:500px;">';
 		html += '<h3>' + (i18n.editMockup || 'Edit Mockup') + '</h3>';
 		html += '<div class="pn-cm-mf-sidebar-field"><label>' + (i18n.title || 'Title') + '</label><input type="text" class="pn-cm-mf-popup-title widefat" value="' + escAttr(m.title) + '" /></div>';
+		html += '<div class="pn-cm-mf-sidebar-field"><label>Slug</label><input type="text" class="pn-cm-mf-popup-slug widefat" value="' + escAttr(m.slug || '') + '" placeholder="/pagina/" /></div>';
 		html += '<div class="pn-cm-mf-sidebar-field"><label>' + (i18n.description || 'Description') + '</label><textarea class="pn-cm-mf-popup-desc widefat" rows="3">' + escHtml(m.description) + '</textarea></div>';
 		html += '<div class="pn-cm-mf-sidebar-field"><label>' + (i18n.order || 'Order') + '</label><input type="number" class="pn-cm-mf-popup-order" value="' + m.order + '" min="1" /></div>';
 
@@ -1343,17 +1694,18 @@
 		getOverlayParent().append($popup);
 
 		$popup.find('.pn-cm-mf-popup-pick-desktop').on('click', function () {
-			pickImageForPopup(m, 'desktop_image_id', $popup.find('.pn-cm-mf-popup-desktop-preview'));
+			pushUndo(); pickImage(m, 'desktop_image_id', $popup.find('.pn-cm-mf-popup-desktop-preview'));
 		});
 		$popup.find('.pn-cm-mf-popup-pick-mobile').on('click', function () {
-			pickImageForPopup(m, 'mobile_image_id', $popup.find('.pn-cm-mf-popup-mobile-preview'));
+			pushUndo(); pickImage(m, 'mobile_image_id', $popup.find('.pn-cm-mf-popup-mobile-preview'));
 		});
 
 		$popup.find('.pn-cm-mf-popup-save-btn').on('click', function () {
+			pushUndo();
 			m.title = $popup.find('.pn-cm-mf-popup-title').val();
+			m.slug = $popup.find('.pn-cm-mf-popup-slug').val();
 			m.description = $popup.find('.pn-cm-mf-popup-desc').val();
 			m.order = parseInt($popup.find('.pn-cm-mf-popup-order').val()) || 1;
-			state.dirty = true;
 			$popup.remove();
 			renderAll();
 			selectNode(m.id, 'mockup');
@@ -1364,33 +1716,9 @@
 		});
 	}
 
-	function pickImageForPopup(mockup, field, $previewContainer) {
-		var frame = wp.media({
-			title: i18n.selectImage || 'Select Image',
-			multiple: false,
-			library: { type: 'image' }
-		});
-
-		frame.on('select', function () {
-			var attachment = frame.state().get('selection').first().toJSON();
-			mockup[field] = attachment.id;
-			imageUrls[attachment.id] = {
-				thumbnail: (attachment.sizes && attachment.sizes.thumbnail) ? attachment.sizes.thumbnail.url : attachment.url,
-				medium: (attachment.sizes && attachment.sizes.medium) ? attachment.sizes.medium.url : attachment.url,
-				full: attachment.url
-			};
-			state.dirty = true;
-			var thumb = imageUrls[attachment.id].thumbnail;
-			$previewContainer.html('<img src="' + thumb + '" style="max-height:80px;margin-bottom:6px;" />');
-		});
-
-		frame.open();
-	}
-
 	// ── Save canvas ─────────────────────────────────────────
 
 	function saveCanvas() {
-		console.log('[pn-cm-mf] saveCanvas: saving', state.mockups.length, 'mockups,', state.connections.length, 'connections,', state.labels.length, 'labels');
 		var data = {
 			action: 'pn_customers_manager_ajax',
 			pn_customers_manager_ajax_type: 'pn_cm_mockup_flow_save_canvas',
@@ -1405,19 +1733,16 @@
 		};
 
 		$.post(cfg.ajaxUrl, data, function (response) {
-			console.log('[pn-cm-mf] saveCanvas response:', response);
 			try {
 				var res = typeof response === 'string' ? JSON.parse(response) : response;
 				if (res.error_key === '') {
 					state.dirty = false;
-					console.log('[pn-cm-mf] saveCanvas: success');
 					if (typeof pn_customers_manager_get_main_message === 'function') {
 						pn_customers_manager_get_main_message(i18n.saved, 'success');
 					} else {
 						alert(i18n.saved || 'Saved!');
 					}
 				} else {
-					console.error('[pn-cm-mf] saveCanvas: error:', res);
 					if (typeof pn_customers_manager_get_main_message === 'function') {
 						pn_customers_manager_get_main_message(res.error_content || i18n.saveError, 'error');
 					} else {
@@ -1425,15 +1750,16 @@
 					}
 				}
 			} catch (e) {
-				console.error('[pn-cm-mf] saveCanvas: parse error:', e, 'raw response:', response);
 				if (typeof pn_customers_manager_get_main_message === 'function') {
 					pn_customers_manager_get_main_message(i18n.saveError, 'error');
 				} else {
 					alert(i18n.saveError || 'Error saving');
 				}
 			}
-		}).fail(function(xhr, status, error) {
-			console.error('[pn-cm-mf] saveCanvas AJAX failed:', status, error, xhr.responseText);
+		}).fail(function() {
+			if (typeof pn_customers_manager_get_main_message === 'function') {
+				pn_customers_manager_get_main_message(i18n.saveError, 'error');
+			}
 		});
 	}
 
@@ -1522,7 +1848,7 @@
 		loadComments(m.id, $popup);
 
 		// Load image via AJAX (or from cache)
-		loadPopupImage(imgId, m.title, $popup);
+		loadPopupImage(imgId, m.title, $popup, m);
 
 		// Events
 		$popup.find('.pn-cm-mf-viewer-overlay, .pn-cm-mf-popup-close-btn').on('click', function () { $popup.remove(); $(document).off('keydown.pnCmMfPopup'); });
@@ -1568,7 +1894,7 @@
 
 	// ── Popup image AJAX loading ────────────────────────────
 
-	function loadPopupImage(imgId, title, $popup) {
+	function loadPopupImage(imgId, title, $popup, mockup) {
 		var $wrap = $popup.find('.pn-cm-mf-popup-image-wrap');
 
 		if (!imgId) {
@@ -1576,10 +1902,10 @@
 			return;
 		}
 
-		// If we already have full/medium cached, render immediately
-		if (imageUrls[imgId] && (imageUrls[imgId].full || imageUrls[imgId].medium)) {
-			var url = imageUrls[imgId].full || imageUrls[imgId].medium;
-			renderPopupImage(url, title, $wrap, imgId);
+		// If we already have full/original cached, render immediately
+		if (imageUrls[imgId] && (imageUrls[imgId].original || imageUrls[imgId].full || imageUrls[imgId].medium)) {
+			var url = imageUrls[imgId].original || imageUrls[imgId].full || imageUrls[imgId].medium;
+			renderPopupImage(url, title, $wrap, imgId, mockup);
 			return;
 		}
 
@@ -1603,9 +1929,9 @@
 					imageUrls[imgId].medium = res.urls[imgId].medium || '';
 					imageUrls[imgId].original = res.urls[imgId].original || '';
 
-					var url = imageUrls[imgId].full || imageUrls[imgId].medium;
+					var url = imageUrls[imgId].original || imageUrls[imgId].full || imageUrls[imgId].medium;
 					if (url) {
-						renderPopupImage(url, title, $wrap, imgId);
+						renderPopupImage(url, title, $wrap, imgId, mockup);
 					} else {
 						$wrap.find('.pn-cm-mf-popup-image-loader').remove();
 					}
@@ -1613,7 +1939,7 @@
 					$wrap.find('.pn-cm-mf-popup-image-loader').remove();
 				}
 			} catch (e) {
-				console.error('[pn-cm-mf] loadPopupImage parse error:', e);
+				void 0;
 				$wrap.find('.pn-cm-mf-popup-image-loader').remove();
 			}
 		}).fail(function () {
@@ -1621,34 +1947,55 @@
 		});
 	}
 
-	function renderPopupImage(imgUrl, title, $wrap, imgId) {
+	function renderPopupImage(imgUrl, title, $wrap, imgId, mockup) {
 		$wrap.find('.pn-cm-mf-popup-image-loader').remove();
 		var $img = $('<img src="' + imgUrl + '" alt="' + escAttr(title) + '" class="pn-cm-mf-popup-zoomable pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.clickToZoom || 'Click to enlarge') + '" />');
 		$wrap.append($img);
 		$wrap.append('<span class="pn-cm-mf-zoom-hint"><i class="material-icons-outlined">search</i></span>');
 
-		// Download button — always downloads the largest available image
+		// Download button - always downloads the largest available image
 		var downloadUrl = (imgId && imageUrls[imgId] && imageUrls[imgId].original) ? imageUrls[imgId].original : imgUrl;
 		var $dlBtn = $('<a class="pn-cm-mf-download-hint pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.downloadImage || 'Download') + '" href="' + downloadUrl + '" download><i class="material-icons-outlined">cloud_download</i></a>');
 		$wrap.append($dlBtn);
 
-		// Lightbox on click — use original (non-scaled) URL if available
+		// Determine which view is currently shown
+		var currentView = 'desktop';
+		if (mockup && imgId === mockup.mobile_image_id && mockup.mobile_image_id !== mockup.desktop_image_id) {
+			currentView = 'mobile';
+		}
+
+		// Lightbox on click - use original (non-scaled) URL if available
 		$img.on('click', function () {
 			var originalUrl = (imgId && imageUrls[imgId] && imageUrls[imgId].original) ? imageUrls[imgId].original : '';
-			openImageLightbox($(this).attr('src'), $(this).attr('alt') || '', originalUrl);
+			openImageLightbox($(this).attr('src'), $(this).attr('alt') || '', originalUrl, mockup, currentView);
 		});
 	}
 
 	// ── Image Lightbox (zoomable & pannable) ─────────────
 
-	function openImageLightbox(src, alt, originalUrl) {
+	function openImageLightbox(src, alt, originalUrl, mockup, currentView) {
 		$('.pn-cm-mf-lightbox').remove();
 
+		var lbBaseScale = 1; // calculated once image loads
 		var lbZoom = 1, lbPanX = 0, lbPanY = 0;
 		var lbPanning = false, lbPanStartX = 0, lbPanStartY = 0;
 		var lbPinchDist = 0, lbPinchZoom = 1;
 		var lbMinZoom = 1, lbMaxZoom = 8;
 		var bestSrc = originalUrl || src;
+		var lbView = currentView || 'desktop';
+
+		// Desktop/mobile toggle: only show if mockup has both images
+		var hasDesktop = mockup && mockup.desktop_image_id > 0;
+		var hasMobile = mockup && mockup.mobile_image_id > 0;
+		var showToggle = hasDesktop && hasMobile && mockup.desktop_image_id !== mockup.mobile_image_id;
+
+		var toggleHtml = '';
+		if (showToggle) {
+			toggleHtml = '<div class="pn-cm-mf-lightbox-view-toggle">' +
+				'<button type="button" class="pn-cm-mf-lightbox-btn pn-cm-mf-lightbox-view-btn pn-customers-manager-tooltip' + (lbView === 'desktop' ? ' active' : '') + '" data-view="desktop" data-pn-customers-manager-tooltip="' + escAttr(i18n.desktop || 'Desktop') + '"><i class="material-icons-outlined">desktop_windows</i></button>' +
+				'<button type="button" class="pn-cm-mf-lightbox-btn pn-cm-mf-lightbox-view-btn pn-customers-manager-tooltip' + (lbView === 'mobile' ? ' active' : '') + '" data-view="mobile" data-pn-customers-manager-tooltip="' + escAttr(i18n.mobile || 'Mobile') + '"><i class="material-icons-outlined">smartphone</i></button>' +
+			'</div>';
+		}
 
 		var $lightbox = $(
 			'<div class="pn-cm-mf-lightbox">' +
@@ -1658,6 +2005,7 @@
 						'<img src="' + src + '" alt="' + escAttr(alt) + '" draggable="false" />' +
 					'</div>' +
 					'<div class="pn-cm-mf-lightbox-toolbar">' +
+						toggleHtml +
 						'<button type="button" class="pn-cm-mf-lightbox-btn pn-cm-mf-lightbox-zoom-out pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.zoomOut || 'Zoom out') + '">−</button>' +
 						'<span class="pn-cm-mf-lightbox-zoom-level">100%</span>' +
 						'<button type="button" class="pn-cm-mf-lightbox-btn pn-cm-mf-lightbox-zoom-in pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.zoomIn || 'Zoom in') + '">+</button>' +
@@ -1677,22 +2025,40 @@
 		var $lbImg = $imgWrap.find('img');
 		var imgEl = $imgWrap[0];
 
+		// Calculate base scale to fit image in viewport once it loads
+		function calcBaseScale() {
+			var nw = $lbImg[0].naturalWidth || $lbImg[0].width;
+			var nh = $lbImg[0].naturalHeight || $lbImg[0].height;
+			if (!nw || !nh) return;
+			var vw = window.innerWidth * 0.92;
+			var vh = window.innerHeight * 0.85;
+			lbBaseScale = Math.min(vw / nw, vh / nh, 1);
+			lbMaxZoom = Math.max(8, Math.ceil(1 / lbBaseScale));
+			applyLbTransform();
+		}
+
+		if ($lbImg[0].complete && $lbImg[0].naturalWidth) {
+			calcBaseScale();
+		} else {
+			$lbImg.on('load', calcBaseScale);
+		}
+
 		// If an original (non-scaled) URL exists, preload it in the background and swap
 		if (originalUrl) {
 			var hiRes = new Image();
 			hiRes.onload = function () {
-				// Only swap if the lightbox is still open
 				if ($lightbox.parent().length) {
 					$lbImg.attr('src', originalUrl);
+					calcBaseScale();
 				}
 			};
 			hiRes.src = originalUrl;
 		}
 
 		function applyLbTransform() {
-			$lbImg.css('transform', 'translate(' + lbPanX + 'px, ' + lbPanY + 'px) scale(' + lbZoom + ')');
+			var s = lbBaseScale * lbZoom;
+			$lbImg.css('transform', 'translate(' + lbPanX + 'px, ' + lbPanY + 'px) scale(' + s + ')');
 			$lightbox.find('.pn-cm-mf-lightbox-zoom-level').text(Math.round(lbZoom * 100) + '%');
-			// Show/hide pan cursor
 			$imgWrap.toggleClass('pn-cm-mf-lightbox-zoomed', lbZoom > 1.05);
 		}
 
@@ -1715,6 +2081,81 @@
 		$lightbox.find('.pn-cm-mf-lightbox-zoom-in').on('click', function (e) { e.stopPropagation(); lbZoomTo(lbZoom + 0.5); });
 		$lightbox.find('.pn-cm-mf-lightbox-zoom-out').on('click', function (e) { e.stopPropagation(); lbZoomTo(lbZoom - 0.5); });
 		$lightbox.find('.pn-cm-mf-lightbox-zoom-fit').on('click', function (e) { e.stopPropagation(); lbZoomTo(1); });
+
+		// Desktop / Mobile view toggle
+		$lightbox.find('.pn-cm-mf-lightbox-view-btn').on('click', function (e) {
+			e.stopPropagation();
+			var newView = $(this).data('view');
+			if (newView === lbView) return;
+			lbView = newView;
+
+			// Update active state
+			$lightbox.find('.pn-cm-mf-lightbox-view-btn').removeClass('active');
+			$(this).addClass('active');
+
+			// Determine the new image ID
+			var newImgId = newView === 'mobile' ? mockup.mobile_image_id : mockup.desktop_image_id;
+
+			// Helper: swap the lightbox image source and recalculate scale
+			function swapLightboxImage(url, origUrl) {
+				lbZoom = 1; lbPanX = 0; lbPanY = 0;
+				$lbImg.attr('src', url);
+				var dlUrl = origUrl || url;
+				$lightbox.find('.pn-cm-mf-lightbox-download').attr('href', dlUrl);
+
+				if ($lbImg[0].complete && $lbImg[0].naturalWidth) {
+					calcBaseScale();
+				} else {
+					$lbImg.off('load.lbSwap').on('load.lbSwap', function () { calcBaseScale(); });
+				}
+
+				// Preload original if available
+				if (origUrl) {
+					var hi = new Image();
+					hi.onload = function () {
+						if ($lightbox.parent().length) {
+							$lbImg.attr('src', origUrl);
+							calcBaseScale();
+						}
+					};
+					hi.src = origUrl;
+				}
+			}
+
+			// If we have cached URLs, use them directly
+			if (imageUrls[newImgId] && (imageUrls[newImgId].original || imageUrls[newImgId].full || imageUrls[newImgId].medium)) {
+				var newUrl = imageUrls[newImgId].full || imageUrls[newImgId].medium || '';
+				var newOrig = imageUrls[newImgId].original || '';
+				swapLightboxImage(newOrig || newUrl, newOrig);
+			} else {
+				// Fetch URLs via AJAX
+				var actionName = cfg.canComment ? 'pn_customers_manager_ajax' : 'pn_customers_manager_ajax_nopriv';
+				var nonceKey = cfg.canComment ? 'pn_customers_manager_ajax_nonce' : 'pn_customers_manager_ajax_nopriv_nonce';
+				var typeKey = cfg.canComment ? 'pn_customers_manager_ajax_type' : 'pn_customers_manager_ajax_nopriv_type';
+
+				var postData = { action: actionName };
+				postData[nonceKey] = cfg.nonce;
+				postData[typeKey] = 'pn_cm_mockup_flow_get_image_urls';
+				postData['attachment_ids[]'] = newImgId;
+
+				$.post(cfg.ajaxUrl, postData, function (response) {
+					try {
+						var res = typeof response === 'string' ? JSON.parse(response) : response;
+						if (res.error_key === '' && res.urls && res.urls[newImgId]) {
+							if (!imageUrls[newImgId]) imageUrls[newImgId] = {};
+							imageUrls[newImgId].full = res.urls[newImgId].full || '';
+							imageUrls[newImgId].medium = res.urls[newImgId].medium || '';
+							imageUrls[newImgId].large = res.urls[newImgId].large || '';
+							imageUrls[newImgId].original = res.urls[newImgId].original || '';
+
+							var newUrl = imageUrls[newImgId].full || imageUrls[newImgId].medium || '';
+							var newOrig = imageUrls[newImgId].original || '';
+							if (newUrl || newOrig) swapLightboxImage(newOrig || newUrl, newOrig);
+						}
+					} catch (ex) { void 0; }
+				});
+			}
+		});
 
 		// Double-click/tap to zoom
 		$imgWrap.on('dblclick', function (e) {
@@ -1823,7 +2264,6 @@
 
 	function loadComments(mockupId, $popup) {
 		var actionName = cfg.canComment ? 'pn_customers_manager_ajax' : 'pn_customers_manager_ajax_nopriv';
-		console.log('[pn-cm-mf] loadComments:', mockupId, 'action:', actionName);
 		$.post(cfg.ajaxUrl, {
 			action: actionName,
 			pn_customers_manager_ajax_type: 'pn_cm_mockup_flow_get_comments',
@@ -1831,19 +2271,18 @@
 			mockup_flow_id: cfg.mockupFlowId,
 			mockup_id: mockupId
 		}, function (response) {
-			console.log('[pn-cm-mf] loadComments response:', response);
 			try {
 				var res = typeof response === 'string' ? JSON.parse(response) : response;
 				if (res.error_key === '' && res.comments) {
 					renderCommentsList(res.comments, $popup, mockupId);
 				} else {
-					console.warn('[pn-cm-mf] loadComments error:', res);
+					void 0;
 				}
 			} catch (e) {
-				console.error('[pn-cm-mf] loadComments parse error:', e, response);
+				void 0;
 			}
 		}).fail(function(xhr, status, error) {
-			console.error('[pn-cm-mf] loadComments AJAX failed:', status, error);
+			void 0;
 		});
 	}
 

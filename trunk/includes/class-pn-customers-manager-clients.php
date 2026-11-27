@@ -214,6 +214,11 @@ class PN_CUSTOMERS_MANAGER_Clients {
 
     $users = get_users( $user_args );
 
+    // Preload all user meta in a single query to avoid N+1 queries in the loop.
+    if ( ! empty( $users ) ) {
+      update_meta_cache( 'user', wp_list_pluck( $users, 'ID' ) );
+    }
+
     foreach ( $users as $user ) {
       $source = get_user_meta( $user->ID, 'pn_cm_client_source', true ) ?: 'manual';
       if ( ! empty( $args['source'] ) && $source !== $args['source'] ) {
@@ -262,6 +267,11 @@ class PN_CUSTOMERS_MANAGER_Clients {
     }
 
     $orgs = get_posts( $org_args );
+
+    // Preload all post meta in a single query to avoid N+1 queries in the loop.
+    if ( ! empty( $orgs ) ) {
+      update_postmeta_cache( wp_list_pluck( $orgs, 'ID' ) );
+    }
 
     foreach ( $orgs as $org ) {
       $source = get_post_meta( $org->ID, 'pn_cm_client_source', true ) ?: 'manual';
@@ -343,12 +353,50 @@ class PN_CUSTOMERS_MANAGER_Clients {
    * @return array Stage name => count.
    */
   public static function get_stage_counts() {
-    $stages = self::get_stages();
-    $counts = [];
+    // Return cached counts if available.
+    $cached = get_transient( 'pn_cm_stage_counts' );
+    if ( is_array( $cached ) ) {
+      return $cached;
+    }
 
-    // Collect all organization phone numbers (digits only) to deduplicate
-    // users that also have an organization with the same phone.
+    $stages = self::get_stages();
+    $counts = array_fill_keys( $stages, 0 );
+
     global $wpdb;
+
+    // 1. Organization counts grouped by stage - single query.
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from $wpdb->prefix.
+    $org_rows = $wpdb->get_results(
+      "SELECT pm.meta_value AS stage, COUNT(*) AS cnt
+       FROM {$wpdb->postmeta} pm
+       INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+       WHERE p.post_type = 'pn_cm_organization'
+         AND p.post_status = 'publish'
+         AND pm.meta_key = 'pn_cm_organization_client_stage'
+         AND pm.meta_value != ''
+       GROUP BY pm.meta_value"
+    );
+    $org_counts = [];
+    foreach ( $org_rows as $row ) {
+      $org_counts[ $row->stage ] = (int) $row->cnt;
+    }
+
+    // 2. User counts grouped by stage - single query.
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->usermeta.
+    $user_rows = $wpdb->get_results(
+      "SELECT meta_value AS stage, COUNT(*) AS cnt
+       FROM {$wpdb->usermeta}
+       WHERE meta_key = 'pn_cm_client_stage'
+         AND meta_value != ''
+       GROUP BY meta_value"
+    );
+    $user_counts = [];
+    foreach ( $user_rows as $row ) {
+      $user_counts[ $row->stage ] = (int) $row->cnt;
+    }
+
+    // 3. Collect org phone numbers for deduplication - single query.
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from $wpdb->prefix.
     $org_phones_raw = $wpdb->get_col(
       "SELECT REPLACE(REPLACE(REPLACE(REPLACE(pm.meta_value, '+', ''), ' ', ''), '-', ''), '.', '')
        FROM {$wpdb->postmeta} pm
@@ -361,44 +409,75 @@ class PN_CUSTOMERS_MANAGER_Clients {
     );
     $org_phones_set = array_flip( array_filter( $org_phones_raw ) );
 
-    foreach ( $stages as $stage ) {
-      $org_count = count( get_posts( [
-        'post_type'      => 'pn_cm_organization',
-        'posts_per_page' => -1,
-        'post_status'    => 'publish',
-        'fields'         => 'ids',
-        'meta_key'       => 'pn_cm_organization_client_stage',
-        'meta_value'     => $stage,
-      ] ) );
-
-      // Count users, excluding those whose phone matches an org phone.
-      $users = get_users( [
-        'meta_key'   => 'pn_cm_client_stage',
-        'meta_value' => $stage,
-        'fields'     => 'ID',
-        'number'     => -1,
-      ] );
-
-      $user_count = 0;
-      if ( ! empty( $org_phones_set ) ) {
-        foreach ( $users as $uid ) {
-          $phone = get_user_meta( $uid, 'phone', true );
-          if ( empty( $phone ) ) {
-            $phone = get_user_meta( $uid, 'billing_phone', true );
+    // 4. If there are org phones, count duplicate users to subtract.
+    $dup_counts = [];
+    if ( ! empty( $org_phones_set ) ) {
+      // Get all users with a client stage and a phone that matches an org phone.
+      // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->usermeta.
+      $dup_rows = $wpdb->get_results(
+        "SELECT stage_meta.meta_value AS stage,
+                REPLACE(REPLACE(REPLACE(REPLACE(COALESCE(phone_meta.meta_value, billing_meta.meta_value, ''), '+', ''), ' ', ''), '-', ''), '.', '') AS clean_phone
+         FROM {$wpdb->usermeta} stage_meta
+         LEFT JOIN {$wpdb->usermeta} phone_meta ON phone_meta.user_id = stage_meta.user_id AND phone_meta.meta_key = 'phone'
+         LEFT JOIN {$wpdb->usermeta} billing_meta ON billing_meta.user_id = stage_meta.user_id AND billing_meta.meta_key = 'billing_phone'
+         WHERE stage_meta.meta_key = 'pn_cm_client_stage'
+           AND stage_meta.meta_value != ''
+           AND (phone_meta.meta_value IS NOT NULL OR billing_meta.meta_value IS NOT NULL)"
+      );
+      foreach ( $dup_rows as $row ) {
+        if ( ! empty( $row->clean_phone ) && isset( $org_phones_set[ $row->clean_phone ] ) ) {
+          if ( ! isset( $dup_counts[ $row->stage ] ) ) {
+            $dup_counts[ $row->stage ] = 0;
           }
-          $clean = preg_replace( '/[^\d]/', '', $phone );
-          if ( empty( $clean ) || ! isset( $org_phones_set[ $clean ] ) ) {
-            $user_count++;
-          }
+          $dup_counts[ $row->stage ]++;
         }
-      } else {
-        $user_count = count( $users );
       }
-
-      $counts[ $stage ] = $user_count + $org_count;
     }
 
+    // 5. Assemble final counts.
+    foreach ( $stages as $stage ) {
+      $oc = isset( $org_counts[ $stage ] ) ? $org_counts[ $stage ] : 0;
+      $uc = isset( $user_counts[ $stage ] ) ? $user_counts[ $stage ] : 0;
+      $dc = isset( $dup_counts[ $stage ] ) ? $dup_counts[ $stage ] : 0;
+      $counts[ $stage ] = $oc + $uc - $dc;
+    }
+
+    set_transient( 'pn_cm_stage_counts', $counts, HOUR_IN_SECONDS );
+
     return $counts;
+  }
+
+  /**
+   * Invalidate the stage counts transient cache.
+   */
+  public static function invalidate_stage_counts_cache() {
+    delete_transient( 'pn_cm_stage_counts' );
+  }
+
+  /**
+   * Callback for updated_user_meta / added_user_meta: invalidate cache if stage changed.
+   *
+   * @param int    $meta_id  Meta ID.
+   * @param int    $user_id  User ID.
+   * @param string $meta_key Meta key.
+   */
+  public static function maybe_invalidate_stage_cache_user( $meta_id, $user_id, $meta_key ) {
+    if ( $meta_key === 'pn_cm_client_stage' ) {
+      self::invalidate_stage_counts_cache();
+    }
+  }
+
+  /**
+   * Callback for updated_post_meta / added_post_meta: invalidate cache if stage changed.
+   *
+   * @param int    $meta_id  Meta ID.
+   * @param int    $post_id  Post ID.
+   * @param string $meta_key Meta key.
+   */
+  public static function maybe_invalidate_stage_cache_post( $meta_id, $post_id, $meta_key ) {
+    if ( $meta_key === 'pn_cm_organization_client_stage' ) {
+      self::invalidate_stage_counts_cache();
+    }
   }
 
   /**
@@ -465,50 +544,18 @@ class PN_CUSTOMERS_MANAGER_Clients {
           <button type="button" id="pn-cm-clients-sort-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Sort', 'pn-customers-manager' ); ?>">
             <span class="material-icons-outlined">sort</span>
           </button>
-          <div id="pn-cm-clients-sort-panel" class="pn-cm-clients-dropdown-panel" style="display:none;">
-            <div class="pn-cm-clients-panel-header">
-              <span><?php esc_html_e( 'Sort by', 'pn-customers-manager' ); ?></span>
-            </div>
-            <div class="pn-cm-clients-panel-body">
-              <select id="pn-cm-clients-orderby" class="pn-cm-clients-panel-select">
-                <option value="date" selected><?php esc_html_e( 'Registration date', 'pn-customers-manager' ); ?></option>
-                <option value="name"><?php esc_html_e( 'Name', 'pn-customers-manager' ); ?></option>
-                <option value="email"><?php esc_html_e( 'Email', 'pn-customers-manager' ); ?></option>
-                <option value="company"><?php esc_html_e( 'Company', 'pn-customers-manager' ); ?></option>
-                <option value="source"><?php esc_html_e( 'Source', 'pn-customers-manager' ); ?></option>
-              </select>
-              <button type="button" id="pn-cm-clients-order-toggle" class="pn-cm-clients-order-toggle pn-customers-manager-tooltip" data-order="DESC" title="<?php esc_attr_e( 'Descending', 'pn-customers-manager' ); ?>">
-                <span class="material-icons-outlined">arrow_downward</span>
-                <span class="pn-cm-clients-order-label"><?php esc_html_e( 'Descending', 'pn-customers-manager' ); ?></span>
-              </button>
-            </div>
-          </div>
-
           <button type="button" id="pn-cm-clients-filter-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Filter', 'pn-customers-manager' ); ?>">
             <span class="material-icons-outlined">filter_list</span>
           </button>
-          <div id="pn-cm-clients-filter-panel" class="pn-cm-clients-dropdown-panel" style="display:none;">
-            <div class="pn-cm-clients-panel-header">
-              <span><?php esc_html_e( 'Filter clients', 'pn-customers-manager' ); ?></span>
-            </div>
-            <div class="pn-cm-clients-panel-body">
-              <input type="text" id="pn-cm-clients-search" class="pn-cm-clients-panel-input" placeholder="<?php esc_attr_e( 'Search by name, email...', 'pn-customers-manager' ); ?>" />
-              <label class="pn-cm-clients-panel-label"><?php esc_html_e( 'Source', 'pn-customers-manager' ); ?></label>
-              <select id="pn-cm-clients-source-filter" class="pn-cm-clients-panel-select">
-                <option value=""><?php esc_html_e( 'All sources', 'pn-customers-manager' ); ?></option>
-                <option value="manual"><?php esc_html_e( 'Manual', 'pn-customers-manager' ); ?></option>
-                <option value="ghl">GHL</option>
-                <option value="zoho">Zoho</option>
-              </select>
-            </div>
-          </div>
-
           <button type="button" id="pn-cm-clients-add" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Add client', 'pn-customers-manager' ); ?>">
             <span class="material-icons-outlined">person_add</span>
           </button>
           <button type="button" id="pn-cm-clients-dup-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Duplicates', 'pn-customers-manager' ); ?>" style="display:none;">
             <span class="material-icons-outlined">people</span>
             <span class="pn-cm-dup-badge" id="pn-cm-dup-badge">0</span>
+          </button>
+          <button type="button" id="pn-cm-clients-csv-export" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Export CSV', 'pn-customers-manager' ); ?>">
+            <span class="material-icons-outlined">download</span>
           </button>
         </div>
         <div class="pn-cm-clients-topbar-right">
@@ -527,6 +574,50 @@ class PN_CUSTOMERS_MANAGER_Clients {
             <button type="button" class="pn-cm-clients-view-btn pn-customers-manager-tooltip" data-view="list" title="<?php esc_attr_e( 'List view', 'pn-customers-manager' ); ?>">
               <span class="material-icons-outlined">view_list</span>
             </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pn-cm-clients-drawer-overlay" class="pn-cm-clients-drawer-overlay"></div>
+      <div id="pn-cm-clients-sort-drawer" class="pn-cm-clients-drawer">
+        <div class="pn-cm-clients-drawer-header">
+          <span class="pn-cm-clients-drawer-title"><?php esc_html_e( 'Sort', 'pn-customers-manager' ); ?></span>
+          <button type="button" class="pn-cm-clients-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
+        </div>
+        <div class="pn-cm-clients-drawer-body">
+          <div class="pn-cm-clients-drawer-section">
+            <select id="pn-cm-clients-orderby" class="pn-cm-clients-panel-select">
+              <option value="date" selected><?php esc_html_e( 'Registration date', 'pn-customers-manager' ); ?></option>
+              <option value="name"><?php esc_html_e( 'Name', 'pn-customers-manager' ); ?></option>
+              <option value="email"><?php esc_html_e( 'Email', 'pn-customers-manager' ); ?></option>
+              <option value="company"><?php esc_html_e( 'Company', 'pn-customers-manager' ); ?></option>
+              <option value="source"><?php esc_html_e( 'Source', 'pn-customers-manager' ); ?></option>
+            </select>
+            <button type="button" id="pn-cm-clients-order-toggle" class="pn-cm-clients-order-toggle pn-customers-manager-tooltip" data-order="DESC" title="<?php esc_attr_e( 'Descending', 'pn-customers-manager' ); ?>">
+              <span class="material-icons-outlined">arrow_downward</span>
+              <span class="pn-cm-clients-order-label"><?php esc_html_e( 'Descending', 'pn-customers-manager' ); ?></span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="pn-cm-clients-filter-drawer" class="pn-cm-clients-drawer">
+        <div class="pn-cm-clients-drawer-header">
+          <span class="pn-cm-clients-drawer-title"><?php esc_html_e( 'Filter', 'pn-customers-manager' ); ?></span>
+          <span class="pn-cm-clients-drawer-header-actions">
+            <button type="button" id="pn-cm-clients-clear-filters" class="pn-cm-clients-drawer-header-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Clear all', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">clear_all</i></button>
+            <button type="button" class="pn-cm-clients-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
+          </span>
+        </div>
+        <div class="pn-cm-clients-drawer-body">
+          <div class="pn-cm-clients-drawer-section">
+            <input type="text" id="pn-cm-clients-search" class="pn-cm-clients-panel-input" placeholder="<?php esc_attr_e( 'Search by name, email...', 'pn-customers-manager' ); ?>" />
+            <label class="pn-cm-clients-panel-label"><?php esc_html_e( 'Source', 'pn-customers-manager' ); ?></label>
+            <select id="pn-cm-clients-source-filter" class="pn-cm-clients-panel-select">
+              <option value=""><?php esc_html_e( 'All sources', 'pn-customers-manager' ); ?></option>
+              <option value="manual"><?php esc_html_e( 'Manual', 'pn-customers-manager' ); ?></option>
+              <option value="ghl">GHL</option>
+              <option value="zoho">Zoho</option>
+            </select>
           </div>
         </div>
       </div>
@@ -1874,7 +1965,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
       return $conversations;
     }
 
-    // Normalize phone: strip +, spaces, dashes, parentheses — keep only digits.
+    // Normalize phone: strip +, spaces, dashes, parentheses - keep only digits.
     $phone_clean = preg_replace( '/[^\d]/', '', $phone );
 
     if ( empty( $phone_clean ) ) {
@@ -1912,7 +2003,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
       }
     }
 
-    // Instagram conversations — match by contact_name if it contains the client name.
+    // Instagram conversations - match by contact_name if it contains the client name.
     // Instagram uses ig_user_id (not phone), so we can only match by name.
     $ig_table = $wpdb->prefix . 'pn_cm_instagram_conversations';
     $ig_exists = $wpdb->get_var( $wpdb->prepare( "SHOW TABLES LIKE %s", $ig_table ) );
@@ -2563,7 +2654,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
     wp_register_script(
       'pn-cm-clients-block',
       PN_CUSTOMERS_MANAGER_URL . 'assets/js/blocks/pn-customers-manager-clients.js',
-      [ 'wp-blocks', 'wp-element', 'wp-editor', 'wp-components', 'wp-i18n' ],
+      [ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'pn-customers-manager-block-preview' ],
       PN_CUSTOMERS_MANAGER_VERSION,
       true
     );
@@ -2694,53 +2785,17 @@ class PN_CUSTOMERS_MANAGER_Clients {
           <button type="button" id="pn-cm-clients-sort-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Sort', 'pn-customers-manager' ); ?>">
             <span class="material-icons-outlined">sort</span>
           </button>
-          <div id="pn-cm-clients-sort-panel" class="pn-cm-clients-dropdown-panel" style="display:none;">
-            <div class="pn-cm-clients-panel-header">
-              <span><?php esc_html_e( 'Sort by', 'pn-customers-manager' ); ?></span>
-            </div>
-            <div class="pn-cm-clients-panel-body">
-              <select id="pn-cm-clients-orderby" class="pn-cm-clients-panel-select">
-                <option value="date" selected><?php esc_html_e( 'Registration date', 'pn-customers-manager' ); ?></option>
-                <option value="name"><?php esc_html_e( 'Name', 'pn-customers-manager' ); ?></option>
-                <option value="email"><?php esc_html_e( 'Email', 'pn-customers-manager' ); ?></option>
-                <option value="company"><?php esc_html_e( 'Company', 'pn-customers-manager' ); ?></option>
-                <option value="source"><?php esc_html_e( 'Source', 'pn-customers-manager' ); ?></option>
-              </select>
-              <button type="button" id="pn-cm-clients-order-toggle" class="pn-cm-clients-order-toggle pn-customers-manager-tooltip" data-order="DESC" title="<?php esc_attr_e( 'Descending', 'pn-customers-manager' ); ?>">
-                <span class="material-icons-outlined">arrow_downward</span>
-                <span class="pn-cm-clients-order-label"><?php esc_html_e( 'Descending', 'pn-customers-manager' ); ?></span>
-              </button>
-            </div>
-          </div>
-
           <?php if ( $show_search || $show_filter ) : ?>
           <button type="button" id="pn-cm-clients-filter-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Filter', 'pn-customers-manager' ); ?>">
             <span class="material-icons-outlined">filter_list</span>
           </button>
-          <div id="pn-cm-clients-filter-panel" class="pn-cm-clients-dropdown-panel" style="display:none;">
-            <div class="pn-cm-clients-panel-header">
-              <span><?php esc_html_e( 'Filter clients', 'pn-customers-manager' ); ?></span>
-            </div>
-            <div class="pn-cm-clients-panel-body">
-              <?php if ( $show_search ) : ?>
-              <input type="text" id="pn-cm-clients-search" class="pn-cm-clients-panel-input" placeholder="<?php esc_attr_e( 'Search by name, email...', 'pn-customers-manager' ); ?>" />
-              <?php endif; ?>
-              <?php if ( $show_filter ) : ?>
-              <label class="pn-cm-clients-panel-label"><?php esc_html_e( 'Source', 'pn-customers-manager' ); ?></label>
-              <select id="pn-cm-clients-source-filter" class="pn-cm-clients-panel-select">
-                <option value=""><?php esc_html_e( 'All sources', 'pn-customers-manager' ); ?></option>
-                <option value="manual"><?php esc_html_e( 'Manual', 'pn-customers-manager' ); ?></option>
-                <option value="ghl">GHL</option>
-                <option value="zoho">Zoho</option>
-              </select>
-              <?php endif; ?>
-            </div>
-          </div>
           <?php endif; ?>
-
           <button type="button" id="pn-cm-clients-dup-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Duplicates', 'pn-customers-manager' ); ?>" style="display:none;">
             <span class="material-icons-outlined">people</span>
             <span class="pn-cm-dup-badge" id="pn-cm-dup-badge">0</span>
+          </button>
+          <button type="button" id="pn-cm-clients-csv-export" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Export CSV', 'pn-customers-manager' ); ?>">
+            <span class="material-icons-outlined">download</span>
           </button>
         </div>
         <div class="pn-cm-clients-topbar-right">
@@ -2762,6 +2817,56 @@ class PN_CUSTOMERS_MANAGER_Clients {
           </div>
         </div>
       </div>
+
+      <div id="pn-cm-clients-drawer-overlay" class="pn-cm-clients-drawer-overlay"></div>
+      <div id="pn-cm-clients-sort-drawer" class="pn-cm-clients-drawer">
+        <div class="pn-cm-clients-drawer-header">
+          <span class="pn-cm-clients-drawer-title"><?php esc_html_e( 'Sort', 'pn-customers-manager' ); ?></span>
+          <button type="button" class="pn-cm-clients-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
+        </div>
+        <div class="pn-cm-clients-drawer-body">
+          <div class="pn-cm-clients-drawer-section">
+            <select id="pn-cm-clients-orderby" class="pn-cm-clients-panel-select">
+              <option value="date" selected><?php esc_html_e( 'Registration date', 'pn-customers-manager' ); ?></option>
+              <option value="name"><?php esc_html_e( 'Name', 'pn-customers-manager' ); ?></option>
+              <option value="email"><?php esc_html_e( 'Email', 'pn-customers-manager' ); ?></option>
+              <option value="company"><?php esc_html_e( 'Company', 'pn-customers-manager' ); ?></option>
+              <option value="source"><?php esc_html_e( 'Source', 'pn-customers-manager' ); ?></option>
+            </select>
+            <button type="button" id="pn-cm-clients-order-toggle" class="pn-cm-clients-order-toggle pn-customers-manager-tooltip" data-order="DESC" title="<?php esc_attr_e( 'Descending', 'pn-customers-manager' ); ?>">
+              <span class="material-icons-outlined">arrow_downward</span>
+              <span class="pn-cm-clients-order-label"><?php esc_html_e( 'Descending', 'pn-customers-manager' ); ?></span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <?php if ( $show_search || $show_filter ) : ?>
+      <div id="pn-cm-clients-filter-drawer" class="pn-cm-clients-drawer">
+        <div class="pn-cm-clients-drawer-header">
+          <span class="pn-cm-clients-drawer-title"><?php esc_html_e( 'Filter', 'pn-customers-manager' ); ?></span>
+          <span class="pn-cm-clients-drawer-header-actions">
+            <button type="button" id="pn-cm-clients-clear-filters" class="pn-cm-clients-drawer-header-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Clear all', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">clear_all</i></button>
+            <button type="button" class="pn-cm-clients-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
+          </span>
+        </div>
+        <div class="pn-cm-clients-drawer-body">
+          <div class="pn-cm-clients-drawer-section">
+            <?php if ( $show_search ) : ?>
+            <input type="text" id="pn-cm-clients-search" class="pn-cm-clients-panel-input" placeholder="<?php esc_attr_e( 'Search by name, email...', 'pn-customers-manager' ); ?>" />
+            <?php endif; ?>
+            <?php if ( $show_filter ) : ?>
+            <label class="pn-cm-clients-panel-label"><?php esc_html_e( 'Source', 'pn-customers-manager' ); ?></label>
+            <select id="pn-cm-clients-source-filter" class="pn-cm-clients-panel-select">
+              <option value=""><?php esc_html_e( 'All sources', 'pn-customers-manager' ); ?></option>
+              <option value="manual"><?php esc_html_e( 'Manual', 'pn-customers-manager' ); ?></option>
+              <option value="ghl">GHL</option>
+              <option value="zoho">Zoho</option>
+            </select>
+            <?php endif; ?>
+          </div>
+        </div>
+      </div>
+      <?php endif; ?>
 
       <div id="pn-cm-clients-content" class="pn-cm-clients-content <?php echo $view_mode === 'list' ? 'pn-cm-clients-list' : 'pn-cm-clients-grid'; ?>">
         <!-- Loaded via AJAX -->
@@ -3183,6 +3288,64 @@ class PN_CUSTOMERS_MANAGER_Clients {
         $total_deleted
       ),
     ] );
+    exit;
+  }
+
+  /**
+   * AJAX: Export all clients (users + organizations) to CSV.
+   */
+  public static function ajax_export_csv() {
+    $result = self::get_clients( [
+      'per_page' => 99999,
+      'page'     => 1,
+      'orderby'  => 'name',
+      'order'    => 'ASC',
+    ] );
+
+    $clients = isset( $result['clients'] ) ? $result['clients'] : [];
+
+    $filename = 'clients-export-' . gmdate( 'Y-m-d' ) . '.csv';
+
+    // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+    @header( 'Content-Type: text/csv; charset=utf-8' );
+    // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+    @header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
+
+    $output = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+    // UTF-8 BOM for Excel compatibility.
+    fwrite( $output, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+
+    $headers = [
+      __( 'Type', 'pn-customers-manager' ),
+      __( 'ID', 'pn-customers-manager' ),
+      __( 'Name', 'pn-customers-manager' ),
+      __( 'Email', 'pn-customers-manager' ),
+      __( 'Phone', 'pn-customers-manager' ),
+      __( 'Company', 'pn-customers-manager' ),
+      __( 'Stage', 'pn-customers-manager' ),
+      __( 'Source', 'pn-customers-manager' ),
+      __( 'Country', 'pn-customers-manager' ),
+      __( 'Date', 'pn-customers-manager' ),
+    ];
+    fputcsv( $output, $headers ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+
+    foreach ( $clients as $client ) {
+      $row = [
+        $client['type'],
+        $client['id'],
+        $client['name'],
+        $client['email'],
+        $client['phone'],
+        $client['company'],
+        $client['stage'],
+        $client['source'],
+        $client['country'],
+        $client['date'],
+      ];
+      fputcsv( $output, $row ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+    }
+
+    fclose( $output ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
     exit;
   }
 }

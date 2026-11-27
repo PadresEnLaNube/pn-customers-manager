@@ -163,12 +163,22 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 						$day_total_capacity += $group_capacity;
 						$day_total_booked += $group_booked;
 					}
-					// Day-level availability = sum of all groups
-					$availability[$date] = max(0, $day_total_capacity - $day_total_booked);
+					// Day-level availability: accumulate across blocks for shared dates
+					$day_avail = max(0, $day_total_capacity - $day_total_booked);
+					if (isset($availability[$date])) {
+						$availability[$date] += $day_avail;
+					} else {
+						$availability[$date] = $day_avail;
+					}
 				} else {
 					// No groups: simple capacity
 					$booked = isset($bookings[$date]) ? (int) $bookings[$date] : 0;
-					$availability[$date] = max(0, $block_capacity - $booked);
+					$day_avail = max(0, $block_capacity - $booked);
+					if (isset($availability[$date])) {
+						$availability[$date] += $day_avail;
+					} else {
+						$availability[$date] = $day_avail;
+					}
 				}
 			}
 		}
@@ -658,7 +668,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 					foreach ($week_data['groups'] as $group_data) {
 						$group_id = sanitize_title($group_data['id']);
 						if (empty($group_id)) {
-							$group_id = 'grupo-' . ($gi + 1);
+							$group_id = $id . '-grupo-' . ($gi + 1);
 						}
 						$base_gid = $group_id;
 						$gsuffix = 2;
@@ -1135,7 +1145,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 							}
 						}
 						if (!empty($group_labels)) {
-							$label .= ' — ' . implode(', ', $group_labels);
+							$label .= ' - ' . implode(', ', $group_labels);
 						}
 					}
 					$labels[] = $label;
@@ -1191,7 +1201,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 					}
 				}
 				if (!empty($group_labels)) {
-					$label .= ' — ' . implode(', ', $group_labels);
+					$label .= ' - ' . implode(', ', $group_labels);
 				}
 			}
 			$item_data[] = [
@@ -1293,7 +1303,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 							}
 						}
 						if (!empty($group_labels)) {
-							$label .= ' — ' . implode(', ', $group_labels);
+							$label .= ' - ' . implode(', ', $group_labels);
 						}
 					}
 					$labels[] = $label;
@@ -1336,7 +1346,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 					}
 				}
 				if (!empty($group_labels)) {
-					$label .= ' — ' . implode(', ', $group_labels);
+					$label .= ' - ' . implode(', ', $group_labels);
 				}
 			}
 			$item->add_meta_data(__('Días', 'pn-customers-manager') . ' (' . ($w['label'] ?: $wid) . ')', $label);
@@ -1947,7 +1957,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 					if (!empty($w['groups']) && !empty($new_groups[$wid])) {
 						foreach ($w['groups'] as $g) {
 							if ($g['id'] === $new_groups[$wid]) {
-								$label .= ' — ' . $g['label'];
+								$label .= ' - ' . $g['label'];
 								break;
 							}
 						}
@@ -2031,13 +2041,24 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 						$day_total_capacity += $group_capacity;
 						$day_total_booked += $group_booked;
 					}
-					$availability[$date] = max(0, $day_total_capacity - $day_total_booked);
+					// Day-level availability: accumulate across blocks for shared dates
+					$day_avail = max(0, $day_total_capacity - $day_total_booked);
+					if (isset($availability[$date])) {
+						$availability[$date] += $day_avail;
+					} else {
+						$availability[$date] = $day_avail;
+					}
 				} else {
 					$booked = isset($bookings[$date]) ? (int) $bookings[$date] : 0;
 					if (in_array($date, $exclude_dates, true)) {
 						$booked = max(0, $booked - $exclude_qty);
 					}
-					$availability[$date] = max(0, $block_capacity - $booked);
+					$day_avail = max(0, $block_capacity - $booked);
+					if (isset($availability[$date])) {
+						$availability[$date] += $day_avail;
+					} else {
+						$availability[$date] = $day_avail;
+					}
 				}
 			}
 		}
@@ -2137,7 +2158,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 					if (!empty($w['groups']) && !empty($item_groups[$wid])) {
 						foreach ($w['groups'] as $g) {
 							if ($g['id'] === $item_groups[$wid]) {
-								$label .= ' — ' . $g['label'];
+								$label .= ' - ' . $g['label'];
 								break;
 							}
 						}

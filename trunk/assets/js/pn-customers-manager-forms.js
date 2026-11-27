@@ -564,16 +564,17 @@
     e.stopImmediatePropagation();
 
     var pn_customers_manager_toggle = $(this);
+    var pn_customers_manager_toggle_content = pn_customers_manager_toggle.parent().children('.pn-customers-manager-toggle-content').first();
 
     if (pn_customers_manager_toggle.find('i').length) {
-      if (pn_customers_manager_toggle.siblings('.pn-customers-manager-toggle-content').is(':visible')) {
+      if (pn_customers_manager_toggle_content.is(':visible')) {
         pn_customers_manager_toggle.find('i').last().text('add');
       } else {
         pn_customers_manager_toggle.find('i').last().text('clear');
       }
     }
 
-    pn_customers_manager_toggle.siblings('.pn-customers-manager-toggle-content').fadeToggle();
+    pn_customers_manager_toggle_content.fadeToggle();
   });
 
   // ── Auto-expand settings section from URL ?section= parameter ──
@@ -724,6 +725,112 @@
       $message.addClass('pn-customers-manager-display-none-soft');
     }, 5000);
   }
+  // ── Page Manager: Search existing pages on typing ──
+  var pnCmPageSearchTimer = null;
+  $(document).on('input', '.pn-customers-manager-page-manager-title-input', function () {
+    var $input = $(this);
+    var $wrapper = $input.closest('.pn-customers-manager-page-manager-wrapper');
+    var $suggestions = $wrapper.find('.pn-customers-manager-page-manager-suggestions');
+    var query = $input.val().trim();
+
+    clearTimeout(pnCmPageSearchTimer);
+
+    if (query.length < 2) {
+      $suggestions.hide().empty();
+      return;
+    }
+
+    pnCmPageSearchTimer = setTimeout(function () {
+      $.ajax({
+        url: pn_customers_manager_ajax.ajax_url,
+        type: 'POST',
+        data: {
+          action: 'pn_customers_manager_ajax',
+          pn_customers_manager_ajax_type: 'pn_cm_search_pages',
+          pn_customers_manager_ajax_nonce: $('#pn_customers_manager_nonce').val(),
+          search_term: query
+        },
+        dataType: 'json',
+        success: function (data) {
+          if (data.results && data.results.length > 0) {
+            var html = '';
+            for (var i = 0; i < data.results.length; i++) {
+              var r = data.results[i];
+              html += '<div class="pn-customers-manager-page-manager-suggestion-item" data-page-id="' + r.id + '">' +
+                '<i class="material-icons-outlined">description</i> ' +
+                '<span>' + r.title + '</span>' +
+                '<small>' + r.status + '</small>' +
+              '</div>';
+            }
+            $suggestions.html(html).show();
+          } else {
+            $suggestions.hide().empty();
+          }
+        }
+      });
+    }, 300);
+  });
+
+  // ── Page Manager: Select existing page from suggestions ──
+  $(document).on('click', '.pn-customers-manager-page-manager-suggestion-item', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var $item = $(this);
+    var $wrapper = $item.closest('.pn-customers-manager-page-manager-wrapper');
+    var $message = $wrapper.find('.pn-customers-manager-page-manager-message');
+    var $suggestions = $wrapper.find('.pn-customers-manager-page-manager-suggestions');
+    var pageId = $item.data('page-id');
+    var pageOption = $wrapper.data('page-option');
+
+    $suggestions.hide();
+    $message.removeClass('pn-customers-manager-display-none-soft').html('<p>Linking page…</p>');
+
+    $.ajax({
+      url: pn_customers_manager_ajax.ajax_url,
+      type: 'POST',
+      data: {
+        action: 'pn_customers_manager_ajax',
+        pn_customers_manager_ajax_type: 'pn_cm_link_existing_page',
+        pn_customers_manager_ajax_nonce: $('#pn_customers_manager_nonce').val(),
+        page_id: pageId,
+        page_option: pageOption
+      },
+      dataType: 'json',
+      success: function (data) {
+        if (data.error_key === '') {
+          $wrapper.find('.pn-customers-manager-page-manager-create').replaceWith(
+            '<div class="pn-customers-manager-page-manager-info">' +
+              '<div class="pn-customers-manager-page-manager-status pn-customers-manager-mb-10">' +
+                '<i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-color-green">check</i> ' +
+                '<strong>' + data.page_title + '</strong>' +
+                '<span class="pn-customers-manager-page-manager-badge pn-customers-manager-ml-10">Linked</span>' +
+              '</div>' +
+              '<div class="pn-customers-manager-page-manager-actions">' +
+                '<a href="' + data.page_url + '" target="_blank" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent pn-customers-manager-mr-10"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle">visibility</i> View</a>' +
+                '<a href="' + data.edit_url + '" target="_blank" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent pn-customers-manager-mr-10"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle">edit</i> Edit</a>' +
+                '<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent pn-customers-manager-page-manager-unlink-btn"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle">link_off</i> Unlink</button>' +
+              '</div>' +
+            '</div>'
+          );
+          $message.html('<p class="pn-customers-manager-color-green">Page linked successfully.</p>');
+          setTimeout(function () { $message.addClass('pn-customers-manager-display-none-soft'); }, 3000);
+        } else {
+          $message.html('<p class="pn-customers-manager-color-red">' + (data.error_content || 'Error linking page.') + '</p>');
+        }
+      },
+      error: function () {
+        $message.html('<p class="pn-customers-manager-color-red">Connection error.</p>');
+      }
+    });
+  });
+
+  // ── Page Manager: Hide suggestions on click outside ──
+  $(document).on('click', function (e) {
+    if (!$(e.target).closest('.pn-customers-manager-page-manager-create-form').length) {
+      $('.pn-customers-manager-page-manager-suggestions').hide();
+    }
+  });
+
   // ── Page Manager: Create page ──
   $(document).on('click', '.pn-customers-manager-page-manager-create-btn', function (e) {
     e.preventDefault();
@@ -810,9 +917,10 @@
         if (data.error_key === '') {
           $wrapper.find('.pn-customers-manager-page-manager-info').replaceWith(
             '<div class="pn-customers-manager-page-manager-create">' +
-              '<div class="pn-customers-manager-page-manager-create-form">' +
-                '<input type="text" class="pn-customers-manager-input pn-customers-manager-page-manager-title-input pn-customers-manager-width-100-percent pn-customers-manager-mb-10" placeholder="Page title" value="">' +
-                '<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-page-manager-create-btn"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle">add_circle</i> Create page</button>' +
+              '<div class="pn-customers-manager-page-manager-create-form pn-customers-manager-display-flex pn-customers-manager-gap-10" style="position:relative;">' +
+                '<input type="text" class="pn-customers-manager-input pn-customers-manager-page-manager-title-input pn-customers-manager-flex-1" placeholder="Page title" value="" autocomplete="off">' +
+                '<div class="pn-customers-manager-page-manager-suggestions" style="display:none;"></div>' +
+                '<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-customers-manager-page-manager-create-btn">Create page</button>' +
               '</div>' +
             '</div>'
           );

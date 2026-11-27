@@ -9,7 +9,7 @@ class PN_CUSTOMERS_MANAGER_Migration {
 
   /**
    * Migrate budget items from pn_cm_budget_items table to post meta.
-   * Safe to run multiple times — skips already-migrated budgets.
+   * Safe to run multiple times - skips already-migrated budgets.
    */
   public static function migrate_budget_items_to_meta() {
     global $wpdb;

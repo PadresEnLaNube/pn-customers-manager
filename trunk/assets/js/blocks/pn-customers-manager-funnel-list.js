@@ -6,6 +6,7 @@
   const { PanelBody, TextControl, ToggleControl, RangeControl } = components;
 
   registerBlockType('pn-customers-manager/funnel-list', {
+    apiVersion: 3,
     title: __('Funnel List', 'pn-customers-manager'),
     icon: 'list-view',
     category: 'widgets',
@@ -59,29 +60,12 @@
               })
             )
           ),
-          element.createElement(
-            'div',
-            { className: 'pn-customers-manager-funnel-list-block-preview' },
-            element.createElement(
-              'div',
-              { style: { padding: '20px', border: '1px dashed #ccc', borderRadius: '4px', textAlign: 'center' } },
-              element.createElement('strong', { style: { display: 'block', marginBottom: '10px' } }, __('Funnel List', 'pn-customers-manager')),
-              element.createElement(
-                'p',
-                { style: { margin: '5px 0', color: '#666' } },
-                __('This block will display the funnel list on the frontend.', 'pn-customers-manager')
-              ),
-              element.createElement(
-                'div',
-                { style: { marginTop: '15px', fontSize: '12px', color: '#999' } },
-                __('Search: ', 'pn-customers-manager') + (attributes.showSearch ? __('Yes', 'pn-customers-manager') : __('No', 'pn-customers-manager')),
-                element.createElement('br'),
-                __('Add button: ', 'pn-customers-manager') + (attributes.showAddButton ? __('Yes', 'pn-customers-manager') : __('No', 'pn-customers-manager')),
-                element.createElement('br'),
-                __('Per page: ', 'pn-customers-manager') + attributes.postsPerPage
-              )
-            )
-          )
+          window.pnCmBlockPreview({
+            icon: 'filter_alt',
+            title: __('Funnel List', 'pn-customers-manager'),
+            description: __('Displays a list of funnels from the CRM with search and pagination.', 'pn-customers-manager'),
+            badges: [attributes.postsPerPage + '/page'],
+          })
         )
       );
     },

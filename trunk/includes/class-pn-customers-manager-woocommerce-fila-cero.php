@@ -103,7 +103,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 		woocommerce_wp_text_input([
 			'id'          => '_pn_cm_woo_fila_cero_heading',
 			'label'       => __('Heading', 'pn-customers-manager'),
-			'placeholder' => __('Fila Cero — Solidarity Purchase', 'pn-customers-manager'),
+			'placeholder' => __('Fila Cero - Solidarity Purchase', 'pn-customers-manager'),
 			'value'       => $heading,
 		]);
 
@@ -175,7 +175,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 		$btn_text   = get_post_meta($product_id, '_pn_cm_woo_fila_cero_button_text', true);
 		$names_head = get_post_meta($product_id, '_pn_cm_woo_fila_cero_names_heading', true);
 
-		if (empty($heading))    $heading    = __('Fila Cero — Solidarity Purchase', 'pn-customers-manager');
+		if (empty($heading))    $heading    = __('Fila Cero - Solidarity Purchase', 'pn-customers-manager');
 		if (empty($desc))       $desc       = __('Buy this product as a solidarity gesture. Your name will appear on this page. Stock is not reduced.', 'pn-customers-manager');
 		if (empty($btn_text))   $btn_text   = __('Add solidarity purchase', 'pn-customers-manager');
 		if (empty($names_head)) $names_head = __('Solidarity buyers', 'pn-customers-manager');
@@ -200,7 +200,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 			);
 		}
 
-		// Corporate identity colors — inject as CSS custom properties so global
+		// Corporate identity colors - inject as CSS custom properties so global
 		// classes (pn-customers-manager-btn, pn-customers-manager-input) work
 		// on WooCommerce product pages outside the CRM context.
 		$corporate_colors = [
@@ -255,7 +255,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 			echo '<div class="pn-cm-fc-admin__header">';
 			echo '<h5 class="pn-cm-fc-admin__title">';
 			echo '<span class="material-icons-outlined pn-cm-fc-admin__toggle-icon">expand_more</span>';
-			echo esc_html__('Fila Cero — Admin', 'pn-customers-manager');
+			echo esc_html__('Fila Cero - Admin', 'pn-customers-manager');
 			echo '<span class="pn-cm-fc-admin__count">(' . count($all_entries) . ')</span>';
 			echo '</h5>';
 			echo '</div>';
@@ -346,7 +346,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 		if (!empty($cart_item['pn_cm_fila_cero'])) {
 			$name = !empty($cart_item['pn_cm_fila_cero_name']) ? $cart_item['pn_cm_fila_cero_name'] : __('Anonymous', 'pn-customers-manager');
 			$item_data[] = [
-				'key'   => __('Fila Cero — Solidarity Purchase', 'pn-customers-manager'),
+				'key'   => __('Fila Cero - Solidarity Purchase', 'pn-customers-manager'),
 				'value' => esc_html($name),
 			];
 		}
@@ -470,7 +470,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 		$display->display_key   = __('Fila Cero', 'pn-customers-manager');
 		$display->display_value = !empty($name)
 			/* translators: %s: buyer name */
-			? sprintf(__('Solidarity purchase — %s', 'pn-customers-manager'), esc_html($name))
+			? sprintf(__('Solidarity purchase - %s', 'pn-customers-manager'), esc_html($name))
 			: __('Solidarity purchase', 'pn-customers-manager');
 		$formatted_meta['pn_cm_fila_cero'] = $display;
 

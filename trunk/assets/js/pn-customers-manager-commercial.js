@@ -89,7 +89,7 @@
             .removeClass('pn-cm-commercial-admin-badge-pending')
             .addClass('pn-cm-commercial-admin-badge-approved')
             .text(pn_customers_manager_i18n.commercial_status_approved);
-          $row.find('td:last-child').html('—');
+          $row.find('td:last-child').html('-');
         } else {
           $btn.prop('disabled', false);
           alert(response.error_content || pn_customers_manager_i18n.an_error_has_occurred);
@@ -130,7 +130,7 @@
             .removeClass('pn-cm-commercial-admin-badge-pending')
             .addClass('pn-cm-commercial-admin-badge-rejected')
             .text(pn_customers_manager_i18n.commercial_status_rejected);
-          $row.find('td:last-child').html('—');
+          $row.find('td:last-child').html('-');
         } else {
           $btn.prop('disabled', false);
           alert(response.error_content || pn_customers_manager_i18n.an_error_has_occurred);

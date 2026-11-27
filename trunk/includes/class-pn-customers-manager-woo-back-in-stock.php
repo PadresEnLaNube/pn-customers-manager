@@ -724,7 +724,7 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 
 	/**
 	 * Hook: woocommerce_product_object_updated_props
-	 * Backup hook — fires when product properties are saved from the admin editor.
+	 * Backup hook - fires when product properties are saved from the admin editor.
 	 *
 	 * @param WC_Product $product       Product object.
 	 * @param array      $updated_props List of property names that were updated.

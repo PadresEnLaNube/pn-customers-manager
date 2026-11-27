@@ -16,6 +16,22 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
   const NONCE_ACTION = 'pn_customers_manager_csv_import';
 
   /**
+   * Sanitize a CSV cell value to prevent formula injection.
+   *
+   * Cells starting with =, +, -, @, tab, or carriage return can execute
+   * formulas when opened in Excel/LibreOffice. Prefix with apostrophe to neutralize.
+   *
+   * @param string $value The raw cell value.
+   * @return string Sanitized value.
+   */
+  private static function sanitize_csv_cell( $value ) {
+    if ( is_string( $value ) && preg_match( '/^[=+\-@\t\r]/', $value ) ) {
+      $value = "'" . $value;
+    }
+    return $value;
+  }
+
+  /**
    * Meta fields available for CSV import.
    * key => [ label, type ]
    */
@@ -92,7 +108,7 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
       'pn_cm_organization_billing_phone'       => '+34 600 789 012',
       'pn_cm_organization_billing_address'     => 'Calle Gran Via 1, 28001 Madrid',
       'pn_cm_organization_tags'                => 'VIP, Renewal',
-      'pn_cm_organization_notes'               => 'Key account — assigned to sales team A.',
+      'pn_cm_organization_notes'               => 'Key account - assigned to sales team A.',
       'pn_cm_organization_funnel_id'           => '',
       'pn_cm_organization_funnel_stage'        => '',
     ];
@@ -517,6 +533,8 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
         continue;
       }
       if (count($header) === count($data)) {
+        // Sanitize each cell to prevent CSV formula injection.
+        $data = array_map( [ __CLASS__, 'sanitize_csv_cell' ], $data );
         $rows[] = array_combine($header, $data);
       }
     }
@@ -599,7 +617,7 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
       if (is_wp_error($post_id)) {
         // translators: %1$d is the CSV row number, %2$s is the error message
         $results['errors'][] = sprintf(
-          __('Row %1$d: Error creating post — %2$s', 'pn-customers-manager'),
+          __('Row %1$d: Error creating post - %2$s', 'pn-customers-manager'),
           $row_num,
           $post_id->get_error_message()
         );

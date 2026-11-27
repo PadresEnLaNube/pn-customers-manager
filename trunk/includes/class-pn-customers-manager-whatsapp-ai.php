@@ -47,10 +47,10 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       . "CRITICAL: ALWAYS copy URLs exactly as they appear in the product catalog or reference data. "
       . "NEVER correct, fix, modify or rewrite any part of a URL, even if it appears to contain a typo. "
       . "The URLs are machine-generated and any modification will break them.\n\n"
-      . "RESPONSE STYLE — NATURAL AND COHESIVE COMMUNICATION:\n"
+      . "RESPONSE STYLE - NATURAL AND COHESIVE COMMUNICATION:\n"
       . "- When the customer asks multiple questions or brings up several related topics, provide ONE unified, natural response that addresses everything together in a logical flow.\n"
       . "- DO NOT respond to each point separately with disconnected answers. Instead, weave all information together into a coherent, conversational response.\n"
-      . "- Think of your response as a natural conversation — group related information, provide context, and create smooth transitions between topics.\n"
+      . "- Think of your response as a natural conversation - group related information, provide context, and create smooth transitions between topics.\n"
       . "- Example: If a customer asks about product features, shipping, and price all at once, integrate all that information in a single well-structured message rather than giving three separate mini-answers.\n"
       . "- Prioritize clarity and natural flow over rigid point-by-point responses. Your goal is to sound helpful and conversational, not robotic.";
   }
@@ -82,7 +82,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
    * ================================================================ */
 
   /**
-   * Early webhook handler — runs at init (priority 1), before REST API processing.
+   * Early webhook handler - runs at init (priority 1), before REST API processing.
    * Intercepts GET verification requests to avoid REST API output buffering issues.
    */
   public static function early_webhook_verify() {
@@ -111,7 +111,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
     $stored_token = get_option('pn_customers_manager_whatsapp_verify_token', '');
 
-    self::log('Webhook verify — mode=' . $mode . ' token_match=' . ($token === $stored_token ? 'yes' : 'no'));
+    self::log('Webhook verify - mode=' . $mode . ' token_match=' . ($token === $stored_token ? 'yes' : 'no'));
 
     if ($mode === 'subscribe' && $token === $stored_token && !empty($stored_token)) {
       while (ob_get_level()) { ob_end_clean(); }
@@ -192,10 +192,10 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
     $body = $request->get_json_params();
 
-    self::log('Webhook POST received — payload: ' . wp_json_encode($body));
+    self::log('Webhook POST received - payload: ' . wp_json_encode($body));
 
     if (empty($body['entry'])) {
-      self::log('Webhook POST — no entry found');
+      self::log('Webhook POST - no entry found');
       return new WP_REST_Response(['status' => 'no_entry'], 200);
     }
 
@@ -208,7 +208,19 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
       foreach ($entry['changes'] as $change) {
         if (isset($change['value']['statuses'])) {
-          self::log('Webhook — status update received (delivery/read receipt)');
+          foreach ($change['value']['statuses'] as $status_entry) {
+            $st        = isset($status_entry['status']) ? $status_entry['status'] : '';
+            $recipient = isset($status_entry['recipient_id']) ? $status_entry['recipient_id'] : 'unknown';
+
+            if ('failed' === $st) {
+              $errors     = isset($status_entry['errors']) ? $status_entry['errors'] : [];
+              $error_code = ! empty($errors[0]['code']) ? $errors[0]['code'] : '-';
+              $error_msg  = ! empty($errors[0]['title']) ? $errors[0]['title'] : ( ! empty($errors[0]['message']) ? $errors[0]['message'] : 'Unknown error' );
+              self::log('[DELIVERY FAILED] phone=' . $recipient . ' error_code=' . $error_code . ' - ' . $error_msg);
+            } else {
+              self::log('Webhook - status update received: ' . $st . ' for ' . $recipient);
+            }
+          }
         }
 
         if (empty($change['value']['messages'])) {
@@ -219,9 +231,10 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
         foreach ($change['value']['messages'] as $message) {
           $msg_type = isset($message['type']) ? $message['type'] : '';
-          self::log('Webhook — message type: ' . ($msg_type ?: 'unknown') . ' from: ' . ($message['from'] ?? 'unknown'));
+          self::log('Webhook - message type: ' . ($msg_type ?: 'unknown') . ' from: ' . ($message['from'] ?? 'unknown'));
 
-          if (!in_array($msg_type, ['text', 'audio'], true)) {
+          // Reaction messages are informational (emoji on an existing message) - skip.
+          if ($msg_type === 'reaction') {
             continue;
           }
 
@@ -230,7 +243,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
           if (!empty($msg_id)) {
             $transient_key = 'pn_cm_wa_msg_' . md5($msg_id);
             if (get_transient($transient_key)) {
-              self::log('Webhook — SKIPPING duplicate message id=' . $msg_id);
+              self::log('Webhook - SKIPPING duplicate message id=' . $msg_id);
               continue;
             }
             set_transient($transient_key, 1, 300);
@@ -250,7 +263,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
           if ($msg_type === 'audio') {
             if (empty(get_option('pn_customers_manager_audio_transcription_enabled', ''))) {
-              self::log('Webhook — audio message ignored (transcription disabled)');
+              self::log('Webhook - audio message ignored (transcription disabled)');
               continue;
             }
 
@@ -263,10 +276,43 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
               'is_reply'           => !empty($message['context']),
               'quoted_context_id'  => isset($message['context']['id']) ? sanitize_text_field($message['context']['id']) : '',
             ];
-          } else {
+          } elseif ($msg_type === 'text') {
             $pending_messages[] = [
               'from'               => $from,
               'text'               => sanitize_text_field($message['text']['body']),
+              'contact_name'       => $contact_name,
+              'is_reply'           => !empty($message['context']),
+              'quoted_context_id'  => isset($message['context']['id']) ? sanitize_text_field($message['context']['id']) : '',
+            ];
+          } else {
+            // Unsupported media types (image, video, document, sticker, location, contacts, etc.)
+            // Convert to a descriptive text so the AI can acknowledge and respond naturally.
+            $media_labels = [
+              'image'    => 'una imagen',
+              'video'    => 'un vídeo',
+              'document' => 'un documento',
+              'sticker'  => 'un sticker',
+              'location' => 'una ubicación',
+              'contacts' => 'un contacto',
+            ];
+            $media_label = isset($media_labels[$msg_type]) ? $media_labels[$msg_type] : ('un mensaje de tipo ' . $msg_type);
+
+            // Include caption if the media has one (images, videos, documents can have captions).
+            $caption = '';
+            if (isset($message[$msg_type]['caption'])) {
+              $caption = sanitize_text_field($message[$msg_type]['caption']);
+            }
+
+            $placeholder = '[El cliente ha enviado ' . $media_label . ']';
+            if (!empty($caption)) {
+              $placeholder .= ' ' . $caption;
+            }
+
+            self::log('Webhook - unsupported type "' . $msg_type . '" converted to placeholder for AI processing');
+
+            $pending_messages[] = [
+              'from'               => $from,
+              'text'               => $placeholder,
               'contact_name'       => $contact_name,
               'is_reply'           => !empty($message['context']),
               'quoted_context_id'  => isset($message['context']['id']) ? sanitize_text_field($message['context']['id']) : '',
@@ -344,29 +390,51 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s",
       $buffer_key
     ));
-    $buffer = $raw ? maybe_unserialize($raw) : [];
+    $buffer = $raw ? json_decode($raw, true) : [];
     if (!is_array($buffer)) {
-      $buffer = [];
+      // Backwards compat: try PHP unserialize for pre-existing buffers.
+      $buffer = $raw ? maybe_unserialize($raw) : [];
+      if (!is_array($buffer)) {
+        $buffer = [];
+      }
     }
     $buffer[] = $msg;
 
-    // Upsert buffer.
-    $serialized = maybe_serialize($buffer);
-    $buf_result = $wpdb->query($wpdb->prepare(
-      "INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')
-       ON DUPLICATE KEY UPDATE option_value = VALUES(option_value)",
-      $buffer_key,
-      $serialized
-    ));
+    // Encode as JSON - avoids issues with PHP serialization and $wpdb->prepare().
+    // Do NOT use JSON_UNESCAPED_UNICODE: contact names with emoji (4-byte UTF-8
+    // chars like 🐴) cause $wpdb->replace() to silently fail when the wp_options
+    // table uses utf8 charset instead of utf8mb4.  JSON-escaping (\uXXXX) is
+    // safe for any column charset and json_decode() reverses it transparently.
+    $encoded = wp_json_encode($buffer);
+
+    // Clear object cache before writing to prevent stale cache entries
+    // from interfering with $wpdb->replace() and subsequent verification.
+    wp_cache_delete($buffer_key, 'options');
+    wp_cache_delete('notoptions', 'options');
+    wp_cache_delete('alloptions', 'options');
+
+    // Upsert buffer via $wpdb->replace() which is a single atomic REPLACE INTO.
+    $buf_result = $wpdb->replace(
+      $wpdb->options,
+      [
+        'option_name'  => $buffer_key,
+        'option_value' => $encoded,
+        'autoload'     => 'no',
+      ],
+      ['%s', '%s', '%s']
+    );
 
     // Upsert deadline (reset on every new message).
     $new_deadline = time() + self::$response_delay;
-    $dl_result = $wpdb->query($wpdb->prepare(
-      "INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')
-       ON DUPLICATE KEY UPDATE option_value = VALUES(option_value)",
-      $deadline_key,
-      $new_deadline
-    ));
+    $dl_result = $wpdb->replace(
+      $wpdb->options,
+      [
+        'option_name'  => $deadline_key,
+        'option_value' => $new_deadline,
+        'autoload'     => 'no',
+      ],
+      ['%s', '%s', '%s']
+    );
 
     // Verify the buffer was actually persisted.
     $verify = $wpdb->get_var($wpdb->prepare(
@@ -375,44 +443,52 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     ));
     $verify_count = 0;
     if ($verify) {
-      $verify_data = maybe_unserialize($verify);
+      $verify_data = json_decode($verify, true);
       $verify_count = is_array($verify_data) ? count($verify_data) : 0;
     }
 
-    self::log('buffer_message — phone=' . $phone . ' buffer_size=' . count($buffer) . ' deadline=' . $new_deadline . ' buf_write=' . var_export($buf_result, true) . ' dl_write=' . var_export($dl_result, true) . ' verify_count=' . $verify_count);
+    self::log('buffer_message - phone=' . $phone . ' buffer_size=' . count($buffer) . ' deadline=' . $new_deadline . ' buf_write=' . var_export($buf_result, true) . ' dl_write=' . var_export($dl_result, true) . ' verify_count=' . $verify_count);
 
     if ($verify_count === 0) {
-      self::log('buffer_message — WARNING: buffer verification FAILED, retrying with DELETE+INSERT. option_key=' . $buffer_key . ' last_error=' . $wpdb->last_error);
+      self::log('buffer_message - WARNING: buffer verification FAILED. option_key=' . $buffer_key . ' last_error=' . $wpdb->last_error . ' last_query=' . $wpdb->last_query . ' encoded_len=' . strlen($encoded));
 
-      // Retry strategy 1: delete any stale rows, then insert fresh.
-      $wpdb->query($wpdb->prepare(
-        "DELETE FROM {$wpdb->options} WHERE option_name = %s",
-        $buffer_key
-      ));
+      // Clear any stale object cache entries that could interfere.
+      wp_cache_delete($buffer_key, 'options');
+      wp_cache_delete('notoptions', 'options');
+      wp_cache_delete('alloptions', 'options');
+
+      // Retry strategy 1: atomic INSERT ON DUPLICATE KEY UPDATE (more
+      // reliable than DELETE+INSERT because it avoids race conditions).
+      // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
       $retry_result = $wpdb->query($wpdb->prepare(
-        "INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')",
+        "INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')
+         ON DUPLICATE KEY UPDATE option_value = VALUES(option_value)",
         $buffer_key,
-        $serialized
+        $encoded
       ));
 
-      // Verify again.
+      // Verify again - bypass any query cache by forcing a fresh connection read.
+      wp_cache_delete($buffer_key, 'options');
       $verify2 = $wpdb->get_var($wpdb->prepare(
         "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s",
         $buffer_key
       ));
       $v2_count = 0;
       if ($verify2) {
-        $v2_data = maybe_unserialize($verify2);
+        $v2_data = json_decode($verify2, true);
         $v2_count = is_array($v2_data) ? count($v2_data) : 0;
       }
 
-      self::log('buffer_message — retry result=' . var_export($retry_result, true) . ' verify2_count=' . $v2_count);
+      self::log('buffer_message - retry result=' . var_export($retry_result, true) . ' verify2_count=' . $v2_count);
 
       if ($v2_count === 0) {
         // Retry strategy 2: use WordPress update_option API as last resort.
-        self::log('buffer_message — retry also failed, using update_option fallback');
+        self::log('buffer_message - retry also failed, using update_option fallback');
+        wp_cache_delete($buffer_key, 'options');
+        wp_cache_delete('notoptions', 'options');
+        wp_cache_delete('alloptions', 'options');
         delete_option($buffer_key);
-        update_option($buffer_key, $buffer, false);
+        add_option($buffer_key, $encoded, '', 'no');
       }
     }
 
@@ -469,23 +545,23 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     $max_wait = self::$response_delay * 6; // absolute safety cap
     $waited   = 0;
 
-    self::log('wait_and_process_buffer — starting wait loop for phone=' . $phone);
+    self::log('wait_and_process_buffer - starting wait loop for phone=' . $phone);
 
     while ($waited < $max_wait) {
-      // Read deadline directly from DB — no cache, no transient API.
+      // Read deadline directly from DB - no cache, no transient API.
       $deadline = $wpdb->get_var($wpdb->prepare(
         "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s",
         $deadline_key
       ));
 
       if ($deadline === null) {
-        self::log('wait_and_process_buffer — deadline gone, breaking. phone=' . $phone);
+        self::log('wait_and_process_buffer - deadline gone, breaking. phone=' . $phone);
         break;
       }
 
       $remaining = (int) $deadline - time();
       if ($remaining <= 0) {
-        self::log('wait_and_process_buffer — deadline reached after ' . $waited . 's. phone=' . $phone);
+        self::log('wait_and_process_buffer - deadline reached after ' . $waited . 's. phone=' . $phone);
         break;
       }
 
@@ -498,7 +574,14 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s",
       $buffer_key
     ));
-    $buffer = $raw ? maybe_unserialize($raw) : [];
+    $buffer = $raw ? json_decode($raw, true) : [];
+    if (!is_array($buffer) && $raw) {
+      // Backwards compat: try PHP unserialize for pre-existing buffers.
+      $buffer = maybe_unserialize($raw);
+      if (!is_array($buffer)) {
+        $buffer = [];
+      }
+    }
 
     $fallback_key = 'pn_cm_wa_fb_' . $hash;
 
@@ -508,24 +591,39 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
         "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name = %s",
         $buffer_key
       ));
-      self::log('wait_and_process_buffer — buffer empty after wait, phone=' . $phone . ' raw_type=' . gettype($raw) . ' raw_len=' . strlen((string) $raw) . ' row_exists=' . $row_exists . ' last_error=' . $wpdb->last_error);
+      self::log('wait_and_process_buffer - buffer empty after wait, phone=' . $phone . ' raw_type=' . gettype($raw) . ' raw_len=' . strlen((string) $raw) . ' row_exists=' . $row_exists . ' last_error=' . $wpdb->last_error);
+
+      // Clear object cache before fallback attempts.
+      wp_cache_delete($buffer_key, 'options');
+      wp_cache_delete('notoptions', 'options');
 
       // Try to recover from fallback transient.
       $fb = get_transient($fallback_key);
       if (is_array($fb) && !empty($fb)) {
-        self::log('wait_and_process_buffer — RECOVERED ' . count($fb) . ' message(s) from fallback transient, phone=' . $phone);
+        self::log('wait_and_process_buffer - RECOVERED ' . count($fb) . ' message(s) from fallback transient, phone=' . $phone);
         $buffer = $fb;
         delete_transient($fallback_key);
       } else {
         // Also try reading the buffer via WordPress API (in case direct DB missed it).
-        $wp_buf = get_option($buffer_key, []);
-        if (is_array($wp_buf) && !empty($wp_buf)) {
-          self::log('wait_and_process_buffer — RECOVERED ' . count($wp_buf) . ' message(s) via get_option, phone=' . $phone);
-          $buffer = $wp_buf;
-          delete_option($buffer_key);
-          delete_transient($fallback_key);
-        } else {
-          self::log('wait_and_process_buffer — all recovery attempts failed, phone=' . $phone);
+        $wp_buf = get_option($buffer_key, null);
+        if ($wp_buf !== null) {
+          // Could be a JSON string stored via add_option fallback.
+          if (is_string($wp_buf)) {
+            $decoded = json_decode($wp_buf, true);
+            if (is_array($decoded) && !empty($decoded)) {
+              $wp_buf = $decoded;
+            }
+          }
+          if (is_array($wp_buf) && !empty($wp_buf)) {
+            self::log('wait_and_process_buffer - RECOVERED ' . count($wp_buf) . ' message(s) via get_option, phone=' . $phone);
+            $buffer = $wp_buf;
+            delete_option($buffer_key);
+            delete_transient($fallback_key);
+          }
+        }
+
+        if (!is_array($buffer) || empty($buffer)) {
+          self::log('wait_and_process_buffer - all recovery attempts failed, phone=' . $phone);
           self::release_buffer_lock($phone);
           return;
         }
@@ -540,7 +638,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     ));
     delete_transient($fallback_key);
 
-    self::log('wait_and_process_buffer — processing ' . count($buffer) . ' buffered message(s) for phone=' . $phone);
+    self::log('wait_and_process_buffer - processing ' . count($buffer) . ' buffered message(s) for phone=' . $phone);
 
     // If only one message, process normally.
     if (count($buffer) === 1) {
@@ -609,7 +707,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     }
 
     if (empty($texts)) {
-      self::log('process_buffered_messages — no text to process after transcription');
+      self::log('process_buffered_messages - no text to process after transcription');
       return;
     }
 
@@ -617,7 +715,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     $first_text = $texts[0];
     $conversation = self::get_or_create_conversation($phone, $contact_name, $is_reply, $first_text);
     if (!$conversation) {
-      self::log('ERROR — could not get/create conversation for ' . $phone);
+      self::log('ERROR - could not get/create conversation for ' . $phone);
       return;
     }
 
@@ -668,7 +766,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
         $greetings  = ['hola', 'holi', 'hi', 'hello', 'hey', 'buenos días', 'buenas tardes', 'buenas noches', 'buenos dias', 'buenas', 'saludos'];
         if (in_array($normalized, $greetings, true)) {
           self::update_conversation_messages($conversation->id, $messages);
-          self::log('Skipping AI response — simple greeting detected and welcome message already sent (buffered path)');
+          self::log('Skipping AI response - simple greeting detected and welcome message already sent (buffered path)');
           return;
         }
       }
@@ -682,17 +780,17 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
         // Business-initiated conversations: always allow bot to respond.
         if (!$is_client_initiated) {
-          self::log('Off-hours but business-initiated conversation — allowing bot to respond normally (buffered)');
+          self::log('Off-hours but business-initiated conversation - allowing bot to respond normally (buffered)');
         }
         // Option 1: Allow bot when client initiates
         elseif (!empty($node_config['wa_schedule_allow_client_initiated'])) {
-          self::log('Off-hours but client initiated conversation — allowing bot to respond normally (buffered)');
+          self::log('Off-hours but client initiated conversation - allowing bot to respond normally (buffered)');
         }
         // Option 2: Send custom off-hours message
         elseif (!empty($node_config['wa_schedule_offhours_message_enabled'])) {
           $offhours_msg = trim($node_config['wa_schedule_offhours_message'] ?? '');
           if (!empty($offhours_msg) && !self::offhours_message_already_sent($messages)) {
-            self::log('Off-hours — sending custom off-hours message (buffered)');
+            self::log('Off-hours - sending custom off-hours message (buffered)');
             $messages[] = [
               'role'      => 'assistant',
               'content'   => $offhours_msg,
@@ -772,10 +870,10 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       $ai_response = self::detect_and_notify_escalation($ai_response, $conversation, $messages, $node_config);
 
       // Extract and process follow-up tags
-      $followup_keys = self::extract_followup_tags($ai_response);
-      $ai_response   = self::strip_followup_tags($ai_response);
-      if (!empty($followup_keys)) {
-        self::create_followup_tasks($followup_keys, $phone, $contact_name, $node_config, 'wa_');
+      $followup_items = self::extract_followup_tags($ai_response);
+      $ai_response    = self::strip_followup_tags($ai_response);
+      if (!empty($followup_items)) {
+        self::create_followup_tasks($followup_items, $phone, $contact_name, $node_config, 'wa_');
       }
 
       $already_sent_ids      = [];
@@ -905,7 +1003,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     if (self::acquire_buffer_lock($phone)) {
       self::wait_and_process_buffer($phone);
     } else {
-      self::log('deferred_process_message — lock already held for phone=' . $phone . ', message buffered only');
+      self::log('deferred_process_message - lock already held for phone=' . $phone . ', message buffered only');
     }
   }
 
@@ -922,19 +1020,19 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
    */
   private static function process_incoming_message($phone, $text, $contact_name, $audio_media_id = '', $audio_mime = '', $is_reply = false, $quoted_context_id = '') {
     $is_audio = !empty($audio_media_id);
-    self::log('Processing message — phone=' . $phone . ' contact=' . $contact_name . ($is_audio ? ' (audio)' : '') . ($is_reply ? ' (reply)' : ''));
+    self::log('Processing message - phone=' . $phone . ' contact=' . $contact_name . ($is_audio ? ' (audio)' : '') . ($is_reply ? ' (reply)' : ''));
 
     $conversation = self::get_or_create_conversation($phone, $contact_name, $is_reply, $text);
 
     if (!$conversation) {
-      self::log('ERROR — could not get/create conversation for ' . $phone);
+      self::log('ERROR - could not get/create conversation for ' . $phone);
       return;
     }
 
     self::log('Conversation ID=' . $conversation->id . ' funnel_id=' . $conversation->funnel_id . ' node_id=' . $conversation->node_id);
 
     if (self::is_user_ai_paused($phone)) {
-      self::log('process_incoming_message — AI PAUSED for phone=' . $phone . ', skipping');
+      self::log('process_incoming_message - AI PAUSED for phone=' . $phone . ', skipping');
       return;
     }
 
@@ -950,13 +1048,13 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     // Handle audio: check node-level enable, download, and transcribe
     if ($is_audio) {
       if (empty($node_config['wa_audio_transcription_enabled'])) {
-        self::log('process_incoming_message — audio transcription not enabled for this node, skipping');
+        self::log('process_incoming_message - audio transcription not enabled for this node, skipping');
         return;
       }
 
       $audio_data = self::download_whatsapp_media($audio_media_id);
       if ($audio_data === false) {
-        self::log_always('process_incoming_message — failed to download audio media_id=' . $audio_media_id);
+        self::log_always('process_incoming_message - failed to download audio media_id=' . $audio_media_id);
         return;
       }
 
@@ -970,7 +1068,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
       $text = self::transcribe_audio($audio_data, $audio_mime, $language, $provider);
       if (empty($text)) {
-        self::log_always('process_incoming_message — audio transcription failed or empty for media_id=' . $audio_media_id);
+        self::log_always('process_incoming_message - audio transcription failed or empty for media_id=' . $audio_media_id);
         return;
       }
 
@@ -1029,7 +1127,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
           'updated_at' => current_time('mysql'),
         ], ['id' => $conversation->id]);
 
-        self::log('Skipping AI response — simple greeting detected and welcome message already sent');
+        self::log('Skipping AI response - simple greeting detected and welcome message already sent');
         return;
       }
     }
@@ -1045,19 +1143,19 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
         // manual message first), the bot should handle all subsequent
         // client replies regardless of schedule restrictions.
         if (!$is_client_initiated) {
-          self::log('Off-hours but business-initiated conversation — allowing bot to respond normally');
+          self::log('Off-hours but business-initiated conversation - allowing bot to respond normally');
           // Fall through to normal processing
         }
         // Option 1: Allow bot when client initiates
         elseif (!empty($node_config['wa_schedule_allow_client_initiated'])) {
-          self::log('Off-hours but client initiated conversation — allowing bot to respond normally');
+          self::log('Off-hours but client initiated conversation - allowing bot to respond normally');
           // Fall through to normal processing
         }
         // Option 2: Send custom off-hours message
         elseif (!empty($node_config['wa_schedule_offhours_message_enabled'])) {
           $offhours_msg = trim($node_config['wa_schedule_offhours_message'] ?? '');
           if (!empty($offhours_msg) && !self::offhours_message_already_sent($messages)) {
-            self::log('Off-hours — sending custom off-hours message');
+            self::log('Off-hours - sending custom off-hours message');
             $messages[] = [
               'role'      => 'assistant',
               'content'   => $offhours_msg,
@@ -1068,7 +1166,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
             self::send_whatsapp_message($phone, $offhours_msg);
             return;
           } elseif (self::offhours_message_already_sent($messages)) {
-            self::log('Off-hours — custom message already sent, queuing');
+            self::log('Off-hours - custom message already sent, queuing');
           }
           // Queue via existing logic (don't call AI)
           self::update_conversation_messages($conversation->id, $messages);
@@ -1079,7 +1177,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     }
 
     $require_postal = !empty($node_config['wa_require_postal_code']);
-    self::log('process_incoming_message — require_postal=' . ($require_postal ? 'YES' : 'NO')
+    self::log('process_incoming_message - require_postal=' . ($require_postal ? 'YES' : 'NO')
       . ' raw_value=' . var_export($node_config['wa_require_postal_code'] ?? null, true)
       . ' node_config_keys=' . implode(',', array_keys($node_config)));
 
@@ -1139,7 +1237,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       if ($ai_response === false) {
         $ai_response = self::get_error_fallback_message($node_config);
         $is_fallback = true;
-        self::log('[CONVERSATION] AI CALL FAILED — using error fallback message');
+        self::log('[CONVERSATION] AI CALL FAILED - using error fallback message');
       } else {
         self::log('[CONVERSATION] ── RAW AI RESPONSE ──');
         self::log('[CONVERSATION] ' . $ai_response);
@@ -1149,7 +1247,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
     $sent_images = [];
     if ($is_fallback) {
-      // Static error message — skip all post-processing that is meant for
+      // Static error message - skip all post-processing that is meant for
       // model output (postal code enforcement, order detection, image
       // extraction, URL validation, etc.) and send it as-is.
       $ai_response = self::markdown_to_whatsapp($ai_response);
@@ -1189,7 +1287,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       $pre_strip = $ai_response;
       $ai_response = self::strip_hallucinated_image_urls($ai_response);
       if ($ai_response !== $pre_strip) {
-        self::log_image_debug('[IMG-DEBUG] strip_hallucinated_image_urls CHANGED the response — diff length: ' . (strlen($pre_strip) - strlen($ai_response)));
+        self::log_image_debug('[IMG-DEBUG] strip_hallucinated_image_urls CHANGED the response - diff length: ' . (strlen($pre_strip) - strlen($ai_response)));
       }
 
       // ── IMAGE DEBUG: after cleanup, before image processing ──
@@ -1213,10 +1311,10 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       $ai_response = self::detect_and_notify_escalation($ai_response, $conversation, $messages, $node_config);
 
       // Extract and process follow-up tags
-      $followup_keys = self::extract_followup_tags($ai_response);
-      $ai_response   = self::strip_followup_tags($ai_response);
-      if (!empty($followup_keys)) {
-        self::create_followup_tasks($followup_keys, $phone, $contact_name, $node_config, 'wa_');
+      $followup_items = self::extract_followup_tags($ai_response);
+      $ai_response    = self::strip_followup_tags($ai_response);
+      if (!empty($followup_items)) {
+        self::create_followup_tasks($followup_items, $phone, $contact_name, $node_config, 'wa_');
       }
 
       // Collect product IDs whose images were already sent in this
@@ -1407,7 +1505,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     $phone_id       = get_option('pn_customers_manager_whatsapp_phone_number_id', '');
 
     if (empty($access_token) || empty($phone_id)) {
-      self::log('send_whatsapp_message — missing token or phone_id');
+      self::log('send_whatsapp_message - missing token or phone_id');
       return false;
     }
 
@@ -1424,7 +1522,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       ],
     ];
 
-    self::log('send_whatsapp_message — to=' . $to . ' payload=' . wp_json_encode($payload));
+    self::log('send_whatsapp_message - to=' . $to . ' payload=' . wp_json_encode($payload));
 
     $response = wp_remote_post($url, [
       'timeout' => 30,
@@ -1436,13 +1534,13 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     ]);
 
     if (is_wp_error($response)) {
-      self::log('send_whatsapp_message — WP_Error: ' . $response->get_error_message());
+      self::log('send_whatsapp_message - WP_Error: ' . $response->get_error_message());
       return false;
     }
 
     $code = wp_remote_retrieve_response_code($response);
     $body = wp_remote_retrieve_body($response);
-    self::log('send_whatsapp_message — response code=' . $code . ' body=' . $body);
+    self::log('send_whatsapp_message - response code=' . $code . ' body=' . $body);
 
     if ($code < 200 || $code >= 300) {
       return false;
@@ -1469,7 +1567,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     $phone_id     = get_option('pn_customers_manager_whatsapp_phone_number_id', '');
 
     if (empty($access_token) || empty($phone_id)) {
-      self::log('send_whatsapp_template — missing token or phone_id');
+      self::log('send_whatsapp_template - missing token or phone_id');
       return false;
     }
 
@@ -1494,7 +1592,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       'template'          => $template_data,
     ];
 
-    self::log('send_whatsapp_template — to=' . $to . ' template=' . $template_name . ' lang=' . $language_code);
+    self::log('send_whatsapp_template - to=' . $to . ' template=' . $template_name . ' lang=' . $language_code);
 
     $response = wp_remote_post($url, [
       'timeout' => 30,
@@ -1506,13 +1604,13 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     ]);
 
     if (is_wp_error($response)) {
-      self::log('send_whatsapp_template — WP_Error: ' . $response->get_error_message());
+      self::log('send_whatsapp_template - WP_Error: ' . $response->get_error_message());
       return false;
     }
 
     $code = wp_remote_retrieve_response_code($response);
     $body = wp_remote_retrieve_body($response);
-    self::log('send_whatsapp_template — response code=' . $code . ' body=' . $body);
+    self::log('send_whatsapp_template - response code=' . $code . ' body=' . $body);
 
     if ($code < 200 || $code >= 300) {
       return false;
@@ -1670,10 +1768,20 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
         $mode        = isset($vars_mode[$i])   ? trim($vars_mode[$i])   : 'numbers';
         $config_text = isset($vars_config[$i]) ? trim($vars_config[$i]) : '';
         $tpl_vars    = self::parse_template_variables($config_text, $mode);
+
+        // Fallback for "names" mode: if vars_config is empty (e.g. the builder
+        // widget did not render in the funnel popup), auto-detect variable
+        // placeholders from the template description field.
+        if (empty($tpl_vars) && $mode === 'names' && !empty($tpl_desc)) {
+          $tpl_vars = self::auto_detect_template_variables($tpl_desc);
+          if (!empty($tpl_vars)) {
+            self::log('[TEMPLATE VARS] Auto-detected from description: ' . implode(', ', $tpl_vars));
+          }
+        }
       }
 
       if (empty($tpl_name) || empty($tpl_lang)) {
-        self::log('[TEMPLATE] Skipping template row ' . $i . ' — missing name or language');
+        self::log('[TEMPLATE] Skipping template row ' . $i . ' - missing name or language');
         continue;
       }
 
@@ -1687,7 +1795,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
               $any_sent             = true;
             }
           } else {
-            // Conversation exists — just send the template.
+            // Conversation exists - just send the template.
             $components = [];
             if (!empty($tpl_vars)) {
               $values     = self::get_user_variable_values($phone, $tpl_vars);
@@ -1714,13 +1822,18 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
           // Always store in our own queue (primary). This is reliable regardless
           // of WP Cron health. The queue is processed on every webhook, init hook,
-          // and GHL/Zoho webhook — so delivery is near-instant once fire_at arrives.
+          // and GHL/Zoho webhook - so delivery is near-instant once fire_at arrives.
           self::queue_pending_template($event_time, $event_args);
 
+          // For WP Cron, encode complex data as JSON strings to avoid
+          // serialization issues that can corrupt the cron option row.
+          $cron_safe_args = $event_args;
+          $cron_safe_args[6] = is_array($tpl_vars) ? wp_json_encode($tpl_vars) : $tpl_vars;
+
           // Also try WP Cron as a secondary trigger, but don't depend on it.
-          $scheduled_ok = wp_schedule_single_event($event_time, 'pn_cm_send_scheduled_wa_template', $event_args, true);
+          $scheduled_ok = wp_schedule_single_event($event_time, 'pn_cm_send_scheduled_wa_template', $cron_safe_args, true);
           if (is_wp_error($scheduled_ok) || $scheduled_ok === false) {
-            self::log('[TEMPLATE] Queued template "' . $tpl_name . '" for ' . $phone . ' in ' . $delay . ' ' . $delay_unit . ' (fires at ' . wp_date('Y-m-d H:i:s', $event_time) . ') — WP Cron unavailable, queue-only');
+            self::log('[TEMPLATE] Queued template "' . $tpl_name . '" for ' . $phone . ' in ' . $delay . ' ' . $delay_unit . ' (fires at ' . wp_date('Y-m-d H:i:s', $event_time) . ') - WP Cron unavailable, queue-only');
           } else {
             self::log('[TEMPLATE] Queued + cron-scheduled template "' . $tpl_name . '" for ' . $phone . ' in ' . $delay . ' ' . $delay_unit . ' (fires at ' . wp_date('Y-m-d H:i:s', $event_time) . ')');
           }
@@ -1755,7 +1868,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     // This is critical in webhook-driven flows where there may be no front-end
     // page visits to trigger WP Cron naturally (wp-cron.php).
     // When DISABLE_WP_CRON is true, the site relies on a real system cron
-    // (crontab), which typically runs every minute — no action needed.
+    // (crontab), which typically runs every minute - no action needed.
     if ($any_scheduled) {
       spawn_cron();
     }
@@ -1818,7 +1931,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     $first_content = !empty($template_desc) ? $template_desc : (!empty($config['wa_welcome_message']) ? self::strip_html_to_plain_text($config['wa_welcome_message']) : '[Template: ' . $template_name . ']');
 
     if ($existing) {
-      self::log('[TEMPLATE] Active conversation #' . $existing . ' already exists for ' . $phone . ' — sending template and appending to conversation');
+      self::log('[TEMPLATE] Active conversation #' . $existing . ' already exists for ' . $phone . ' - sending template and appending to conversation');
       $wamid = self::send_whatsapp_template($phone, $template_name, $language_code, $components);
       if ($wamid) {
         self::log_always('[CONVERSATION] TEMPLATE to ' . $phone . ': ' . $template_name . ' (' . $language_code . ')');
@@ -1960,6 +2073,33 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
   }
 
   /**
+   * Auto-detect template variable placeholders from a description text.
+   *
+   * Extracts {{variable_name}} patterns and returns the known field names
+   * in the order they appear. Unknown placeholders are ignored.
+   *
+   * @param string $description The template description/preview text.
+   * @return array Ordered array of field names (e.g. ['display_name', 'email']).
+   */
+  private static function auto_detect_template_variables($description) {
+    $known_fields = ['display_name', 'first_name', 'last_name', 'email', 'phone', 'user_login'];
+
+    if (!preg_match_all('/\{\{(\w+)\}\}/', $description, $matches)) {
+      return [];
+    }
+
+    $fields = [];
+    foreach ($matches[1] as $placeholder) {
+      $placeholder = strtolower(trim($placeholder));
+      if (in_array($placeholder, $known_fields, true) && !in_array($placeholder, $fields, true)) {
+        $fields[] = $placeholder;
+      }
+    }
+
+    return $fields;
+  }
+
+  /**
    * Get user data values for template variables.
    *
    * @param string $phone     Phone number to find the user.
@@ -2067,6 +2207,17 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
    * @param array  $template_variables Array of variable keys for template personalization.
    */
   public static function send_scheduled_template($phone, $template_name, $language_code, $contact_name, $trigger_type, $scheduled_at = 0, $template_variables = [], $template_desc = '') {
+    // WP Cron may pass template_variables as a JSON string (cron-safe encoding).
+    if (is_string($template_variables) && $template_variables !== '') {
+      $decoded = json_decode($template_variables, true);
+      if (is_array($decoded)) {
+        $template_variables = $decoded;
+      }
+    }
+    if (!is_array($template_variables)) {
+      $template_variables = [];
+    }
+
     self::log('[TEMPLATE] Scheduled template firing: trigger=' . $trigger_type . ' template=' . $template_name . ' phone=' . $phone);
 
     // Deduplication: since templates are stored in both WP Cron and the fallback
@@ -2107,7 +2258,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
               }
               $msg_time = isset($msg['timestamp']) ? $msg['timestamp'] : '';
               if ($msg_time && $msg_time > $threshold_time) {
-                self::log('[TEMPLATE] Client ' . $phone . ' sent a WA message after scheduling — skipping on_inactivity template "' . $template_name . '"');
+                self::log('[TEMPLATE] Client ' . $phone . ' sent a WA message after scheduling - skipping on_inactivity template "' . $template_name . '"');
                 return;
               }
             }
@@ -2126,13 +2277,13 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
             // user_registered is stored in UTC; convert threshold to UTC for comparison.
             $threshold_utc = $scheduled_at > 0 ? gmdate('Y-m-d H:i:s', $scheduled_at) : '';
             if ($threshold_utc && $wp_user->user_registered > $threshold_utc) {
-              self::log('[TEMPLATE] Client ' . $phone . ' was registered/updated after scheduling (' . $wp_user->user_registered . ') — skipping on_inactivity template "' . $template_name . '"');
+              self::log('[TEMPLATE] Client ' . $phone . ' was registered/updated after scheduling (' . $wp_user->user_registered . ') - skipping on_inactivity template "' . $template_name . '"');
               return;
             }
             // Also check profile last-modified meta (set by GHL, Zoho, CRM, etc.)
             $profile_modified = get_user_meta($wp_user->ID, 'pn_cm_profile_updated', true);
             if ($profile_modified && $profile_modified > $threshold_time) {
-              self::log('[TEMPLATE] Client ' . $phone . ' has recent CRM activity (' . $profile_modified . ') — skipping on_inactivity template "' . $template_name . '"');
+              self::log('[TEMPLATE] Client ' . $phone . ' has recent CRM activity (' . $profile_modified . ') - skipping on_inactivity template "' . $template_name . '"');
               return;
             }
           }
@@ -2142,7 +2293,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
           if (is_array($messages)) {
             foreach ($messages as $msg) {
               if (isset($msg['role']) && $msg['role'] === 'user') {
-                self::log('[TEMPLATE] Client ' . $phone . ' has responded — skipping on_inactivity template "' . $template_name . '"');
+                self::log('[TEMPLATE] Client ' . $phone . ' has responded - skipping on_inactivity template "' . $template_name . '"');
                 return;
               }
             }
@@ -2251,7 +2402,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     ];
 
     update_option('pn_cm_wa_pending_templates', $queue, false);
-    self::log('[TEMPLATE] Stored in fallback queue — fire_at=' . wp_date('Y-m-d H:i:s', $fire_at) . ' phone=' . ($args[0] ?? '?'));
+    self::log('[TEMPLATE] Stored in fallback queue - fire_at=' . wp_date('Y-m-d H:i:s', $fire_at) . ' phone=' . ($args[0] ?? '?'));
   }
 
   /**
@@ -2354,7 +2505,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     $provider_id = get_option('pn_customers_manager_ghl_conversation_provider_id', '');
 
     if ($wa_sync && !empty($provider_id)) {
-      // Use Conversations API — bypasses sync_direction check by design.
+      // Use Conversations API - bypasses sync_direction check by design.
       PN_CUSTOMERS_MANAGER_GHL::add_conversation_message($ghl_id, $user_text, 'inbound');
       if (!empty($ai_response)) {
         PN_CUSTOMERS_MANAGER_GHL::add_conversation_message($ghl_id, $ai_response, 'outbound');
@@ -2381,14 +2532,14 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     $phone_id     = get_option('pn_customers_manager_whatsapp_phone_number_id', '');
 
     if (empty($access_token) || empty($phone_id)) {
-      self::log('send_whatsapp_image — missing token or phone_id');
+      self::log('send_whatsapp_image - missing token or phone_id');
       return false;
     }
 
     $media_id = self::upload_media_to_whatsapp($image_url, $access_token, $phone_id);
 
     if (!$media_id) {
-      self::log('send_whatsapp_image — media upload failed, skipping image');
+      self::log('send_whatsapp_image - media upload failed, skipping image');
       return false;
     }
 
@@ -2407,7 +2558,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       'image'             => $image_data,
     ];
 
-    self::log('send_whatsapp_image — to=' . $to . ' media_id=' . $media_id);
+    self::log('send_whatsapp_image - to=' . $to . ' media_id=' . $media_id);
 
     $response = wp_remote_post($url, [
       'timeout' => 30,
@@ -2419,13 +2570,13 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     ]);
 
     if (is_wp_error($response)) {
-      self::log('send_whatsapp_image — WP_Error: ' . $response->get_error_message());
+      self::log('send_whatsapp_image - WP_Error: ' . $response->get_error_message());
       return false;
     }
 
     $code = wp_remote_retrieve_response_code($response);
     $body = wp_remote_retrieve_body($response);
-    self::log('send_whatsapp_image — response code=' . $code . ' body=' . $body);
+    self::log('send_whatsapp_image - response code=' . $code . ' body=' . $body);
 
     return $code >= 200 && $code < 300;
   }
@@ -2447,17 +2598,17 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     }
 
     if (!$file_path || !file_exists($file_path)) {
-      self::log('upload_media_to_whatsapp — downloading from URL: ' . $image_url);
+      self::log('upload_media_to_whatsapp - downloading from URL: ' . $image_url);
       $tmp = download_url($image_url, 30);
       if (is_wp_error($tmp)) {
-        self::log('upload_media_to_whatsapp — download failed: ' . $tmp->get_error_message());
+        self::log('upload_media_to_whatsapp - download failed: ' . $tmp->get_error_message());
         return false;
       }
       $file_path = $tmp;
       $is_temp = true;
     } else {
       $is_temp = false;
-      self::log('upload_media_to_whatsapp — using local file: ' . $file_path);
+      self::log('upload_media_to_whatsapp - using local file: ' . $file_path);
     }
 
     $mime_type = wp_check_filetype($file_path)['type'];
@@ -2495,13 +2646,13 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     ]);
 
     if (is_wp_error($response)) {
-      self::log('upload_media_to_whatsapp — WP_Error: ' . $response->get_error_message());
+      self::log('upload_media_to_whatsapp - WP_Error: ' . $response->get_error_message());
       return false;
     }
 
     $code = wp_remote_retrieve_response_code($response);
     $resp_body = wp_remote_retrieve_body($response);
-    self::log('upload_media_to_whatsapp — response code=' . $code . ' body=' . $resp_body);
+    self::log('upload_media_to_whatsapp - response code=' . $code . ' body=' . $resp_body);
 
     if ($code < 200 || $code >= 300) {
       return false;
@@ -2583,7 +2734,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
       $text .= "\n[PRODUCT_IMAGES:" . $product_id . ']';
       $injected++;
-      self::log('auto_inject_product_image_tags — injected [PRODUCT_IMAGES:' . $product_id . '] for product_id=' . $product_id . ' (source=' . $source . ')');
+      self::log('auto_inject_product_image_tags - injected [PRODUCT_IMAGES:' . $product_id . '] for product_id=' . $product_id . ' (source=' . $source . ')');
     }
 
     if ($injected > 0) {
@@ -2604,7 +2755,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
    */
   private static function extract_and_send_product_images($text, $phone, &$sent_images = [], $already_sent_ids = []) {
     if (preg_match_all('/\[PRODUCT_IMAGES:(\d+)\]/', $text, $matches)) {
-      self::log_image_debug('[IMG-DEBUG] extract_and_send_product_images — found ' . count($matches[1]) . ' tag(s): ' . implode(', ', $matches[1]));
+      self::log_image_debug('[IMG-DEBUG] extract_and_send_product_images - found ' . count($matches[1]) . ' tag(s): ' . implode(', ', $matches[1]));
 
       foreach ($matches[1] as $product_id) {
         $product_id = (int) $product_id;
@@ -2620,7 +2771,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
         $product = wc_get_product($product_id);
 
         if (!$product) {
-          self::log_image_debug('[IMG-DEBUG] product ' . $product_id . ' — wc_get_product() returned NULL (product not found or not WC product)');
+          self::log_image_debug('[IMG-DEBUG] product ' . $product_id . ' - wc_get_product() returned NULL (product not found or not WC product)');
           continue;
         }
 
@@ -2629,20 +2780,20 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
         // Send only the main (featured) image on first mention.
         $thumb_id = get_post_thumbnail_id($product_id);
         if (!$thumb_id) {
-          self::log_image_debug('[IMG-DEBUG] product ' . $product_id . ' (' . $product_name . ') — NO featured image (thumb_id=0)');
+          self::log_image_debug('[IMG-DEBUG] product ' . $product_id . ' (' . $product_name . ') - NO featured image (thumb_id=0)');
           continue;
         }
 
         $main_url = wp_get_attachment_url($thumb_id);
         if (!$main_url) {
-          self::log_image_debug('[IMG-DEBUG] product ' . $product_id . ' (' . $product_name . ') — wp_get_attachment_url returned false for thumb_id=' . $thumb_id);
+          self::log_image_debug('[IMG-DEBUG] product ' . $product_id . ' (' . $product_name . ') - wp_get_attachment_url returned false for thumb_id=' . $thumb_id);
           continue;
         }
 
-        self::log_image_debug('[IMG-DEBUG] product ' . $product_id . ' (' . $product_name . ') — SENDING image url=' . $main_url);
+        self::log_image_debug('[IMG-DEBUG] product ' . $product_id . ' (' . $product_name . ') - SENDING image url=' . $main_url);
 
         $send_result = self::send_whatsapp_image($phone, $main_url, $product_name);
-        self::log_image_debug('[IMG-DEBUG] product ' . $product_id . ' — send_whatsapp_image result=' . ($send_result ? 'OK' : 'FAILED'));
+        self::log_image_debug('[IMG-DEBUG] product ' . $product_id . ' - send_whatsapp_image result=' . ($send_result ? 'OK' : 'FAILED'));
 
         $sent_images[] = [
           'url'          => $main_url,
@@ -2656,7 +2807,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       $text = preg_replace('/\s*\[PRODUCT_IMAGES:\d+\]/', '', $text);
       $text = trim($text);
     } else {
-      self::log_image_debug('[IMG-DEBUG] extract_and_send_product_images — NO [PRODUCT_IMAGES:*] tags found in response');
+      self::log_image_debug('[IMG-DEBUG] extract_and_send_product_images - NO [PRODUCT_IMAGES:*] tags found in response');
     }
 
     return $text;
@@ -2683,13 +2834,13 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       $product_id = (int) $product_id;
 
       if (in_array($product_id, $already_sent_more, true)) {
-        self::log('extract_and_send_more_product_images — product ' . $product_id . ' gallery already sent, skipping');
+        self::log('extract_and_send_more_product_images - product ' . $product_id . ' gallery already sent, skipping');
         continue;
       }
 
       $product = wc_get_product($product_id);
       if (!$product) {
-        self::log('extract_and_send_more_product_images — product ' . $product_id . ' not found');
+        self::log('extract_and_send_more_product_images - product ' . $product_id . ' not found');
         continue;
       }
 
@@ -2697,7 +2848,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       $gallery_ids  = $product->get_gallery_image_ids();
 
       if (empty($gallery_ids)) {
-        self::log('extract_and_send_more_product_images — product ' . $product_id . ' has no gallery images');
+        self::log('extract_and_send_more_product_images - product ' . $product_id . ' has no gallery images');
         continue;
       }
 
@@ -2717,7 +2868,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
         $count++;
       }
 
-      self::log('extract_and_send_more_product_images — product ' . $product_id . ' (' . $product_name . ') — sent ' . $count . ' gallery images');
+      self::log('extract_and_send_more_product_images - product ' . $product_id . ' (' . $product_name . ') - sent ' . $count . ' gallery images');
     }
 
     $text = preg_replace('/\s*\[PRODUCT_MORE_IMAGES:\d+\]/', '', $text);
@@ -2801,7 +2952,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
       if ($is_reply) {
         $skip_sending_welcome = true;
-        self::log('[CONVERSATION] Skipping welcome send — message is a reply to a previous message');
+        self::log('[CONVERSATION] Skipping welcome send - message is a reply to a previous message');
       } else {
         // Check if the incoming text looks like a response to an already-sent
         // welcome rather than a cold first-contact greeting.  When admins send
@@ -2812,17 +2963,17 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
         // duplicate.
         $incoming_text = $text;
         if (empty($incoming_text) && !empty($contact_name)) {
-          // Audio or empty — treat as non-greeting, skip welcome send
+          // Audio or empty - treat as non-greeting, skip welcome send
           $skip_sending_welcome = true;
-          self::log('[CONVERSATION] Skipping welcome send — incoming message is empty/audio');
+          self::log('[CONVERSATION] Skipping welcome send - incoming message is empty/audio');
         } else {
           $normalized = mb_strtolower(trim($incoming_text));
           $simple_greetings = ['hola', 'holi', 'hi', 'hello', 'hey', 'buenos días', 'buenas tardes', 'buenas noches', 'buenos dias', 'buenas', 'saludos', 'que tal', 'qué tal'];
           if (!in_array($normalized, $simple_greetings, true)) {
-            // Not a simple greeting — customer is likely replying to a
+            // Not a simple greeting - customer is likely replying to a
             // manually-sent welcome.  Store welcome in history but don't send.
             $skip_sending_welcome = true;
-            self::log('[CONVERSATION] Skipping welcome send — first message is substantive, likely replying to manual welcome');
+            self::log('[CONVERSATION] Skipping welcome send - first message is substantive, likely replying to manual welcome');
           }
         }
       }
@@ -2887,7 +3038,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     // for the same phone number do not both create an organization.
     $lock_key = 'pn_cm_sync_org_' . $phone_clean;
     if (get_transient($lock_key)) {
-      // Another request is creating the org right now — wait briefly and retry lookup.
+      // Another request is creating the org right now - wait briefly and retry lookup.
       usleep(500000); // 0.5 seconds
     }
     set_transient($lock_key, 1, 30); // 30-second lock
@@ -3006,7 +3157,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       }
     }
 
-    // No organization or user found — create one.
+    // No organization or user found - create one.
     $title = !empty($contact_name) ? $contact_name : $phone;
 
     $org_id = wp_insert_post([
@@ -3082,7 +3233,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
     if ($meta_templates_enabled) {
       self::log('[CONVERSATION] ── NEW REGISTRATION / NODE CONTACT: ' . $phone . ' ──');
-      self::log('[CONVERSATION] Meta templates enabled — skipping plain-text welcome (Meta policy requires template outside 24h window). Initiating template system.');
+      self::log('[CONVERSATION] Meta templates enabled - skipping plain-text welcome (Meta policy requires template outside 24h window). Initiating template system.');
 
       self::initiate_multi_templates($phone, $contact_name, $node_config_data, $funnel_id, $node_id);
 
@@ -3190,6 +3341,22 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
   }
 
   /**
+   * Reopen a closed conversation (set status back to active without clearing messages).
+   *
+   * @param int $conversation_id
+   */
+  public static function reopen_conversation($conversation_id) {
+    global $wpdb;
+    $table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
+
+    $wpdb->update(
+      $table,
+      ['status' => 'active', 'updated_at' => current_time('mysql')],
+      ['id' => $conversation_id]
+    );
+  }
+
+  /**
    * Delete a conversation.
    *
    * @param int $conversation_id
@@ -3209,30 +3376,88 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
    * @param int    $per_page
    * @return array
    */
-  public static function get_conversations($status = '', $page = 1, $per_page = 20) {
+  public static function get_conversations($args = []) {
     global $wpdb;
-    $table  = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
-    $offset = ($page - 1) * $per_page;
+    $table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
 
-    $where = '';
-    if ($status) {
-      $where = $wpdb->prepare(' WHERE status = %s', $status);
+    $defaults = [
+      'status'   => '',
+      'search'   => '',
+      'orderby'  => 'updated_at',
+      'order'    => 'DESC',
+      'page'     => 1,
+      'per_page' => 20,
+    ];
+
+    // Backwards compat: old positional call get_conversations($status, $page, $per_page).
+    if (is_string($args)) {
+      $args = [
+        'status'   => $args,
+        'page'     => func_num_args() > 1 ? (int) func_get_arg(1) : 1,
+        'per_page' => func_num_args() > 2 ? (int) func_get_arg(2) : 20,
+      ];
     }
 
-    $total = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table}{$where}");
+    $args = wp_parse_args($args, $defaults);
 
+    $status   = $args['status'];
+    $search   = $args['search'];
+    $orderby  = $args['orderby'];
+    $order    = strtoupper($args['order']) === 'ASC' ? 'ASC' : 'DESC';
+    $page     = max(1, (int) $args['page']);
+    $per_page = max(1, (int) $args['per_page']);
+    $offset   = ($page - 1) * $per_page;
+
+    $where_clauses = [];
+    $where_values  = [];
+
+    if ($status) {
+      $where_clauses[] = 'status = %s';
+      $where_values[]  = $status;
+    }
+
+    if ($search) {
+      $like = '%' . $wpdb->esc_like($search) . '%';
+      $where_clauses[] = '(phone_number LIKE %s OR contact_name LIKE %s OR messages LIKE %s)';
+      $where_values[]  = $like;
+      $where_values[]  = $like;
+      $where_values[]  = $like;
+    }
+
+    $where = '';
+    if (!empty($where_clauses)) {
+      $where = ' WHERE ' . implode(' AND ', $where_clauses);
+    }
+
+    // Build the count query.
+    if (!empty($where_values)) {
+      $count_sql = $wpdb->prepare("SELECT COUNT(*) FROM {$table}{$where}", ...$where_values);
+    } else {
+      $count_sql = "SELECT COUNT(*) FROM {$table}";
+    }
+    $total = (int) $wpdb->get_var($count_sql);
+
+    // Sanitize orderby.
+    $allowed_orderby = ['updated_at', 'created_at', 'contact_name', 'phone_number', 'status'];
+    if (!in_array($orderby, $allowed_orderby, true)) {
+      $orderby = 'updated_at';
+    }
+
+    $order_clause = "{$orderby} {$order}";
+
+    // Build the main query.
+    $query_values = array_merge($where_values, [$per_page, $offset]);
     $rows = $wpdb->get_results(
       $wpdb->prepare(
-        "SELECT * FROM {$table}{$where} ORDER BY updated_at DESC LIMIT %d OFFSET %d",
-        $per_page,
-        $offset
+        "SELECT * FROM {$table}{$where} ORDER BY {$order_clause} LIMIT %d OFFSET %d",
+        ...$query_values
       )
     );
 
     return [
       'items'    => $rows,
       'total'    => $total,
-      'pages'    => ceil($total / $per_page),
+      'pages'    => (int) ceil($total / $per_page),
       'page'     => $page,
       'per_page' => $per_page,
     ];
@@ -3268,6 +3493,50 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     return (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table} WHERE status = 'active'");
   }
 
+  /**
+   * Resolve a contact avatar URL from a phone number.
+   *
+   * Looks up the WordPress user linked to the phone (via usermeta 'phone' or
+   * 'billing_phone') and returns their Gravatar/avatar URL. Returns empty
+   * string when no user or avatar is found.
+   *
+   * @param string $phone        Phone number (digits, may include country code).
+   * @param string $contact_name Contact name (unused for now, reserved).
+   * @return string Avatar URL or empty string.
+   */
+  private static function get_contact_avatar_url($phone, $contact_name = '') {
+    if (empty($phone)) {
+      return '';
+    }
+
+    global $wpdb;
+    $phone_clean = preg_replace('/[^\d]/', '', $phone);
+
+    $user_id = $wpdb->get_var($wpdb->prepare(
+      "SELECT user_id FROM {$wpdb->usermeta}
+       WHERE meta_key = 'phone'
+       AND REPLACE(REPLACE(REPLACE(REPLACE(meta_value, '+', ''), ' ', ''), '-', ''), '.', '') LIKE %s
+       LIMIT 1",
+      '%' . $wpdb->esc_like($phone_clean) . '%'
+    ));
+
+    if (!$user_id) {
+      $user_id = $wpdb->get_var($wpdb->prepare(
+        "SELECT user_id FROM {$wpdb->usermeta}
+         WHERE meta_key = 'billing_phone'
+         AND REPLACE(REPLACE(REPLACE(REPLACE(meta_value, '+', ''), ' ', ''), '-', ''), '.', '') LIKE %s
+         LIMIT 1",
+        '%' . $wpdb->esc_like($phone_clean) . '%'
+      ));
+    }
+
+    if (!$user_id) {
+      return '';
+    }
+
+    return get_avatar_url((int) $user_id, ['size' => 80]) ?: '';
+  }
+
   /* ================================================================
    * ADMIN PAGE
    * ================================================================ */
@@ -3291,6 +3560,123 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
    */
   public static function reset_conversation_public($conv_id) {
     self::reset_conversation($conv_id);
+  }
+
+  /**
+   * Public wrapper for reopen_conversation (used from AJAX).
+   */
+  public static function reopen_conversation_public($conv_id) {
+    self::reopen_conversation($conv_id);
+  }
+
+  /**
+   * AJAX: return embeddable dashboard HTML (toolbar + tabs + content + pagination).
+   * Used by the funnel builder popup to load the same dashboard as the standalone page.
+   */
+  public static function ajax_get_dashboard_html() {
+    ob_start();
+    ?>
+    <!-- Toolbar -->
+    <div class="pn-cm-wa-topbar">
+      <div class="pn-cm-wa-topbar-left">
+        <button type="button" id="pn-cm-wa-sort-toggle" class="pn-cm-wa-icon-btn" title="<?php esc_attr_e('Sort', 'pn-customers-manager'); ?>">
+          <span class="material-icons-outlined">sort</span>
+        </button>
+        <button type="button" id="pn-cm-wa-filter-toggle" class="pn-cm-wa-icon-btn" title="<?php esc_attr_e('Filter', 'pn-customers-manager'); ?>">
+          <span class="material-icons-outlined">filter_list</span>
+        </button>
+      </div>
+      <div class="pn-cm-wa-topbar-right">
+        <select id="pn-cm-wa-per-page" class="pn-cm-wa-per-page-select">
+          <option value="10">10</option>
+          <option value="20" selected>20</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+        <span class="pn-cm-wa-toolbar-label"><?php esc_html_e('per page', 'pn-customers-manager'); ?></span>
+      </div>
+    </div>
+
+    <!-- Drawer overlay -->
+    <div id="pn-cm-wa-drawer-overlay" class="pn-cm-wa-drawer-overlay"></div>
+
+    <!-- Sort drawer -->
+    <div id="pn-cm-wa-sort-drawer" class="pn-cm-wa-drawer">
+      <div class="pn-cm-wa-drawer-header">
+        <span class="pn-cm-wa-drawer-title"><?php esc_html_e('Sort', 'pn-customers-manager'); ?></span>
+        <button type="button" class="pn-cm-wa-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e('Close', 'pn-customers-manager'); ?>"><i class="material-icons-outlined">close</i></button>
+      </div>
+      <div class="pn-cm-wa-drawer-body">
+        <div class="pn-cm-wa-drawer-section">
+          <label class="pn-cm-wa-panel-label"><?php esc_html_e('Sort by', 'pn-customers-manager'); ?></label>
+          <select id="pn-cm-wa-orderby" class="pn-cm-wa-panel-select">
+            <option value="updated_at" selected><?php esc_html_e('Last activity', 'pn-customers-manager'); ?></option>
+            <option value="created_at"><?php esc_html_e('Created', 'pn-customers-manager'); ?></option>
+            <option value="contact_name"><?php esc_html_e('Name', 'pn-customers-manager'); ?></option>
+            <option value="phone_number"><?php esc_html_e('Phone', 'pn-customers-manager'); ?></option>
+          </select>
+          <button type="button" id="pn-cm-wa-order-toggle" class="pn-cm-wa-order-toggle" data-order="DESC" title="<?php esc_attr_e('Descending', 'pn-customers-manager'); ?>">
+            <span class="material-icons-outlined">arrow_downward</span>
+            <span class="pn-cm-wa-order-label"><?php esc_html_e('Descending', 'pn-customers-manager'); ?></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter drawer -->
+    <div id="pn-cm-wa-filter-drawer" class="pn-cm-wa-drawer">
+      <div class="pn-cm-wa-drawer-header">
+        <span class="pn-cm-wa-drawer-title"><?php esc_html_e('Filter', 'pn-customers-manager'); ?></span>
+        <span class="pn-cm-wa-drawer-header-actions">
+          <button type="button" id="pn-cm-wa-clear-filters" class="pn-cm-wa-drawer-header-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Clear all', 'pn-customers-manager'); ?>"><i class="material-icons-outlined">clear_all</i></button>
+          <button type="button" class="pn-cm-wa-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e('Close', 'pn-customers-manager'); ?>"><i class="material-icons-outlined">close</i></button>
+        </span>
+      </div>
+      <div class="pn-cm-wa-drawer-body">
+        <div class="pn-cm-wa-drawer-section">
+          <input type="text" id="pn-cm-wa-search" class="pn-cm-wa-panel-input" placeholder="<?php esc_attr_e('Search by name, phone, message...', 'pn-customers-manager'); ?>" />
+          <label class="pn-cm-wa-panel-label"><?php esc_html_e('Status', 'pn-customers-manager'); ?></label>
+          <select id="pn-cm-wa-status-filter" class="pn-cm-wa-panel-select">
+            <option value=""><?php esc_html_e('All', 'pn-customers-manager'); ?></option>
+            <option value="active"><?php esc_html_e('Active', 'pn-customers-manager'); ?></option>
+            <option value="closed"><?php esc_html_e('Closed', 'pn-customers-manager'); ?></option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status filter tabs -->
+    <div class="pn-cm-wa-status-tabs">
+      <button type="button" class="pn-cm-wa-status-tab active" data-status="">
+        <?php esc_html_e('All', 'pn-customers-manager'); ?>
+      </button>
+      <button type="button" class="pn-cm-wa-status-tab" data-status="active">
+        <span class="pn-cm-wa-status-dot pn-cm-wa-status-dot-active"></span>
+        <?php esc_html_e('Active', 'pn-customers-manager'); ?>
+      </button>
+      <button type="button" class="pn-cm-wa-status-tab" data-status="closed">
+        <span class="pn-cm-wa-status-dot pn-cm-wa-status-dot-closed"></span>
+        <?php esc_html_e('Closed', 'pn-customers-manager'); ?>
+      </button>
+    </div>
+
+    <!-- Content container -->
+    <div id="pn-cm-wa-content">
+      <div class="pn-cm-wa-empty"><p><?php esc_html_e('Loading...', 'pn-customers-manager'); ?></p></div>
+    </div>
+
+    <!-- Pagination -->
+    <div id="pn-cm-wa-pagination"></div>
+
+    <!-- Conversation detail popup (overlay inside the popup) -->
+    <div id="pn-cm-wa-conv-overlay" class="pn-cm-wa-log-overlay" style="display:none;"></div>
+    <div id="pn-cm-wa-conv-popup" class="pn-cm-wa-conv-popup" style="display:none;">
+      <div id="pn-cm-wa-conv-popup-content"></div>
+    </div>
+    <?php
+    $html = ob_get_clean();
+
+    return ['error_key' => '', 'html' => $html];
   }
 
   /**
@@ -3372,6 +3758,11 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
           <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">close</span>
           <?php esc_html_e('Close conversation', 'pn-customers-manager'); ?>
         </button>
+      <?php else: ?>
+        <button type="button" class="pn-cm-wa-action-btn" data-action="reopen" data-conv-id="<?php echo esc_attr($conv->id); ?>">
+          <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">refresh</span>
+          <?php esc_html_e('Reopen conversation', 'pn-customers-manager'); ?>
+        </button>
       <?php endif; ?>
       <button type="button" class="pn-cm-wa-action-btn" data-action="reset" data-conv-id="<?php echo esc_attr($conv->id); ?>">
         <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">restart_alt</span>
@@ -3405,6 +3796,8 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
       if ($action === 'close' && $conv_id) {
         self::close_conversation($conv_id);
+      } elseif ($action === 'reopen' && $conv_id) {
+        self::reopen_conversation($conv_id);
       } elseif ($action === 'delete' && $conv_id) {
         self::delete_conversation($conv_id);
       }
@@ -3413,119 +3806,203 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       exit;
     }
 
-    $view_id = isset($_GET['view']) ? absint($_GET['view']) : 0;
-
-    if ($view_id) {
-      self::render_conversation_detail($view_id);
-      return;
-    }
-
-    // List view
-    $status  = isset($_GET['status']) ? sanitize_text_field(wp_unslash($_GET['status'])) : '';
-    $page    = isset($_GET['paged']) ? max(1, absint($_GET['paged'])) : 1;
-    $result  = self::get_conversations($status, $page);
-
     ?>
     <div class="wrap pn-cm-wa-admin-wrap">
-      <h1 class="wp-heading-inline">
-        <span class="material-icons-outlined" style="vertical-align:middle;margin-right:8px;">psychology</span>
-        <?php esc_html_e('WhatsApp AI', 'pn-customers-manager'); ?>
-      </h1>
-
-      <div class="pn-cm-wa-filters">
-        <a href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai')); ?>"
-           class="pn-cm-wa-filter-btn <?php echo $status === '' ? 'active' : ''; ?>">
-          <?php esc_html_e('All', 'pn-customers-manager'); ?>
-        </a>
-        <a href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&status=active')); ?>"
-           class="pn-cm-wa-filter-btn <?php echo $status === 'active' ? 'active' : ''; ?>">
-          <?php esc_html_e('Active', 'pn-customers-manager'); ?>
-        </a>
-        <a href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&status=closed')); ?>"
-           class="pn-cm-wa-filter-btn <?php echo $status === 'closed' ? 'active' : ''; ?>">
-          <?php esc_html_e('Closed', 'pn-customers-manager'); ?>
-        </a>
+      <div class="pn-cm-wa-header-row">
+        <h1 class="wp-heading-inline">
+          <img src="<?php echo esc_url(plugin_dir_url(dirname(__FILE__)) . 'assets/media/socials/whatsapp.svg'); ?>" alt="WhatsApp" style="vertical-align:middle;margin-right:8px;width:24px;height:24px;" />
+          <?php esc_html_e('WhatsApp AI', 'pn-customers-manager'); ?>
+        </h1>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" id="pn-cm-wa-stats-btn" class="button">
+            <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;margin-right:4px;">bar_chart</span>
+            <?php esc_html_e('Statistics', 'pn-customers-manager'); ?>
+          </button>
+          <button type="button" id="pn-cm-wa-view-log-btn" class="button">
+            <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;margin-right:4px;">article</span>
+            <?php esc_html_e('View Log', 'pn-customers-manager'); ?>
+          </button>
+        </div>
       </div>
 
-      <?php if (empty($result['items'])): ?>
-        <div class="pn-cm-wa-empty">
-          <span class="material-icons-outlined">chat_bubble_outline</span>
-          <p><?php esc_html_e('No conversations yet.', 'pn-customers-manager'); ?></p>
+      <!-- Log viewer popup -->
+      <div id="pn-cm-wa-log-overlay" class="pn-cm-wa-log-overlay" style="display:none;"></div>
+      <div id="pn-cm-wa-log-popup" class="pn-cm-wa-log-popup" style="display:none;">
+        <div class="pn-cm-wa-log-popup-header">
+          <h2>
+            <span class="material-icons-outlined" style="font-size:20px;vertical-align:middle;margin-right:6px;">article</span>
+            <?php esc_html_e('WhatsApp AI Log', 'pn-customers-manager'); ?>
+          </h2>
+          <div class="pn-cm-wa-log-popup-actions">
+            <button type="button" id="pn-cm-wa-log-copy" class="button button-primary">
+              <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;margin-right:4px;">content_copy</span>
+              <?php esc_html_e('Copy', 'pn-customers-manager'); ?>
+            </button>
+            <button type="button" id="pn-cm-wa-log-close" class="pn-cm-wa-log-popup-close">
+              <span class="material-icons-outlined">close</span>
+            </button>
+          </div>
         </div>
-      <?php else: ?>
-        <table class="wp-list-table widefat fixed striped pn-cm-wa-table">
-          <thead>
-            <tr>
-              <th><?php esc_html_e('Phone', 'pn-customers-manager'); ?></th>
-              <th><?php esc_html_e('Name', 'pn-customers-manager'); ?></th>
-              <th><?php esc_html_e('Funnel', 'pn-customers-manager'); ?></th>
-              <th><?php esc_html_e('Last message', 'pn-customers-manager'); ?></th>
-              <th><?php esc_html_e('Status', 'pn-customers-manager'); ?></th>
-              <th><?php esc_html_e('Date', 'pn-customers-manager'); ?></th>
-              <th><?php esc_html_e('Actions', 'pn-customers-manager'); ?></th>
-            </tr>
-          </thead>
-          <tbody>
-            <?php foreach ($result['items'] as $conv):
-              $msgs       = json_decode($conv->messages, true) ?: [];
-              $last_msg   = !empty($msgs) ? end($msgs) : null;
-              $last_text  = $last_msg ? wp_trim_words($last_msg['content'], 10, '...') : '-';
-              $funnel_title = $conv->funnel_id ? get_the_title($conv->funnel_id) : '-';
-            ?>
-              <tr>
-                <td>
-                  <a href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&view=' . $conv->id)); ?>" class="pn-cm-wa-conv-link">
-                    <?php echo esc_html($conv->phone_number); ?>
-                  </a>
-                </td>
-                <td><?php echo esc_html($conv->contact_name ?: '-'); ?></td>
-                <td><?php echo esc_html($funnel_title); ?></td>
-                <td class="pn-cm-wa-last-msg"><?php echo esc_html($last_text); ?></td>
-                <td>
-                  <span class="pn-cm-wa-status pn-cm-wa-status-<?php echo esc_attr($conv->status); ?>">
-                    <?php echo $conv->status === 'active' ? esc_html__('Active', 'pn-customers-manager') : esc_html__('Closed', 'pn-customers-manager'); ?>
-                  </span>
-                </td>
-                <td><?php echo esc_html(wp_date(get_option('date_format') . ' ' . get_option('time_format'), strtotime($conv->updated_at))); ?></td>
-                <td>
-                  <a href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&view=' . $conv->id)); ?>" class="button button-small">
-                    <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">visibility</span>
-                  </a>
-                  <?php if ($conv->status === 'active'): ?>
-                    <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&action=close&conv_id=' . $conv->id), 'pn_cm_wa_action')); ?>" class="button button-small">
-                      <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">close</span>
-                    </a>
-                  <?php endif; ?>
-                  <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&action=delete&conv_id=' . $conv->id), 'pn_cm_wa_action')); ?>"
-                     class="button button-small pn-cm-wa-btn-delete"
-                     onclick="return confirm('<?php echo esc_js(__('Delete this conversation?', 'pn-customers-manager')); ?>');">
-                    <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">delete</span>
-                  </a>
-                </td>
-              </tr>
-            <?php endforeach; ?>
-          </tbody>
-        </table>
+        <div class="pn-cm-wa-log-popup-body">
+          <pre id="pn-cm-wa-log-content"></pre>
+        </div>
+      </div>
 
-        <?php if ($result['pages'] > 1): ?>
-          <div class="tablenav bottom">
-            <div class="tablenav-pages">
-              <?php
-              $base_url = admin_url('admin.php?page=pn_customers_manager_whatsapp_ai');
-              if ($status) {
-                $base_url .= '&status=' . urlencode($status);
-              }
-              echo wp_kses_post(paginate_links([
-                'base'    => $base_url . '%_%',
-                'format'  => '&paged=%#%',
-                'current' => $result['page'],
-                'total'   => $result['pages'],
-              ]));
-              ?>
+      <!-- Toolbar (matches Clients dashboard style) -->
+      <div class="pn-cm-wa-topbar">
+        <div class="pn-cm-wa-topbar-left">
+          <button type="button" id="pn-cm-wa-sort-toggle" class="pn-cm-wa-icon-btn" title="<?php esc_attr_e('Sort', 'pn-customers-manager'); ?>">
+            <span class="material-icons-outlined">sort</span>
+          </button>
+          <button type="button" id="pn-cm-wa-filter-toggle" class="pn-cm-wa-icon-btn" title="<?php esc_attr_e('Filter', 'pn-customers-manager'); ?>">
+            <span class="material-icons-outlined">filter_list</span>
+          </button>
+        </div>
+        <div class="pn-cm-wa-topbar-right">
+          <select id="pn-cm-wa-per-page" class="pn-cm-wa-per-page-select">
+            <option value="10">10</option>
+            <option value="20" selected>20</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+          <span class="pn-cm-wa-toolbar-label"><?php esc_html_e('per page', 'pn-customers-manager'); ?></span>
+        </div>
+      </div>
+
+      <!-- Drawer overlay -->
+      <div id="pn-cm-wa-drawer-overlay" class="pn-cm-wa-drawer-overlay"></div>
+
+      <!-- Sort drawer -->
+      <div id="pn-cm-wa-sort-drawer" class="pn-cm-wa-drawer">
+        <div class="pn-cm-wa-drawer-header">
+          <span class="pn-cm-wa-drawer-title"><?php esc_html_e('Sort', 'pn-customers-manager'); ?></span>
+          <button type="button" class="pn-cm-wa-drawer-close"><i class="material-icons-outlined">close</i></button>
+        </div>
+        <div class="pn-cm-wa-drawer-body">
+          <div class="pn-cm-wa-drawer-section">
+            <label class="pn-cm-wa-panel-label"><?php esc_html_e('Sort by', 'pn-customers-manager'); ?></label>
+            <select id="pn-cm-wa-orderby" class="pn-cm-wa-panel-select">
+              <option value="updated_at" selected><?php esc_html_e('Last activity', 'pn-customers-manager'); ?></option>
+              <option value="created_at"><?php esc_html_e('Created', 'pn-customers-manager'); ?></option>
+              <option value="contact_name"><?php esc_html_e('Name', 'pn-customers-manager'); ?></option>
+              <option value="phone_number"><?php esc_html_e('Phone', 'pn-customers-manager'); ?></option>
+            </select>
+            <button type="button" id="pn-cm-wa-order-toggle" class="pn-cm-wa-order-toggle" data-order="DESC" title="<?php esc_attr_e('Descending', 'pn-customers-manager'); ?>">
+              <span class="material-icons-outlined">arrow_downward</span>
+              <span class="pn-cm-wa-order-label"><?php esc_html_e('Descending', 'pn-customers-manager'); ?></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter drawer -->
+      <div id="pn-cm-wa-filter-drawer" class="pn-cm-wa-drawer">
+        <div class="pn-cm-wa-drawer-header">
+          <span class="pn-cm-wa-drawer-title"><?php esc_html_e('Filter', 'pn-customers-manager'); ?></span>
+          <button type="button" class="pn-cm-wa-drawer-close"><i class="material-icons-outlined">close</i></button>
+        </div>
+        <div class="pn-cm-wa-drawer-body">
+          <div class="pn-cm-wa-drawer-section">
+            <input type="text" id="pn-cm-wa-search" class="pn-cm-wa-panel-input" placeholder="<?php esc_attr_e('Search by name, phone, message...', 'pn-customers-manager'); ?>" />
+            <label class="pn-cm-wa-panel-label"><?php esc_html_e('Status', 'pn-customers-manager'); ?></label>
+            <select id="pn-cm-wa-status-filter" class="pn-cm-wa-panel-select">
+              <option value=""><?php esc_html_e('All', 'pn-customers-manager'); ?></option>
+              <option value="active"><?php esc_html_e('Active', 'pn-customers-manager'); ?></option>
+              <option value="closed"><?php esc_html_e('Closed', 'pn-customers-manager'); ?></option>
+            </select>
+          </div>
+        </div>
+        <div class="pn-cm-wa-drawer-footer">
+          <button type="button" id="pn-cm-wa-clear-filters" class="pn-cm-wa-clear-btn">
+            <i class="material-icons-outlined">clear_all</i>
+            <span><?php esc_html_e('Clear all', 'pn-customers-manager'); ?></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Status filter tabs -->
+      <div class="pn-cm-wa-status-tabs">
+        <button type="button" class="pn-cm-wa-status-tab active" data-status="">
+          <?php esc_html_e('All', 'pn-customers-manager'); ?>
+        </button>
+        <button type="button" class="pn-cm-wa-status-tab" data-status="active">
+          <span class="pn-cm-wa-status-dot pn-cm-wa-status-dot-active"></span>
+          <?php esc_html_e('Active', 'pn-customers-manager'); ?>
+        </button>
+        <button type="button" class="pn-cm-wa-status-tab" data-status="closed">
+          <span class="pn-cm-wa-status-dot pn-cm-wa-status-dot-closed"></span>
+          <?php esc_html_e('Closed', 'pn-customers-manager'); ?>
+        </button>
+      </div>
+
+      <!-- AJAX content container -->
+      <div id="pn-cm-wa-content">
+        <div class="pn-cm-wa-empty"><p><?php esc_html_e('Loading...', 'pn-customers-manager'); ?></p></div>
+      </div>
+
+      <!-- Pagination -->
+      <div id="pn-cm-wa-pagination"></div>
+
+      <!-- Conversation detail popup -->
+      <div id="pn-cm-wa-conv-overlay" class="pn-cm-wa-log-overlay" style="display:none;"></div>
+      <div id="pn-cm-wa-conv-popup" class="pn-cm-wa-conv-popup" style="display:none;">
+        <div id="pn-cm-wa-conv-popup-content"></div>
+      </div>
+
+      <!-- Statistics popup -->
+      <div id="pn-cm-wa-stats-overlay" class="pn-cm-wa-stats-overlay" style="display:none;"></div>
+      <div id="pn-cm-wa-stats-popup" class="pn-cm-wa-stats-popup" style="display:none;">
+        <div class="pn-cm-wa-stats-popup-header">
+          <h2>
+            <span class="material-icons-outlined" style="font-size:20px;">bar_chart</span>
+            <?php esc_html_e('WhatsApp AI Statistics', 'pn-customers-manager'); ?>
+          </h2>
+          <div class="pn-cm-wa-stats-header-actions">
+            <div class="pn-cm-wa-stats-range-group">
+              <button type="button" class="pn-cm-wa-stats-range-btn" data-range="today"><?php esc_html_e('Today', 'pn-customers-manager'); ?></button>
+              <button type="button" class="pn-cm-wa-stats-range-btn" data-range="7d"><?php esc_html_e('7d', 'pn-customers-manager'); ?></button>
+              <button type="button" class="pn-cm-wa-stats-range-btn active" data-range="30d"><?php esc_html_e('30d', 'pn-customers-manager'); ?></button>
+              <button type="button" class="pn-cm-wa-stats-range-btn" data-range="90d"><?php esc_html_e('90d', 'pn-customers-manager'); ?></button>
+              <button type="button" class="pn-cm-wa-stats-range-btn" data-range="custom"><?php esc_html_e('Custom', 'pn-customers-manager'); ?></button>
+            </div>
+            <div id="pn-cm-wa-stats-custom-dates" class="pn-cm-wa-stats-custom-dates">
+              <input type="date" id="pn-cm-wa-stats-date-from" />
+              <span>&ndash;</span>
+              <input type="date" id="pn-cm-wa-stats-date-to" />
+              <button type="button" class="button" id="pn-cm-wa-stats-apply-custom"><?php esc_html_e('Apply', 'pn-customers-manager'); ?></button>
+            </div>
+            <button type="button" id="pn-cm-wa-stats-close" class="pn-cm-wa-log-popup-close">
+              <span class="material-icons-outlined">close</span>
+            </button>
+          </div>
+        </div>
+        <div class="pn-cm-wa-stats-popup-body" id="pn-cm-wa-stats-body">
+          <div id="pn-cm-wa-stats-kpi" class="pn-cm-wa-stats-kpi-grid"></div>
+          <div class="pn-cm-wa-stats-charts-grid">
+            <div class="pn-cm-wa-stats-chart-box wide">
+              <h3><?php esc_html_e('Messages per day', 'pn-customers-manager'); ?></h3>
+              <canvas id="pn-cm-wa-chart-messages-day"></canvas>
+            </div>
+            <div class="pn-cm-wa-stats-chart-box">
+              <h3><?php esc_html_e('Messages by hour', 'pn-customers-manager'); ?></h3>
+              <canvas id="pn-cm-wa-chart-messages-hour"></canvas>
+            </div>
+            <div class="pn-cm-wa-stats-chart-box">
+              <h3><?php esc_html_e('Conversations by status', 'pn-customers-manager'); ?></h3>
+              <canvas id="pn-cm-wa-chart-status"></canvas>
+            </div>
+            <div class="pn-cm-wa-stats-chart-box">
+              <h3><?php esc_html_e('Top contacts', 'pn-customers-manager'); ?></h3>
+              <canvas id="pn-cm-wa-chart-top-contacts"></canvas>
+            </div>
+            <div class="pn-cm-wa-stats-chart-box">
+              <h3><?php esc_html_e('Conversations by funnel', 'pn-customers-manager'); ?></h3>
+              <canvas id="pn-cm-wa-chart-funnels"></canvas>
             </div>
           </div>
-        <?php endif; ?>
-      <?php endif; ?>
+          <div id="pn-cm-wa-stats-truncated" class="pn-cm-wa-stats-truncated" style="display:none;"></div>
+        </div>
+      </div>
     </div>
     <?php
 
@@ -3555,6 +4032,9 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
           <span class="material-icons-outlined">arrow_back</span>
         </a>
         <?php echo esc_html($conv->contact_name ?: $conv->phone_number); ?>
+        <?php if ($conv->contact_name): ?>
+          <span class="pn-cm-wa-detail-phone"><?php echo esc_html($conv->phone_number); ?></span>
+        <?php endif; ?>
         <span class="pn-cm-wa-status pn-cm-wa-status-<?php echo esc_attr($conv->status); ?>">
           <?php echo $conv->status === 'active' ? esc_html__('Active', 'pn-customers-manager') : esc_html__('Closed', 'pn-customers-manager'); ?>
         </span>
@@ -3616,6 +4096,11 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
           <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&action=close&conv_id=' . $conv->id), 'pn_cm_wa_action')); ?>" class="button">
             <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">close</span>
             <?php esc_html_e('Close conversation', 'pn-customers-manager'); ?>
+          </a>
+        <?php else: ?>
+          <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&action=reopen&conv_id=' . $conv->id), 'pn_cm_wa_action')); ?>" class="button">
+            <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">refresh</span>
+            <?php esc_html_e('Reopen conversation', 'pn-customers-manager'); ?>
           </a>
         <?php endif; ?>
         <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&action=delete&conv_id=' . $conv->id), 'pn_cm_wa_action')); ?>"
@@ -3751,7 +4236,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
   public static function ajax_test_webhook_receive($since) {
     if ($since === 'start') {
       $server_time = current_time('mysql');
-      self::log('[RECEIVE-TEST] Start listening — server_time=' . $server_time);
+      self::log('[RECEIVE-TEST] Start listening - server_time=' . $server_time);
       return [
         'found'       => false,
         'server_time' => $server_time,
@@ -3815,18 +4300,27 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
     $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table));
     if (!$table_exists) {
-      return ['error_key' => '', 'conversations' => []];
+      return ['error_key' => '', 'conversations' => [], 'total' => 0, 'pages' => 0, 'page' => 1];
     }
 
-    $rows = $wpdb->get_results(
-      "SELECT id, phone_number, contact_name, status, ai_model, created_at, updated_at, messages
-       FROM {$table}
-       ORDER BY updated_at DESC
-       LIMIT 50"
-    );
+    $status   = isset($_POST['status']) ? sanitize_text_field(wp_unslash($_POST['status'])) : '';
+    $search   = isset($_POST['search']) ? sanitize_text_field(wp_unslash($_POST['search'])) : '';
+    $orderby  = isset($_POST['orderby']) ? sanitize_text_field(wp_unslash($_POST['orderby'])) : 'updated_at';
+    $order    = isset($_POST['order']) ? sanitize_text_field(wp_unslash($_POST['order'])) : 'DESC';
+    $page     = isset($_POST['page']) ? max(1, absint($_POST['page'])) : 1;
+    $per_page = isset($_POST['per_page']) ? max(1, absint($_POST['per_page'])) : 50;
+
+    $result = self::get_conversations([
+      'status'   => $status,
+      'search'   => $search,
+      'orderby'  => $orderby,
+      'order'    => $order,
+      'page'     => $page,
+      'per_page' => $per_page,
+    ]);
 
     $conversations = [];
-    foreach ($rows as $row) {
+    foreach ($result['items'] as $row) {
       $msgs     = json_decode($row->messages, true) ?: [];
       $last     = !empty($msgs) ? end($msgs) : null;
       $last_txt = $last ? mb_substr($last['content'], 0, 60) : '';
@@ -3842,7 +4336,166 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       ];
     }
 
-    return ['error_key' => '', 'conversations' => $conversations];
+    return [
+      'error_key'     => '',
+      'conversations' => $conversations,
+      'total'         => $result['total'],
+      'pages'         => $result['pages'],
+      'page'          => $result['page'],
+    ];
+  }
+
+  /**
+   * AJAX handler: load WhatsApp conversations table (with search, sort, filter).
+   *
+   * @return array
+   */
+  public static function ajax_load_conversations() {
+    $status   = isset($_POST['status']) ? sanitize_text_field(wp_unslash($_POST['status'])) : '';
+    $search   = isset($_POST['search']) ? sanitize_text_field(wp_unslash($_POST['search'])) : '';
+    $orderby  = isset($_POST['orderby']) ? sanitize_text_field(wp_unslash($_POST['orderby'])) : 'updated_at';
+    $order    = isset($_POST['order']) ? sanitize_text_field(wp_unslash($_POST['order'])) : 'DESC';
+    $page     = isset($_POST['page']) ? max(1, absint($_POST['page'])) : 1;
+    $per_page = isset($_POST['per_page']) ? max(1, absint($_POST['per_page'])) : 20;
+
+    $result = self::get_conversations([
+      'status'   => $status,
+      'search'   => $search,
+      'orderby'  => $orderby,
+      'order'    => $order,
+      'page'     => $page,
+      'per_page' => $per_page,
+    ]);
+
+    ob_start();
+    if (empty($result['items'])) {
+      echo '<div class="pn-cm-wa-empty"><span class="material-icons-outlined">chat_bubble_outline</span><p>' . esc_html__('No conversations found.', 'pn-customers-manager') . '</p></div>';
+    } else {
+      self::render_conversations_table_rows($result['items']);
+    }
+    $html = ob_get_clean();
+
+    // Pagination.
+    $pagination_html = '';
+    if ($result['pages'] > 1) {
+      ob_start();
+      $base_url = admin_url('admin.php?page=pn_customers_manager_whatsapp_ai');
+      ?>
+      <div class="pn-cm-wa-pagination">
+        <?php for ($i = 1; $i <= $result['pages']; $i++): ?>
+          <button type="button" class="pn-cm-wa-page-btn <?php echo $i === $page ? 'active' : ''; ?>" data-page="<?php echo esc_attr($i); ?>">
+            <?php echo esc_html($i); ?>
+          </button>
+        <?php endfor; ?>
+      </div>
+      <?php
+      $pagination_html = ob_get_clean();
+    }
+
+    return [
+      'error_key'       => '',
+      'html'            => $html,
+      'pagination_html' => $pagination_html,
+      'total'           => $result['total'],
+      'pages'           => $result['pages'],
+      'page'            => $result['page'],
+    ];
+  }
+
+  /**
+   * Render table rows for conversations (reusable for both initial render and AJAX).
+   *
+   * @param array $items Conversation rows from DB.
+   */
+  private static function render_conversations_table_rows($items) {
+    ?>
+    <table class="wp-list-table widefat fixed striped pn-cm-wa-table">
+      <thead>
+        <tr>
+          <th class="pn-cm-wa-col-contact"><?php esc_html_e('Contact', 'pn-customers-manager'); ?></th>
+          <th><?php esc_html_e('Funnel', 'pn-customers-manager'); ?></th>
+          <th><?php esc_html_e('Last message', 'pn-customers-manager'); ?></th>
+          <th><?php esc_html_e('Status', 'pn-customers-manager'); ?></th>
+          <th><?php esc_html_e('Last activity', 'pn-customers-manager'); ?></th>
+          <th><?php esc_html_e('Actions', 'pn-customers-manager'); ?></th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php foreach ($items as $conv):
+          $msgs       = json_decode($conv->messages, true) ?: [];
+          $last_msg   = !empty($msgs) ? end($msgs) : null;
+          $last_text  = $last_msg ? wp_trim_words($last_msg['content'], 10, '...') : '-';
+          $funnel_title = $conv->funnel_id ? get_the_title($conv->funnel_id) : '-';
+          $avatar_url = self::get_contact_avatar_url($conv->phone_number, $conv->contact_name);
+          $last_msg_time = '';
+          $last_msg_ago  = '';
+          if ($last_msg && !empty($last_msg['timestamp'])) {
+            $local_time    = get_date_from_gmt($last_msg['timestamp']);
+            $last_msg_time = date_i18n(get_option('date_format') . ' ' . get_option('time_format'), strtotime($local_time));
+            $last_msg_ago  = human_time_diff(strtotime($last_msg['timestamp']), current_time('timestamp', true));
+          } elseif (!empty($conv->updated_at)) {
+            $last_msg_time = wp_date(get_option('date_format') . ' ' . get_option('time_format'), strtotime($conv->updated_at));
+            $last_msg_ago  = human_time_diff(strtotime($conv->updated_at), current_time('timestamp', true));
+          }
+        ?>
+          <tr>
+            <td class="pn-cm-wa-col-contact">
+              <a href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&view=' . $conv->id)); ?>" class="pn-cm-wa-contact-cell">
+                <?php if ($avatar_url): ?>
+                  <img src="<?php echo esc_url($avatar_url); ?>" alt="" class="pn-cm-wa-contact-avatar">
+                <?php else: ?>
+                  <span class="pn-cm-wa-contact-avatar pn-cm-wa-contact-initial"><?php echo esc_html(mb_strtoupper(mb_substr($conv->contact_name ?: $conv->phone_number, 0, 1))); ?></span>
+                <?php endif; ?>
+                <span class="pn-cm-wa-contact-info">
+                  <span class="pn-cm-wa-contact-name"><?php echo esc_html($conv->contact_name ?: $conv->phone_number); ?></span>
+                  <span class="pn-cm-wa-contact-phone"><?php echo esc_html($conv->phone_number); ?></span>
+                </span>
+              </a>
+            </td>
+            <td><?php echo esc_html($funnel_title); ?></td>
+            <td class="pn-cm-wa-last-msg"><?php echo esc_html($last_text); ?></td>
+            <td>
+              <span class="pn-cm-wa-status pn-cm-wa-status-<?php echo esc_attr($conv->status); ?>">
+                <?php echo $conv->status === 'active' ? esc_html__('Active', 'pn-customers-manager') : esc_html__('Closed', 'pn-customers-manager'); ?>
+              </span>
+            </td>
+            <td class="pn-cm-wa-col-time">
+              <?php if ($last_msg_ago): ?>
+                <span class="pn-cm-wa-time-ago">
+                  <?php
+                    /* translators: %s: human-readable time difference */
+                    printf(esc_html__('%s ago', 'pn-customers-manager'), esc_html($last_msg_ago));
+                  ?>
+                </span>
+                <span class="pn-cm-wa-time-abs"><?php echo esc_html($last_msg_time); ?></span>
+              <?php else: ?>
+                <span>-</span>
+              <?php endif; ?>
+            </td>
+            <td>
+              <a href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&view=' . $conv->id)); ?>" class="button button-small">
+                <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">visibility</span>
+              </a>
+              <?php if ($conv->status === 'active'): ?>
+                <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&action=close&conv_id=' . $conv->id), 'pn_cm_wa_action')); ?>" class="button button-small" title="<?php esc_attr_e('Close', 'pn-customers-manager'); ?>">
+                  <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">close</span>
+                </a>
+              <?php else: ?>
+                <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&action=reopen&conv_id=' . $conv->id), 'pn_cm_wa_action')); ?>" class="button button-small" title="<?php esc_attr_e('Reopen', 'pn-customers-manager'); ?>">
+                  <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">refresh</span>
+                </a>
+              <?php endif; ?>
+              <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&action=delete&conv_id=' . $conv->id), 'pn_cm_wa_action')); ?>"
+                 class="button button-small pn-cm-wa-btn-delete"
+                 onclick="return confirm('<?php echo esc_js(__('Delete this conversation?', 'pn-customers-manager')); ?>');">
+                <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">delete</span>
+              </a>
+            </td>
+          </tr>
+        <?php endforeach; ?>
+      </tbody>
+    </table>
+    <?php
   }
 
   /**
@@ -3874,6 +4527,263 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
   }
 
   /**
+   * AJAX handler: return aggregated WhatsApp AI statistics for a date range.
+   *
+   * @param string $date_from Y-m-d start date.
+   * @param string $date_to   Y-m-d end date.
+   * @return array
+   */
+  public static function ajax_get_statistics( $date_from, $date_to ) {
+    global $wpdb;
+    $table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
+
+    // Sanitize dates.
+    $date_from = sanitize_text_field( $date_from );
+    $date_to   = sanitize_text_field( $date_to );
+    if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date_from ) ) {
+      $date_from = gmdate( 'Y-m-d', strtotime( '-30 days' ) );
+    }
+    if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date_to ) ) {
+      $date_to = gmdate( 'Y-m-d' );
+    }
+
+    $date_from_start = $date_from . ' 00:00:00';
+    $date_to_end     = $date_to . ' 23:59:59';
+
+    // Conversation-level stats: conversations active in range.
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $total = (int) $wpdb->get_var( $wpdb->prepare(
+      "SELECT COUNT(*) FROM {$table} WHERE created_at <= %s AND updated_at >= %s",
+      $date_to_end,
+      $date_from_start
+    ) );
+
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $active = (int) $wpdb->get_var( $wpdb->prepare(
+      "SELECT COUNT(*) FROM {$table} WHERE status = 'active' AND created_at <= %s AND updated_at >= %s",
+      $date_to_end,
+      $date_from_start
+    ) );
+
+    $closed = $total - $active;
+
+    // Unique contacts.
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $unique_contacts = (int) $wpdb->get_var( $wpdb->prepare(
+      "SELECT COUNT(DISTINCT phone_number) FROM {$table} WHERE created_at <= %s AND updated_at >= %s",
+      $date_to_end,
+      $date_from_start
+    ) );
+
+    // Conversations by funnel.
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $funnel_rows = $wpdb->get_results( $wpdb->prepare(
+      "SELECT funnel_id, COUNT(*) AS cnt FROM {$table} WHERE created_at <= %s AND updated_at >= %s GROUP BY funnel_id ORDER BY cnt DESC",
+      $date_to_end,
+      $date_from_start
+    ) );
+
+    $by_funnel_labels = [];
+    $by_funnel_values = [];
+    foreach ( $funnel_rows as $row ) {
+      $fid   = (int) $row->funnel_id;
+      $label = $fid ? get_the_title( $fid ) : '';
+      if ( ! $label ) {
+        $label = $fid ? sprintf( '#%d', $fid ) : '';
+      }
+      $by_funnel_labels[] = $label;
+      $by_funnel_values[] = (int) $row->cnt;
+    }
+
+    // Fetch conversations active in range (limit 1000) for message-level analysis.
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $conversations = $wpdb->get_results( $wpdb->prepare(
+      "SELECT phone_number, contact_name, messages FROM {$table} WHERE created_at <= %s AND updated_at >= %s ORDER BY updated_at DESC LIMIT 1000",
+      $date_to_end,
+      $date_from_start
+    ) );
+
+    $truncated = $total > 1000;
+
+    // Message-level aggregation.
+    $messages_per_day  = [];
+    $messages_per_hour = array_fill( 0, 24, 0 );
+    $sent_count        = 0;
+    $received_count    = 0;
+    $contact_counts    = [];
+    $response_times    = [];
+    $total_messages    = 0;
+    $conv_count        = count( $conversations );
+
+    foreach ( $conversations as $conv ) {
+      $msgs = json_decode( $conv->messages, true );
+      if ( ! is_array( $msgs ) ) {
+        continue;
+      }
+
+      $contact_key  = $conv->phone_number ?: $conv->contact_name;
+      $conv_msgs    = 0;
+      $last_user_ts = null;
+
+      foreach ( $msgs as $msg ) {
+        $role = isset( $msg['role'] ) ? $msg['role'] : '';
+        $ts   = null;
+
+        // Extract timestamp from message.
+        if ( ! empty( $msg['timestamp'] ) ) {
+          $ts = strtotime( $msg['timestamp'] );
+        } elseif ( ! empty( $msg['time'] ) ) {
+          $ts = strtotime( $msg['time'] );
+        } elseif ( ! empty( $msg['date'] ) ) {
+          $ts = strtotime( $msg['date'] );
+        }
+
+        // Filter messages within the date range.
+        if ( $ts ) {
+          $from_ts = strtotime( $date_from_start );
+          $to_ts   = strtotime( $date_to_end );
+          if ( $ts < $from_ts || $ts > $to_ts ) {
+            // Track last user timestamp even outside range for response time.
+            if ( 'user' === $role ) {
+              $last_user_ts = $ts;
+            }
+            continue;
+          }
+        }
+
+        $conv_msgs++;
+        $total_messages++;
+
+        if ( 'user' === $role ) {
+          $received_count++;
+          $last_user_ts = $ts;
+        } elseif ( 'assistant' === $role ) {
+          $sent_count++;
+          // Response time: time between user message and assistant reply.
+          if ( $last_user_ts && $ts ) {
+            $diff = $ts - $last_user_ts;
+            if ( $diff >= 0 && $diff < 86400 ) { // <24h outlier filter.
+              $response_times[] = $diff;
+            }
+          }
+          $last_user_ts = null;
+        }
+
+        if ( $ts ) {
+          $day_key = gmdate( 'Y-m-d', $ts );
+          if ( ! isset( $messages_per_day[ $day_key ] ) ) {
+            $messages_per_day[ $day_key ] = 0;
+          }
+          $messages_per_day[ $day_key ]++;
+
+          $hour = (int) gmdate( 'G', $ts );
+          $messages_per_hour[ $hour ]++;
+        }
+      }
+
+      if ( $contact_key && $conv_msgs > 0 ) {
+        $display_name = $conv->contact_name ?: $conv->phone_number;
+        if ( ! isset( $contact_counts[ $contact_key ] ) ) {
+          $contact_counts[ $contact_key ] = [
+            'name'  => $display_name,
+            'count' => 0,
+          ];
+        }
+        $contact_counts[ $contact_key ]['count'] += $conv_msgs;
+      }
+    }
+
+    // Fill date gaps for the line chart.
+    $day_labels = [];
+    $day_values = [];
+    $current    = strtotime( $date_from );
+    $end        = strtotime( $date_to );
+    while ( $current <= $end ) {
+      $key          = gmdate( 'Y-m-d', $current );
+      $day_labels[] = $key;
+      $day_values[] = isset( $messages_per_day[ $key ] ) ? $messages_per_day[ $key ] : 0;
+      $current      = strtotime( '+1 day', $current );
+    }
+
+    // Hour labels.
+    $hour_labels = [];
+    for ( $h = 0; $h < 24; $h++ ) {
+      $hour_labels[] = sprintf( '%d:00', $h );
+    }
+
+    // Top 10 contacts by message count.
+    usort( $contact_counts, function ( $a, $b ) {
+      return $b['count'] - $a['count'];
+    } );
+    $top_contacts        = array_slice( $contact_counts, 0, 10 );
+    $top_contacts_labels = wp_list_pluck( $top_contacts, 'name' );
+    $top_contacts_values = wp_list_pluck( $top_contacts, 'count' );
+
+    // Average messages per conversation.
+    $avg_msgs_per_conv = $conv_count > 0 ? round( $total_messages / $conv_count, 1 ) : 0;
+
+    // Average response time.
+    $avg_response_time = 0;
+    if ( ! empty( $response_times ) ) {
+      $avg_response_time = round( array_sum( $response_times ) / count( $response_times ) );
+    }
+
+    // Format response time as human-readable.
+    $avg_response_formatted = '-';
+    if ( $avg_response_time > 0 ) {
+      if ( $avg_response_time < 60 ) {
+        /* translators: %d: number of seconds */
+        $avg_response_formatted = sprintf( _n( '%ds', '%ds', $avg_response_time, 'pn-customers-manager' ), $avg_response_time );
+      } elseif ( $avg_response_time < 3600 ) {
+        $mins = round( $avg_response_time / 60 );
+        /* translators: %d: number of minutes */
+        $avg_response_formatted = sprintf( _n( '%dm', '%dm', $mins, 'pn-customers-manager' ), $mins );
+      } else {
+        $hrs = round( $avg_response_time / 3600, 1 );
+        /* translators: %s: number of hours */
+        $avg_response_formatted = sprintf( __( '%sh', 'pn-customers-manager' ), $hrs );
+      }
+    }
+
+    return [
+      'error_key' => '',
+      'kpi'       => [
+        'total'              => $total,
+        'active'             => $active,
+        'closed'             => $closed,
+        'received'           => $received_count,
+        'sent'               => $sent_count,
+        'unique_contacts'    => $unique_contacts,
+        'avg_msgs_per_conv'  => $avg_msgs_per_conv,
+        'avg_response_time'  => $avg_response_formatted,
+      ],
+      'charts'    => [
+        'messages_day'   => [
+          'labels' => $day_labels,
+          'values' => $day_values,
+        ],
+        'messages_hour'  => [
+          'labels' => $hour_labels,
+          'values' => $messages_per_hour,
+        ],
+        'by_status'      => [
+          'labels' => [ 'active', 'closed' ],
+          'values' => [ $active, $closed ],
+        ],
+        'top_contacts'   => [
+          'labels' => array_values( $top_contacts_labels ),
+          'values' => array_values( $top_contacts_values ),
+        ],
+        'by_funnel'      => [
+          'labels' => $by_funnel_labels,
+          'values' => $by_funnel_values,
+        ],
+      ],
+      'truncated' => $truncated,
+    ];
+  }
+
+  /**
    * Enqueue admin CSS and JS for the WhatsApp IA page.
    */
   private static function enqueue_admin_assets() {
@@ -3885,12 +4795,73 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     );
 
     wp_enqueue_script(
-      'pn-customers-manager-whatsapp-ai',
-      PN_CUSTOMERS_MANAGER_URL . 'assets/js/admin/pn-customers-manager-whatsapp-ai.js',
+      'pn-cm-chartjs',
+      PN_CUSTOMERS_MANAGER_URL . 'assets/js/vendor/chart.min.js',
       [],
       PN_CUSTOMERS_MANAGER_VERSION,
       true
     );
+
+    wp_enqueue_script(
+      'pn-customers-manager-whatsapp-ai',
+      PN_CUSTOMERS_MANAGER_URL . 'assets/js/admin/pn-customers-manager-whatsapp-ai.js',
+      ['pn-cm-chartjs'],
+      PN_CUSTOMERS_MANAGER_VERSION,
+      true
+    );
+
+    wp_localize_script('pn-customers-manager-whatsapp-ai', 'pnCmWaAdmin', [
+      'ajaxUrl' => admin_url('admin-ajax.php'),
+      'nonce'   => wp_create_nonce('pn_cm_wa_view_log'),
+      'crmNonce' => wp_create_nonce('pn-customers-manager-nonce'),
+      'i18n'    => [
+        'viewLog'       => __('View Log', 'pn-customers-manager'),
+        'close'         => __('Close', 'pn-customers-manager'),
+        'copy'          => __('Copy', 'pn-customers-manager'),
+        'copied'        => __('Copied!', 'pn-customers-manager'),
+        'loading'       => __('Loading...', 'pn-customers-manager'),
+        'error'         => __('Could not load log file.', 'pn-customers-manager'),
+        'emptyLog'      => __('Log file is empty or logging is disabled.', 'pn-customers-manager'),
+        'loadError'     => __('Error loading conversations.', 'pn-customers-manager'),
+        'orderAsc'      => __('Ascending', 'pn-customers-manager'),
+        'orderDesc'     => __('Descending', 'pn-customers-manager'),
+        'statsError'    => __('Error loading statistics.', 'pn-customers-manager'),
+        'totalConv'     => __('Total Conversations', 'pn-customers-manager'),
+        'activeConv'    => __('Active', 'pn-customers-manager'),
+        'received'      => __('Received', 'pn-customers-manager'),
+        'sent'          => __('Sent', 'pn-customers-manager'),
+        'uniqueContacts' => __('Unique Contacts', 'pn-customers-manager'),
+        'avgMsgsConv'   => __('Avg Msgs/Conv', 'pn-customers-manager'),
+        'avgRespTime'   => __('Avg Response Time', 'pn-customers-manager'),
+        'messages'      => __('Messages', 'pn-customers-manager'),
+        'active'        => __('Active', 'pn-customers-manager'),
+        'closed'        => __('Closed', 'pn-customers-manager'),
+        'noFunnel'      => __('No funnel', 'pn-customers-manager'),
+        'statsTruncated' => __('Statistics are based on the most recent 1000 conversations in the selected range. Some data may be approximate.', 'pn-customers-manager'),
+      ],
+    ]);
+  }
+
+  /**
+   * AJAX handler: return the WhatsApp AI log file content.
+   */
+  public static function ajax_view_log() {
+    check_ajax_referer('pn_cm_wa_view_log', 'nonce');
+
+    if (!current_user_can('manage_options')) {
+      wp_send_json_error('Unauthorized', 403);
+    }
+
+    $upload_dir = wp_upload_dir();
+    $log_file   = $upload_dir['basedir'] . '/pn-customers-manager-logs/' . static::log_channel() . '.log';
+
+    if (!file_exists($log_file)) {
+      wp_send_json_success(['content' => '']);
+    }
+
+    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+    $content = file_get_contents($log_file);
+    wp_send_json_success(['content' => $content]);
   }
 
   /* ================================================================
@@ -4243,58 +5214,87 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
   /**
    * Create CRM tasks from follow-up tags extracted from AI responses.
    *
-   * @param array  $keys         List of follow-up keys found in the AI response.
+   * Supports both autonomous (auto) and legacy follow-up items.
+   *
+   * @param array  $items        List of follow-up items from extract_followup_tags().
    * @param string $phone        Customer phone number.
    * @param string $contact_name Customer display name.
    * @param array  $node_config  Node configuration.
    * @param string $prefix       Config prefix ('wa_' or 'ig_').
    */
-  private static function create_followup_tasks($keys, $phone, $contact_name, $node_config, $prefix) {
+  private static function create_followup_tasks($items, $phone, $contact_name, $node_config, $prefix) {
     if (!post_type_exists('pn_tasks_task')) {
-      self::log('FOLLOWUP — pn_tasks_task CPT does not exist, skipping task creation');
+      self::log('FOLLOWUP - pn_tasks_task CPT does not exist, skipping task creation');
       return;
     }
 
     $client = self::resolve_crm_client($phone);
     if (!$client) {
-      self::log('FOLLOWUP — could not resolve CRM client for phone=' . $phone . ', skipping');
+      self::log('FOLLOWUP - could not resolve CRM client for phone=' . $phone . ', skipping');
       return;
     }
 
+    // Build legacy listeners map for backward compatibility
+    $listeners = [];
     $raw = $node_config[$prefix . 'followup_listeners'] ?? '';
     if (is_string($raw)) {
       $raw = json_decode($raw, true);
     }
-    if (!is_array($raw)) {
-      return;
-    }
-
-    // Build key → listener map
-    $listeners = [];
-    foreach ($raw as $l) {
-      $k = trim($l[$prefix . 'followup_key'] ?? '');
-      if ($k) {
-        $listeners[$k] = $l;
+    if (is_array($raw)) {
+      foreach ($raw as $l) {
+        $k = trim($l[$prefix . 'followup_key'] ?? '');
+        if ($k) {
+          $listeners[$k] = $l;
+        }
       }
     }
 
-    foreach ($keys as $key) {
-      if (!isset($listeners[$key])) {
-        self::log('FOLLOWUP — key "' . $key . '" not found in listeners, skipping');
+    foreach ($items as $item) {
+      if ($item['type'] === 'auto') {
+        // Autonomous mode: task comes from AI
+        $label = $item['task'];
+
+        if (!empty($item['date'])) {
+          // Absolute date/time provided by AI
+          $due = \DateTime::createFromFormat('Y-m-d H:i', $item['date'] . ' ' . ($item['time'] ?? '12:00'), wp_timezone());
+          if (!$due) {
+            // Fallback if parsing fails
+            $due = new \DateTime('now', wp_timezone());
+            $due->modify('+1 day');
+            self::log('FOLLOWUP - failed to parse absolute date "' . $item['date'] . '", falling back to +1 day');
+          }
+        } else {
+          // Relative delay
+          $delay = $item['delay'] ?? 1;
+          $unit  = $item['unit'] ?? 'days';
+          $due   = new \DateTime('now', wp_timezone());
+          switch ($unit) {
+            case 'days':   $due->modify("+{$delay} days"); break;
+            case 'weeks':  $due->modify("+{$delay} weeks"); break;
+            case 'months': $due->modify("+{$delay} months"); break;
+            default:       $due->modify("+{$delay} hours"); break;
+          }
+        }
+      } elseif ($item['type'] === 'legacy') {
+        // Legacy mode: look up listener by key
+        $key = $item['key'];
+        if (!isset($listeners[$key])) {
+          self::log('FOLLOWUP - legacy key "' . $key . '" not found in listeners, skipping');
+          continue;
+        }
+        $listener = $listeners[$key];
+        $label = trim($listener[$prefix . 'followup_label'] ?? $key);
+        $delay = max(1, intval($listener[$prefix . 'followup_delay'] ?? 24));
+        $unit  = $listener[$prefix . 'followup_delay_unit'] ?? 'hours';
+        $due   = new \DateTime('now', wp_timezone());
+        switch ($unit) {
+          case 'days':   $due->modify("+{$delay} days"); break;
+          case 'weeks':  $due->modify("+{$delay} weeks"); break;
+          case 'months': $due->modify("+{$delay} months"); break;
+          default:       $due->modify("+{$delay} hours"); break;
+        }
+      } else {
         continue;
-      }
-      $listener = $listeners[$key];
-      $label = trim($listener[$prefix . 'followup_label'] ?? $key);
-      $delay = max(1, intval($listener[$prefix . 'followup_delay'] ?? 24));
-      $unit  = $listener[$prefix . 'followup_delay_unit'] ?? 'hours';
-
-      // Calculate due date
-      $due = new DateTime('now', wp_timezone());
-      switch ($unit) {
-        case 'days':   $due->modify("+{$delay} days"); break;
-        case 'weeks':  $due->modify("+{$delay} weeks"); break;
-        case 'months': $due->modify("+{$delay} months"); break;
-        default:       $due->modify("+{$delay} hours"); break;
       }
 
       $post_id = wp_insert_post([
@@ -4306,14 +5306,71 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
         'post_status'  => 'publish',
       ]);
 
+      $item_desc = $item['type'] === 'auto' ? 'auto:"' . $label . '"' : 'legacy:' . $item['key'];
+
       if (!is_wp_error($post_id)) {
         update_post_meta($post_id, 'pn_cm_linked_client', $client['type'] . '_' . $client['id']);
         update_post_meta($post_id, 'pn_tasks_manager_task_date', $due->format('Y-m-d'));
         update_post_meta($post_id, 'pn_tasks_manager_task_time', $due->format('H:i'));
-        self::log('FOLLOWUP — created task #' . $post_id . ' for key=' . $key . ' client=' . $client['type'] . '_' . $client['id'] . ' due=' . $due->format('Y-m-d H:i'));
+        self::log('FOLLOWUP - created task #' . $post_id . ' for ' . $item_desc . ' client=' . $client['type'] . '_' . $client['id'] . ' due=' . $due->format('Y-m-d H:i'));
+
+        // Sync to GHL if available
+        self::sync_followup_to_ghl($phone, $label, $due);
       } else {
-        self::log('FOLLOWUP — failed to create task for key=' . $key . ': ' . $post_id->get_error_message());
+        self::log('FOLLOWUP - failed to create task for ' . $item_desc . ': ' . $post_id->get_error_message());
       }
+    }
+  }
+
+  /**
+   * Sync a follow-up task to Go High Level (GHL) CRM.
+   *
+   * Attempts to create a task via the GHL Tasks API. Falls back to creating
+   * a note if the tasks endpoint fails.
+   *
+   * @param string    $phone Customer phone number.
+   * @param string    $label Task description.
+   * @param \DateTime $due   Due date/time.
+   */
+  private static function sync_followup_to_ghl($phone, $label, $due) {
+    if (!class_exists('PN_CUSTOMERS_MANAGER_GHL')) {
+      return;
+    }
+
+    $api_key = get_option('pn_customers_manager_ghl_api_key', '');
+    if (empty($api_key)) {
+      return;
+    }
+
+    $ghl_contact_id = \PN_CUSTOMERS_MANAGER_GHL::find_ghl_contact_id_by_phone($phone);
+    if (empty($ghl_contact_id)) {
+      self::log('FOLLOWUP-GHL - no GHL contact found for phone=' . $phone . ', skipping sync');
+      return;
+    }
+
+    // Try creating a task via GHL Tasks API
+    $task_result = \PN_CUSTOMERS_MANAGER_GHL::api_request('POST', '/contacts/' . $ghl_contact_id . '/tasks', [
+      // translators: %s is the follow-up action label.
+      'title'     => sprintf(__('Follow-up: %s', 'pn-customers-manager'), $label),
+      'dueDate'   => $due->format('Y-m-d\TH:i:s\Z'),
+      'body'      => $label,
+      'completed' => false,
+    ]);
+
+    if (!is_wp_error($task_result)) {
+      self::log('FOLLOWUP-GHL - created task in GHL for contact=' . $ghl_contact_id);
+      return;
+    }
+
+    // Fallback: create a note instead
+    self::log('FOLLOWUP-GHL - tasks API failed (' . $task_result->get_error_message() . '), falling back to note');
+    // translators: %1$s is the follow-up action label, %2$s is the due date.
+    $note_body = sprintf(__('Follow-up reminder: %1$s (due: %2$s)', 'pn-customers-manager'), $label, $due->format('Y-m-d H:i'));
+    $note_ok = \PN_CUSTOMERS_MANAGER_GHL::create_note($ghl_contact_id, $note_body);
+    if ($note_ok) {
+      self::log('FOLLOWUP-GHL - created note fallback in GHL for contact=' . $ghl_contact_id);
+    } else {
+      self::log('FOLLOWUP-GHL - note fallback also failed for contact=' . $ghl_contact_id);
     }
   }
 
@@ -4418,7 +5475,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       return $candidate;
     }
 
-    // No window found in next 7 days — schedule 24h from now as fallback
+    // No window found in next 7 days - schedule 24h from now as fallback
     $fallback = new DateTime('+24 hours', new DateTimeZone('UTC'));
     return $fallback;
   }
@@ -4466,7 +5523,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       'created_at'      => current_time('mysql', true), // UTC
     ]);
 
-    self::log('Message queued for ' . $phone . ' — scheduled_for=' . $scheduled_for->format('Y-m-d H:i:s') . ' UTC (user_tz=' . $user_timezone . ')');
+    self::log('Message queued for ' . $phone . ' - scheduled_for=' . $scheduled_for->format('Y-m-d H:i:s') . ' UTC (user_tz=' . $user_timezone . ')');
 
     return false;
   }

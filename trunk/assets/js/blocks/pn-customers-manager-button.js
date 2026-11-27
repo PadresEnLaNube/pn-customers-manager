@@ -9,6 +9,7 @@
   var SelectControl = components.SelectControl;
 
   registerBlockType('pn-customers-manager/button', {
+    apiVersion: 3,
     title: __('Button pn-customers-manager', 'pn-customers-manager'),
     icon: 'button',
     category: 'widgets',

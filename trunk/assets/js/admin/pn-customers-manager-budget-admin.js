@@ -1316,7 +1316,7 @@
          * 7. Toggle optional checkbox – sync hidden input
          * ============================================================*/
 
-        // (Optional toggle removed — editing is done via popup only.)
+        // (Optional toggle removed - editing is done via popup only.)
 
         /* ==============================================================
          * 8. Duplicate budget
@@ -1972,7 +1972,7 @@
                         if ($.trim(response.value)) {
                             $content.html(response.value).removeClass('pn-cm-budget-field-empty');
                         } else {
-                            $content.html('<em>—</em>').addClass('pn-cm-budget-field-empty');
+                            $content.html('<em>-</em>').addClass('pn-cm-budget-field-empty');
                         }
                         closePopup($popup);
                     } else {
@@ -2333,7 +2333,7 @@
             $checked.each(function () {
                 var $row = $(this).closest('.pn-cm-budget-item-row');
                 var type = $row.data('item-type');
-                // Skip phases and images — they don't have optional/recurring properties.
+                // Skip phases and images - they don't have optional/recurring properties.
                 if (type === 'phase' || type === 'image' || type === 'image_compare') return;
                 if ($row.data('item-optional') != 1) allOptional = false;
                 if ($row.data('item-recurring') != 1) allRecurring = false;
@@ -2420,7 +2420,7 @@
             $checked.each(function () {
                 var $row = $(this).closest('.pn-cm-budget-item-row');
                 var type = $row.data('item-type');
-                // Skip phases and images — they don't have optional/recurring properties.
+                // Skip phases and images - they don't have optional/recurring properties.
                 if (type === 'phase' || type === 'image' || type === 'image_compare') return;
                 var id = $row.data('item-id');
                 if (id) itemIds.push(id);
@@ -2446,7 +2446,7 @@
                             $row.attr('data-optional', value ? '1' : '0');
                             var $toggle = $row.find('.pn-cm-budget-optional-toggle input[type="checkbox"]');
                             if (value && !$toggle.length) {
-                                // Optionality was added — reload to reflect changes.
+                                // Optionality was added - reload to reflect changes.
                             }
                         }
                         if (field === 'is_recurring') {
@@ -2822,6 +2822,241 @@
         $('.pn-cm-payments-container, .pn-cm-budget-payments').each(function () {
             initPaymentCharts($(this));
         });
+
+    /* ==================================================================
+     * Budget list: sort / filter / search
+     * ================================================================*/
+
+    // --- Drawer open / close (separate sort & filter drawers) ---
+    var budgetSortDrawerInited   = false;
+    var budgetFilterDrawerInited = false;
+
+    function openBudgetDrawer(drawerId) {
+        closeBudgetDrawer();
+        var $drawer = $('#' + drawerId);
+        if (!$drawer.length) return;
+        $drawer.addClass('pn-cm-budget-drawer-open');
+        $('#pn-cm-budget-drawer-overlay').addClass('pn-cm-budget-drawer-open');
+        $('body').addClass('pn-cm-budget-drawer-active');
+        if ($.fn.pn_customers_manager_Selector) {
+            var isSort = drawerId === 'pn-cm-budget-sort-drawer';
+            if (isSort && !budgetSortDrawerInited) {
+                $drawer.find('.pn-customers-manager-select').each(function () {
+                    if (!$(this).data('-selector')) $(this).pn_customers_manager_Selector();
+                });
+                budgetSortDrawerInited = true;
+            } else if (!isSort && !budgetFilterDrawerInited) {
+                $drawer.find('.pn-customers-manager-select').each(function () {
+                    if (!$(this).data('-selector')) $(this).pn_customers_manager_Selector();
+                });
+                budgetFilterDrawerInited = true;
+            }
+        }
+    }
+
+    function closeBudgetDrawer() {
+        $('.pn-cm-budget-drawer').removeClass('pn-cm-budget-drawer-open');
+        $('#pn-cm-budget-drawer-overlay').removeClass('pn-cm-budget-drawer-open');
+        $('body').removeClass('pn-cm-budget-drawer-active');
+    }
+
+    $(document).on('click', '#pn-cm-budget-sort-toggle', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        openBudgetDrawer('pn-cm-budget-sort-drawer');
+    });
+    $(document).on('click', '#pn-cm-budget-filter-toggle', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        openBudgetDrawer('pn-cm-budget-filter-drawer');
+    });
+    $(document).on('click', '.pn-cm-budget-drawer-close, #pn-cm-budget-drawer-overlay', closeBudgetDrawer);
+    $(document).on('keydown', function (e) { if (e.key === 'Escape') closeBudgetDrawer(); });
+
+    // Search toggle.
+    var budgetSearchToggle = document.getElementById('pn-cm-budget-search-toggle');
+    var budgetSearchInput  = document.getElementById('pn-cm-budget-search');
+    if (budgetSearchToggle && budgetSearchInput) {
+        $(budgetSearchToggle).on('click', function (e) {
+            e.preventDefault();
+            var vis = budgetSearchInput.style.display !== 'none';
+            budgetSearchInput.style.display = vis ? 'none' : 'inline-block';
+            if (!vis) budgetSearchInput.focus();
+        });
+    }
+
+    // Filter.
+    function applyBudgetFilters() {
+        var fStatus = ($('#pn-cm-budget-filter-status').val() || 'all');
+        var sTxt    = (budgetSearchInput ? budgetSearchInput.value : '').toLowerCase().trim();
+        $('.pn-customers-manager-pn_cm_budget-list-item').each(function () {
+            var $row = $(this);
+            var show = true;
+            if (fStatus !== 'all' && $row.attr('data-budget-status') !== fStatus) show = false;
+            if (show && sTxt && $row.text().toLowerCase().indexOf(sTxt) === -1) show = false;
+            $row.toggle(show);
+        });
+        updateBudgetToolbarState();
+    }
+
+    $('#pn-cm-budget-filter-status').on('change', function () {
+        applyBudgetFilters();
+        closeBudgetDrawer();
+    });
+
+    // Search debounce.
+    if (budgetSearchInput) {
+        var budgetSearchTm;
+        $(budgetSearchInput).on('input', function () {
+            clearTimeout(budgetSearchTm);
+            budgetSearchTm = setTimeout(applyBudgetFilters, 300);
+        });
+    }
+
+    // Sort.
+    function parseBudgetCurrency(text) {
+        return parseFloat(String(text).replace(/[^\d.,-]/g, '').replace(',', '.')) || 0;
+    }
+
+    function applyBudgetSort() {
+        var field = $('#pn-cm-budget-sort-field').val() || 'date';
+        var dir   = ($('#pn-cm-budget-sort-dir').attr('data-dir') || 'desc');
+        var $tbody = $('.pn-cm-budget-list-table').first().find('tbody');
+        if (!$tbody.length) return;
+
+        var rows = $tbody.find('.pn-customers-manager-pn_cm_budget-list-item').toArray();
+
+        rows.sort(function (a, b) {
+            var valA, valB;
+            switch (field) {
+                case 'date':
+                    valA = ($(a).attr('data-budget-date') || '');
+                    valB = ($(b).attr('data-budget-date') || '');
+                    return valA.localeCompare(valB);
+                case 'total':
+                    valA = parseBudgetCurrency($(a).find('.pn-cm-budget-list-col-total').text());
+                    valB = parseBudgetCurrency($(b).find('.pn-cm-budget-list-col-total').text());
+                    return valA - valB;
+                case 'number':
+                    valA = $(a).find('.pn-cm-budget-list-col-number').text().trim().toLowerCase();
+                    valB = $(b).find('.pn-cm-budget-list-col-number').text().trim().toLowerCase();
+                    return valA.localeCompare(valB, undefined, { numeric: true, sensitivity: 'base' });
+                case 'org':
+                    valA = ($(a).attr('data-budget-org') || '').toLowerCase();
+                    valB = ($(b).attr('data-budget-org') || '').toLowerCase();
+                    return valA.localeCompare(valB, undefined, { sensitivity: 'base' });
+                case 'title':
+                    valA = $(a).find('.pn-cm-budget-list-col-title').text().trim().toLowerCase();
+                    valB = $(b).find('.pn-cm-budget-list-col-title').text().trim().toLowerCase();
+                    return valA.localeCompare(valB, undefined, { numeric: true, sensitivity: 'base' });
+                case 'status':
+                    var statusOrder = { draft: 0, sent: 1, accepted: 2, rejected: 3, paid: 4 };
+                    valA = statusOrder[$(a).attr('data-budget-status')] !== undefined ? statusOrder[$(a).attr('data-budget-status')] : 99;
+                    valB = statusOrder[$(b).attr('data-budget-status')] !== undefined ? statusOrder[$(b).attr('data-budget-status')] : 99;
+                    return valA - valB;
+                default:
+                    return 0;
+            }
+        });
+
+        if (dir === 'desc') rows.reverse();
+        $.each(rows, function (i, row) { $tbody.append(row); });
+        updateBudgetToolbarState();
+        updateBudgetColumnIndicators(field, dir);
+    }
+
+    $('#pn-cm-budget-sort-field').on('change', function () {
+        applyBudgetSort();
+        closeBudgetDrawer();
+    });
+
+    $('#pn-cm-budget-sort-dir').on('click', function () {
+        var $btn = $(this);
+        var d = $btn.attr('data-dir') === 'desc' ? 'asc' : 'desc';
+        $btn.attr('data-dir', d);
+        $btn.find('span').text(d === 'desc' ? (pnCmBudgetAdmin.i18n.sortDesc || 'Descending') : (pnCmBudgetAdmin.i18n.sortAsc || 'Ascending'));
+        $btn.find('i').text(d === 'desc' ? 'arrow_downward' : 'arrow_upward');
+        applyBudgetSort();
+        closeBudgetDrawer();
+    });
+
+    // Clear all filters & sort.
+    $(document).on('click', '#pn-cm-budget-clear-filters', function () {
+        var $fStatus = $('#pn-cm-budget-filter-status');
+        $fStatus.val('all');
+        var $w = $fStatus.closest('.pn-customers-manager-selector');
+        if ($w.length) $w.find('.pn-customers-manager-selector-label').text($fStatus.find('option:first').text());
+        var $sortSel = $('#pn-cm-budget-sort-field');
+        $sortSel.val('date');
+        var $sw = $sortSel.closest('.pn-customers-manager-selector');
+        if ($sw.length) $sw.find('.pn-customers-manager-selector-label').text($sortSel.find('option:first').text());
+        $('#pn-cm-budget-sort-dir').attr('data-dir', 'desc').find('span').text(pnCmBudgetAdmin.i18n.sortDesc || 'Descending');
+        $('#pn-cm-budget-sort-dir i').text('arrow_downward');
+        if (budgetSearchInput) budgetSearchInput.value = '';
+        applyBudgetFilters();
+        applyBudgetSort();
+        closeBudgetDrawer();
+    });
+
+    // Toolbar state.
+    function updateBudgetToolbarState() {
+        var filterActive = ($('#pn-cm-budget-filter-status').val() || 'all') !== 'all';
+        $('#pn-cm-budget-filter-toggle').toggleClass('pn-cm-budget-icon-active', filterActive);
+
+        var sortField = $('#pn-cm-budget-sort-field').val() || 'date';
+        var sortDir   = ($('#pn-cm-budget-sort-dir').attr('data-dir') || 'desc');
+        var sortActive = sortField !== 'date' || sortDir !== 'desc';
+        $('#pn-cm-budget-sort-toggle').toggleClass('pn-cm-budget-icon-active', sortActive);
+
+        var searchActive = ($('#pn-cm-budget-search').val() || '').trim().length > 0;
+        $('#pn-cm-budget-search-toggle').toggleClass('pn-cm-budget-icon-active', searchActive);
+    }
+
+    // Column indicators.
+    function updateBudgetColumnIndicators(field, dir) {
+        $('.pn-cm-budget-sortable-col').each(function () {
+            var $th = $(this);
+            var $icon = $th.find('.pn-cm-budget-sort-indicator');
+            var colField = ($th.attr('data-sort-field') || '').toString();
+            if (colField === field) {
+                $th.addClass('pn-cm-budget-col-sorted');
+                $icon.text(dir === 'desc' ? 'arrow_downward' : 'arrow_upward');
+            } else {
+                $th.removeClass('pn-cm-budget-col-sorted');
+                $icon.text('unfold_more');
+            }
+        });
+    }
+
+    // Column header click.
+    $(document).on('click', '.pn-cm-budget-list-table thead .pn-cm-budget-sortable-col', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $th = $(this);
+        var field = ($th.attr('data-sort-field') || '').toString();
+        if (!field) return;
+        var currentField = $('#pn-cm-budget-sort-field').val() || 'date';
+        var currentDir   = ($('#pn-cm-budget-sort-dir').attr('data-dir') || 'desc');
+
+        var newDir;
+        if (field === currentField) {
+            newDir = currentDir === 'desc' ? 'asc' : 'desc';
+        } else {
+            newDir = 'desc';
+        }
+
+        var $sortSelect = $('#pn-cm-budget-sort-field');
+        $sortSelect.val(field);
+        var $selectorWrap = $sortSelect.closest('.pn-customers-manager-selector');
+        if ($selectorWrap.length) {
+            $selectorWrap.find('.pn-customers-manager-selector-label').text(
+                $sortSelect.find('option:selected').text()
+            );
+        }
+        $('#pn-cm-budget-sort-dir').attr('data-dir', newDir);
+        $('#pn-cm-budget-sort-dir span').text(newDir === 'desc' ? (pnCmBudgetAdmin.i18n.sortDesc || 'Descending') : (pnCmBudgetAdmin.i18n.sortAsc || 'Ascending'));
+        $('#pn-cm-budget-sort-dir i').text(newDir === 'desc' ? 'arrow_downward' : 'arrow_upward');
+
+        applyBudgetSort();
+    });
 
     }); // end document.ready
 

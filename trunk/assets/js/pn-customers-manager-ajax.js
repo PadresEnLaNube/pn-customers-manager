@@ -137,7 +137,7 @@
 
         if (is_multiple) {
           if ($(this).is('select')) {
-            // <select multiple> — .val() already returns a flat array
+            // <select multiple> - .val() already returns a flat array
             data[element.name] = $(element).val() || [];
           } else {
             if (!(typeof window['pn_customers_manager_window_vars']['form_field_' + element.name] !== 'undefined')) {

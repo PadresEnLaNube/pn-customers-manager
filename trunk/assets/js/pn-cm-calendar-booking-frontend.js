@@ -226,19 +226,19 @@
   }
 
   function getDateCapacity(dateStr) {
+    var total = 0;
     for (var i = 0; i < weeks.length; i++) {
       if (weeks[i].dates.indexOf(dateStr) !== -1) {
         if (weeks[i].groups && weeks[i].groups.length > 0) {
-          var total = 0;
           for (var g = 0; g < weeks[i].groups.length; g++) {
             total += parseInt(weeks[i].groups[g].capacity) || 0;
           }
-          return total;
+        } else {
+          total += parseInt(weeks[i].capacity) || 0;
         }
-        return weeks[i].capacity;
       }
     }
-    return 0;
+    return total;
   }
 
   function bindDayClicks() {
@@ -468,7 +468,7 @@
       coveredDates = coveredDates.concat(w.dates);
       var weekLabel = w.label ? w.label + ' (' + formatWeekRange(w.dates) + ')' : formatWeekRange(w.dates);
 
-      var line = { label: weekLabel, price: discountedPrice, originalPrice: hasDiscount ? basePrice : null, weekId: wid, groups: w.groups || [] };
+      var line = { label: weekLabel, price: discountedPrice, originalPrice: hasDiscount ? basePrice : null, weekId: wid, groups: w.groups || [], dates: null };
       lines.push(line);
       total += discountedPrice;
     });
@@ -479,14 +479,20 @@
     looseDays.sort();
 
     // Group loose days by block (for blocks with groups, so we can show the group selector)
+    // A date shared by multiple blocks is added to each block that contains it
     var looseDaysByBlock = {}; // blockId -> [dates]
     var trulyLooseDays = [];
     looseDays.forEach(function (d) {
-      var block = findBlockForDate(d);
-      if (block && block.groups && block.groups.length > 0) {
-        if (!looseDaysByBlock[block.id]) looseDaysByBlock[block.id] = [];
-        looseDaysByBlock[block.id].push(d);
-      } else {
+      var found = false;
+      for (var wi = 0; wi < weeks.length; wi++) {
+        var block = weeks[wi];
+        if (block.dates.indexOf(d) !== -1 && block.groups && block.groups.length > 0) {
+          if (!looseDaysByBlock[block.id]) looseDaysByBlock[block.id] = [];
+          looseDaysByBlock[block.id].push(d);
+          found = true;
+        }
+      }
+      if (!found) {
         trulyLooseDays.push(d);
       }
     });
@@ -506,7 +512,7 @@
       var dayTotal = effectiveDayPrice * dates.length;
       var datesLabel = dates.map(function (d) { return formatDateShort(d); }).join(', ');
       var blockLabel = (w.label ? w.label + ': ' : '') + datesLabel;
-      lines.push({ label: blockLabel, price: dayTotal, originalPrice: null, weekId: blockId, groups: w.groups });
+      lines.push({ label: blockLabel, price: dayTotal, originalPrice: null, weekId: blockId, groups: w.groups, dates: dates });
       total += dayTotal;
     });
 
@@ -553,7 +559,7 @@
 
         // Group distribution for blocks with groups
         if (l.groups.length > 0 && l.weekId) {
-          html += renderGroupDistribution(l.weekId, l.groups);
+          html += renderGroupDistribution(l.weekId, l.groups, l.dates);
         }
       });
       html += '</div>';
@@ -594,8 +600,11 @@
 
   /**
    * Render group distribution inputs for a block
+   * @param {string} weekId - Block ID
+   * @param {Array} groups - Groups array
+   * @param {Array|null} filterDates - Only check these dates for availability (for loose day selections)
    */
-  function renderGroupDistribution(weekId, groups) {
+  function renderGroupDistribution(weekId, groups, filterDates) {
     var html = '<div class="pn-cm-calendar-group-distribution" data-week-id="' + weekId + '">';
     html += '<div class="pn-cm-calendar-group-distribution-label">' + data.i18n.distributeSpots + ':</div>';
 
@@ -603,7 +612,7 @@
     var distSum = 0;
 
     groups.forEach(function (g) {
-      var groupAvail = getGroupMinAvailability(weekId, g.id);
+      var groupAvail = getGroupMinAvailability(weekId, g.id, filterDates);
       var isGroupFull = groupAvail <= 0;
       var currentVal = parseInt(currentDist[g.id]) || 0;
       distSum += currentVal;
@@ -652,10 +661,11 @@
   }
 
   /**
-   * Get minimum availability for a group across all dates in a block.
+   * Get minimum availability for a group across dates in a block.
+   * When filterDates is provided, only those dates are checked (for loose day selections).
    * Falls back to the group's defined capacity when no availability data exists.
    */
-  function getGroupMinAvailability(weekId, groupId) {
+  function getGroupMinAvailability(weekId, groupId, filterDates) {
     var w = weekMap[weekId];
     if (!w) return 0;
 
@@ -668,9 +678,10 @@
       }
     }
 
+    var datesToCheck = filterDates || w.dates;
     var min = Infinity;
-    for (var i = 0; i < w.dates.length; i++) {
-      var compositeKey = w.dates[i] + '__' + groupId;
+    for (var i = 0; i < datesToCheck.length; i++) {
+      var compositeKey = datesToCheck[i] + '__' + groupId;
       var avail = availability[compositeKey];
       if (typeof avail !== 'undefined') {
         if (avail < min) min = avail;

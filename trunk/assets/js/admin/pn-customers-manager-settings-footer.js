@@ -19,7 +19,7 @@
     });
   }
 
-  // Save — trigger the existing form submit
+  // Save - trigger the existing form submit
   saveBtn.addEventListener('click', function () {
     var form = document.getElementById('pn-customers-manager-form-setting');
     if (form) {
@@ -106,7 +106,7 @@
       });
   });
 
-  // Import — open file picker
+  // Import - open file picker
   importBtn.addEventListener('click', function () {
     fileInput.value = '';
     fileInput.click();

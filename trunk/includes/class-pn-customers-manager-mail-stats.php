@@ -69,7 +69,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 	}
 
 	/* ──────────────────────────────────
-	   Data retrieval — Organizations
+	   Data retrieval - Organizations
 	   ────────────────────────────────── */
 
 	private static function get_organizations_created($period) {
@@ -77,7 +77,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 	}
 
 	/* ──────────────────────────────────
-	   Data retrieval — Budgets
+	   Data retrieval - Budgets
 	   ────────────────────────────────── */
 
 	private static function get_budgets_created($period) {
@@ -85,7 +85,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 	}
 
 	/* ──────────────────────────────────
-	   Data retrieval — Invoices
+	   Data retrieval - Invoices
 	   ────────────────────────────────── */
 
 	private static function get_invoices_created($period) {
@@ -93,7 +93,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 	}
 
 	/* ──────────────────────────────────
-	   Data retrieval — Generic CPT helper
+	   Data retrieval - Generic CPT helper
 	   ────────────────────────────────── */
 
 	private static function get_posts_by_type($post_type, $period) {
@@ -120,7 +120,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 	}
 
 	/* ──────────────────────────────────
-	   Data retrieval — Conversations
+	   Data retrieval - Conversations
 	   ────────────────────────────────── */
 
 	private static function get_conversations_count($period) {
@@ -150,7 +150,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 	}
 
 	/* ──────────────────────────────────
-	   Data retrieval — Contact Messages
+	   Data retrieval - Contact Messages
 	   ────────────────────────────────── */
 
 	private static function get_messages_received($period) {
@@ -287,7 +287,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 	}
 
 	/* ──────────────────────────────────
-	   HTML helpers — tables
+	   HTML helpers - tables
 	   ────────────────────────────────── */
 
 	private static function build_posts_table($rows, $post_type) {
@@ -316,7 +316,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 				<?php foreach ($rows as $row): ?>
 					<?php
 					$post_id  = $row->ID ?? 0;
-					$title    = $row->post_title ?: '—';
+					$title    = $row->post_title ?: '-';
 					$date     = $row->post_date ?? '';
 					$edit_url = $post_id ? get_edit_post_link($post_id, 'raw') : '#';
 					?>
@@ -366,7 +366,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 					<tr>
 						<td>
 							<i class="material-icons-outlined pn-cm-ms-icon">chat</i>
-							<?php echo esc_html($row->phone ?? '—'); ?>
+							<?php echo esc_html($row->phone ?? '-'); ?>
 						</td>
 						<td>
 							<span class="pn-cm-ms-status pn-cm-ms-status-opened">
@@ -415,9 +415,9 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 					<tr>
 						<td>
 							<i class="material-icons-outlined pn-cm-ms-icon">person</i>
-							<?php echo esc_html($row->name ?? '—'); ?>
+							<?php echo esc_html($row->name ?? '-'); ?>
 						</td>
-						<td><?php echo esc_html($row->email ?? '—'); ?></td>
+						<td><?php echo esc_html($row->email ?? '-'); ?></td>
 						<td>
 							<span class="pn-cm-ms-status <?php echo esc_attr($status_class); ?>">
 								<i class="material-icons-outlined pn-cm-ms-icon"><?php echo esc_html($status_icon); ?></i>
@@ -437,7 +437,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 	}
 
 	/* ──────────────────────────────────
-	   AJAX handler — period change
+	   AJAX handler - period change
 	   ────────────────────────────────── */
 
 	public static function ajax_dashboard_period() {

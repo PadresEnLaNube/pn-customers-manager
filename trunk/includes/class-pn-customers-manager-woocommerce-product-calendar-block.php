@@ -67,7 +67,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Product_Calendar_Block
 		wp_register_script(
 			'pn-customers-manager-product-calendar-block',
 			PN_CUSTOMERS_MANAGER_URL . 'assets/js/blocks/pn-customers-manager-product-calendar.js',
-			['wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components'],
+			['wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'pn-customers-manager-block-preview'],
 			defined('PN_CUSTOMERS_MANAGER_VERSION') ? PN_CUSTOMERS_MANAGER_VERSION : '1.0.0',
 			true
 		);

@@ -54,6 +54,9 @@ class PN_CUSTOMERS_MANAGER_GHL {
 
     if ( $code < 200 || $code >= 300 ) {
       $message = isset( $data['message'] ) ? $data['message'] : ( isset( $data['msg'] ) ? $data['msg'] : wp_remote_retrieve_body( $response ) );
+      if ( is_array( $message ) ) {
+        $message = wp_json_encode( $message );
+      }
       // translators: %1$d is the HTTP status code, %2$s is the error message from the GHL API.
       return new WP_Error( 'ghl_api_error', sprintf( __( 'GHL API error (%1$d): %2$s', 'pn-customers-manager' ), $code, $message ) );
     }
@@ -229,7 +232,7 @@ class PN_CUSTOMERS_MANAGER_GHL {
       return false;
     }
 
-    self::log( 'add_conversation_message (' . $direction . '): contact=' . $ghl_contact_id . ' — ok' );
+    self::log( 'add_conversation_message (' . $direction . '): contact=' . $ghl_contact_id . ' - ok' );
     return true;
   }
 
@@ -661,7 +664,7 @@ class PN_CUSTOMERS_MANAGER_GHL {
       return 'contacts_updated';
     }
 
-    // No existing match — decide if this is an organization or individual.
+    // No existing match - decide if this is an organization or individual.
     $has_company = ! empty( $ghl_contact['companyName'] );
 
     if ( $has_company ) {
@@ -849,6 +852,18 @@ class PN_CUSTOMERS_MANAGER_GHL {
    * @return WP_REST_Response
    */
   public static function handle_webhook( $request ) {
+    // Validate webhook secret token if configured.
+    $secret = get_option( 'pn_customers_manager_ghl_webhook_secret', '' );
+    if ( ! empty( $secret ) ) {
+      $token = $request->get_header( 'X-Webhook-Secret' );
+      if ( empty( $token ) ) {
+        $token = $request->get_param( 'token' );
+      }
+      if ( ! hash_equals( $secret, (string) $token ) ) {
+        return new WP_REST_Response( [ 'error' => 'Unauthorized' ], 401 );
+      }
+    }
+
     // Process any overdue scheduled WhatsApp templates on every incoming webhook.
     // This ensures templates fire even when WP Cron is unreliable.
     if ( class_exists( 'PN_CUSTOMERS_MANAGER_WhatsApp_AI' ) ) {
@@ -1298,7 +1313,7 @@ Phone: %4$s', 'pn-customers-manager' ),
         break;
 
       default:
-        self::log( 'Downstream node ' . $node_id . ' subtype=' . $subtype . ' — no handler, skipping.' );
+        self::log( 'Downstream node ' . $node_id . ' subtype=' . $subtype . ' - no handler, skipping.' );
         break;
     }
   }

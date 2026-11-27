@@ -484,6 +484,11 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
                           continue;
                         }
 
+                        // Skip invoice number and token - handled separately below (must be checked BEFORE prefix is added).
+                        if (in_array($pn_customers_manager_key, ['pn_cm_invoice_number', 'pn_cm_invoice_token', 'pn_cm_invoice_supplier_number'], true)) {
+                          continue;
+                        }
+
                         // Ensure option name is prefixed with pn_customers_manager_
                         // Special case: if key is just 'pn-customers-manager', don't add prefix as it's already the main option
                         if ($pn_customers_manager_key !== 'pn-customers-manager' && strpos((string)$pn_customers_manager_key, 'pn_customers_manager_') !== 0) {
@@ -492,21 +497,43 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
                           // Key already has correct prefix
                         }
 
-                        // Skip invoice number and token — handled separately below
-                        if (in_array($pn_customers_manager_key, ['pn_cm_invoice_number', 'pn_cm_invoice_token'], true)) {
-                          continue;
-                        }
-
                         update_post_meta($post_id, $pn_customers_manager_key, $pn_customers_manager_value);
                       }
 
-                      // Auto-generate invoice number and token for new invoices
+                      // Handle invoice number and token for new invoices.
                       if (!empty($post_type) && $post_type === 'pn_cm_invoice' && $cm_pn_form_subtype === 'post_new') {
                         $existing_number = get_post_meta($post_id, 'pn_cm_invoice_number', true);
                         if (empty($existing_number)) {
-                          $invoice_number = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::pn_cm_invoice_generate_number();
-                          update_post_meta($post_id, 'pn_cm_invoice_number', $invoice_number);
+                          $invoice_type_val = isset($pn_customers_manager_key_value['pn_cm_invoice_type']) ? $pn_customers_manager_key_value['pn_cm_invoice_type'] : '';
+
+                          if ($invoice_type_val === 'expense') {
+                            // Expenses use the supplier's own invoice number - never auto-generate.
+                            $supplier_num = isset($pn_customers_manager_key_value['pn_cm_invoice_supplier_number']) ? $pn_customers_manager_key_value['pn_cm_invoice_supplier_number'] : '';
+                            if (!empty($supplier_num)) {
+                              update_post_meta($post_id, 'pn_cm_invoice_number', $supplier_num);
+                            }
+                          } else {
+                            // Income: use manual number if provided, otherwise auto-generate.
+                            $manual_number = isset($pn_customers_manager_key_value['pn_cm_invoice_number']) ? $pn_customers_manager_key_value['pn_cm_invoice_number'] : '';
+                            if (!empty($manual_number)) {
+                              if (PN_CUSTOMERS_MANAGER_Post_Type_Invoice::pn_cm_invoice_number_exists($manual_number, $post_id)) {
+                                // Duplicate - delete the draft post and return error.
+                                wp_delete_post($post_id, true);
+                                echo wp_json_encode([
+                                  'error_key' => 'pn_cm_invoice_number_duplicate',
+                                  /* translators: %s: the duplicate invoice number */
+                                  'error_content' => sprintf(esc_html__('Invoice number %s already exists. Please use a different number.', 'pn-customers-manager'), $manual_number),
+                                ]);
+                                exit;
+                              }
+                              update_post_meta($post_id, 'pn_cm_invoice_number', $manual_number);
+                            } else {
+                              $invoice_number = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::pn_cm_invoice_generate_number();
+                              update_post_meta($post_id, 'pn_cm_invoice_number', $invoice_number);
+                            }
+                          }
                         }
+
                         $existing_token = get_post_meta($post_id, 'pn_cm_invoice_token', true);
                         if (empty($existing_token)) {
                           $token = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::pn_cm_invoice_generate_token();
@@ -560,7 +587,8 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
 
                       // Ensure option name is prefixed with pn_customers_manager_
                       // Special case: if key is just 'pn-customers-manager', don't add prefix as it's already the main option
-                      if ($pn_customers_manager_key !== 'pn-customers-manager' && strpos((string)$pn_customers_manager_key, 'pn_customers_manager_') !== 0) {
+                      // Also allow pn_cm_ prefixed keys to pass through without double-prefixing
+                      if ($pn_customers_manager_key !== 'pn-customers-manager' && strpos((string)$pn_customers_manager_key, 'pn_customers_manager_') !== 0 && strpos((string)$pn_customers_manager_key, 'pn_cm_') !== 0) {
                         $pn_customers_manager_key = 'pn_customers_manager_' . $pn_customers_manager_key;
                       } else {
                         // Key already has correct prefix
@@ -911,6 +939,176 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
           // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- Streaming file download to browser.
           readfile($filepath);
           exit;
+
+        case 'pn_cm_invoice_guest_verify':
+          $post_id  = isset($_POST['post_id']) ? intval($_POST['post_id']) : 0;
+          $password = isset($_POST['password']) ? sanitize_text_field(wp_unslash($_POST['password'])) : '';
+
+          if (empty($post_id) || empty($password)) {
+            echo wp_json_encode([
+              'error_key'     => 'pn_cm_invoice_guest_invalid',
+              'error_content' => esc_html__('Invalid request.', 'pn-customers-manager'),
+            ]);
+            exit;
+          }
+
+          // Rate limit: 5 attempts per IP per hour.
+          $ip_hash  = md5(sanitize_text_field(isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : ''));
+          $rate_key = 'pn_cm_inv_guest_' . $ip_hash;
+          $attempts = (int) get_transient($rate_key);
+
+          if ($attempts >= 5) {
+            echo wp_json_encode([
+              'error_key'     => 'pn_cm_invoice_guest_rate_limit',
+              'error_content' => esc_html__('Too many attempts. Please try again later.', 'pn-customers-manager'),
+            ]);
+            exit;
+          }
+
+          // Check password.
+          $stored_hash = get_option('pn_cm_invoice_guest_pw_' . $post_id, '');
+          $input_hash  = hash('sha256', $password);
+
+          if (empty($stored_hash) || !hash_equals($stored_hash, $input_hash)) {
+            // Only count failed attempts.
+            set_transient($rate_key, $attempts + 1, HOUR_IN_SECONDS);
+            echo wp_json_encode([
+              'error_key'     => 'pn_cm_invoice_guest_wrong_pw',
+              'error_content' => esc_html__('Incorrect password.', 'pn-customers-manager'),
+            ]);
+            exit;
+          }
+
+          // Password correct — reset the counter and return readonly invoice list.
+          delete_transient($rate_key);
+          $html = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::render_invoice_list_readonly();
+
+          echo wp_json_encode([
+            'error_key' => '',
+            'html'      => $html,
+          ]);
+          exit;
+
+        case 'pn_cm_invoice_guest_bulk_pdf':
+          $post_id  = isset( $_POST['post_id'] ) ? intval( $_POST['post_id'] ) : 0;
+          $password = isset( $_POST['password'] ) ? sanitize_text_field( wp_unslash( $_POST['password'] ) ) : '';
+
+          if ( empty( $post_id ) || empty( $password ) ) {
+            wp_die( esc_html__( 'Invalid request.', 'pn-customers-manager' ), 403 );
+          }
+
+          // Rate limit: 5 attempts per IP per hour.
+          $ip_hash  = md5( sanitize_text_field( isset( $_SERVER['REMOTE_ADDR'] ) ? $_SERVER['REMOTE_ADDR'] : '' ) );
+          $rate_key = 'pn_cm_inv_guest_' . $ip_hash;
+          $attempts = (int) get_transient( $rate_key );
+          if ( $attempts >= 5 ) {
+            wp_die( esc_html__( 'Too many attempts. Please try again later.', 'pn-customers-manager' ), 429 );
+          }
+
+          $stored_hash = get_option( 'pn_cm_invoice_guest_pw_' . $post_id, '' );
+          $input_hash  = hash( 'sha256', $password );
+
+          if ( empty( $stored_hash ) || ! hash_equals( $stored_hash, $input_hash ) ) {
+            set_transient( $rate_key, $attempts + 1, HOUR_IN_SECONDS );
+            wp_die( esc_html__( 'Incorrect password.', 'pn-customers-manager' ), 403 );
+          }
+
+          delete_transient( $rate_key );
+
+          // Delegate to the same bulk PDF logic used by admins.
+          $invoice_ids = array();
+          if ( ! empty( $_POST['invoice_ids'] ) && is_array( $_POST['invoice_ids'] ) ) {
+            $invoice_ids = array_map( 'intval', $_POST['invoice_ids'] );
+            $invoice_ids = array_filter( $invoice_ids );
+          }
+
+          if ( empty( $invoice_ids ) ) {
+            wp_die( esc_html__( 'No invoices selected.', 'pn-customers-manager' ), 400 );
+          }
+
+          // Reuse the same PDF/ZIP generation logic.
+          $upload_dir = wp_upload_dir();
+          $temp_dir   = $upload_dir['basedir'] . '/pn-cm-temp';
+          if ( ! file_exists( $temp_dir ) ) {
+            wp_mkdir_p( $temp_dir );
+          }
+          $temp_id  = wp_generate_password( 12, false );
+          $work_dir = $temp_dir . '/' . $temp_id;
+          wp_mkdir_p( $work_dir );
+
+          $pdf_files = array();
+
+          foreach ( $invoice_ids as $inv_id ) {
+            $inv_post = get_post( $inv_id );
+            if ( ! $inv_post || 'pn_cm_invoice' !== $inv_post->post_type ) {
+              continue;
+            }
+
+            $inv_type  = get_post_meta( $inv_id, 'pn_cm_invoice_type', true );
+            $base_name = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::get_invoice_pdf_filename( $inv_id );
+
+            if ( 'expense' === $inv_type ) {
+              $inv_files = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::get_invoice_files( $inv_id );
+              if ( ! empty( $inv_files ) ) {
+                $first_file = reset( $inv_files );
+                $files_dir  = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::get_invoice_files_dir();
+                $src_path   = $files_dir . '/' . $first_file['stored_name'];
+                if ( file_exists( $src_path ) ) {
+                  $ext       = pathinfo( $first_file['filename'], PATHINFO_EXTENSION );
+                  $safe_name = $base_name . '.' . $ext;
+                  // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_copy
+                  copy( $src_path, $work_dir . '/' . $safe_name );
+                  $pdf_files[] = $safe_name;
+                  continue;
+                }
+              }
+            }
+
+            if ( ! class_exists( '\\Dompdf\\Dompdf' ) ) {
+              self::pn_cm_guest_remove_temp_dir( $work_dir );
+              wp_die( esc_html__( 'PDF library is not available.', 'pn-customers-manager' ), 500 );
+            }
+
+            $html   = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::render_invoice_pdf_html( $inv_id );
+            $dompdf = new \Dompdf\Dompdf();
+            $dompdf->set_option( 'isRemoteEnabled', true );
+            $dompdf->set_option( 'defaultFont', 'DejaVu Sans' );
+            $dompdf->setPaper( 'A4', 'portrait' );
+            $dompdf->loadHtml( $html );
+            $dompdf->render();
+
+            $safe_name = $base_name . '.pdf';
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+            file_put_contents( $work_dir . '/' . $safe_name, $dompdf->output() );
+            $pdf_files[] = $safe_name;
+          }
+
+          if ( empty( $pdf_files ) ) {
+            self::pn_cm_guest_remove_temp_dir( $work_dir );
+            wp_die( esc_html__( 'No invoices could be processed.', 'pn-customers-manager' ), 400 );
+          }
+
+          $zip_name = 'invoices-' . gmdate( 'Y-m-d' ) . '.zip';
+          $zip_path = $work_dir . '/' . $zip_name;
+          $zip      = new ZipArchive();
+          if ( $zip->open( $zip_path, ZipArchive::CREATE ) !== true ) {
+            self::pn_cm_guest_remove_temp_dir( $work_dir );
+            wp_die( esc_html__( 'Could not create ZIP file.', 'pn-customers-manager' ), 500 );
+          }
+
+          foreach ( $pdf_files as $pf ) {
+            $zip->addFile( $work_dir . '/' . $pf, $pf );
+          }
+          $zip->close();
+
+          header( 'Content-Type: application/zip' );
+          header( 'Content-Disposition: attachment; filename="' . $zip_name . '"' );
+          header( 'Content-Length: ' . filesize( $zip_path ) );
+          header( 'Cache-Control: no-store, no-cache, must-revalidate' );
+          // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile
+          readfile( $zip_path );
+          self::pn_cm_guest_remove_temp_dir( $work_dir );
+          exit;
       }
 
       echo wp_json_encode(['error_key' => '', ]);exit;
@@ -969,7 +1167,7 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
         continue;
       }
 
-      // Skip image and image_compare items — they are not relevant in email.
+      // Skip image and image_compare items - they are not relevant in email.
       if ( in_array( $item_type, array( 'image', 'image_compare' ), true ) ) {
         continue;
       }
@@ -1098,5 +1296,27 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
         wp_mail( $to, $subject, $html_body, $headers );
       }
     }
+  }
+
+  /**
+   * Recursively remove a temporary directory and its contents.
+   *
+   * @param string $dir Directory path.
+   */
+  private static function pn_cm_guest_remove_temp_dir( $dir ) {
+    if ( ! is_dir( $dir ) ) {
+      return;
+    }
+    $files = array_diff( scandir( $dir ), array( '.', '..' ) );
+    foreach ( $files as $file ) {
+      $path = $dir . '/' . $file;
+      if ( is_dir( $path ) ) {
+        self::pn_cm_guest_remove_temp_dir( $path );
+      } else {
+        wp_delete_file( $path );
+      }
+    }
+    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+    rmdir( $dir );
   }
 }

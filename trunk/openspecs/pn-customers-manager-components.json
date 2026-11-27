@@ -1,0 +1,80 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "PN Customers Manager - UI Components Reference",
+    "description": "Reference specification for all reusable UI components in the PN Customers Manager plugin.",
+    "version": "1.2.209",
+    "contact": {"name": "Padres en la Nube", "url": "https://padresenlanube.com/"}
+  },
+  "paths": {},
+  "components": {},
+  "x-pn_customers_manager-components": {
+    "popups": {
+      "class": "PN_CUSTOMERS_MANAGER_Popups",
+      "file": "includes/class-pn-customers-manager-popups.php",
+      "js_object": "PN_CUSTOMERS_MANAGER_Popups",
+      "js_file": "assets/js/pn-customers-manager-popups.js",
+      "css_file": "assets/css/pn-customers-manager-popups.css",
+      "description": "Use PN_CUSTOMERS_MANAGER_Popups for ANY modal/dialog/overlay. Never create custom modals.",
+      "php_usage": {
+        "singleton": "PN_CUSTOMERS_MANAGER_Popups::instance()",
+        "open": {"method": "open($content, $options)", "params": {"content": "string - HTML content", "options": {"id": "string - auto-generated with uniqid('pn-customers-manager-popup-')", "class": "string", "closeButton": "bool", "overlayClose": "bool", "escClose": "bool"}}},
+        "close": {"method": "close($id = null)"}
+      },
+      "js_usage": {
+        "open": {"method": "PN_CUSTOMERS_MANAGER_Popups.open(popup, options)", "params": {"popup": "string or jQuery", "options": {"beforeShow": "function", "afterClose": "function"}}},
+        "close": {"method": "PN_CUSTOMERS_MANAGER_Popups.close()"}
+      },
+      "html_structure": "<div id=\"pn-customers-manager-popup-{id}\" class=\"pn-customers-manager-popup pn-customers-manager-display-none-soft\">\n    <div class=\"pn-customers-manager-popup-overlay\"></div>\n    <div class=\"pn-customers-manager-popup-content\">\n        <button type=\"button\" class=\"pn-customers-manager-popup-close-wrapper\">\n            <i class=\"material-icons-outlined\">close</i>\n        </button>\n        {content}\n    </div>\n</div>",
+      "size_classes": {"pn-customers-manager-popup-size-small": "300px", "pn-customers-manager-popup-size-medium": "750px", "pn-customers-manager-popup-size-large": "1000px", "pn-customers-manager-popup-size-full-size": "100%"},
+      "trigger_from_html": {"example": "<a href=\"#\" data-pn-customers-manager-popup-id=\"pn-customers-manager-popup-my-id\">Open</a>"}
+    },
+    "tooltips": {
+      "js_object": "PN_CUSTOMERS_MANAGER_Tooltips",
+      "js_file": "assets/js/pn-customers-manager-tooltips.js",
+      "css_file": "assets/css/pn-customers-manager-tooltips.css",
+      "description": "Use PN_CUSTOMERS_MANAGER_Tooltips for ANY hover/focus hints. Add class 'pn-customers-manager-tooltip' to any element.",
+      "html_usage": [
+        {"method": "title attribute", "example": "<button class=\"pn-customers-manager-tooltip\" title=\"Tooltip text\">Hover</button>"},
+        {"method": "data attribute", "example": "<button class=\"pn-customers-manager-tooltip\" data-hostpn-tooltip=\"Text\">Hover</button>"},
+        {"method": "content selector", "example": "<button class=\"pn-customers-manager-tooltip\" data-hostpn-tooltip-content=\"#src\">Hover</button>"}
+      ]
+    },
+    "forms": {
+      "class": "PN_CUSTOMERS_MANAGER_Forms",
+      "file": "includes/class-pn-customers-manager-forms.php",
+      "description": "Use PN_CUSTOMERS_MANAGER_Forms for ALL form field rendering. Never create raw inputs manually.",
+      "main_methods": {
+        "pn_customers_manager_input_builder": {"signature": "pn_customers_manager_input_builder($input, $type, $id=0, $disabled=0, $meta=0, $idx=0)"},
+        "pn_customers_manager_input_wrapper_builder": {"signature": "pn_customers_manager_input_wrapper_builder($arr, $type, $id=0, $disabled=0, $format='half')"},
+        "pn_customers_manager_sanitizer": {"signature": "PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer($value)"}
+      },
+      "input_config": {"id": "string", "input": "input|select|textarea|button|image|video|audio|file|editor|html|html_multi|tags", "type": "text|email|password|checkbox|radio|range|range_dual|stars|color|hidden|nonce|file|submit", "label": "string", "placeholder": "string", "value": "mixed", "parent": "string - conditional", "parent_option": "string"},
+      "field_html_examples": {
+        "checkbox_toggle": "<label class=\"pn-customers-manager-switch\"><input type=\"checkbox\" class=\"pn-customers-manager-checkbox pn-customers-manager-checkbox-switch pn-customers-manager-field\"><span class=\"pn-customers-manager-slider pn-customers-manager-round\"></span></label>",
+        "range_slider": "<div class=\"pn-customers-manager-input-range-wrapper\"><input type=\"range\" class=\"pn-customers-manager-input-range\"><h3 class=\"pn-customers-manager-input-range-output\"></h3></div>"
+      },
+      "conditional_fields": {"data_attributes": "data-pn-customers-manager-parent=\"field_id\" data-pn-customers-manager-parent-option=\"value\""}
+    },
+    "toggles": {
+      "description": "Collapsible/expandable sections. Use this HTML structure for any collapsible content.",
+      "html_structure": "<div class=\"pn-customers-manager-toggle-wrapper pn-customers-manager-section-wrapper pn-customers-manager-position-relative\">\n    <a href=\"#\" class=\"pn-customers-manager-toggle pn-customers-manager-width-100-percent pn-customers-manager-text-decoration-none\">\n        <div class=\"pn-customers-manager-display-table pn-customers-manager-width-100-percent\">\n            <div class=\"pn-customers-manager-display-inline-table pn-customers-manager-width-90-percent\">\n                <label class=\"pn-customers-manager-cursor-pointer\">Title</label>\n            </div>\n            <div class=\"pn-customers-manager-display-inline-table pn-customers-manager-width-10-percent pn-customers-manager-text-align-right\">\n                <i class=\"material-icons-outlined pn-customers-manager-cursor-pointer pn-customers-manager-toggle-indicator\">add</i>\n            </div>\n        </div>\n    </a>\n    <div class=\"pn-customers-manager-content pn-customers-manager-toggle-content pn-customers-manager-display-none-soft\">Content</div>\n</div>"
+    },
+    "tabs": {
+      "js_file": "assets/js/pn-customers-manager-panel-tabs.js",
+      "css_file": "assets/css/pn-customers-manager-panel-tabs.css",
+      "description": "Use this tab system for ANY tabbed interface. Never create custom tab implementations.",
+      "html_structure": "<div class=\"pn-customers-manager-panel\" data-panel-type=\"name\" data-use-hash>\n    <nav class=\"pn-customers-manager-panel-nav\">\n        <button class=\"pn-customers-manager-panel-tab active\" data-screen=\"s1\"><i class=\"material-icons-outlined pn-customers-manager-panel-tab-icon\">home</i>Tab 1</button>\n    </nav>\n    <div class=\"pn-customers-manager-panel-screen active\" data-screen=\"s1\">Content</div>\n</div>",
+      "persistence": {"with_hash": "URL hash (#screen-name)", "without_hash": "localStorage: pn_customers_manager_panel_tab_{type}"}
+    },
+    "selector": {
+      "class": "PN_CUSTOMERS_MANAGER_Selector",
+      "file": "includes/class-pn-customers-manager-selector.php",
+      "js_class": "PN_CUSTOMERS_MANAGER_Selector",
+      "js_file": "assets/js/pn-customers-manager-selector.js",
+      "css_file": "assets/css/pn-customers-manager-selector.css",
+      "description": "Custom dropdown/multi-select replacement."
+    }
+  },
+  "x-pn_customers_manager-icons": {"library": "Material Icons Outlined", "usage": "<i class=\"material-icons-outlined\">icon_name</i>"}
+}

@@ -38,6 +38,7 @@
   }
 
   registerBlockType('pn-customers-manager/funnel-form', {
+    apiVersion: 3,
     title: __('Funnel Form', 'pn-customers-manager'),
     icon: 'feedback',
     category: 'widgets',
@@ -100,30 +101,14 @@
             })
           )
         ),
-        element.createElement(
-          'div',
-          { className: 'pn-cm-funnel-form-block-preview', style: { padding: '20px', backgroundColor: '#f9f9f9', borderRadius: '4px', border: '1px dashed #ccc' } },
-          element.createElement('strong', null, __('Funnel Form', 'pn-customers-manager')),
-          attributes.funnelId && attributes.nodeId
-            ? element.createElement(
-                'p',
-                { style: { marginBottom: '10px', color: '#666' } },
-                selectedFunnelLabel + ' — ' + selectedFormLabel
-              )
-            : element.createElement(
-                'p',
-                { style: { marginBottom: '10px', color: '#999' } },
-                __('Select a funnel and form in the block settings.', 'pn-customers-manager')
-              ),
-          element.createElement(
-            'div',
-            { style: { display: 'flex', gap: '10px', marginBottom: '8px' } },
-            element.createElement('div', { style: { flex: 1, height: '36px', backgroundColor: '#e0e0e0', borderRadius: '4px' } }),
-            element.createElement('div', { style: { flex: 1, height: '36px', backgroundColor: '#e0e0e0', borderRadius: '4px' } })
-          ),
-          element.createElement('div', { style: { height: '36px', backgroundColor: '#e0e0e0', borderRadius: '4px', marginBottom: '8px' } }),
-          element.createElement('div', { style: { width: '140px', height: '36px', backgroundColor: 'var(--pn-customers-manager-color-main, #0000aa)', borderRadius: '4px' } })
-        )
+        window.pnCmBlockPreview({
+          icon: 'dynamic_form',
+          title: __('Funnel Form', 'pn-customers-manager'),
+          description: attributes.funnelId && attributes.nodeId
+            ? selectedFunnelLabel + ' - ' + selectedFormLabel
+            : __('Select a funnel and form in the block settings.', 'pn-customers-manager'),
+          badges: [],
+        })
       );
     },
     save: function() { return null; },

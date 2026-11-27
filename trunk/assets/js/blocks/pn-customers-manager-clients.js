@@ -12,6 +12,7 @@
   var RangeControl = components.RangeControl;
 
   blocks.registerBlockType('pn-customers-manager/clients-list', {
+    apiVersion: 3,
     title: 'Clients List',
     icon: 'groups',
     category: 'widgets',
@@ -70,12 +71,12 @@
             })
           )
         ),
-        el(
-          'div',
-          { className: 'pn-cm-clients-block-preview', style: { padding: '40px 20px', textAlign: 'center', background: '#f6f7f7', borderRadius: '8px', border: '1px dashed #c3c4c7' } },
-          el('span', { className: 'dashicons dashicons-groups', style: { fontSize: '32px', color: '#787c82', display: 'block', marginBottom: '8px' } }),
-          el('p', { style: { margin: 0, color: '#787c82' } }, 'Clients List — ' + attrs.viewMode + ' view, ' + attrs.perPage + ' per page')
-        )
+        window.pnCmBlockPreview({
+          icon: 'groups',
+          title: 'Clients List',
+          description: 'Displays a CRM clients pipeline with stage filtering, search, and country flags.',
+          badges: [attrs.viewMode + ' view', attrs.perPage + '/page'],
+        })
       );
     },
 

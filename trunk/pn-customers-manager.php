@@ -12,8 +12,8 @@
  * @wordpress-plugin
  * Plugin Name:       PN Customers Manager
  * Plugin URI:        https://padresenlanube.com/plugins/pn-customers-manager/
- * Description:       A powerful CRM with AI WhatsApp/Instagram chat, audio transcription, human support escalation, sales funnels, funnel form builder, CRM clients dashboard, activity log, Go High Level & Zoho CRM sync, contact forms, email campaigns, budgets & invoices with payments tracking, mockup flow viewer, social media links, referral system, CTA injection, WooCommerce CTA block, back-in-stock notifications, product calendar, solidarity purchases, and WooCommerce integration for WordPress.
- * Version:           1.2.165
+ * Description:       A powerful WordPress CRM with AI WhatsApp/Instagram chat, sales funnels, budgets, invoices, PDF generation, GHL/Zoho integrations, and WooCommerce features.
+ * Version:           1.2.210
  * Requires at least: 5.9
  * Requires PHP:      7.2
  * Author:            Padres en la Nube
@@ -29,12 +29,17 @@ if (!defined('WPINC')) {
 	die;
 }
 
+// Load Composer autoloader (DOMPDF and other dependencies).
+if ( file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
+	require_once __DIR__ . '/vendor/autoload.php';
+}
+
 /**
  * Currently plugin version.
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define('PN_CUSTOMERS_MANAGER_VERSION', '1.2.165');
+define('PN_CUSTOMERS_MANAGER_VERSION', '1.2.210');
 define('PN_CUSTOMERS_MANAGER_DB_VERSION', '1.3.4');
 define('PN_CUSTOMERS_MANAGER_DIR', plugin_dir_path(__FILE__));
 define('PN_CUSTOMERS_MANAGER_URL', plugin_dir_url(__FILE__));
@@ -278,8 +283,8 @@ $pn_customers_manager_kses = [
 	'thead' => ['id' => [], 'class' => []],
 	'tbody' => ['id' => [], 'class' => []],
 	'tfoot' => ['id' => [], 'class' => []],
-	'tr' => ['id' => [], 'class' => [], 'style' => [], 'data-item-id' => [], 'data-invoice-type' => [], 'data-file-id' => [], 'data-payment-id' => [], 'data-date' => [], 'data-concept' => [], 'data-type' => [], 'data-category' => [], 'data-recipient' => [], 'data-amount' => [], 'data-method' => [], 'data-notes' => [], 'data-visible' => []],
-	'th' => ['id' => [], 'class' => [], 'style' => [], 'colspan' => [], 'rowspan' => [], 'title' => []],
+	'tr' => ['id' => [], 'class' => [], 'style' => [], 'data-item-id' => [], 'data-invoice-type' => [], 'data-invoice-status' => [], 'data-invoice-org' => [], 'data-invoice-date' => [], 'data-file-id' => [], 'data-payment-id' => [], 'data-date' => [], 'data-concept' => [], 'data-type' => [], 'data-category' => [], 'data-recipient' => [], 'data-amount' => [], 'data-method' => [], 'data-notes' => [], 'data-visible' => []],
+	'th' => ['id' => [], 'class' => [], 'style' => [], 'colspan' => [], 'rowspan' => [], 'title' => [], 'data-sort-field' => []],
 	'td' => ['id' => [], 'class' => [], 'style' => [], 'colspan' => [], 'rowspan' => [], 'data-label' => []],
 	'canvas' => ['id' => [], 'class' => [], 'width' => [], 'height' => []],
 ];
@@ -288,6 +293,7 @@ foreach (PN_CUSTOMERS_MANAGER_CPTS as $pn_customers_manager_cpt_key => $pn_custo
 	$pn_customers_manager_custom_data_attr = 'data-' . $pn_customers_manager_cpt_key . '-id';
 	$pn_customers_manager_kses['li'][$pn_customers_manager_custom_data_attr] = [];
 	$pn_customers_manager_kses['a'][$pn_customers_manager_custom_data_attr] = [];
+	$pn_customers_manager_kses['tr'][$pn_customers_manager_custom_data_attr] = [];
 }
 
 // Now define the constant with the complete array
@@ -326,6 +332,11 @@ function pn_customers_manager_activation_hook()
 	// Schedule WhatsApp message queue processing cron
 	if (!wp_next_scheduled('pn_cm_whatsapp_queue_cron')) {
 		wp_schedule_event(time(), 'every_five_minutes', 'pn_cm_whatsapp_queue_cron');
+	}
+
+	// Schedule activity log pruning cron
+	if (!wp_next_scheduled('pn_cm_activity_log_prune_cron')) {
+		wp_schedule_event(time(), 'daily', 'pn_cm_activity_log_prune_cron');
 	}
 }
 
@@ -373,6 +384,7 @@ function pn_customers_manager_deactivation_cleanup()
 	wp_clear_scheduled_hook('pn_cm_projections_snapshot_cron');
 	wp_clear_scheduled_hook('pn_cm_recurring_invoices_cron');
 	wp_clear_scheduled_hook('pn_cm_whatsapp_queue_cron');
+	wp_clear_scheduled_hook('pn_cm_activity_log_prune_cron');
 }
 register_deactivation_hook(__FILE__, 'pn_customers_manager_deactivation_cleanup');
 

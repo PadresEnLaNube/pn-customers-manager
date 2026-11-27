@@ -2205,26 +2205,53 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
 /* END FIELDS DISPLAY */
 
 /* CPT FILTER */
+  .pn-customers-manager-cpt-search-container {
+    display: flex;
+    justify-content: flex-end;
+    text-align: right;
+  }
+
   .pn-customers-manager-cpt-search-wrapper {
-    padding: 8px 15px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 0;
     transition: all 0.3s ease;
     margin-left: auto;
   }
 
-  .pn-customers-manager-cpt-search-toggle {
-    color: var(--pn-customers-manager-formpage-color-secondary);
-    margin-right: 10px;
-    transition: all 0.3s ease;
+  .pn-customers-manager-cpt-search-wrapper a,
+  .pn-customers-manager-cpt-search-wrapper > .pn-customers-manager-cpt-search-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
     cursor: pointer;
+    color: #50575e;
+    padding: 0;
+    margin: 0;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    position: relative;
   }
 
-  .pn-customers-manager-cpt-search-wrapper a {
-    margin-right: 10px;
+  .pn-customers-manager-cpt-search-wrapper a:hover,
+  .pn-customers-manager-cpt-search-wrapper > .pn-customers-manager-cpt-search-toggle:hover {
+    background: rgba(0, 0, 0, 0.06);
+    color: #1d2327;
+    transform: none;
   }
 
-  .pn-customers-manager-cpt-search-toggle:hover {
-    color: var(--pn-customers-manager-formpage-color-secondary-dark);
-    transform: scale(1.1);
+  .pn-customers-manager-cpt-search-wrapper .material-icons-outlined {
+    font-size: 26px;
+  }
+
+  .pn-customers-manager-cpt-search-wrapper a .material-icons-outlined {
+    pointer-events: none;
   }
 
   .pn-customers-manager-cpt-search-input {
@@ -2286,6 +2313,78 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
     }
   }
 /* END CPT FILTER */
+
+/* ── Generic CPT Toolbar ── */
+.pn-cm-cpt-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  position: relative;
+  width: 100%;
+  margin-bottom: 30px;
+}
+
+.pn-cm-cpt-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  color: #50575e;
+  padding: 0;
+  transition: all 0.2s;
+  position: relative;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.pn-cm-cpt-icon-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: #1d2327;
+}
+
+.pn-cm-cpt-icon-btn .material-icons-outlined {
+  font-size: 26px;
+  pointer-events: none;
+}
+
+.pn-cm-cpt-search-input {
+  min-width: 120px;
+  max-width: 220px;
+  padding: 7px 12px;
+  border: 1px solid #dcdcde;
+  border-radius: 6px;
+  font-size: 13px;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.pn-cm-cpt-search-input:focus {
+  border-color: #2271b1;
+  box-shadow: 0 0 0 1px #2271b1;
+}
+
+@media (max-width: 600px) {
+  .pn-cm-cpt-toolbar {
+    flex-wrap: wrap;
+  }
+  .pn-cm-cpt-toolbar > a,
+  .pn-cm-cpt-toolbar > button {
+    flex-shrink: 0;
+  }
+  .pn-cm-cpt-search-input {
+    max-width: none;
+    width: 100%;
+    order: 10;
+  }
+}
+/* ── END Generic CPT Toolbar ── */
 
 /* CPT LIST WRAPPERS */
   .pn-customers-manager-cpt-list-wrapper {
@@ -2737,6 +2836,53 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
   margin-top: 0;
 }
 
+.pn-customers-manager-page-manager-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid #c3c4c7;
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.1);
+  z-index: 100;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.pn-customers-manager-page-manager-suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #1d2327;
+  border-bottom: 1px solid #f0f0f1;
+}
+
+.pn-customers-manager-page-manager-suggestion-item:last-child {
+  border-bottom: none;
+}
+
+.pn-customers-manager-page-manager-suggestion-item:hover {
+  background: #f0f6fc;
+  color: #2271b1;
+}
+
+.pn-customers-manager-page-manager-suggestion-item i {
+  font-size: 18px;
+  color: #787c82;
+}
+
+.pn-customers-manager-page-manager-suggestion-item small {
+  margin-left: auto;
+  color: #a7aaad;
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
 /* ===== Funnel form loader overlay ===== */
 .pn-cm-funnel-form-overlay {
   position: absolute;
@@ -3040,7 +3186,7 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
   }
 }
 
-/* ── Back in Stock — Admin subscribers panel ── */
+/* ── Back in Stock - Admin subscribers panel ── */
 .pn-cm-bis-admin {
   border: 1px solid #e0e0e0;
   border-radius: 8px;
@@ -3163,7 +3309,7 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
   }
 }
 
-/* ── Fila Cero — Solidarity Purchase ── */
+/* ── Fila Cero - Solidarity Purchase ── */
 .pn-cm-fc {
   border: 1px solid var(--pn-customers-manager-border-color-main, #0000aa);
   border-radius: 8px;
@@ -3225,7 +3371,7 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
   }
 }
 
-/* ── Fila Cero — Admin panel ── */
+/* ── Fila Cero - Admin panel ── */
 .pn-cm-fc-admin {
   border: 1px solid #e0e0e0;
   border-radius: 8px;

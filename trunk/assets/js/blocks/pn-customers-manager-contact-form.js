@@ -6,6 +6,7 @@
   const { PanelBody, TextControl, ToggleControl, TextareaControl } = components;
 
   registerBlockType('pn-customers-manager/contact-form', {
+    apiVersion: 3,
     title: __('Formulario de contacto pn-customers-manager', 'pn-customers-manager'),
     icon: 'email',
     category: 'widgets',
@@ -67,25 +68,12 @@
               })
             )
           ),
-          element.createElement(
-            'div',
-            { className: 'pn-customers-manager-contact-form-block-preview', style: { padding: '20px', backgroundColor: '#f9f9f9', borderRadius: '4px', border: '1px dashed #ccc' } },
-            element.createElement('strong', null, __('Contact form', 'pn-customers-manager')),
-            element.createElement(
-              'p',
-              { style: { marginBottom: '10px', color: '#666' } },
-              __('This is a dynamic block. The real form will be displayed in the front.', 'pn-customers-manager')
-            ),
-            element.createElement(
-              'div',
-              { style: { display: 'flex', gap: '10px', marginBottom: '8px' } },
-              element.createElement('div', { style: { flex: 1, height: '36px', backgroundColor: '#e0e0e0', borderRadius: '4px' } }),
-              element.createElement('div', { style: { flex: 1, height: '36px', backgroundColor: '#e0e0e0', borderRadius: '4px' } })
-            ),
-            element.createElement('div', { style: { height: '36px', backgroundColor: '#e0e0e0', borderRadius: '4px', marginBottom: '8px' } }),
-            element.createElement('div', { style: { height: '80px', backgroundColor: '#e0e0e0', borderRadius: '4px', marginBottom: '8px' } }),
-            element.createElement('div', { style: { width: '140px', height: '36px', backgroundColor: 'var(--pn-customers-manager-color-main, #0000aa)', borderRadius: '4px' } })
-          )
+          window.pnCmBlockPreview({
+            icon: 'mail',
+            title: __('Contact Form', 'pn-customers-manager'),
+            description: __('Displays a contact form with name, email, and message fields.', 'pn-customers-manager'),
+            badges: [],
+          })
         )
       );
     },

@@ -3,21 +3,18 @@
   var __ = i18n.__;
 
   registerBlockType('pn-customers-manager/commercial-panel', {
+    apiVersion: 3,
     title: __('Panel Comercial pn-customers-manager', 'pn-customers-manager'),
     icon: 'businessperson',
     category: 'widgets',
     attributes: {},
     edit: function() {
-      return element.createElement(
-        'div',
-        { className: 'pn-customers-manager-commercial-panel-block-preview', style: { padding: '24px', background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: '8px', textAlign: 'center' } },
-        element.createElement('strong', null, __('Panel de Agente Comercial', 'pn-customers-manager')),
-        element.createElement(
-          'p',
-          null,
-          __('Este es un bloque dinamico. El panel real se mostrara en el frontal.', 'pn-customers-manager')
-        )
-      );
+      return window.pnCmBlockPreview({
+        icon: 'storefront',
+        title: __('Commercial Panel', 'pn-customers-manager'),
+        description: __('Displays the commercial agent panel with assigned organizations and budgets.', 'pn-customers-manager'),
+        badges: [],
+      });
     },
     save: function() { return null; },
   });

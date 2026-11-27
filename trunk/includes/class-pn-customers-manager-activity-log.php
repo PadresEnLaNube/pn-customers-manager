@@ -53,6 +53,34 @@ class PN_CUSTOMERS_MANAGER_Activity_Log {
 	}
 
 	/**
+	 * Prune activity log entries older than the specified number of days.
+	 *
+	 * @param int $days Number of days to retain. Entries older than this are deleted.
+	 * @return int Number of rows deleted.
+	 */
+	public static function prune_old_entries( $days = 90 ) {
+		global $wpdb;
+		$table = $wpdb->prefix . 'pn_cm_activity_log';
+		$days  = max( 1, intval( $days ) );
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table is safely built from $wpdb->prefix.
+		return (int) $wpdb->query( $wpdb->prepare(
+			"DELETE FROM {$table} WHERE created_at < %s",
+			gmdate( 'Y-m-d H:i:s', strtotime( "-{$days} days" ) )
+		) );
+	}
+
+	/**
+	 * Cron callback: prune old activity log entries based on settings.
+	 */
+	public static function cron_prune() {
+		$days = (int) get_option( 'pn_customers_manager_activity_log_retention', 90 );
+		if ( $days > 0 ) {
+			self::prune_old_entries( $days );
+		}
+	}
+
+	/**
 	 * Retrieve log entries with filtering, search, and pagination.
 	 *
 	 * @param array $args {

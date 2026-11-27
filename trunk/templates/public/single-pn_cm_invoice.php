@@ -25,7 +25,12 @@ $invoice_tax_rate        = floatval( get_post_meta( $invoice_id, 'pn_cm_invoice_
 $invoice_discount_rate   = floatval( get_post_meta( $invoice_id, 'pn_cm_invoice_discount_rate', true ) );
 $invoice_irpf_rate       = floatval( get_post_meta( $invoice_id, 'pn_cm_invoice_irpf_rate', true ) );
 $invoice_irpf_amount     = floatval( get_post_meta( $invoice_id, 'pn_cm_invoice_irpf_amount', true ) );
-$invoice_client_notes    = get_post_meta( $invoice_id, 'pn_cm_invoice_client_notes', true );
+$invoice_client_notes_raw = get_post_meta( $invoice_id, 'pn_cm_invoice_client_notes', true );
+$invoice_client_notes    = ! empty( $invoice_client_notes_raw ) ? $invoice_client_notes_raw : get_option( 'pn_customers_manager_accounting_client_notes', get_option( 'pn_customers_manager_invoice_default_client_notes', '' ) );
+// Treat HTML-only content (empty tags, whitespace) as empty.
+if ( '' === trim( wp_strip_all_tags( $invoice_client_notes ) ) ) {
+	$invoice_client_notes = '';
+}
 $invoice_token           = get_post_meta( $invoice_id, 'pn_cm_invoice_token', true );
 $invoice_subtotal        = floatval( get_post_meta( $invoice_id, 'pn_cm_invoice_subtotal', true ) );
 $invoice_tax_amount      = floatval( get_post_meta( $invoice_id, 'pn_cm_invoice_tax_amount', true ) );
@@ -45,6 +50,7 @@ $org_postal    = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organizatio
 $org_country_code = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_country', true ) : '';
 $org_country   = PN_CUSTOMERS_MANAGER_Post_Type_Organization::pn_cm_organization_get_country_name( $org_country_code );
 $org_fiscal_id = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_fiscal_id', true ) : '';
+$org_cif       = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_cif', true ) : '';
 
 // Company data from settings (shared with budget).
 $company_name      = get_option( 'pn_customers_manager_budget_company_name', '' );
@@ -54,13 +60,19 @@ $company_logo_raw  = get_option( 'pn_customers_manager_budget_company_logo', '' 
 $company_logo      = ( ! empty( $company_logo_raw ) && is_numeric( $company_logo_raw ) )
 	? wp_get_attachment_url( intval( $company_logo_raw ) )
 	: $company_logo_raw;
+// wp_get_attachment_url returns false if attachment doesn't exist.
+if ( empty( $company_logo ) || false === $company_logo ) {
+	$company_logo = '';
+}
 $invoice_conditions = get_post_meta( $invoice_id, 'pn_cm_invoice_conditions', true );
-$invoice_terms_setting = get_option( 'pn_customers_manager_invoice_terms', '' );
-$terms              = ! empty( $invoice_conditions ) ? $invoice_conditions : ( ! empty( $invoice_terms_setting ) ? $invoice_terms_setting : get_option( 'pn_customers_manager_budget_terms', '' ) );
+$terms              = ! empty( $invoice_conditions ) ? $invoice_conditions : get_option( 'pn_customers_manager_accounting_terms', get_option( 'pn_customers_manager_budget_terms', '' ) );
 $footer_image_raw   = get_post_meta( $invoice_id, 'pn_cm_invoice_footer_image', true );
 $footer_image       = ( ! empty( $footer_image_raw ) && is_numeric( $footer_image_raw ) )
 	? wp_get_attachment_url( intval( $footer_image_raw ) )
 	: $footer_image_raw;
+if ( empty( $footer_image ) || false === $footer_image ) {
+	$footer_image = '';
+}
 
 // Currency settings (shared with budget).
 $currency_symbol   = get_option( 'pn_customers_manager_budget_currency_symbol', '€' );
@@ -118,10 +130,18 @@ wp_localize_script(
 if ( $is_admin ) {
 	wp_enqueue_script( 'jquery-ui-sortable' );
 	wp_enqueue_script( 'pn-cm-chartjs', PN_CUSTOMERS_MANAGER_URL . 'assets/js/vendor/chart.min.js', array(), PN_CUSTOMERS_MANAGER_VERSION, true );
+
+	// Trumbowyg WYSIWYG (common.php skips token pages, so register it here).
+	wp_enqueue_style( 'wph-trumbowyg', PN_CUSTOMERS_MANAGER_URL . 'assets/css/trumbowyg.min.css', array(), PN_CUSTOMERS_MANAGER_VERSION );
+	wp_enqueue_script( 'wph-trumbowyg', PN_CUSTOMERS_MANAGER_URL . 'assets/js/trumbowyg.min.js', array( 'jquery' ), PN_CUSTOMERS_MANAGER_VERSION, true );
+	wp_localize_script( 'wph-trumbowyg', 'pn_customers_manager_trumbowyg', array(
+		'path' => PN_CUSTOMERS_MANAGER_URL . 'assets/media/trumbowyg-icons.svg',
+	) );
+
 	wp_enqueue_script(
 		'pn-customers-manager-invoice-admin',
 		PN_CUSTOMERS_MANAGER_URL . 'assets/js/admin/pn-customers-manager-invoice-admin.js',
-		array( 'jquery', 'jquery-ui-sortable', 'pn-cm-chartjs' ),
+		array( 'jquery', 'jquery-ui-sortable', 'pn-cm-chartjs', 'wph-trumbowyg' ),
 		PN_CUSTOMERS_MANAGER_VERSION,
 		true
 	);
@@ -136,6 +156,7 @@ if ( $is_admin ) {
 			'currencyPosition'  => $currency_position,
 			'defaultHourlyRate' => get_option( 'pn_customers_manager_budget_default_hourly_rate', '0' ),
 			'i18n'              => array(
+				'save'               => __( 'Save', 'pn-customers-manager' ),
 				'error'              => __( 'An error occurred.', 'pn-customers-manager' ),
 				'confirmDelete'      => __( 'Are you sure you want to delete this item?', 'pn-customers-manager' ),
 				'confirmSend'        => __( 'Are you sure you want to send this invoice?', 'pn-customers-manager' ),
@@ -150,18 +171,20 @@ if ( $is_admin ) {
 				'importSuccess'      => __( 'items imported successfully.', 'pn-customers-manager' ),
 				'noItemsSelected'    => __( 'No items selected.', 'pn-customers-manager' ),
 				'confirmBulkDelete'  => __( 'Are you sure you want to delete the selected items?', 'pn-customers-manager' ),
+				'download'           => __( 'Download', 'pn-customers-manager' ),
+				'deleteFile'         => __( 'Delete', 'pn-customers-manager' ),
 			),
 		)
 	);
 
-	// Enqueue popups CSS/JS (directly with full path — common.php skips token pages).
+	// Enqueue popups CSS/JS (directly with full path - common.php skips token pages).
 	wp_enqueue_style( 'pn-customers-manager-popups', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-popups.css', array(), PN_CUSTOMERS_MANAGER_VERSION );
 	wp_enqueue_script( 'pn-customers-manager-popups', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-popups.js', array( 'jquery' ), PN_CUSTOMERS_MANAGER_VERSION, true );
 
 	// Payment table styles (shared with budget).
 	wp_enqueue_style( 'pn-customers-manager-budget', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-budget.css', array(), PN_CUSTOMERS_MANAGER_VERSION );
 
-	// Tooltip CSS/JS (directly with full path — common.php skips token pages).
+	// Tooltip CSS/JS (directly with full path - common.php skips token pages).
 	wp_enqueue_style( 'pn-customers-manager-tooltips', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-tooltips.css', array(), PN_CUSTOMERS_MANAGER_VERSION );
 	wp_enqueue_script( 'pn-customers-manager-tooltips', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-tooltips.js', array( 'jquery' ), PN_CUSTOMERS_MANAGER_VERSION, true );
 }
@@ -172,9 +195,8 @@ if ( $is_admin ) {
 add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 	// Styles to always remove (conflict with invoice standalone layout).
 	$styles_to_remove = array(
-		'pn-customers-manager',              // Main plugin CSS — overrides invoice layout
+		'pn-customers-manager',              // Main plugin CSS - overrides invoice layout
 		'pn-customers-manager-selector',
-		'wph-trumbowyg',
 		'wph-owl',
 		'pn-customers-manager-referral',
 		'pn-customers-manager-commercial',
@@ -184,11 +206,10 @@ add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 	// Scripts to always remove (not needed or cause layout shift).
 	$scripts_to_remove = array(
 		'pn-customers-manager',              // Main plugin JS
-		'pn-customers-manager-aux',          // Initializes Selector on ALL selects — causes layout shift
+		'pn-customers-manager-aux',          // Initializes Selector on ALL selects - causes layout shift
 		'pn-customers-manager-selector',
 		'pn-customers-manager-forms',
 		'pn-customers-manager-ajax',
-		'wph-trumbowyg',
 		'wph-owl',
 		'pn-customers-manager-referral',
 		'pn-customers-manager-qrcode',
@@ -199,13 +220,15 @@ add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 	);
 
 	if ( ! $is_admin ) {
-		// Non-admin: also remove popups, tooltips, budget CSS, and material icons (not needed for public view).
+		// Non-admin: also remove popups, tooltips, budget CSS, material icons, and Trumbowyg (not needed for public view).
 		$styles_to_remove[]  = 'pn-customers-manager-popups';
 		$styles_to_remove[]  = 'pn-customers-manager-tooltips';
 		$styles_to_remove[]  = 'pn-customers-manager-budget';
 		$styles_to_remove[]  = 'wph-material-icons-outlined';
+		$styles_to_remove[]  = 'wph-trumbowyg';
 		$scripts_to_remove[] = 'pn-customers-manager-popups';
 		$scripts_to_remove[] = 'pn-customers-manager-tooltips';
+		$scripts_to_remove[] = 'wph-trumbowyg';
 		$scripts_to_remove[] = 'jquery-ui-sortable';
 	}
 
@@ -228,6 +251,7 @@ add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 		'wph-material-icons-outlined',
 		'pn-customers-manager-budget',
 		'pn-customers-manager-tooltips',
+		'wph-trumbowyg',
 	);
 
 	global $wp_styles;
@@ -241,7 +265,7 @@ add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 		}
 	}
 
-	// Also remove ALL theme/other plugin scripts — only keep our whitelist.
+	// Also remove ALL theme/other plugin scripts - only keep our whitelist.
 	$allowed_scripts = array(
 		'jquery',
 		'jquery-core',
@@ -255,6 +279,8 @@ add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 		'pn-customers-manager-popups',
 		'pn-cm-chartjs',
 		'pn-customers-manager-tooltips',
+		'pn-cm-qrcode',
+		'wph-trumbowyg',
 	);
 
 	global $wp_scripts;
@@ -298,14 +324,24 @@ foreach ( $items as $item ) {
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="robots" content="noindex, nofollow">
-	<?php /* translators: %s: invoice reference number */ ?>
-	<title><?php echo esc_html( sprintf( __( 'Invoice %s', 'pn-customers-manager' ), $invoice_number ) ); ?></title>
+	<title><?php
+		$pn_cm_title_parts = array();
+		if ( ! empty( $invoice_date ) ) {
+			$pn_cm_title_parts[] = $invoice_date;
+		}
+		if ( ! empty( $org_name ) ) {
+			$pn_cm_title_parts[] = $org_name;
+		}
+		/* translators: %s: invoice reference number */
+		$pn_cm_title_parts[] = sprintf( __( 'Invoice %s', 'pn-customers-manager' ), $invoice_number );
+		echo esc_html( implode( ' ', $pn_cm_title_parts ) );
+	?></title>
 	<?php
 	// Open Graph meta tags.
 	/* translators: %s: invoice reference number */
 	$pn_cm_og_title = sprintf( __( 'Invoice %s', 'pn-customers-manager' ), $invoice_number );
 	if ( ! empty( $company_name ) ) {
-		$pn_cm_og_title .= ' — ' . $company_name;
+		$pn_cm_og_title .= ' - ' . $company_name;
 	}
 	$pn_cm_og_description = '';
 	if ( ! empty( $org_name ) ) {
@@ -355,6 +391,10 @@ foreach ( $items as $item ) {
 	}
 	?>
 	<script type="application/ld+json"><?php echo wp_json_encode( $pn_cm_schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ); ?></script>
+	<!-- Material Icons: direct link as fallback (the enqueue system may strip it during cleanup) -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined">
 	<?php wp_head(); ?>
 </head>
 <body class="pn-customers-manager-invoice-public">
@@ -394,6 +434,13 @@ foreach ( $items as $item ) {
 				<?php else : ?>
 					<span class="pn-cm-invoice-status pn-cm-invoice-status-<?php echo esc_attr( $invoice_status ); ?>"><?php echo esc_html( $status_label ); ?></span>
 				<?php endif; ?>
+				<?php if ( get_option( 'pn_cm_invoice_qr_code' ) ) : ?>
+					<?php
+					wp_enqueue_script( 'pn-cm-qrcode', PN_CUSTOMERS_MANAGER_URL . 'assets/js/qrcode.min.js', array(), PN_CUSTOMERS_MANAGER_VERSION, true );
+					wp_add_inline_script( 'pn-cm-qrcode', 'var qr=qrcode(0,"H");qr.addData(window.location.href);qr.make();document.getElementById("pn-cm-invoice-qr").innerHTML=qr.createImgTag(3,0);' );
+					?>
+					<div class="pn-cm-invoice-qr-code" id="pn-cm-invoice-qr"></div>
+				<?php endif; ?>
 			</div>
 		</header>
 
@@ -407,8 +454,12 @@ foreach ( $items as $item ) {
 				<?php if ( ! empty( $org_address ) ) : ?>
 					<p><?php echo esc_html( implode( ', ', array_filter( array( $org_address, $org_postal, $org_city, $org_country ) ) ) ); ?></p>
 				<?php endif; ?>
-				<?php if ( ! empty( $org_fiscal_id ) ) : ?>
-					<p><?php echo esc_html( $org_fiscal_id ); ?></p>
+				<?php
+				// Show fiscal ID (Tax ID / VAT / EIN) and/or CIF/NIF.
+				$org_tax_ids = array_filter( array_unique( array( $org_fiscal_id, $org_cif ) ) );
+				if ( ! empty( $org_tax_ids ) ) :
+				?>
+					<p><?php echo esc_html( implode( ' / ', $org_tax_ids ) ); ?></p>
 				<?php endif; ?>
 				<?php if ( ! empty( $org_email ) ) : ?>
 					<p><?php echo esc_html( $org_email ); ?></p>
@@ -422,9 +473,21 @@ foreach ( $items as $item ) {
 		</div>
 
 		<!-- Client notes -->
-		<?php if ( ! empty( $invoice_client_notes ) ) : ?>
-			<div class="pn-cm-invoice-client-notes">
-				<?php echo wp_kses_post( $invoice_client_notes ); ?>
+		<?php if ( ! empty( $invoice_client_notes ) || $is_admin ) : ?>
+			<div class="pn-cm-invoice-client-notes" id="pn-cm-invoice-client-notes-block">
+				<?php if ( $is_admin ) : ?>
+					<a href="#" class="pn-cm-invoice-field-edit pn-customers-manager-tooltip"
+					   data-field="pn_cm_invoice_client_notes"
+					   data-label="<?php esc_attr_e( 'Client notes', 'pn-customers-manager' ); ?>"
+					   data-pn-customers-manager-tooltip="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>">
+						<i class="material-icons-outlined">edit</i>
+					</a>
+				<?php endif; ?>
+				<?php if ( ! empty( $invoice_client_notes ) ) : ?>
+					<div class="pn-cm-invoice-field-content"><?php echo wp_kses_post( $invoice_client_notes ); ?></div>
+				<?php else : ?>
+					<div class="pn-cm-invoice-field-content pn-cm-invoice-field-empty"><em><?php esc_html_e( 'Client notes (click edit to add)', 'pn-customers-manager' ); ?></em></div>
+				<?php endif; ?>
 			</div>
 		<?php endif; ?>
 
@@ -814,19 +877,27 @@ foreach ( $items as $item ) {
 		$invoice_files = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::get_invoice_files( $invoice_id );
 		if ( ! empty( $invoice_files ) && 'draft' !== $invoice_status ) :
 		?>
-			<div class="pn-cm-invoice-files-section">
+			<div class="pn-cm-invoice-files-section" data-invoice-id="<?php echo esc_attr( $invoice_id ); ?>">
 				<h3><i class="material-icons-outlined" style="vertical-align: middle; margin-right: 6px;">folder_zip</i><?php esc_html_e( 'Deliverables', 'pn-customers-manager' ); ?></h3>
+				<div class="pn-cm-invoice-files-list">
 				<?php foreach ( $invoice_files as $file ) : ?>
 					<div class="pn-cm-invoice-file-row" data-file-id="<?php echo esc_attr( $file['id'] ); ?>">
 						<span class="pn-cm-invoice-file-icon"><i class="material-icons-outlined">description</i></span>
 						<span class="pn-cm-invoice-file-name"><?php echo esc_html( $file['filename'] ); ?></span>
 						<span class="pn-cm-invoice-file-size"><?php echo esc_html( size_format( $file['size'] ) ); ?></span>
-						<a href="#" class="pn-cm-invoice-download-file pn-cm-invoice-btn pn-cm-invoice-btn-outline" data-file-id="<?php echo esc_attr( $file['id'] ); ?>">
-							<i class="material-icons-outlined" style="font-size: 16px; vertical-align: middle;">download</i>
-							<?php esc_html_e( 'Download', 'pn-customers-manager' ); ?>
-						</a>
+						<span class="pn-cm-invoice-file-actions">
+							<a href="#" class="pn-cm-invoice-download-file pn-cm-invoice-file-action pn-customers-manager-tooltip" data-file-id="<?php echo esc_attr( $file['id'] ); ?>" title="<?php esc_attr_e( 'Download', 'pn-customers-manager' ); ?>">
+								<i class="material-icons-outlined">download</i>
+							</a>
+							<?php if ( $is_admin ) : ?>
+							<a href="#" class="pn-cm-invoice-file-delete-public pn-cm-invoice-file-action pn-cm-invoice-file-action--danger pn-customers-manager-tooltip" data-file-id="<?php echo esc_attr( $file['id'] ); ?>" title="<?php esc_attr_e( 'Delete', 'pn-customers-manager' ); ?>">
+								<i class="material-icons-outlined">delete</i>
+							</a>
+							<?php endif; ?>
+						</span>
 					</div>
 				<?php endforeach; ?>
+				</div>
 			</div>
 		<?php endif; ?>
 
@@ -852,27 +923,61 @@ foreach ( $items as $item ) {
 		<?php endif; ?>
 
 		<?php if ( $invoice_type !== 'expense' ) : ?>
-		<!-- Payment details -->
+		<!-- Payment details (income invoices only) -->
 		<?php
-		$payment_details = get_option( 'pn_customers_manager_invoice_payment_details', '' );
-		if ( ! empty( $payment_details ) ) :
+		$invoice_payment_details = get_post_meta( $invoice_id, 'pn_cm_invoice_payment_details', true );
+		$payment_details         = ! empty( $invoice_payment_details )
+			? $invoice_payment_details
+			: get_option( 'pn_customers_manager_accounting_payment_details', get_option( 'pn_customers_manager_invoice_payment_details', '' ) );
+		// Treat HTML-only content (empty tags, whitespace) as empty.
+		if ( '' === trim( wp_strip_all_tags( $payment_details ) ) ) {
+			$payment_details = '';
+		}
+		if ( ! empty( $payment_details ) || $is_admin ) :
 		?>
-			<div class="pn-cm-invoice-payment-details">
-				<h3><?php esc_html_e( 'Payment details', 'pn-customers-manager' ); ?></h3>
-				<div class="pn-cm-invoice-payment-details-content">
-					<?php echo wp_kses_post( nl2br( $payment_details ) ); ?>
-				</div>
+			<div class="pn-cm-invoice-payment-details" id="pn-cm-invoice-payment-details-block">
+				<h3>
+					<?php esc_html_e( 'Payment details', 'pn-customers-manager' ); ?>
+					<?php if ( $is_admin ) : ?>
+						<a href="#" class="pn-cm-invoice-field-edit pn-customers-manager-tooltip"
+						   data-field="pn_cm_invoice_payment_details"
+						   data-label="<?php esc_attr_e( 'Payment details', 'pn-customers-manager' ); ?>"
+						   data-pn-customers-manager-tooltip="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>">
+							<i class="material-icons-outlined">edit</i>
+						</a>
+					<?php endif; ?>
+				</h3>
+				<?php if ( ! empty( $payment_details ) ) : ?>
+					<div class="pn-cm-invoice-payment-details-content pn-cm-invoice-field-content">
+						<?php echo wp_kses_post( nl2br( $payment_details ) ); ?>
+					</div>
+				<?php else : ?>
+					<div class="pn-cm-invoice-payment-details-content pn-cm-invoice-field-content pn-cm-invoice-field-empty"><em><?php esc_html_e( 'No payment details configured.', 'pn-customers-manager' ); ?></em></div>
+				<?php endif; ?>
 			</div>
+		<?php endif; ?>
 		<?php endif; ?>
 
 		<!-- Terms -->
-		<?php if ( ! empty( $terms ) ) : ?>
-			<div class="pn-cm-invoice-terms">
-				<div class="pn-cm-invoice-terms-content">
-					<?php echo wp_kses_post( $terms ); ?>
-				</div>
+		<?php if ( ! empty( $terms ) || $is_admin ) : ?>
+			<div class="pn-cm-invoice-terms" id="pn-cm-invoice-terms-block">
+				<h3>
+					<?php esc_html_e( 'Terms and conditions', 'pn-customers-manager' ); ?>
+					<?php if ( $is_admin ) : ?>
+						<a href="#" class="pn-cm-invoice-field-edit pn-customers-manager-tooltip"
+						   data-field="pn_cm_invoice_conditions"
+						   data-label="<?php esc_attr_e( 'Terms and conditions', 'pn-customers-manager' ); ?>"
+						   data-pn-customers-manager-tooltip="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>">
+							<i class="material-icons-outlined">edit</i>
+						</a>
+					<?php endif; ?>
+				</h3>
+				<?php if ( ! empty( $terms ) ) : ?>
+					<div class="pn-cm-invoice-terms-content pn-cm-invoice-field-content"><?php echo wp_kses_post( $terms ); ?></div>
+				<?php else : ?>
+					<div class="pn-cm-invoice-terms-content pn-cm-invoice-field-content pn-cm-invoice-field-empty"><em><?php esc_html_e( 'No terms configured.', 'pn-customers-manager' ); ?></em></div>
+				<?php endif; ?>
 			</div>
-		<?php endif; ?>
 		<?php endif; ?>
 
 		<!-- Print / Download button -->

@@ -1,5 +1,5 @@
 /**
- * PN Customers Manager — Projections Dashboard JS
+ * PN Customers Manager - Projections Dashboard JS
  *
  * Handles Chart.js rendering, AJAX data loading, tab switching,
  * manual projection creation/deletion and social media tests.
@@ -252,7 +252,7 @@
     $('#pn-cm-proj-list-table').show();
 
     projections.forEach(function (p) {
-      var actual = '—';
+      var actual = '-';
       var deviation = '<span class="pn-cm-proj-pending">' + (i18n.pending || 'Pending') + '</span>';
       if (p.deviation) {
         actual = formatNumber(p.deviation.actual);
@@ -425,9 +425,9 @@
   }
 
   function formatNumber(n) {
-    if (n === null || n === undefined || n === '') return '—';
+    if (n === null || n === undefined || n === '') return '-';
     var num = parseFloat(n);
-    if (isNaN(num)) return '—';
+    if (isNaN(num)) return '-';
     return num.toLocaleString(undefined, { maximumFractionDigits: 2 });
   }
 

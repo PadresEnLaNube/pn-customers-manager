@@ -300,11 +300,13 @@
     // Collapse all expanded sections before closing
     $('.pn-customers-manager-section-wrapper').each(function() {
       var $section = $(this);
-      var $content = $section.find('.pn-customers-manager-toggle-content');
+      var $content = $section.find('.pn-customers-manager-toggle-content').first();
 
       // If section is expanded, collapse it
-      if (!$content.hasClass('pn-customers-manager-display-none-soft')) {
-        $section.find('.pn-customers-manager-toggle').click();
+      // Use :visible instead of class check — fadeToggle() overrides
+      // the class via inline style="display:block" without removing it
+      if ($content.is(':visible')) {
+        $section.find('.pn-customers-manager-toggle').first().click();
       }
     });
 
@@ -329,6 +331,13 @@
         completed: completed ? 1 : 0
       }
     });
+
+    // Uncheck the tutorial checkbox in System settings in real-time
+    var tutorialCheckbox = document.getElementById('pn_customers_manager_show_tutorial');
+    if (tutorialCheckbox) {
+      tutorialCheckbox.checked = false;
+      tutorialCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
+    }
 
     // Clean up event listeners
     $(window).off('resize.tutorial');

@@ -413,6 +413,10 @@ body.folded .pn-customers-manager-settings-footer{
   -webkit-transform: translateX(22px);
   -ms-transform: translateX(22px);
 }
+/* Organization metabox inner padding. */
+#pn_customers_manager_meta_box .inside {
+  padding: 15px 20px;
+}
 @media (max-width: 600px) {
   .pn-cm-cpt-fields-grid {
     grid-template-columns: 1fr;

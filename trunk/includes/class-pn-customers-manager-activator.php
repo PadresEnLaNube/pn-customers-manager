@@ -317,7 +317,61 @@ class PN_CUSTOMERS_MANAGER_Activator {
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
     dbDelta($sql);
 
+    // One-time migration: repair corrupted JSON in funnel canvas data.
+    self::pn_customers_manager_repair_funnel_canvas_json();
+
     update_option('pn_customers_manager_db_version', PN_CUSTOMERS_MANAGER_DB_VERSION);
+  }
+
+  /**
+   * Repair corrupted JSON in funnel canvas meta by escaping control characters.
+   *
+   * Previously this ran on every page load in the funnel builder; now it runs
+   * only during DB migration so the cost is paid once.
+   */
+  private static function pn_customers_manager_repair_funnel_canvas_json() {
+    global $wpdb;
+
+    $meta_key = 'pn_cm_funnel_canvas';
+
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+    $rows = $wpdb->get_results( $wpdb->prepare(
+      "SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value != ''",
+      $meta_key
+    ) );
+
+    if ( empty( $rows ) ) {
+      return;
+    }
+
+    foreach ( $rows as $row ) {
+      $canvas_data = $row->meta_value;
+
+      // Skip if JSON is already valid.
+      if ( json_decode( $canvas_data, true ) !== null ) {
+        continue;
+      }
+
+      // Attempt to repair by escaping control characters.
+      $repaired = preg_replace_callback( '/[\x00-\x1f\x7f]/', function( $m ) {
+        $c = $m[0];
+        if ( $c === "\n" ) return '\\n';
+        if ( $c === "\r" ) return '\\r';
+        if ( $c === "\t" ) return '\\t';
+        return sprintf( '\\u%04x', ord( $c ) );
+      }, $canvas_data );
+
+      if ( json_decode( $repaired, true ) !== null ) {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $wpdb->update(
+          $wpdb->postmeta,
+          [ 'meta_value' => $repaired ],
+          [ 'post_id' => $row->post_id, 'meta_key' => $meta_key ], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+          [ '%s' ],
+          [ '%d', '%s' ]
+        );
+      }
+    }
   }
 
 }

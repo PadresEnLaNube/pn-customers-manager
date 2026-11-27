@@ -1236,7 +1236,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 								<p><?php echo esc_html($testimonial); ?></p>
 								<?php if (!empty($data['testimonials_author'][$index])) : ?>
 									<div class="pn-cm-marketing-testimonial-author">
-										— <?php echo esc_html($data['testimonials_author'][$index]); ?>
+										- <?php echo esc_html($data['testimonials_author'][$index]); ?>
 									</div>
 								<?php endif; ?>
 							</div>

@@ -12,6 +12,7 @@
     : [];
 
   registerBlockType('pn-customers-manager/client-form', {
+    apiVersion: 3,
     title: __('Formulario de organización pn-customers-manager', 'pn-customers-manager'),
     icon: 'forms',
     category: 'widgets',
@@ -110,16 +111,12 @@
               )
             )
           ),
-          element.createElement(
-            'div',
-            { className: 'pn-customers-manager-client-form-block-preview' },
-            element.createElement('strong', null, __('Formulario de alta de organización', 'pn-customers-manager')),
-            element.createElement(
-              'p',
-              null,
-              __('Este es un bloque dinámico. El formulario real se mostrará en el frontal.', 'pn-customers-manager')
-            )
-          )
+          window.pnCmBlockPreview({
+            icon: 'person_add',
+            title: __('Client Form', 'pn-customers-manager'),
+            description: __('Displays an organization registration form with configurable fields.', 'pn-customers-manager'),
+            badges: [],
+          })
         )
       );
     },

@@ -79,7 +79,7 @@
 
   function selectBizcardUser(userId) {
     if (!userId && userId !== 0) {
-      // Back to current user — restore original data
+      // Back to current user - restore original data
       if (window.pnCmReferralQrDataOriginal) {
         window.pnCmReferralQrData = $.extend({}, window.pnCmReferralQrDataOriginal);
       }
@@ -458,7 +458,7 @@
       var logoSize = boxSize;
       var colX = w - boxSize - margin;
 
-      // Logo top, QR bottom — same margin as front face
+      // Logo top, QR bottom - same margin as front face
       var logoY = margin;
       var qrBoxY = h - boxSize - margin;
 

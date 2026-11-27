@@ -108,19 +108,7 @@ class PN_CUSTOMERS_MANAGER_Common
 	 */
 	private function pn_customers_manager_enqueue_dynamic_colors()
 	{
-		// Get color values from options, with defaults
-		$colors = [
-			'color_main' => get_option('pn_customers_manager_color_main', '#0000aa'),
-			'bg_color_main' => get_option('pn_customers_manager_bg_color_main', '#0000aa'),
-			'border_color_main' => get_option('pn_customers_manager_border_color_main', '#0000aa'),
-			'color_main_alt' => get_option('pn_customers_manager_color_main_alt', '#232323'),
-			'bg_color_main_alt' => get_option('pn_customers_manager_bg_color_main_alt', '#232323'),
-			'border_color_main_alt' => get_option('pn_customers_manager_border_color_main_alt', '#232323'),
-			'color_main_blue' => get_option('pn_customers_manager_color_main_blue', '#6e6eff'),
-			'color_main_grey' => get_option('pn_customers_manager_color_main_grey', '#f5f5f5'),
-		];
-
-		// Default values as fallback
+		// Default color values.
 		$defaults = [
 			'color_main' => '#0000aa',
 			'bg_color_main' => '#0000aa',
@@ -131,6 +119,26 @@ class PN_CUSTOMERS_MANAGER_Common
 			'color_main_blue' => '#6e6eff',
 			'color_main_grey' => '#f5f5f5',
 		];
+
+		// Try consolidated option first (single DB query), fall back to individual options.
+		$saved = get_option( 'pn_customers_manager_theme_colors', false );
+		if ( is_array( $saved ) ) {
+			$colors = array_merge( $defaults, $saved );
+		} else {
+			// Backward compatibility: read individual options and migrate.
+			$colors = [
+				'color_main' => get_option('pn_customers_manager_color_main', '#0000aa'),
+				'bg_color_main' => get_option('pn_customers_manager_bg_color_main', '#0000aa'),
+				'border_color_main' => get_option('pn_customers_manager_border_color_main', '#0000aa'),
+				'color_main_alt' => get_option('pn_customers_manager_color_main_alt', '#232323'),
+				'bg_color_main_alt' => get_option('pn_customers_manager_bg_color_main_alt', '#232323'),
+				'border_color_main_alt' => get_option('pn_customers_manager_border_color_main_alt', '#232323'),
+				'color_main_blue' => get_option('pn_customers_manager_color_main_blue', '#6e6eff'),
+				'color_main_grey' => get_option('pn_customers_manager_color_main_grey', '#f5f5f5'),
+			];
+			// Persist as consolidated option for future loads.
+			update_option( 'pn_customers_manager_theme_colors', $colors, true );
+		}
 
 		// Sanitize color values and use defaults if invalid
 		foreach ($colors as $key => $color) {
@@ -370,8 +378,8 @@ class PN_CUSTOMERS_MANAGER_Common
 
 		$post = get_queried_object();
 		if ( ! ( $post instanceof WP_Post ) ) {
-			$result = false;
-			return apply_filters( 'pn_customers_manager_is_crm_page', $result );
+			$result = apply_filters( 'pn_customers_manager_is_crm_page', false );
+			return $result;
 		}
 
 		$crm_shortcodes = array(
@@ -379,12 +387,15 @@ class PN_CUSTOMERS_MANAGER_Common
 			'pn-customers-manager-organization-list',
 			'pn-customers-manager-budget-list',
 			'pn-customers-manager-invoice-list',
+			'pn-customers-manager-clients',
 			'pn-customers-manager-funnel',
+			'pn-customers-manager-funnel-form',
 			'pn-customers-manager-test',
 			'pn-customers-manager-call-to-action',
 			'pn-customers-manager-client-form',
 			'pn-customers-manager-contact-form',
 			'pn-customers-manager-button',
+			'pn-customers-manager-social-media',
 			'pn-customers-manager-whatsapp-ai',
 			'pn-customers-manager-instagram-ai',
 			'pn-customers-manager-referrals',
@@ -392,6 +403,7 @@ class PN_CUSTOMERS_MANAGER_Common
 			'pn-customers-manager-email-campaigns',
 			'pn-customers-manager-mockup-flow-list',
 			'pn-customers-manager-mockup-flow',
+			'pn-customers-manager-product-calendar',
 		);
 
 		$crm_blocks = array(
@@ -400,28 +412,34 @@ class PN_CUSTOMERS_MANAGER_Common
 			'pn-customers-manager/email-campaigns',
 			'pn-customers-manager/client-form',
 			'pn-customers-manager/budget-list',
+			'pn-customers-manager/invoice-list',
+			'pn-customers-manager/clients-list',
+			'pn-customers-manager/funnel-list',
+			'pn-customers-manager/funnel-form',
 			'pn-customers-manager/button',
 			'pn-customers-manager/contact-form',
+			'pn-customers-manager/social-media',
 			'pn-customers-manager/referrals',
 			'pn-customers-manager/mockup-flow',
+			'pn-customers-manager/product-calendar',
 		);
 
 		foreach ( $crm_shortcodes as $shortcode ) {
 			if ( has_shortcode( $post->post_content, $shortcode ) ) {
-				$result = true;
-				return apply_filters( 'pn_customers_manager_is_crm_page', $result );
+				$result = apply_filters( 'pn_customers_manager_is_crm_page', true );
+				return $result;
 			}
 		}
 
 		foreach ( $crm_blocks as $block ) {
 			if ( has_block( $block, $post ) ) {
-				$result = true;
-				return apply_filters( 'pn_customers_manager_is_crm_page', $result );
+				$result = apply_filters( 'pn_customers_manager_is_crm_page', true );
+				return $result;
 			}
 		}
 
-		$result = false;
-		return apply_filters( 'pn_customers_manager_is_crm_page', $result );
+		$result = apply_filters( 'pn_customers_manager_is_crm_page', false );
+		return $result;
 	}
 
 	public function pn_customers_manager_body_classes($classes)

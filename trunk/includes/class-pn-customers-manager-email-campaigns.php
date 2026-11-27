@@ -396,7 +396,7 @@ class PN_CUSTOMERS_MANAGER_Email_Campaigns {
 		wp_register_script(
 			'pn-customers-manager-email-campaigns-block',
 			PN_CUSTOMERS_MANAGER_URL . 'assets/js/blocks/pn-customers-manager-email-campaigns.js',
-			['wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components'],
+			['wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'pn-customers-manager-block-preview'],
 			defined('PN_CUSTOMERS_MANAGER_VERSION') ? PN_CUSTOMERS_MANAGER_VERSION : '1.0.19',
 			true
 		);
@@ -519,12 +519,12 @@ class PN_CUSTOMERS_MANAGER_Email_Campaigns {
 
 					if (is_numeric($to_value)) {
 						$user = get_userdata(intval($to_value));
-						$user_name = $user ? $user->display_name : '—';
+						$user_name = $user ? $user->display_name : '-';
 						$to_email = $user ? $user->user_email : $to_email_meta;
 					} else {
 						$to_email = !empty($to_email_meta) ? $to_email_meta : $to_value;
 						$user = $to_email ? get_user_by('email', $to_email) : false;
-						$user_name = $user ? $user->display_name : '—';
+						$user_name = $user ? $user->display_name : '-';
 					}
 				?>
 				<tr>

@@ -378,7 +378,7 @@ class PN_CUSTOMERS_MANAGER_Projections {
 	}
 
 	// ──────────────────────────────────────────────
-	// Manual projections — data helpers
+	// Manual projections - data helpers
 	// ──────────────────────────────────────────────
 
 	/**

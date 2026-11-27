@@ -78,6 +78,7 @@
   }
 
   registerBlockType('pn-customers-manager/woo-cta', {
+    apiVersion: 3,
     title: __('WooCommerce CTA', 'pn-customers-manager'),
     icon: 'megaphone',
     category: 'widgets',

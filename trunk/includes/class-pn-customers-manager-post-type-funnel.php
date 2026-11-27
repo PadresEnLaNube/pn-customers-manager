@@ -465,13 +465,13 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Funnel {
     ob_start();
     ?>
       <div class="pn-customers-manager-cpt-list pn-customers-manager-pn_cm_funnel-list pn-customers-manager-mb-100 pn-customers-manager-pb-100">
-        <div class="pn-customers-manager-cpt-search-container pn-customers-manager-mb-20 pn-customers-manager-text-align-right">
+        <div class="pn-customers-manager-cpt-search-container pn-customers-manager-mb-20">
           <div class="pn-customers-manager-cpt-search-wrapper">
             <input type="text" class="pn-customers-manager-cpt-search-input pn-customers-manager-input pn-customers-manager-display-none" placeholder="<?php esc_attr_e('Filter...', 'pn-customers-manager'); ?>" />
-            <i class="material-icons-outlined pn-customers-manager-cpt-search-toggle pn-customers-manager-cursor-pointer pn-customers-manager-font-size-30 pn-customers-manager-vertical-align-middle pn-customers-manager-tooltip" title="<?php esc_attr_e('Search Funnels', 'pn-customers-manager'); ?>">search</i>
-            
-            <a href="#" class="pn-customers-manager-popup-open-ajax pn-customers-manager-text-decoration-none" data-pn-customers-manager-popup-id="pn-customers-manager-popup-pn_cm_funnel-add" data-pn-customers-manager-ajax-type="pn_cm_funnel_new">
-              <i class="material-icons-outlined pn-customers-manager-cursor-pointer pn-customers-manager-font-size-30 pn-customers-manager-vertical-align-middle pn-customers-manager-tooltip" title="<?php esc_attr_e('Add new Funnel', 'pn-customers-manager'); ?>">add</i>
+            <i class="material-icons-outlined pn-customers-manager-cpt-search-toggle pn-customers-manager-tooltip" title="<?php esc_attr_e('Search Funnels', 'pn-customers-manager'); ?>">search</i>
+
+            <a href="#" class="pn-customers-manager-popup-open-ajax pn-customers-manager-tooltip" title="<?php esc_attr_e('Add new Funnel', 'pn-customers-manager'); ?>" data-pn-customers-manager-popup-id="pn-customers-manager-popup-pn_cm_funnel-add" data-pn-customers-manager-ajax-type="pn_cm_funnel_new">
+              <i class="material-icons-outlined">add</i>
             </a>
           </div>
         </div>

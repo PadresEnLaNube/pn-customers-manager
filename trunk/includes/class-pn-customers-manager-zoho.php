@@ -677,7 +677,7 @@ class PN_CUSTOMERS_MANAGER_Zoho {
       return 'contacts_updated';
     }
 
-    // New contact — decide org vs user.
+    // New contact - decide org vs user.
     $has_company = ! empty( $zoho_contact['Company'] );
 
     if ( $has_company ) {
@@ -844,6 +844,18 @@ class PN_CUSTOMERS_MANAGER_Zoho {
    * Handle incoming Zoho webhook requests.
    */
   public static function handle_webhook( $request ) {
+    // Validate webhook secret token if configured.
+    $secret = get_option( 'pn_customers_manager_zoho_webhook_secret', '' );
+    if ( ! empty( $secret ) ) {
+      $token = $request->get_header( 'X-Webhook-Secret' );
+      if ( empty( $token ) ) {
+        $token = $request->get_param( 'token' );
+      }
+      if ( ! hash_equals( $secret, (string) $token ) ) {
+        return new WP_REST_Response( [ 'error' => 'Unauthorized' ], 401 );
+      }
+    }
+
     // Process any overdue scheduled WhatsApp templates on every incoming webhook.
     if ( class_exists( 'PN_CUSTOMERS_MANAGER_WhatsApp_AI' ) ) {
       PN_CUSTOMERS_MANAGER_WhatsApp_AI::process_pending_template_events();
@@ -1175,7 +1187,7 @@ Phone: %4$s', 'pn-customers-manager' ),
         break;
 
       default:
-        self::log( 'Downstream node ' . $node_id . ' subtype=' . $subtype . ' — no handler, skipping.' );
+        self::log( 'Downstream node ' . $node_id . ' subtype=' . $subtype . ' - no handler, skipping.' );
         break;
     }
   }

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terminal ↔ WhatsApp Bridge</title>
+  <link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Terminal Panel -->
+    <div id="terminal-panel">
+      <div id="terminal-header">
+        <span class="panel-title">Terminal</span>
+      </div>
+      <div id="terminal-container"></div>
+    </div>
+
+    <!-- Resize Handle -->
+    <div id="resize-handle"></div>
+
+    <!-- WhatsApp Panel -->
+    <div id="wa-panel">
+      <div id="wa-header">
+        <span class="panel-title">WhatsApp</span>
+        <span id="wa-status-dot" class="status-dot disconnected" title="Disconnected"></span>
+        <span id="wa-status-text">Disconnected</span>
+      </div>
+
+      <!-- QR Code area -->
+      <div id="wa-qr-container">
+        <p>Scan QR code with WhatsApp to connect:</p>
+        <canvas id="wa-qr-canvas"></canvas>
+        <p class="qr-hint">Open WhatsApp → Linked Devices → Link a Device</p>
+      </div>
+
+      <!-- Chat messages -->
+      <div id="wa-chat">
+        <div id="wa-messages"></div>
+      </div>
+
+      <!-- Reply input -->
+      <div id="wa-input-bar">
+        <input type="text" id="wa-input" placeholder="Type a message or command…" autocomplete="off">
+        <button id="wa-send-btn" title="Send to WhatsApp">Send</button>
+        <button id="wa-inject-btn" title="Inject into terminal">⏎ Term</button>
+      </div>
+
+      <!-- Settings -->
+      <div id="wa-settings">
+        <label>
+          <input type="checkbox" id="auto-inject-toggle">
+          Auto-inject replies into terminal
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.bundle.js"></script>
+</body>
+</html>

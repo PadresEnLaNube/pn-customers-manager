@@ -15,6 +15,22 @@ class PN_CUSTOMERS_MANAGER_Budget_Csv {
   const NONCE_ACTION = 'pn_customers_manager_budget_csv';
 
   /**
+   * Sanitize a CSV cell value to prevent formula injection.
+   *
+   * Cells starting with =, +, -, @, tab, or carriage return can execute
+   * formulas when opened in Excel/LibreOffice. Prefix with apostrophe to neutralize.
+   *
+   * @param string $value The raw cell value.
+   * @return string Sanitized value.
+   */
+  private static function sanitize_csv_cell( $value ) {
+    if ( is_string( $value ) && preg_match( '/^[=+\-@\t\r]/', $value ) ) {
+      $value = "'" . $value;
+    }
+    return $value;
+  }
+
+  /**
    * Meta fields available for Budget CSV.
    * key => [ label, type ]
    */
@@ -436,6 +452,8 @@ class PN_CUSTOMERS_MANAGER_Budget_Csv {
         continue;
       }
       if (count($csv_header) === count($data)) {
+        // Sanitize each cell to prevent CSV formula injection.
+        $data = array_map( [ __CLASS__, 'sanitize_csv_cell' ], $data );
         $rows[] = array_combine($csv_header, $data);
       }
     }
@@ -499,7 +517,7 @@ class PN_CUSTOMERS_MANAGER_Budget_Csv {
       if (is_wp_error($post_id)) {
         // translators: %1$d is the CSV row number, %2$s is the error message
         $results['errors'][] = sprintf(
-          __('Row %1$d: Error creating budget — %2$s', 'pn-customers-manager'),
+          __('Row %1$d: Error creating budget - %2$s', 'pn-customers-manager'),
           $row_num,
           $post_id->get_error_message()
         );

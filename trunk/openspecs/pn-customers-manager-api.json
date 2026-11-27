@@ -1,0 +1,74 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "PN Customers Manager Plugin API",
+    "description": "Internal API specification for the PN Customers Manager WordPress plugin.",
+    "version": "1.2.209",
+    "contact": {"name": "Padres en la Nube", "url": "https://padresenlanube.com/"}
+  },
+  "servers": [{"url": "{site_url}/wp-admin/admin-ajax.php", "description": "WordPress AJAX endpoint", "variables": {"site_url": {"default": "https://example.com"}}}],
+  "paths": {
+    "/wp-admin/admin-ajax.php?action=pn_customers_manager_ajax": {
+      "post": {
+        "operationId": "pn_customers_managerAjax",
+        "summary": "Main authenticated AJAX handler",
+        "tags": ["AJAX"],
+        "security": [{"nonceAuth": []}],
+        "requestBody": {"required": true, "content": {"application/x-www-form-urlencoded": {"schema": {"type": "object", "required": ["action", "pn_customers_manager_ajax_type", "pn_customers_manager_ajax_nonce"], "properties": {"action": {"type": "string", "enum": ["pn_customers_manager_ajax"]}, "pn_customers_manager_ajax_type": {"type": "string", "description": "The specific AJAX operation to perform"}, "pn_customers_manager_ajax_nonce": {"type": "string", "description": "WordPress nonce (action: pn_customers_manager-nonce)"}, "pn_customers_manager_ajax_keys": {"type": "array", "items": {"$ref": "#/components/schemas/AjaxKey"}}}}}}},
+        "responses": {"200": {"description": "JSON response", "content": {"application/json": {"schema": {"oneOf": [{"$ref": "#/components/schemas/SuccessResponse"}, {"$ref": "#/components/schemas/ErrorResponse"}]}}}}}
+      }
+    },
+    "/wp-admin/admin-ajax.php?action=pn_customers_manager_ajax_nopriv": {
+      "post": {
+        "operationId": "pn_customers_managerAjaxNopriv",
+        "summary": "Public (non-authenticated) AJAX handler",
+        "tags": ["AJAX"],
+        "requestBody": {"required": true, "content": {"application/x-www-form-urlencoded": {"schema": {"type": "object", "required": ["action", "pn_customers_manager_ajax_type"], "properties": {"action": {"type": "string", "enum": ["pn_customers_manager_ajax_nopriv"]}, "pn_customers_manager_ajax_type": {"type": "string"}}}}}},
+        "responses": {"200": {"description": "JSON response"}}
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {"nonceAuth": {"type": "apiKey", "in": "header", "name": "X-WP-Nonce", "description": "WordPress nonce (action: pn_customers_manager-nonce)"}},
+    "schemas": {
+      "AjaxKey": {"type": "object", "properties": {"id": {"type": "string"}, "node": {"type": "string"}, "type": {"type": "string"}, "field_config": {"type": "object"}}},
+      "SuccessResponse": {"type": "object", "properties": {"success": {"type": "boolean"}, "data": {"type": "object"}}},
+      "ErrorResponse": {"type": "object", "properties": {"error_key": {"type": "string"}, "error_content": {"type": "string"}}}
+    }
+  },
+  "tags": [{"name": "AJAX", "description": "WordPress AJAX endpoints"}],
+  "x-pn_customers_manager-shortcodes": {
+    "pn-customers-manager-funnel": {"description": "Display funnel"},
+    "pn-customers-manager-funnel-form": {"description": "Display funnel form"},
+    "pn-customers-manager-funnel-list": {"description": "Display funnel list"},
+    "pn-customers-manager-client-form": {"description": "Display client form"},
+    "pn-customers-manager-contact-form": {"description": "Display contact form"},
+    "pn-customers-manager-button": {"description": "Display CTA button"},
+    "pn-customers-manager-organization-list": {"description": "Display organization list"},
+    "pn-customers-manager-budget-list": {"description": "Display budget list"},
+    "pn-customers-manager-invoice-list": {"description": "Display invoice list"},
+    "pn-customers-manager-clients": {"description": "Display clients dashboard"},
+    "pn-customers-manager-commercial-panel": {"description": "Display commercial panel"},
+    "pn-customers-manager-email-campaigns": {"description": "Display email campaigns"},
+    "pn-customers-manager-social-media": {"description": "Display social media links"},
+    "pn-customers-manager-whatsapp-ai": {"description": "Display WhatsApp AI chat"},
+    "pn-customers-manager-instagram-ai": {"description": "Display Instagram AI chat"},
+    "pn-customers-manager-mockup-flow": {"description": "Display mockup flow viewer"},
+    "pn-customers-manager-mockup-flow-list": {"description": "Display mockup flow list"},
+    "pn-customers-manager-referrals": {"description": "Display referrals"},
+    "pn-customers-manager-product-calendar": {"description": "Display product calendar"},
+    "pn-customers-manager-genuine-offer": {"description": "Display genuine offer"},
+    "pn-customers-manager-sales-presentation": {"description": "Display sales presentation"},
+    "pn-customers-manager-ai-offer-generator": {"description": "Display AI offer generator"},
+    "pn-customers-manager-test": {"description": "Test shortcode"},
+    "pn-customers-manager-call-to-action": {"description": "Call to action block"},
+    "pn-customers-manager-style-guide": {"description": "Display style guide"}
+  },
+  "x-pn_customers_manager-custom-post-types": {
+    "pn_cm_funnel": {"label": "Funnel", "supports": ["title", "editor", "thumbnail"], "has_archive": true},
+    "pn_cm_organization": {"label": "Organization", "supports": ["title", "editor", "thumbnail"], "has_archive": true},
+    "pn_cm_budget": {"label": "Budget", "supports": ["title", "editor", "thumbnail"], "has_archive": true},
+    "pn_cm_invoice": {"label": "Invoice", "supports": ["title", "editor", "thumbnail"], "has_archive": true},
+    "pn_cm_mockup_flow": {"label": "Mockup Flow", "supports": ["title", "editor", "thumbnail"], "has_archive": true}
+  }
+}

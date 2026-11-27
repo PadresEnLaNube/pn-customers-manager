@@ -868,6 +868,31 @@ class PN_CUSTOMERS_MANAGER_Settings
       'description' => __('Configure budgets, invoices, and accounting settings.', 'pn-customers-manager'),
     ];
 
+    // ── Shared accounting defaults (used by both budgets and invoices) ──
+    $pn_customers_manager_options['pn_customers_manager_accounting_payment_details'] = [
+      'id' => 'pn_customers_manager_accounting_payment_details',
+      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+      'input' => 'textarea',
+      'label' => __('Payment details', 'pn-customers-manager'),
+      'description' => __('Default payment information (bank account, IBAN, payment instructions, etc.) shown on budgets and invoices. Can be overridden per document.', 'pn-customers-manager'),
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_accounting_terms'] = [
+      'id' => 'pn_customers_manager_accounting_terms',
+      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+      'input' => 'editor',
+      'label' => __('Terms and conditions', 'pn-customers-manager'),
+      'description' => __('Default terms and conditions shown at the bottom of budgets and invoices. Can be overridden per document.', 'pn-customers-manager'),
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_accounting_client_notes'] = [
+      'id' => 'pn_customers_manager_accounting_client_notes',
+      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+      'input' => 'editor',
+      'label' => __('Default client notes', 'pn-customers-manager'),
+      'description' => __('Default notes visible to the client, pre-filled on new budgets and invoices. Can be overridden per document.', 'pn-customers-manager'),
+    ];
+
     // Budgets subsection
     $pn_customers_manager_options['pn_customers_manager_budget_subsection_start'] = [
       'id' => 'pn_customers_manager_budget_subsection_start',
@@ -998,28 +1023,12 @@ class PN_CUSTOMERS_MANAGER_Settings
       'description' => __('Logo displayed in the budget header. Select from the media library.', 'pn-customers-manager'),
     ];
 
-    $pn_customers_manager_options['pn_customers_manager_budget_terms'] = [
-      'id' => 'pn_customers_manager_budget_terms',
-      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
-      'input' => 'editor',
-      'label' => __('Terms and conditions', 'pn-customers-manager'),
-      'description' => __('Default terms and conditions shown at the bottom of every budget.', 'pn-customers-manager'),
-    ];
-
-    $pn_customers_manager_options['pn_customers_manager_budget_default_client_notes'] = [
-      'id' => 'pn_customers_manager_budget_default_client_notes',
-      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
-      'input' => 'editor',
-      'label' => __('Default client notes', 'pn-customers-manager'),
-      'description' => __('Default notes visible to the client, pre-filled when creating a new budget.', 'pn-customers-manager'),
-    ];
-
-    $pn_customers_manager_options['pn_customers_manager_budget_default_others'] = [
-      'id' => 'pn_customers_manager_budget_default_others',
-      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
-      'input' => 'editor',
-      'label' => __('Default additional information', 'pn-customers-manager'),
-      'description' => __('Default additional information pre-filled when creating a new budget. Visible to the client.', 'pn-customers-manager'),
+    $pn_customers_manager_options['pn_cm_budget_qr_code'] = [
+      'id' => 'pn_cm_budget_qr_code',
+      'class' => 'pn-customers-manager-checkbox',
+      'input' => 'input',
+      'type' => 'checkbox',
+      'label' => __('Show QR code on public budget page', 'pn-customers-manager'),
     ];
 
     $pn_customers_manager_options['pn_customers_manager_budget_subsection_end'] = [
@@ -1059,7 +1068,7 @@ class PN_CUSTOMERS_MANAGER_Settings
       'input' => 'select',
       'value' => 'prefix-number',
       'label' => __('Invoice numbering format', 'pn-customers-manager'),
-      'description' => __('Choose the numbering pattern for new invoices. Spanish law (RD 1619/2012) requires correlative numbering without gaps within each series. <strong>Once invoices have been issued, changing this format will affect only new invoices — existing numbers are never modified.</strong> If you use a year-based format, the counter resets automatically on January 1st.', 'pn-customers-manager'),
+      'description' => __('Choose the numbering pattern for new invoices. Spanish law (RD 1619/2012) requires correlative numbering without gaps within each series. <strong>Once invoices have been issued, changing this format will affect only new invoices - existing numbers are never modified.</strong> If you use a year-based format, the counter resets automatically on January 1st.', 'pn-customers-manager'),
       'options' => [
         'prefix-number'           => 'PREFIX-00001 (e.g. INV-00001)',
         'prefix-year-number'      => 'PREFIX-YYYY-00001 (e.g. INV-2026-00001)',
@@ -1144,7 +1153,8 @@ class PN_CUSTOMERS_MANAGER_Settings
 
     $pn_customers_manager_options['pn_customers_manager_invoice_number_locked'] = [
       'id' => 'pn_customers_manager_invoice_number_locked',
-      'input' => 'checkbox',
+      'input' => 'input',
+      'type' => 'checkbox',
       'value' => '0',
       'label' => __('Lock numbering format', 'pn-customers-manager'),
       'description' => __('When locked, the numbering format, prefix, separator, and padding cannot be changed. Lock this once you start issuing invoices to ensure correlative integrity as required by Spanish tax law. The sequential counter and year reset still work normally.', 'pn-customers-manager'),
@@ -1173,7 +1183,8 @@ class PN_CUSTOMERS_MANAGER_Settings
     $pn_customers_manager_options['pn_customers_manager_invoice_irpf_enabled'] = [
       'id' => 'pn_customers_manager_invoice_irpf_enabled',
       'class' => 'pn-customers-manager-input',
-      'input' => 'checkbox',
+      'input' => 'input',
+      'type' => 'checkbox',
       'value' => '0',
       'label' => __('Enable IRPF (withholding tax)', 'pn-customers-manager'),
       'description' => __('Enable IRPF withholding tax on invoices. Common in Spain for freelancers and professionals.', 'pn-customers-manager'),
@@ -1194,28 +1205,12 @@ class PN_CUSTOMERS_MANAGER_Settings
       'parent_option' => '1',
     ];
 
-    $pn_customers_manager_options['pn_customers_manager_invoice_terms'] = [
-      'id' => 'pn_customers_manager_invoice_terms',
-      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
-      'input' => 'textarea',
-      'label' => __('Invoice terms and conditions', 'pn-customers-manager'),
-      'description' => __('Default terms and conditions shown at the bottom of every invoice. Leave empty to use budget terms.', 'pn-customers-manager'),
-    ];
-
-    $pn_customers_manager_options['pn_customers_manager_invoice_default_client_notes'] = [
-      'id' => 'pn_customers_manager_invoice_default_client_notes',
-      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
-      'input' => 'textarea',
-      'label' => __('Default client notes', 'pn-customers-manager'),
-      'description' => __('Default notes visible to the client, pre-filled when creating a new invoice.', 'pn-customers-manager'),
-    ];
-
-    $pn_customers_manager_options['pn_customers_manager_invoice_payment_details'] = [
-      'id' => 'pn_customers_manager_invoice_payment_details',
-      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
-      'input' => 'textarea',
-      'label' => __('Payment details', 'pn-customers-manager'),
-      'description' => __('Payment information shown on invoices (bank account, IBAN, payment instructions, etc.).', 'pn-customers-manager'),
+    $pn_customers_manager_options['pn_cm_invoice_qr_code'] = [
+      'id' => 'pn_cm_invoice_qr_code',
+      'class' => 'pn-customers-manager-checkbox',
+      'input' => 'input',
+      'type' => 'checkbox',
+      'label' => __('Show QR code on public invoice page', 'pn-customers-manager'),
     ];
 
     $pn_customers_manager_options['pn_customers_manager_invoice_subsection_end'] = [
@@ -1460,10 +1455,58 @@ class PN_CUSTOMERS_MANAGER_Settings
       'input' => 'input',
       'type' => 'text',
       'label' => __('Transcription language', 'pn-customers-manager'),
-      'description' => __('ISO 639-1 language code (e.g. <code>es</code>, <code>en</code>, <code>fr</code>). Optional — improves transcription accuracy.', 'pn-customers-manager'),
+      'description' => __('ISO 639-1 language code (e.g. <code>es</code>, <code>en</code>, <code>fr</code>). Optional - improves transcription accuracy.', 'pn-customers-manager'),
       'placeholder' => 'es',
       'parent' => 'pn_customers_manager_audio_transcription_enabled',
       'parent_option' => 'on',
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_invoice_vision_enabled'] = [
+      'id' => 'pn_customers_manager_invoice_vision_enabled',
+      'class' => 'pn-customers-manager-input',
+      'input' => 'input',
+      'type' => 'checkbox',
+      'label' => __( 'Enable AI invoice image recognition', 'pn-customers-manager' ),
+      'description' => __( 'Use a vision-capable AI model to extract data from uploaded invoice images and PDFs. When disabled, invoice uploads are analyzed with the default AI model (text-only models cannot read images). When enabled, PDFs are first tried with the default model; if the result has no item prices, the vision model retries automatically.', 'pn-customers-manager' ),
+      'parent' => 'this',
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_invoice_vision_provider'] = [
+      'id' => 'pn_customers_manager_invoice_vision_provider',
+      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+      'input' => 'select',
+      'label' => __( 'Vision provider', 'pn-customers-manager' ),
+      'description' => __( 'Select the AI provider for image-based invoice analysis. Only providers with vision-capable models are listed.', 'pn-customers-manager' ),
+      'options' => [
+        'openai' => 'OpenAI (GPT-4o Mini)',
+        'qwen'   => 'Qwen (Qwen Max)',
+      ],
+      'parent' => 'pn_customers_manager_invoice_vision_enabled',
+      'parent_option' => 'on',
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_invoice_vision_openai_key'] = [
+      'id' => 'pn_customers_manager_invoice_vision_openai_key',
+      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+      'input' => 'input',
+      'type' => 'password',
+      'label' => __( 'OpenAI API Key', 'pn-customers-manager' ),
+      'value' => get_option( 'pn_customers_manager_whatsapp_openai_key', '' ),
+      'description' => __( 'Synced automatically with the OpenAI key configured above.', 'pn-customers-manager' ),
+      'parent' => 'pn_customers_manager_invoice_vision_provider',
+      'parent_option' => 'openai',
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_invoice_vision_qwen_key'] = [
+      'id' => 'pn_customers_manager_invoice_vision_qwen_key',
+      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+      'input' => 'input',
+      'type' => 'password',
+      'label' => __( 'Qwen API Key', 'pn-customers-manager' ),
+      'value' => get_option( 'pn_customers_manager_qwen_api_key', '' ),
+      'description' => __( 'Synced automatically with the Qwen key configured above.', 'pn-customers-manager' ),
+      'parent' => 'pn_customers_manager_invoice_vision_provider',
+      'parent_option' => 'qwen',
     ];
 
     $pn_customers_manager_options['pn_customers_manager_openai_section_end'] = [
@@ -1656,6 +1699,18 @@ class PN_CUSTOMERS_MANAGER_Settings
       'parent_option' => 'on',
     ];
 
+    // ── Follow-up Tracking ──
+    $pn_customers_manager_options['pn_customers_manager_enable_followup_tracking'] = [
+      'id' => 'pn_customers_manager_enable_followup_tracking',
+      'class' => 'pn-customers-manager-input',
+      'input' => 'input',
+      'type' => 'checkbox',
+      'value' => 'on',
+      'parent' => 'this',
+      'label' => __('Enable follow-up tracking', 'pn-customers-manager'),
+      'description' => __('When enabled, the AI will autonomously detect customer commitments and pending actions in conversations (e.g. "I will send you the document tomorrow") and automatically create follow-up reminder tasks in the CRM. No manual listener configuration is needed - the AI decides what to track and when.', 'pn-customers-manager'),
+    ];
+
     $pn_customers_manager_options['pn_customers_manager_whatsapp_section_end'] = [
       'id' => 'pn_customers_manager_whatsapp_section_end',
       'section' => 'end',
@@ -1666,7 +1721,7 @@ class PN_CUSTOMERS_MANAGER_Settings
       'id' => 'pn_customers_manager_instagram_section_start',
       'section' => 'start',
       'label' => __('Instagram AI', 'pn-customers-manager'),
-      'description' => __('Instagram Messenger API (Meta) integration to automatically receive and respond to DMs with AI.<br><br><strong>Prerequisites:</strong><br>1. Create a <a href="https://business.facebook.com/" target="_blank">Meta Business</a> account.<br>2. Create an app at <a href="https://developers.facebook.com/apps/" target="_blank">Meta for Developers</a> with Instagram product.<br>3. Configure the Instagram account in your Meta app.<br>4. The OpenAI API Key is shared with the WhatsApp AI section above — configure it there.', 'pn-customers-manager'),
+      'description' => __('Instagram Messenger API (Meta) integration to automatically receive and respond to DMs with AI.<br><br><strong>Prerequisites:</strong><br>1. Create a <a href="https://business.facebook.com/" target="_blank">Meta Business</a> account.<br>2. Create an app at <a href="https://developers.facebook.com/apps/" target="_blank">Meta for Developers</a> with Instagram product.<br>3. Configure the Instagram account in your Meta app.<br>4. The OpenAI API Key is shared with the WhatsApp AI section above - configure it there.', 'pn-customers-manager'),
     ];
 
     $pn_customers_manager_options['pn_customers_manager_instagram_access_token'] = [
@@ -1940,7 +1995,8 @@ class PN_CUSTOMERS_MANAGER_Settings
     $pn_customers_manager_options['pn_customers_manager_ghl_funnel_sync'] = [
       'id' => 'pn_customers_manager_ghl_funnel_sync',
       'class' => 'pn-customers-manager-checkbox',
-      'input' => 'checkbox',
+      'input' => 'input',
+      'type' => 'checkbox',
       'label' => __('Sync funnel status', 'pn-customers-manager'),
       'description' => __('Sync funnel status with GHL opportunities. When an opportunity stage changes in GHL, the local funnel status updates. When funnel status changes locally, the GHL opportunity stage updates.', 'pn-customers-manager'),
     ];
@@ -1948,17 +2004,31 @@ class PN_CUSTOMERS_MANAGER_Settings
     $pn_customers_manager_options['pn_customers_manager_ghl_wa_sync'] = [
       'id' => 'pn_customers_manager_ghl_wa_sync',
       'class' => 'pn-customers-manager-checkbox',
-      'input' => 'checkbox',
+      'input' => 'input',
+      'type' => 'checkbox',
       'label' => __('Sync WhatsApp conversations to GHL', 'pn-customers-manager'),
       'description' => __('Sync WhatsApp messages to the GHL Conversations tab (inbound + outbound) instead of creating notes. Requires a Conversation Provider ID. Works regardless of sync direction setting.', 'pn-customers-manager'),
+      'parent' => 'this',
     ];
 
     $pn_customers_manager_options['pn_customers_manager_ghl_conversation_provider_id'] = [
       'id' => 'pn_customers_manager_ghl_conversation_provider_id',
-      'input' => 'text',
+      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+      'input' => 'input',
+      'type' => 'text',
       'label' => __('Conversation Provider ID', 'pn-customers-manager'),
-      'description' => __('Internal GHL ID for the WhatsApp channel. Required for conversation sync. Found in GHL under Settings → Conversations → Phone Numbers.', 'pn-customers-manager'),
-      'parent' => 'pn_customers_manager_ghl_wa_sync/on',
+      'description' => __('Required for conversation sync. Go to marketplace.gohighlevel.com, open your App, create a Conversation Provider, and copy the generated ID.', 'pn-customers-manager'),
+      'parent' => 'pn_customers_manager_ghl_wa_sync',
+      'parent_option' => 'on',
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_ghl_webhook_secret'] = [
+      'id' => 'pn_customers_manager_ghl_webhook_secret',
+      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+      'input' => 'input',
+      'type' => 'text',
+      'label' => __('Webhook Secret', 'pn-customers-manager'),
+      'description' => __('Secret token to validate incoming GHL webhook requests. If set, the webhook must include this token as an X-Webhook-Secret header or ?token= parameter. Leave empty to accept all requests (not recommended).', 'pn-customers-manager'),
     ];
 
     $pn_customers_manager_options['pn_customers_manager_ghl_section_end'] = [
@@ -2051,9 +2121,19 @@ class PN_CUSTOMERS_MANAGER_Settings
     $pn_customers_manager_options['pn_customers_manager_zoho_funnel_sync'] = [
       'id' => 'pn_customers_manager_zoho_funnel_sync',
       'class' => 'pn-customers-manager-checkbox',
-      'input' => 'checkbox',
+      'input' => 'input',
+      'type' => 'checkbox',
       'label' => __('Sync funnel status', 'pn-customers-manager'),
       'description' => __('Sync funnel status with Zoho deals. When a deal stage changes in Zoho, the local funnel status updates. When funnel status changes locally, the Zoho deal stage updates.', 'pn-customers-manager'),
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_zoho_webhook_secret'] = [
+      'id' => 'pn_customers_manager_zoho_webhook_secret',
+      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+      'input' => 'input',
+      'type' => 'text',
+      'label' => __('Webhook Secret', 'pn-customers-manager'),
+      'description' => __('Secret token to validate incoming Zoho webhook requests. If set, the webhook must include this token as an X-Webhook-Secret header or ?token= parameter. Leave empty to accept all requests (not recommended).', 'pn-customers-manager'),
     ];
 
     $pn_customers_manager_options['pn_customers_manager_zoho_section_end'] = [
@@ -2102,6 +2182,16 @@ class PN_CUSTOMERS_MANAGER_Settings
       'section' => 'start',
       'label' => __('System', 'pn-customers-manager'),
       'description' => __('General plugin settings, slugs, and user roles.', 'pn-customers-manager'),
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_show_tutorial'] = [
+      'id' => 'pn_customers_manager_show_tutorial',
+      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+      'input' => 'input',
+      'type' => 'checkbox',
+      'label' => __('Show tutorial on settings page load', 'pn-customers-manager'),
+      'description' => __('Show the interactive onboarding tutorial when loading the plugin settings page.', 'pn-customers-manager'),
+      'default' => 'on',
     ];
 
     $pn_customers_manager_options['pn_customers_manager_show_banner'] = [
@@ -2160,7 +2250,7 @@ class PN_CUSTOMERS_MANAGER_Settings
       'html_content' => self::pn_customers_manager_render_client_stages_editor(),
     ];
 
-    // Default client stage dropdown — populated dynamically from funnel states / client stages.
+    // Default client stage dropdown - populated dynamically from funnel states / client stages.
     $pn_cm_stage_choices = [];
     if ( class_exists( 'PN_CUSTOMERS_MANAGER_Clients' ) ) {
       foreach ( PN_CUSTOMERS_MANAGER_Clients::get_stages_config() as $sc ) {
@@ -2187,6 +2277,27 @@ class PN_CUSTOMERS_MANAGER_Settings
       'type' => 'checkbox',
       'label' => __('Allow search engine indexing on CRM pages', 'pn-customers-manager'),
       'description' => __('By default, CRM management pages include a noindex tag to prevent search engines from indexing them. Enable this option to remove those tags and allow indexing.', 'pn-customers-manager'),
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_activity_log_retention'] = [
+      'id' => 'pn_customers_manager_activity_log_retention',
+      'class' => 'pn-customers-manager-input',
+      'input' => 'input',
+      'type' => 'number',
+      'label' => __('Activity log retention (days)', 'pn-customers-manager'),
+      'description' => __('Number of days to keep activity log entries. Older entries are automatically deleted daily. Set to 0 to disable pruning. Default: 90.', 'pn-customers-manager'),
+      'default' => '90',
+      'min' => '0',
+      'step' => '1',
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_ai_vision_debug'] = [
+      'id' => 'pn_customers_manager_ai_vision_debug',
+      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+      'input' => 'input',
+      'type' => 'checkbox',
+      'label' => __('Enable AI Invoice Vision debug log', 'pn-customers-manager'),
+      'description' => __('When enabled, the AI invoice recognition process writes a detailed log file at <code>wp-content/uploads/pn-cm-invoice-files/ai-vision-debug.log</code>. Includes: AI provider/model, file details, API request/response, token usage, parsed data, organization resolution, and items saved. Disable when not debugging.', 'pn-customers-manager'),
     ];
 
     $pn_customers_manager_options['pn_customers_manager_options_remove'] = [
@@ -2859,7 +2970,7 @@ class PN_CUSTOMERS_MANAGER_Settings
       );
     }
 
-    // WhatsApp AI — hidden page (accessible via direct URL or shortcode, not shown in menu)
+    // WhatsApp AI - hidden page (accessible via direct URL or shortcode, not shown in menu)
     if (current_user_can('pn_cm_manage_crm')) {
       add_submenu_page(
         '',
@@ -2871,7 +2982,7 @@ class PN_CUSTOMERS_MANAGER_Settings
       );
     }
 
-    // Instagram AI — hidden page (accessible via direct URL or shortcode, not shown in menu)
+    // Instagram AI - hidden page (accessible via direct URL or shortcode, not shown in menu)
     if (current_user_can('pn_cm_manage_crm')) {
       add_submenu_page(
         '',
@@ -3430,6 +3541,15 @@ class PN_CUSTOMERS_MANAGER_Settings
                             'var $mirror=$("#pn_customers_manager_transcription_openai_key");' .
                             '$main.on("input change",function(){$mirror.val(this.value);});' .
                             '$mirror.on("input change",function(){$main.val(this.value);});' .
+                            // Sync the OpenAI key field for invoice vision with the main one.
+                            'var $visOai=$("#pn_customers_manager_invoice_vision_openai_key");' .
+                            '$main.on("input change",function(){$visOai.val(this.value);});' .
+                            '$visOai.on("input change",function(){$main.val(this.value);});' .
+                            // Sync the Qwen key field for invoice vision with the main one.
+                            'var $qMain=$("#pn_customers_manager_qwen_api_key");' .
+                            'var $visQwen=$("#pn_customers_manager_invoice_vision_qwen_key");' .
+                            'if($qMain.length){$qMain.on("input change",function(){$visQwen.val(this.value);});' .
+                            '$visQwen.on("input change",function(){$qMain.val(this.value);});}' .
                             '})(jQuery);'
                           );
 
@@ -3439,7 +3559,7 @@ class PN_CUSTOMERS_MANAGER_Settings
                             'resetting'     => __('Resetting...', 'pn-customers-manager'),
                             'done'          => __('Counter reset to 1.', 'pn-customers-manager'),
                             'error'         => __('Error.', 'pn-customers-manager'),
-                            'formatChanged' => __('Numbering format changed — consider resetting the counter if you are starting a new series.', 'pn-customers-manager'),
+                            'formatChanged' => __('Numbering format changed - consider resetting the counter if you are starting a new series.', 'pn-customers-manager'),
                           ];
                           wp_add_inline_script('pn-customers-manager-settings-footer',
                             '(function($){' .

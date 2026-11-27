@@ -62,7 +62,7 @@
 /* Tutorial Step */
 .pn-customers-manager-tutorial-step {
   display: none;
-  overflow: auto;
+  overflow-y: auto;
 }
 
 /* Tutorial Header */

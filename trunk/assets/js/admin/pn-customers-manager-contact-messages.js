@@ -6,7 +6,7 @@
   var nonce   = config.nonce || '';
   var i18n    = config.i18n || {};
 
-  // Persistent wrappers — the inner HTML of these gets swapped when the user
+  // Persistent wrappers - the inner HTML of these gets swapped when the user
   // switches between the inbox and spam tabs, so we rely on event delegation
   // from these parents rather than binding on individual elements.
   var listWrap = document.getElementById('pn-cm-contact-messages-list');
@@ -393,7 +393,7 @@
       return;
     }
 
-    // Pagination links — reuse the AJAX loader instead of a full reload.
+    // Pagination links - reuse the AJAX loader instead of a full reload.
     var pageLink = e.target.closest('.pn-customers-manager-pagination-link');
     if (pageLink) {
       e.preventDefault();
@@ -405,7 +405,7 @@
     }
   });
 
-  // Browser back / forward — restore the previous view/page.
+  // Browser back / forward - restore the previous view/page.
   window.addEventListener('popstate', function(e) {
     var state = e.state || {};
     var view = state.pnCmView;

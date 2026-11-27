@@ -414,7 +414,7 @@ class PN_CUSTOMERS_MANAGER_Commercial {
 							<td><?php echo esc_html($agent->user_email); ?></td>
 							<td><?php echo esc_html($phone); ?></td>
 							<td><?php echo esc_html($company); ?></td>
-							<td><?php echo $applied_at ? esc_html(date_i18n(get_option('date_format') . ' ' . get_option('time_format'), strtotime($applied_at))) : '—'; ?></td>
+							<td><?php echo $applied_at ? esc_html(date_i18n(get_option('date_format') . ' ' . get_option('time_format'), strtotime($applied_at))) : '-'; ?></td>
 							<td>
 								<span class="pn-cm-commercial-admin-badge pn-cm-commercial-admin-badge-<?php echo esc_attr($agent_status); ?>">
 									<?php
@@ -436,7 +436,7 @@ class PN_CUSTOMERS_MANAGER_Commercial {
 										<?php esc_html_e('Rechazar', 'pn-customers-manager'); ?>
 									</button>
 								<?php else : ?>
-									—
+									-
 								<?php endif; ?>
 							</td>
 						</tr>
@@ -459,7 +459,7 @@ class PN_CUSTOMERS_MANAGER_Commercial {
 		wp_register_script(
 			'pn-customers-manager-commercial-panel-block',
 			PN_CUSTOMERS_MANAGER_URL . 'assets/js/blocks/pn-customers-manager-commercial-panel.js',
-			['wp-blocks', 'wp-element', 'wp-i18n'],
+			['wp-blocks', 'wp-element', 'wp-i18n', 'pn-customers-manager-block-preview'],
 			defined('PN_CUSTOMERS_MANAGER_VERSION') ? PN_CUSTOMERS_MANAGER_VERSION : '1.0.9',
 			true
 		);

@@ -467,7 +467,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
         'input' => 'select',
         'label' => esc_html__('Country', 'pn-customers-manager'),
         'options' => [
-          ''   => esc_html__('— Select country —', 'pn-customers-manager'),
+          ''   => esc_html__('- Select country -', 'pn-customers-manager'),
           'AF' => 'Afghanistan',
           'AL' => 'Albania',
           'DZ' => 'Algeria',
@@ -1312,57 +1312,194 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
 
   public function pn_cm_organization_list_wrapper() {
     // Only CRM managers and administrators can access organizations.
-    if (!is_user_logged_in()) {
-      return do_shortcode('[pn-customers-manager-call-to-action'
+    if ( ! is_user_logged_in() ) {
+      return do_shortcode( '[pn-customers-manager-call-to-action'
         . ' pn_customers_manager_call_to_action_icon="admin_panel_settings"'
-        . ' pn_customers_manager_call_to_action_title="' . esc_attr__('Access restricted', 'pn-customers-manager') . '"'
-        . ' pn_customers_manager_call_to_action_content="' . esc_attr__('You do not have permission to access this section.', 'pn-customers-manager') . '"'
+        . ' pn_customers_manager_call_to_action_title="' . esc_attr__( 'Access restricted', 'pn-customers-manager' ) . '"'
+        . ' pn_customers_manager_call_to_action_content="' . esc_attr__( 'You do not have permission to access this section.', 'pn-customers-manager' ) . '"'
         . ' pn_customers_manager_call_to_action_button_link="#"'
-        . ' pn_customers_manager_call_to_action_button_text="' . esc_attr__('Log in', 'pn-customers-manager') . '"'
+        . ' pn_customers_manager_call_to_action_button_text="' . esc_attr__( 'Log in', 'pn-customers-manager' ) . '"'
         . ' pn_customers_manager_call_to_action_button_class="userspn-profile-popup-btn"'
         . ' pn_customers_manager_call_to_action_button_data_key="data-userspn-action"'
         . ' pn_customers_manager_call_to_action_button_data_value="login"'
-        . ']');
+        . ']' );
     }
 
-    if (!current_user_can('edit_pn_cm_organization')) {
-      return do_shortcode('[pn-customers-manager-call-to-action'
+    if ( ! current_user_can( 'edit_pn_cm_organization' ) ) {
+      return do_shortcode( '[pn-customers-manager-call-to-action'
         . ' pn_customers_manager_call_to_action_icon="admin_panel_settings"'
-        . ' pn_customers_manager_call_to_action_title="' . esc_attr__('Access restricted', 'pn-customers-manager') . '"'
-        . ' pn_customers_manager_call_to_action_content="' . esc_attr__('You do not have permission to access this section.', 'pn-customers-manager') . '"'
-        . ']');
+        . ' pn_customers_manager_call_to_action_title="' . esc_attr__( 'Access restricted', 'pn-customers-manager' ) . '"'
+        . ' pn_customers_manager_call_to_action_content="' . esc_attr__( 'You do not have permission to access this section.', 'pn-customers-manager' ) . '"'
+        . ']' );
     }
+
+    $stages_config = class_exists( 'PN_CUSTOMERS_MANAGER_Clients' ) ? PN_CUSTOMERS_MANAGER_Clients::get_stages_config() : [];
+    $stages        = array_map( function( $s ) { return $s['name']; }, $stages_config );
+    $stage_counts  = self::get_org_stage_counts();
+    $nonce         = wp_create_nonce( 'pn-customers-manager-nonce' );
+    $ajax_url      = admin_url( 'admin-ajax.php' );
+
+    wp_enqueue_style( 'pn-customers-manager', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css', [], PN_CUSTOMERS_MANAGER_VERSION );
+    wp_enqueue_style( 'pn-customers-manager-popups', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-popups.css', [], PN_CUSTOMERS_MANAGER_VERSION );
+    wp_enqueue_style( 'pn-customers-manager-tooltips', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-tooltips.css', [], PN_CUSTOMERS_MANAGER_VERSION );
+    wp_enqueue_style( 'pn-customers-manager-clients', PN_CUSTOMERS_MANAGER_URL . 'assets/css/admin/pn-customers-manager-clients.css', [], PN_CUSTOMERS_MANAGER_VERSION );
+    wp_enqueue_script( 'pn-customers-manager-popups', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-popups.js', [ 'jquery' ], PN_CUSTOMERS_MANAGER_VERSION, true );
+    wp_enqueue_script( 'pn-customers-manager-tooltips', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-tooltips.js', [ 'jquery' ], PN_CUSTOMERS_MANAGER_VERSION, true );
+    wp_enqueue_script( 'pn-customers-manager-organizations', PN_CUSTOMERS_MANAGER_URL . 'assets/js/admin/pn-customers-manager-organizations.js', [ 'jquery', 'pn-customers-manager-popups', 'pn-customers-manager-tooltips' ], PN_CUSTOMERS_MANAGER_VERSION, true );
+    wp_localize_script( 'pn-customers-manager-organizations', 'pnCmOrgs', [
+      'ajaxUrl' => $ajax_url,
+      'nonce'   => $nonce,
+      'stages'  => $stages,
+      'i18n'    => [
+        'loading'       => __( 'Loading...', 'pn-customers-manager' ),
+        'error'         => __( 'Error', 'pn-customers-manager' ),
+        'title'         => __( 'Title', 'pn-customers-manager' ),
+        'email'         => __( 'Email', 'pn-customers-manager' ),
+        'phone'         => __( 'Phone', 'pn-customers-manager' ),
+        'stage'         => __( 'Stage', 'pn-customers-manager' ),
+        'save'          => __( 'Save', 'pn-customers-manager' ),
+        'cancel'        => __( 'Cancel', 'pn-customers-manager' ),
+        'saving'        => __( 'Saving...', 'pn-customers-manager' ),
+        'addOrg'        => __( 'Add Organization', 'pn-customers-manager' ),
+        'errorTitle'    => __( 'Organization title is required.', 'pn-customers-manager' ),
+        'errorGeneric'  => __( 'An error occurred. Please try again.', 'pn-customers-manager' ),
+        'confirmDelete' => __( 'Are you sure you want to delete this organization?', 'pn-customers-manager' ),
+        'orderAsc'      => __( 'Ascending', 'pn-customers-manager' ),
+        'orderDesc'     => __( 'Descending', 'pn-customers-manager' ),
+      ],
+    ] );
 
     ob_start();
     ?>
-      <div class="pn-customers-manager-cpt-list pn-customers-manager-pn_cm_organization-list pn-customers-manager-mb-100 pn-customers-manager-pb-100">
-        <div class="pn-customers-manager-cpt-search-container pn-customers-manager-mb-20 pn-customers-manager-text-align-right">
-          <div class="pn-customers-manager-cpt-search-wrapper">
-            <?php if (current_user_can('edit_pn_cm_organization')): ?>
-              <a href="#" id="pn-cm-csv-import-trigger" class="pn-customers-manager-text-decoration-none pn-customers-manager-p-10" title="<?php esc_attr_e('Import CSV', 'pn-customers-manager'); ?>">
-                <i class="material-icons-outlined pn-customers-manager-cursor-pointer pn-customers-manager-font-size-30 pn-customers-manager-vertical-align-middle pn-customers-manager-tooltip" title="<?php esc_attr_e('Import CSV', 'pn-customers-manager'); ?>">upload_file</i>
-              </a>
-            <?php endif; ?>
+    <div class="wrap pn-cm-clients-wrap pn-cm-orgs-wrap">
+      <div class="pn-cm-clients-topbar">
+        <div class="pn-cm-clients-topbar-left">
+          <button type="button" id="pn-cm-orgs-sort-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Sort', 'pn-customers-manager' ); ?>">
+            <span class="material-icons-outlined">sort</span>
+          </button>
+          <button type="button" id="pn-cm-orgs-filter-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Filter', 'pn-customers-manager' ); ?>">
+            <span class="material-icons-outlined">filter_list</span>
+          </button>
+          <button type="button" id="pn-cm-orgs-add" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Add organization', 'pn-customers-manager' ); ?>">
+            <span class="material-icons-outlined">domain_add</span>
+          </button>
+          <?php if ( current_user_can( 'edit_pn_cm_organization' ) && class_exists( 'PN_CUSTOMERS_MANAGER_Csv_Import' ) ) : ?>
+            <button type="button" id="pn-cm-orgs-csv-import" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Import CSV', 'pn-customers-manager' ); ?>">
+              <span class="material-icons-outlined">upload_file</span>
+            </button>
+          <?php endif; ?>
+          <button type="button" id="pn-cm-orgs-csv-export" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Export CSV', 'pn-customers-manager' ); ?>">
+            <span class="material-icons-outlined">download</span>
+          </button>
+        </div>
+        <div class="pn-cm-clients-topbar-right">
+          <select id="pn-cm-orgs-per-page" class="pn-cm-clients-per-page-select">
+            <option value="10">10</option>
+            <option value="20" selected>20</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+          <span class="pn-cm-clients-toolbar-label"><?php esc_html_e( 'per page', 'pn-customers-manager' ); ?></span>
 
-            <input type="text" class="pn-customers-manager-cpt-search-input pn-customers-manager-input pn-customers-manager-display-none" placeholder="<?php esc_attr_e('Filter...', 'pn-customers-manager'); ?>" />
-            <i class="material-icons-outlined pn-customers-manager-cpt-search-toggle pn-customers-manager-cursor-pointer pn-customers-manager-font-size-30 pn-customers-manager-vertical-align-middle pn-customers-manager-tooltip" title="<?php esc_attr_e('Search Organizations', 'pn-customers-manager'); ?>">search</i>
-
-            <a href="#" class="pn-customers-manager-popup-open-ajax pn-customers-manager-text-decoration-none" data-pn-customers-manager-popup-id="pn-customers-manager-popup-pn_cm_organization-add" data-pn-customers-manager-ajax-type="pn_cm_organization_new">
-              <i class="material-icons-outlined pn-customers-manager-cursor-pointer pn-customers-manager-font-size-30 pn-customers-manager-vertical-align-middle pn-customers-manager-tooltip" title="<?php esc_attr_e('Add new Organization', 'pn-customers-manager'); ?>">add</i>
-            </a>
+          <div class="pn-cm-clients-view-toggle">
+            <button type="button" class="pn-cm-orgs-view-btn pn-cm-clients-view-btn active pn-customers-manager-tooltip" data-view="grid" title="<?php esc_attr_e( 'Grid view', 'pn-customers-manager' ); ?>">
+              <span class="material-icons-outlined">grid_view</span>
+            </button>
+            <button type="button" class="pn-cm-orgs-view-btn pn-cm-clients-view-btn pn-customers-manager-tooltip" data-view="list" title="<?php esc_attr_e( 'List view', 'pn-customers-manager' ); ?>">
+              <span class="material-icons-outlined">view_list</span>
+            </button>
           </div>
         </div>
+      </div>
 
-        <div class="pn-customers-manager-cpt-list-wrapper pn-customers-manager-pn_cm_organization-list-wrapper">
-          <?php echo wp_kses(self::pn_cm_organization_list(), PN_CUSTOMERS_MANAGER_KSES); ?>
+      <div id="pn-cm-orgs-drawer-overlay" class="pn-cm-clients-drawer-overlay"></div>
+      <div id="pn-cm-orgs-sort-drawer" class="pn-cm-clients-drawer">
+        <div class="pn-cm-clients-drawer-header">
+          <span class="pn-cm-clients-drawer-title"><?php esc_html_e( 'Sort', 'pn-customers-manager' ); ?></span>
+          <button type="button" class="pn-cm-clients-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
+        </div>
+        <div class="pn-cm-clients-drawer-body">
+          <div class="pn-cm-clients-drawer-section">
+            <select id="pn-cm-orgs-orderby" class="pn-cm-clients-panel-select">
+              <option value="date" selected><?php esc_html_e( 'Date', 'pn-customers-manager' ); ?></option>
+              <option value="title"><?php esc_html_e( 'Name', 'pn-customers-manager' ); ?></option>
+              <option value="email"><?php esc_html_e( 'Email', 'pn-customers-manager' ); ?></option>
+              <option value="city"><?php esc_html_e( 'City', 'pn-customers-manager' ); ?></option>
+            </select>
+            <button type="button" id="pn-cm-orgs-order-toggle" class="pn-cm-clients-order-toggle pn-customers-manager-tooltip" data-order="DESC" title="<?php esc_attr_e( 'Descending', 'pn-customers-manager' ); ?>">
+              <span class="material-icons-outlined">arrow_downward</span>
+              <span class="pn-cm-clients-order-label"><?php esc_html_e( 'Descending', 'pn-customers-manager' ); ?></span>
+            </button>
+          </div>
         </div>
       </div>
+      <div id="pn-cm-orgs-filter-drawer" class="pn-cm-clients-drawer">
+        <div class="pn-cm-clients-drawer-header">
+          <span class="pn-cm-clients-drawer-title"><?php esc_html_e( 'Filter', 'pn-customers-manager' ); ?></span>
+          <span class="pn-cm-clients-drawer-header-actions">
+            <button type="button" id="pn-cm-orgs-clear-filters" class="pn-cm-clients-drawer-header-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Clear all', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">clear_all</i></button>
+            <button type="button" class="pn-cm-clients-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
+          </span>
+        </div>
+        <div class="pn-cm-clients-drawer-body">
+          <div class="pn-cm-clients-drawer-section">
+            <input type="text" id="pn-cm-orgs-search" class="pn-cm-clients-panel-input" placeholder="<?php esc_attr_e( 'Search by name, email, phone...', 'pn-customers-manager' ); ?>" />
+          </div>
+        </div>
+      </div>
+
+      <?php if ( ! empty( $stages_config ) ) : ?>
+      <div class="pn-customers-manager-tabs pn-cm-clients-stages-bar">
+        <button type="button" class="pn-customers-manager-tab-links pn-cm-orgs-stage-tab active" data-stage="">
+          <?php esc_html_e( 'All', 'pn-customers-manager' ); ?>
+          <span class="pn-cm-clients-stage-count"><?php echo esc_html( array_sum( $stage_counts ) ); ?></span>
+        </button>
+        <?php foreach ( $stages_config as $sc ) :
+          $sc_name  = $sc['name'];
+          $sc_color = $sc['color'];
+          $sc_desc  = isset( $sc['description'] ) ? $sc['description'] : '';
+          $sc_count = isset( $stage_counts[ $sc_name ] ) ? $stage_counts[ $sc_name ] : 0;
+        ?>
+          <button type="button" class="pn-customers-manager-tab-links pn-cm-orgs-stage-tab<?php echo ! empty( $sc_desc ) ? ' pn-customers-manager-tooltip' : ''; ?>" data-stage="<?php echo esc_attr( $sc_name ); ?>" style="--stage-color:<?php echo esc_attr( $sc_color ); ?>;"<?php if ( ! empty( $sc_desc ) ) : ?> data-pn-customers-manager-tooltip="<?php echo esc_attr( $sc_desc ); ?>"<?php endif; ?>>
+            <span class="pn-cm-clients-stage-indicator" style="background:<?php echo esc_attr( $sc_color ); ?>;"></span>
+            <?php echo esc_html( $sc_name ); ?>
+            <span class="pn-cm-clients-stage-count"><?php echo esc_html( $sc_count ); ?></span>
+          </button>
+        <?php endforeach; ?>
+      </div>
+      <?php endif; ?>
+
+      <div id="pn-cm-orgs-content" class="pn-cm-clients-content pn-cm-clients-grid">
+        <!-- Loaded via AJAX -->
+      </div>
+
+      <div id="pn-cm-orgs-pagination" class="pn-cm-clients-pagination"></div>
+    </div>
+
+    <div class="pn-customers-manager-popup-overlay pn-customers-manager-display-none-soft" style="display:none;"></div>
+
+    <div id="pn-cm-orgs-add-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;">
+      <div class="pn-customers-manager-popup-content">
+        <div id="pn-cm-orgs-add-body"></div>
+      </div>
+    </div>
+
+    <div id="pn-cm-orgs-view-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;">
+      <div class="pn-customers-manager-popup-content">
+        <div id="pn-cm-orgs-view-body"></div>
+      </div>
+    </div>
+
+    <div id="pn-cm-orgs-edit-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;">
+      <div class="pn-customers-manager-popup-content">
+        <div id="pn-cm-orgs-edit-body"></div>
+      </div>
+    </div>
     <?php
-    if (class_exists('PN_CUSTOMERS_MANAGER_Csv_Import')) {
+    if ( class_exists( 'PN_CUSTOMERS_MANAGER_Csv_Import' ) ) {
       PN_CUSTOMERS_MANAGER_Csv_Import::pn_customers_manager_csv_render_frontend();
     }
-    ?>
-    <?php
+
     $pn_customers_manager_return_string = ob_get_contents();
     ob_end_clean();
     return $pn_customers_manager_return_string;
@@ -1381,7 +1518,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
     wp_register_script(
       'pn-customers-manager-organization-list-block',
       PN_CUSTOMERS_MANAGER_URL . 'assets/js/blocks/pn-customers-manager-organization-list.js',
-      ['wp-blocks', 'wp-element', 'wp-i18n', 'wp-components', 'wp-block-editor'],
+      ['wp-blocks', 'wp-element', 'wp-i18n', 'wp-components', 'wp-block-editor', 'pn-customers-manager-block-preview'],
       PN_CUSTOMERS_MANAGER_VERSION,
       true
     );
@@ -1416,9 +1553,8 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
    * @param array $attributes Block attributes.
    * @return string
    */
-  public function render_organization_list_block($attributes = []) {
-    // The shortcode handles all the logic, we just render it
-    return do_shortcode('[pn-customers-manager-organization-list]');
+  public function render_organization_list_block( $attributes = [] ) {
+    return do_shortcode( '[pn-customers-manager-organization-list]' );
   }
 
   public function pn_cm_organization_list() {
@@ -1740,6 +1876,831 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
     }
 
     return array_unique($pn_customers_manager_owners_array);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+   * Organizations Dashboard (clients-style grid/list with AJAX).
+   * ══════════════════════════════════════════════════════════════════ */
+
+  /**
+   * Get organization stage counts.
+   *
+   * @return array Associative array of stage name => count.
+   */
+  public static function get_org_stage_counts() {
+    global $wpdb;
+    $stages_config = class_exists( 'PN_CUSTOMERS_MANAGER_Clients' ) ? PN_CUSTOMERS_MANAGER_Clients::get_stages_config() : [];
+    $stages = array_map( function( $s ) { return $s['name']; }, $stages_config );
+    $counts = array_fill_keys( $stages, 0 );
+
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from $wpdb->prefix.
+    $rows = $wpdb->get_results(
+      "SELECT pm.meta_value AS stage, COUNT(*) AS cnt
+       FROM {$wpdb->postmeta} pm
+       INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+       WHERE p.post_type = 'pn_cm_organization'
+         AND p.post_status IN ('publish', 'private', 'draft')
+         AND pm.meta_key = 'pn_cm_organization_client_stage'
+         AND pm.meta_value != ''
+       GROUP BY pm.meta_value"
+    );
+    foreach ( $rows as $row ) {
+      if ( isset( $counts[ $row->stage ] ) ) {
+        $counts[ $row->stage ] = (int) $row->cnt;
+      }
+    }
+    return $counts;
+  }
+
+  /**
+   * Get organizations list with filtering, sorting, and pagination.
+   *
+   * @param array $args Query arguments.
+   * @return array
+   */
+  public static function get_organizations( $args = [] ) {
+    $defaults = [
+      'stage'    => '',
+      'search'   => '',
+      'per_page' => 20,
+      'page'     => 1,
+      'orderby'  => 'date',
+      'order'    => 'DESC',
+    ];
+    $args = wp_parse_args( $args, $defaults );
+
+    $query_args = [
+      'post_type'      => 'pn_cm_organization',
+      'post_status'    => [ 'publish', 'private', 'draft' ],
+      'posts_per_page' => $args['per_page'],
+      'paged'          => $args['page'],
+    ];
+
+    // Ordering.
+    switch ( $args['orderby'] ) {
+      case 'title':
+        $query_args['orderby'] = 'title';
+        $query_args['order']   = $args['order'];
+        break;
+      case 'email':
+        $query_args['meta_key'] = 'pn_cm_organization_email'; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+        $query_args['orderby']  = 'meta_value';
+        $query_args['order']    = $args['order'];
+        break;
+      case 'city':
+        $query_args['meta_key'] = 'pn_cm_organization_city'; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+        $query_args['orderby']  = 'meta_value';
+        $query_args['order']    = $args['order'];
+        break;
+      default: // date
+        $query_args['orderby'] = 'date';
+        $query_args['order']   = $args['order'];
+        break;
+    }
+
+    // Stage filter.
+    if ( ! empty( $args['stage'] ) ) {
+      $query_args['meta_query'][] = [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+        'key'   => 'pn_cm_organization_client_stage',
+        'value' => $args['stage'],
+      ];
+    }
+
+    // Search.
+    if ( ! empty( $args['search'] ) ) {
+      $query_args['s'] = $args['search'];
+    }
+
+    if ( class_exists( 'Polylang' ) && function_exists( 'pll_current_language' ) ) {
+      $query_args['lang'] = pll_current_language( 'slug' );
+    }
+
+    $query = new WP_Query( $query_args );
+    $orgs  = [];
+
+    if ( $query->have_posts() ) {
+      while ( $query->have_posts() ) {
+        $query->the_post();
+        $org_id    = get_the_ID();
+        $org_email = get_post_meta( $org_id, 'pn_cm_organization_email', true );
+        $org_phone = get_post_meta( $org_id, 'pn_cm_organization_phone', true );
+        $org_city  = get_post_meta( $org_id, 'pn_cm_organization_city', true );
+        $org_country_code = get_post_meta( $org_id, 'pn_cm_organization_country', true );
+        $org_country = self::pn_cm_organization_get_country_name( $org_country_code );
+        $org_stage = get_post_meta( $org_id, 'pn_cm_organization_client_stage', true );
+        $org_web   = get_post_meta( $org_id, 'pn_cm_organization_website', true );
+
+        $orgs[] = [
+          'id'           => $org_id,
+          'title'        => get_the_title(),
+          'email'        => $org_email,
+          'phone'        => $org_phone,
+          'city'         => $org_city,
+          'country'      => $org_country,
+          'country_code' => strtolower( trim( $org_country_code ) ),
+          'stage'        => $org_stage,
+          'website'      => $org_web,
+          'date'         => get_the_date( 'Y-m-d H:i:s' ),
+        ];
+      }
+      wp_reset_postdata();
+    }
+
+    // If search also matches meta fields, do a secondary search.
+    if ( ! empty( $args['search'] ) ) {
+      $search_term = $args['search'];
+      $existing_ids = wp_list_pluck( $orgs, 'id' );
+
+      $meta_query_args = [
+        'post_type'      => 'pn_cm_organization',
+        'post_status'    => [ 'publish', 'private', 'draft' ],
+        'posts_per_page' => $args['per_page'],
+        'post__not_in'   => $existing_ids,
+        'meta_query'     => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+          'relation' => 'OR',
+          [
+            'key'     => 'pn_cm_organization_email',
+            'value'   => $search_term,
+            'compare' => 'LIKE',
+          ],
+          [
+            'key'     => 'pn_cm_organization_phone',
+            'value'   => $search_term,
+            'compare' => 'LIKE',
+          ],
+          [
+            'key'     => 'pn_cm_organization_city',
+            'value'   => $search_term,
+            'compare' => 'LIKE',
+          ],
+        ],
+      ];
+
+      if ( ! empty( $args['stage'] ) ) {
+        $meta_query_args['meta_query'][] = [
+          'key'   => 'pn_cm_organization_client_stage',
+          'value' => $args['stage'],
+        ];
+      }
+
+      $meta_query = new WP_Query( $meta_query_args );
+      if ( $meta_query->have_posts() ) {
+        while ( $meta_query->have_posts() ) {
+          $meta_query->the_post();
+          $org_id    = get_the_ID();
+          $org_email = get_post_meta( $org_id, 'pn_cm_organization_email', true );
+          $org_phone = get_post_meta( $org_id, 'pn_cm_organization_phone', true );
+          $org_city  = get_post_meta( $org_id, 'pn_cm_organization_city', true );
+          $org_country_code = get_post_meta( $org_id, 'pn_cm_organization_country', true );
+          $org_country = self::pn_cm_organization_get_country_name( $org_country_code );
+          $org_stage = get_post_meta( $org_id, 'pn_cm_organization_client_stage', true );
+          $org_web   = get_post_meta( $org_id, 'pn_cm_organization_website', true );
+
+          $orgs[] = [
+            'id'           => $org_id,
+            'title'        => get_the_title(),
+            'email'        => $org_email,
+            'phone'        => $org_phone,
+            'city'         => $org_city,
+            'country'      => $org_country,
+            'country_code' => strtolower( trim( $org_country_code ) ),
+            'stage'        => $org_stage,
+            'website'      => $org_web,
+            'date'         => get_the_date( 'Y-m-d H:i:s' ),
+          ];
+        }
+        wp_reset_postdata();
+      }
+    }
+
+    $total = $query->found_posts;
+    if ( ! empty( $args['search'] ) && isset( $meta_query ) ) {
+      $total = $total + $meta_query->found_posts;
+    }
+    $total_pages = max( 1, ceil( $total / $args['per_page'] ) );
+
+    return [
+      'organizations' => $orgs,
+      'total'         => $total,
+      'total_pages'   => $total_pages,
+      'page'          => $args['page'],
+      'per_page'      => $args['per_page'],
+    ];
+  }
+
+  /**
+   * AJAX: Get organizations list.
+   */
+  public static function ajax_get_organizations() {
+    $stage    = isset( $_POST['stage'] ) ? sanitize_text_field( wp_unslash( $_POST['stage'] ) ) : '';
+    $search   = isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '';
+    $page     = isset( $_POST['page'] ) ? absint( $_POST['page'] ) : 1;
+    $per_page = isset( $_POST['per_page'] ) ? absint( $_POST['per_page'] ) : 20;
+    $orderby  = isset( $_POST['orderby'] ) ? sanitize_text_field( wp_unslash( $_POST['orderby'] ) ) : 'date';
+    $order    = isset( $_POST['order'] ) ? sanitize_text_field( wp_unslash( $_POST['order'] ) ) : 'DESC';
+    $view     = isset( $_POST['view'] ) ? sanitize_text_field( wp_unslash( $_POST['view'] ) ) : 'grid';
+
+    if ( $per_page < 1 ) {
+      $per_page = 20;
+    }
+
+    $result = self::get_organizations( [
+      'stage'    => $stage,
+      'search'   => $search,
+      'page'     => $page,
+      'per_page' => $per_page,
+      'orderby'  => $orderby,
+      'order'    => $order,
+    ] );
+
+    $stages_config = class_exists( 'PN_CUSTOMERS_MANAGER_Clients' ) ? PN_CUSTOMERS_MANAGER_Clients::get_stages_config() : [];
+
+    ob_start();
+    if ( empty( $result['organizations'] ) ) {
+      echo '<div class="pn-cm-clients-empty"><span class="material-icons-outlined">domain_disabled</span><p>' . esc_html__( 'No organizations found.', 'pn-customers-manager' ) . '</p></div>';
+    } elseif ( $view === 'list' ) {
+      self::render_org_list_view( $result['organizations'], $stages_config );
+    } else {
+      self::render_org_grid_view( $result['organizations'], $stages_config );
+    }
+    $html = ob_get_clean();
+
+    $pagination_html = self::render_org_pagination_html(
+      $result['total'],
+      $result['total_pages'],
+      $result['page'],
+      $result['per_page']
+    );
+
+    echo wp_json_encode( [
+      'error_key'       => '',
+      'html'            => $html,
+      'pagination_html' => $pagination_html,
+      'total'           => $result['total'],
+      'pages'           => $result['total_pages'],
+      'page'            => $result['page'],
+      'per_page'        => $result['per_page'],
+    ] );
+    exit;
+  }
+
+  /**
+   * Render organization grid view HTML.
+   *
+   * @param array $orgs           Organizations data.
+   * @param array $stages_config  Stages configuration.
+   */
+  private static function render_org_grid_view( $orgs, $stages_config ) {
+    foreach ( $orgs as $org ) {
+      $initial  = strtoupper( mb_substr( $org['title'], 0, 1 ) );
+      $date_str = ! empty( $org['date'] ) ? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $org['date'] ) ) : '';
+      $flag_html = '';
+      if ( ! empty( $org['country_code'] ) ) {
+        $flag_file = PN_CUSTOMERS_MANAGER_DIR . 'assets/media/flags/' . $org['country_code'] . '.svg';
+        if ( file_exists( $flag_file ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+          $flag_html = '<span class="pn-cm-clients-flag"><img src="' . esc_url( PN_CUSTOMERS_MANAGER_URL . 'assets/media/flags/' . $org['country_code'] . '.svg' ) . '" alt="' . esc_attr( $org['country'] ) . '" class="pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' . esc_attr( $org['country'] ) . '" /></span>';
+        }
+      }
+
+      ?>
+      <div class="pn-cm-clients-card" data-org-id="<?php echo esc_attr( $org['id'] ); ?>">
+        <?php if ( $flag_html ) : ?>
+          <div class="pn-cm-clients-card-flag"><?php echo wp_kses_post( $flag_html ); ?></div>
+        <?php endif; ?>
+        <div class="pn-cm-clients-card-header">
+          <div class="pn-cm-clients-avatar" style="background:#6c757d;">
+            <span class="pn-cm-clients-initial"><?php echo esc_html( $initial ); ?></span>
+          </div>
+          <div class="pn-cm-clients-card-info">
+            <div class="pn-cm-clients-card-name"><?php echo esc_html( $org['title'] ); ?></div>
+            <?php if ( ! empty( $org['city'] ) ) : ?>
+              <div class="pn-cm-clients-card-company"><?php echo esc_html( $org['city'] ); ?><?php echo ! empty( $org['country'] ) ? ', ' . esc_html( $org['country'] ) : ''; ?></div>
+            <?php elseif ( ! empty( $org['country'] ) ) : ?>
+              <div class="pn-cm-clients-card-company"><?php echo esc_html( $org['country'] ); ?></div>
+            <?php endif; ?>
+          </div>
+        </div>
+        <div class="pn-cm-clients-card-body">
+          <?php if ( ! empty( $org['email'] ) ) : ?>
+            <div class="pn-cm-clients-card-field">
+              <span class="material-icons-outlined pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e( 'Email', 'pn-customers-manager' ); ?>">email</span>
+              <span class="pn-cm-clients-card-field-text"><?php echo esc_html( $org['email'] ); ?></span>
+            </div>
+          <?php endif; ?>
+          <?php if ( ! empty( $org['phone'] ) ) : ?>
+            <div class="pn-cm-clients-card-field">
+              <span class="material-icons-outlined pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e( 'Phone', 'pn-customers-manager' ); ?>">phone</span>
+              <span class="pn-cm-clients-card-field-text"><?php echo esc_html( $org['phone'] ); ?></span>
+            </div>
+          <?php endif; ?>
+          <?php if ( ! empty( $org['website'] ) ) : ?>
+            <div class="pn-cm-clients-card-field">
+              <span class="material-icons-outlined pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e( 'Website', 'pn-customers-manager' ); ?>">language</span>
+              <span class="pn-cm-clients-card-field-text"><?php echo esc_html( $org['website'] ); ?></span>
+            </div>
+          <?php endif; ?>
+          <?php if ( $date_str ) : ?>
+            <div class="pn-cm-clients-card-date-inline">
+              <span class="material-icons-outlined">calendar_today</span>
+              <?php echo esc_html( $date_str ); ?>
+            </div>
+          <?php endif; ?>
+        </div>
+        <div class="pn-cm-clients-card-footer">
+          <?php
+          if ( ! empty( $stages_config ) && class_exists( 'PN_CUSTOMERS_MANAGER_Clients' ) ) {
+            echo wp_kses_post( PN_CUSTOMERS_MANAGER_Clients::render_stage_pipeline( $org['stage'], $stages_config, 'organization', $org['id'] ) );
+          }
+          ?>
+          <button type="button" class="pn-cm-clients-edit-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>" data-org-id="<?php echo esc_attr( $org['id'] ); ?>">
+            <span class="material-icons-outlined">edit</span>
+          </button>
+        </div>
+      </div>
+      <?php
+    }
+  }
+
+  /**
+   * Render organization list view HTML.
+   *
+   * @param array $orgs           Organizations data.
+   * @param array $stages_config  Stages configuration.
+   */
+  private static function render_org_list_view( $orgs, $stages_config ) {
+    ?>
+    <table class="pn-cm-clients-table">
+      <thead>
+        <tr>
+          <th><?php esc_html_e( 'Name', 'pn-customers-manager' ); ?></th>
+          <th><?php esc_html_e( 'Email', 'pn-customers-manager' ); ?></th>
+          <th><?php esc_html_e( 'Phone', 'pn-customers-manager' ); ?></th>
+          <th><?php esc_html_e( 'City', 'pn-customers-manager' ); ?></th>
+          <th><?php esc_html_e( 'Stage', 'pn-customers-manager' ); ?></th>
+          <th><?php esc_html_e( 'Date', 'pn-customers-manager' ); ?></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php foreach ( $orgs as $org ) : ?>
+          <tr data-org-id="<?php echo esc_attr( $org['id'] ); ?>">
+            <td class="pn-cm-clients-cell-name"><?php echo esc_html( $org['title'] ); ?></td>
+            <td><?php echo esc_html( $org['email'] ); ?></td>
+            <td><?php echo esc_html( $org['phone'] ); ?></td>
+            <td><?php echo esc_html( $org['city'] ); ?></td>
+            <td>
+              <?php
+              if ( ! empty( $stages_config ) && class_exists( 'PN_CUSTOMERS_MANAGER_Clients' ) ) {
+                echo wp_kses_post( PN_CUSTOMERS_MANAGER_Clients::render_stage_pipeline( $org['stage'], $stages_config, 'organization', $org['id'] ) );
+              }
+              ?>
+            </td>
+            <td><?php echo esc_html( wp_date( get_option( 'date_format' ), strtotime( $org['date'] ) ) ); ?></td>
+            <td><button type="button" class="pn-cm-clients-edit-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>" data-org-id="<?php echo esc_attr( $org['id'] ); ?>"><span class="material-icons-outlined">edit</span></button></td>
+          </tr>
+        <?php endforeach; ?>
+      </tbody>
+    </table>
+    <?php
+  }
+
+  /**
+   * Render pagination HTML for organizations.
+   *
+   * @param int $total    Total items.
+   * @param int $pages    Total pages.
+   * @param int $page     Current page.
+   * @param int $per_page Per page.
+   * @return string HTML.
+   */
+  public static function render_org_pagination_html( $total, $pages, $page, $per_page ) {
+    if ( $pages <= 1 ) {
+      return '';
+    }
+    $from = ( ( $page - 1 ) * $per_page ) + 1;
+    $to   = min( $page * $per_page, $total );
+
+    $html  = '<div class="pn-cm-clients-pagination-inner">';
+    $html .= '<span class="pn-cm-clients-pagination-info">'
+           . esc_html__( 'Showing', 'pn-customers-manager' ) . ' ' . $from . '-' . $to . ' '
+           . esc_html__( 'of', 'pn-customers-manager' ) . ' ' . $total
+           . '</span>';
+
+    $html .= '<div class="pn-cm-clients-pagination-buttons">';
+
+    // Prev.
+    $html .= '<button type="button" class="pn-cm-orgs-page-btn pn-cm-clients-page-btn" data-page="' . ( $page - 1 ) . '"'
+           . ( $page <= 1 ? ' disabled' : '' )
+           . ' title="' . esc_attr__( 'Previous', 'pn-customers-manager' ) . '">'
+           . '<span class="material-icons-outlined">chevron_left</span></button>';
+
+    $start_page = max( 1, $page - 2 );
+    $end_page   = min( $pages, $page + 2 );
+
+    if ( $start_page > 1 ) {
+      $html .= '<button type="button" class="pn-cm-orgs-page-btn pn-cm-clients-page-btn" data-page="1">1</button>';
+      if ( $start_page > 2 ) {
+        $html .= '<span class="pn-cm-clients-pagination-dots">&hellip;</span>';
+      }
+    }
+
+    for ( $i = $start_page; $i <= $end_page; $i++ ) {
+      $active = $i === $page ? ' active' : '';
+      $html  .= '<button type="button" class="pn-cm-orgs-page-btn pn-cm-clients-page-btn' . $active . '" data-page="' . $i . '">' . $i . '</button>';
+    }
+
+    if ( $end_page < $pages ) {
+      if ( $end_page < $pages - 1 ) {
+        $html .= '<span class="pn-cm-clients-pagination-dots">&hellip;</span>';
+      }
+      $html .= '<button type="button" class="pn-cm-orgs-page-btn pn-cm-clients-page-btn" data-page="' . $pages . '">' . $pages . '</button>';
+    }
+
+    // Next.
+    $html .= '<button type="button" class="pn-cm-orgs-page-btn pn-cm-clients-page-btn" data-page="' . ( $page + 1 ) . '"'
+           . ( $page >= $pages ? ' disabled' : '' )
+           . ' title="' . esc_attr__( 'Next', 'pn-customers-manager' ) . '">'
+           . '<span class="material-icons-outlined">chevron_right</span></button>';
+
+    $html .= '</div></div>';
+    return $html;
+  }
+
+  /**
+   * AJAX: Add a new organization.
+   */
+  public static function ajax_add_organization() {
+    $title = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
+    $email = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
+    $phone = isset( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
+    $stage = isset( $_POST['stage'] ) ? sanitize_text_field( wp_unslash( $_POST['stage'] ) ) : '';
+
+    if ( empty( $title ) ) {
+      echo wp_json_encode( [ 'error_key' => 'missing_title', 'error_content' => __( 'Organization title is required.', 'pn-customers-manager' ) ] );
+      exit;
+    }
+
+    if ( empty( $stage ) && class_exists( 'PN_CUSTOMERS_MANAGER_Clients' ) ) {
+      $stage = PN_CUSTOMERS_MANAGER_Clients::get_default_stage();
+    }
+
+    $org_id = wp_insert_post( [
+      'post_type'   => 'pn_cm_organization',
+      'post_title'  => $title,
+      'post_status' => 'publish',
+    ] );
+
+    if ( is_wp_error( $org_id ) ) {
+      echo wp_json_encode( [ 'error_key' => 'create_failed', 'error_content' => $org_id->get_error_message() ] );
+      exit;
+    }
+
+    if ( ! empty( $stage ) ) {
+      update_post_meta( $org_id, 'pn_cm_organization_client_stage', $stage );
+    }
+    update_post_meta( $org_id, 'pn_cm_client_source', 'manual' );
+    if ( ! empty( $email ) ) {
+      update_post_meta( $org_id, 'pn_cm_organization_email', $email );
+    }
+    if ( ! empty( $phone ) ) {
+      update_post_meta( $org_id, 'pn_cm_organization_phone', $phone );
+    }
+
+    echo wp_json_encode( [
+      'error_key' => '',
+      'message'   => __( 'Organization added successfully.', 'pn-customers-manager' ),
+      'id'        => $org_id,
+    ] );
+    exit;
+  }
+
+  /**
+   * AJAX: Get organization view popup HTML.
+   */
+  public static function ajax_org_view() {
+    $org_id = isset( $_POST['org_id'] ) ? absint( $_POST['org_id'] ) : 0;
+    if ( empty( $org_id ) ) {
+      echo wp_json_encode( [ 'error_key' => 'missing_id', 'error_content' => __( 'Missing organization ID.', 'pn-customers-manager' ) ] );
+      exit;
+    }
+
+    $org = get_post( $org_id );
+    if ( ! $org || $org->post_type !== 'pn_cm_organization' ) {
+      echo wp_json_encode( [ 'error_key' => 'not_found', 'error_content' => __( 'Organization not found.', 'pn-customers-manager' ) ] );
+      exit;
+    }
+
+    $title   = get_the_title( $org_id );
+    $email   = get_post_meta( $org_id, 'pn_cm_organization_email', true );
+    $phone   = get_post_meta( $org_id, 'pn_cm_organization_phone', true );
+    $web     = get_post_meta( $org_id, 'pn_cm_organization_website', true );
+    $address = get_post_meta( $org_id, 'pn_cm_organization_address', true );
+    $city    = get_post_meta( $org_id, 'pn_cm_organization_city', true );
+    $region  = get_post_meta( $org_id, 'pn_cm_organization_region', true );
+    $postal  = get_post_meta( $org_id, 'pn_cm_organization_postal_code', true );
+    $country = self::pn_cm_organization_get_country_name( get_post_meta( $org_id, 'pn_cm_organization_country', true ) );
+    $nif     = get_post_meta( $org_id, 'pn_cm_organization_nif', true );
+    $stage   = get_post_meta( $org_id, 'pn_cm_organization_client_stage', true );
+    $content = $org->post_content;
+    $initial = strtoupper( mb_substr( $title, 0, 1 ) );
+
+    $stages_config = class_exists( 'PN_CUSTOMERS_MANAGER_Clients' ) ? PN_CUSTOMERS_MANAGER_Clients::get_stages_config() : [];
+
+    $full_address = implode( ', ', array_filter( [ $address, $postal, $city, $region, $country ] ) );
+
+    ob_start();
+    ?>
+    <div class="pn-cm-clients-popup-header">
+      <div class="pn-cm-clients-popup-avatar-wrap" style="background:#6c757d;">
+        <span class="pn-cm-clients-popup-avatar-initial"><?php echo esc_html( $initial ); ?></span>
+      </div>
+      <h2 class="pn-cm-clients-popup-name"><?php echo esc_html( $title ); ?></h2>
+      <?php if ( ! empty( $city ) || ! empty( $country ) ) : ?>
+        <p class="pn-cm-clients-popup-company"><?php echo esc_html( implode( ', ', array_filter( [ $city, $country ] ) ) ); ?></p>
+      <?php endif; ?>
+      <?php if ( ! empty( $stages_config ) && class_exists( 'PN_CUSTOMERS_MANAGER_Clients' ) ) : ?>
+        <div style="margin-top:12px;">
+          <?php echo wp_kses_post( PN_CUSTOMERS_MANAGER_Clients::render_stage_pipeline( $stage, $stages_config, 'organization', $org_id, 'large' ) ); ?>
+        </div>
+      <?php endif; ?>
+    </div>
+    <div style="padding:20px 24px;">
+      <?php if ( ! empty( $email ) ) : ?>
+        <div class="pn-cm-clients-card-field" style="margin-bottom:10px;">
+          <span class="material-icons-outlined" style="color:#a7aaad;">email</span>
+          <a href="mailto:<?php echo esc_attr( $email ); ?>" style="color:#2271b1;text-decoration:none;"><?php echo esc_html( $email ); ?></a>
+        </div>
+      <?php endif; ?>
+      <?php if ( ! empty( $phone ) ) : ?>
+        <div class="pn-cm-clients-card-field" style="margin-bottom:10px;">
+          <span class="material-icons-outlined" style="color:#a7aaad;">phone</span>
+          <a href="tel:<?php echo esc_attr( $phone ); ?>" style="color:#2271b1;text-decoration:none;"><?php echo esc_html( $phone ); ?></a>
+        </div>
+      <?php endif; ?>
+      <?php if ( ! empty( $web ) ) : ?>
+        <div class="pn-cm-clients-card-field" style="margin-bottom:10px;">
+          <span class="material-icons-outlined" style="color:#a7aaad;">language</span>
+          <a href="<?php echo esc_url( $web ); ?>" target="_blank" rel="noopener noreferrer" style="color:#2271b1;text-decoration:none;"><?php echo esc_html( $web ); ?></a>
+        </div>
+      <?php endif; ?>
+      <?php if ( ! empty( $full_address ) ) : ?>
+        <div class="pn-cm-clients-card-field" style="margin-bottom:10px;">
+          <span class="material-icons-outlined" style="color:#a7aaad;">location_on</span>
+          <span><?php echo esc_html( $full_address ); ?></span>
+        </div>
+      <?php endif; ?>
+      <?php if ( ! empty( $nif ) ) : ?>
+        <div class="pn-cm-clients-card-field" style="margin-bottom:10px;">
+          <span class="material-icons-outlined" style="color:#a7aaad;">badge</span>
+          <span><?php echo esc_html( $nif ); ?></span>
+        </div>
+      <?php endif; ?>
+      <?php if ( ! empty( $content ) ) : ?>
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid #f0f0f1;">
+          <?php echo wp_kses_post( apply_filters( 'the_content', $content ) ); ?>
+        </div>
+      <?php endif; ?>
+      <div style="display:flex;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid #f0f0f1;">
+        <button type="button" class="pn-cm-clients-btn-primary pn-cm-clients-edit-btn" data-org-id="<?php echo esc_attr( $org_id ); ?>" style="margin-left:0;">
+          <span class="material-icons-outlined">edit</span>
+          <?php esc_html_e( 'Edit', 'pn-customers-manager' ); ?>
+        </button>
+        <button type="button" class="pn-cm-orgs-delete-btn" data-org-id="<?php echo esc_attr( $org_id ); ?>" style="background:none;border:1px solid #d63638;color:#d63638;padding:8px 16px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+          <span class="material-icons-outlined" style="font-size:18px;">delete</span>
+          <?php esc_html_e( 'Delete', 'pn-customers-manager' ); ?>
+        </button>
+      </div>
+    </div>
+    <?php
+    $html = ob_get_clean();
+    echo wp_json_encode( [ 'error_key' => '', 'html' => $html ] );
+    exit;
+  }
+
+  /**
+   * AJAX: Get organization edit form HTML.
+   */
+  public static function ajax_org_edit_form() {
+    $org_id = isset( $_POST['org_id'] ) ? absint( $_POST['org_id'] ) : 0;
+    if ( empty( $org_id ) ) {
+      echo wp_json_encode( [ 'error_key' => 'missing_id', 'error_content' => __( 'Missing organization ID.', 'pn-customers-manager' ) ] );
+      exit;
+    }
+
+    $org = get_post( $org_id );
+    if ( ! $org || $org->post_type !== 'pn_cm_organization' ) {
+      echo wp_json_encode( [ 'error_key' => 'not_found', 'error_content' => __( 'Organization not found.', 'pn-customers-manager' ) ] );
+      exit;
+    }
+
+    $title   = get_the_title( $org_id );
+    $email   = get_post_meta( $org_id, 'pn_cm_organization_email', true );
+    $phone   = get_post_meta( $org_id, 'pn_cm_organization_phone', true );
+    $web     = get_post_meta( $org_id, 'pn_cm_organization_website', true );
+    $address = get_post_meta( $org_id, 'pn_cm_organization_address', true );
+    $city    = get_post_meta( $org_id, 'pn_cm_organization_city', true );
+    $region  = get_post_meta( $org_id, 'pn_cm_organization_region', true );
+    $postal  = get_post_meta( $org_id, 'pn_cm_organization_postal_code', true );
+    $country_code = get_post_meta( $org_id, 'pn_cm_organization_country', true );
+    $nif     = get_post_meta( $org_id, 'pn_cm_organization_nif', true );
+    $stage   = get_post_meta( $org_id, 'pn_cm_organization_client_stage', true );
+
+    $stages_config = class_exists( 'PN_CUSTOMERS_MANAGER_Clients' ) ? PN_CUSTOMERS_MANAGER_Clients::get_stages_config() : [];
+
+    ob_start();
+    ?>
+    <div class="pn-cm-orgs-edit-form-wrap" data-org-id="<?php echo esc_attr( $org_id ); ?>" style="padding:24px;">
+      <h3 style="margin:0 0 20px;"><?php esc_html_e( 'Edit Organization', 'pn-customers-manager' ); ?></h3>
+
+      <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;"><?php esc_html_e( 'Title', 'pn-customers-manager' ); ?> *</label>
+      <input type="text" name="org_title" value="<?php echo esc_attr( $title ); ?>" style="width:100%;padding:8px 12px;border:1px solid #c3c4c7;border-radius:4px;font-size:14px;margin-bottom:12px;box-sizing:border-box;" />
+
+      <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;"><?php esc_html_e( 'Email', 'pn-customers-manager' ); ?></label>
+      <input type="email" name="org_email" value="<?php echo esc_attr( $email ); ?>" style="width:100%;padding:8px 12px;border:1px solid #c3c4c7;border-radius:4px;font-size:14px;margin-bottom:12px;box-sizing:border-box;" />
+
+      <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;"><?php esc_html_e( 'Phone', 'pn-customers-manager' ); ?></label>
+      <input type="tel" name="org_phone" value="<?php echo esc_attr( $phone ); ?>" style="width:100%;padding:8px 12px;border:1px solid #c3c4c7;border-radius:4px;font-size:14px;margin-bottom:12px;box-sizing:border-box;" />
+
+      <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;"><?php esc_html_e( 'Website', 'pn-customers-manager' ); ?></label>
+      <input type="url" name="org_website" value="<?php echo esc_attr( $web ); ?>" style="width:100%;padding:8px 12px;border:1px solid #c3c4c7;border-radius:4px;font-size:14px;margin-bottom:12px;box-sizing:border-box;" />
+
+      <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;"><?php esc_html_e( 'NIF/CIF', 'pn-customers-manager' ); ?></label>
+      <input type="text" name="org_nif" value="<?php echo esc_attr( $nif ); ?>" style="width:100%;padding:8px 12px;border:1px solid #c3c4c7;border-radius:4px;font-size:14px;margin-bottom:12px;box-sizing:border-box;" />
+
+      <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;"><?php esc_html_e( 'Address', 'pn-customers-manager' ); ?></label>
+      <input type="text" name="org_address" value="<?php echo esc_attr( $address ); ?>" style="width:100%;padding:8px 12px;border:1px solid #c3c4c7;border-radius:4px;font-size:14px;margin-bottom:12px;box-sizing:border-box;" />
+
+      <div style="display:flex;gap:12px;">
+        <div style="flex:1;">
+          <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;"><?php esc_html_e( 'City', 'pn-customers-manager' ); ?></label>
+          <input type="text" name="org_city" value="<?php echo esc_attr( $city ); ?>" style="width:100%;padding:8px 12px;border:1px solid #c3c4c7;border-radius:4px;font-size:14px;margin-bottom:12px;box-sizing:border-box;" />
+        </div>
+        <div style="flex:1;">
+          <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;"><?php esc_html_e( 'Postal code', 'pn-customers-manager' ); ?></label>
+          <input type="text" name="org_postal_code" value="<?php echo esc_attr( $postal ); ?>" style="width:100%;padding:8px 12px;border:1px solid #c3c4c7;border-radius:4px;font-size:14px;margin-bottom:12px;box-sizing:border-box;" />
+        </div>
+      </div>
+
+      <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;"><?php esc_html_e( 'Region', 'pn-customers-manager' ); ?></label>
+      <input type="text" name="org_region" value="<?php echo esc_attr( $region ); ?>" style="width:100%;padding:8px 12px;border:1px solid #c3c4c7;border-radius:4px;font-size:14px;margin-bottom:12px;box-sizing:border-box;" />
+
+      <?php if ( ! empty( $stages_config ) ) : ?>
+      <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;"><?php esc_html_e( 'Stage', 'pn-customers-manager' ); ?></label>
+      <select name="org_stage" style="width:100%;padding:8px 12px;border:1px solid #c3c4c7;border-radius:4px;font-size:14px;margin-bottom:12px;box-sizing:border-box;">
+        <?php foreach ( $stages_config as $sc ) : ?>
+          <option value="<?php echo esc_attr( $sc['name'] ); ?>"<?php selected( $stage, $sc['name'] ); ?>><?php echo esc_html( $sc['name'] ); ?></option>
+        <?php endforeach; ?>
+      </select>
+      <?php endif; ?>
+
+      <div class="pn-cm-clients-add-actions" style="margin-top:16px;">
+        <button type="button" class="pn-cm-clients-btn-primary pn-cm-orgs-edit-save"><?php esc_html_e( 'Save', 'pn-customers-manager' ); ?></button>
+        <button type="button" class="pn-cm-orgs-edit-cancel" style="background:none;border:1px solid #c3c4c7;padding:8px 16px;border-radius:6px;cursor:pointer;"><?php esc_html_e( 'Cancel', 'pn-customers-manager' ); ?></button>
+      </div>
+    </div>
+    <?php
+    $html = ob_get_clean();
+    echo wp_json_encode( [ 'error_key' => '', 'html' => $html ] );
+    exit;
+  }
+
+  /**
+   * AJAX: Save organization edits.
+   */
+  public static function ajax_save_organization() {
+    $org_id = isset( $_POST['org_id'] ) ? absint( $_POST['org_id'] ) : 0;
+    if ( empty( $org_id ) ) {
+      echo wp_json_encode( [ 'error_key' => 'missing_id', 'error_content' => __( 'Missing organization ID.', 'pn-customers-manager' ) ] );
+      exit;
+    }
+
+    $org = get_post( $org_id );
+    if ( ! $org || $org->post_type !== 'pn_cm_organization' ) {
+      echo wp_json_encode( [ 'error_key' => 'not_found', 'error_content' => __( 'Organization not found.', 'pn-customers-manager' ) ] );
+      exit;
+    }
+
+    $title = isset( $_POST['org_title'] ) ? sanitize_text_field( wp_unslash( $_POST['org_title'] ) ) : '';
+    if ( ! empty( $title ) ) {
+      wp_update_post( [ 'ID' => $org_id, 'post_title' => $title ] );
+    }
+
+    $meta_fields = [
+      'org_email'       => 'pn_cm_organization_email',
+      'org_phone'       => 'pn_cm_organization_phone',
+      'org_website'     => 'pn_cm_organization_website',
+      'org_nif'         => 'pn_cm_organization_nif',
+      'org_address'     => 'pn_cm_organization_address',
+      'org_city'        => 'pn_cm_organization_city',
+      'org_region'      => 'pn_cm_organization_region',
+      'org_postal_code' => 'pn_cm_organization_postal_code',
+      'org_stage'       => 'pn_cm_organization_client_stage',
+    ];
+
+    foreach ( $meta_fields as $post_key => $meta_key ) {
+      if ( isset( $_POST[ $post_key ] ) ) {
+        $value = sanitize_text_field( wp_unslash( $_POST[ $post_key ] ) );
+        update_post_meta( $org_id, $meta_key, $value );
+      }
+    }
+
+    echo wp_json_encode( [ 'error_key' => '', 'message' => __( 'Organization updated.', 'pn-customers-manager' ) ] );
+    exit;
+  }
+
+  /**
+   * AJAX: Delete organization.
+   */
+  public static function ajax_delete_organization() {
+    $org_id = isset( $_POST['org_id'] ) ? absint( $_POST['org_id'] ) : 0;
+    if ( empty( $org_id ) ) {
+      echo wp_json_encode( [ 'error_key' => 'missing_id', 'error_content' => __( 'Missing organization ID.', 'pn-customers-manager' ) ] );
+      exit;
+    }
+
+    $result = wp_trash_post( $org_id );
+    if ( ! $result ) {
+      echo wp_json_encode( [ 'error_key' => 'delete_failed', 'error_content' => __( 'Could not delete organization.', 'pn-customers-manager' ) ] );
+      exit;
+    }
+
+    echo wp_json_encode( [ 'error_key' => '', 'message' => __( 'Organization deleted.', 'pn-customers-manager' ) ] );
+    exit;
+  }
+
+  /**
+   * AJAX: Export all organizations to CSV.
+   */
+  public static function ajax_export_csv() {
+    $args = [
+      'post_type'      => 'pn_cm_organization',
+      'post_status'    => [ 'publish', 'private', 'draft' ],
+      'posts_per_page' => -1,
+      'orderby'        => 'title',
+      'order'          => 'ASC',
+    ];
+
+    $orgs = get_posts( $args );
+
+    $filename = 'organizations-export-' . gmdate( 'Y-m-d' ) . '.csv';
+
+    // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+    @header( 'Content-Type: text/csv; charset=utf-8' );
+    // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+    @header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
+
+    $output = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+    // UTF-8 BOM for Excel compatibility.
+    fwrite( $output, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+
+    $headers = [
+      __( 'ID', 'pn-customers-manager' ),
+      __( 'Title', 'pn-customers-manager' ),
+      __( 'Legal name', 'pn-customers-manager' ),
+      __( 'Trade name', 'pn-customers-manager' ),
+      __( 'Email', 'pn-customers-manager' ),
+      __( 'Phone', 'pn-customers-manager' ),
+      __( 'Website', 'pn-customers-manager' ),
+      __( 'NIF / Tax ID', 'pn-customers-manager' ),
+      __( 'Address', 'pn-customers-manager' ),
+      __( 'City', 'pn-customers-manager' ),
+      __( 'Postal code', 'pn-customers-manager' ),
+      __( 'Region', 'pn-customers-manager' ),
+      __( 'Country', 'pn-customers-manager' ),
+      __( 'Segment', 'pn-customers-manager' ),
+      __( 'Industry', 'pn-customers-manager' ),
+      __( 'Team size', 'pn-customers-manager' ),
+      __( 'Stage', 'pn-customers-manager' ),
+      __( 'Date', 'pn-customers-manager' ),
+    ];
+    fputcsv( $output, $headers ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+
+    foreach ( $orgs as $org ) {
+      $row = [
+        $org->ID,
+        $org->post_title,
+        get_post_meta( $org->ID, 'pn_cm_organization_legal_name', true ),
+        get_post_meta( $org->ID, 'pn_cm_organization_trade_name', true ),
+        get_post_meta( $org->ID, 'pn_cm_organization_email', true ),
+        get_post_meta( $org->ID, 'pn_cm_organization_phone', true ),
+        get_post_meta( $org->ID, 'pn_cm_organization_website', true ),
+        get_post_meta( $org->ID, 'pn_cm_organization_nif', true ),
+        get_post_meta( $org->ID, 'pn_cm_organization_address', true ),
+        get_post_meta( $org->ID, 'pn_cm_organization_city', true ),
+        get_post_meta( $org->ID, 'pn_cm_organization_postal_code', true ),
+        get_post_meta( $org->ID, 'pn_cm_organization_region', true ),
+        self::pn_cm_organization_get_country_name( get_post_meta( $org->ID, 'pn_cm_organization_country', true ) ),
+        get_post_meta( $org->ID, 'pn_cm_organization_segment', true ),
+        get_post_meta( $org->ID, 'pn_cm_organization_industry', true ),
+        get_post_meta( $org->ID, 'pn_cm_organization_team_size', true ),
+        get_post_meta( $org->ID, 'pn_cm_organization_client_stage', true ),
+        get_the_date( 'Y-m-d', $org->ID ),
+      ];
+      fputcsv( $output, $row ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+    }
+
+    fclose( $output ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+    exit;
   }
 }
 

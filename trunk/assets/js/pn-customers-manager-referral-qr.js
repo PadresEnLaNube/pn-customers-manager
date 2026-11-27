@@ -2,7 +2,7 @@
   'use strict';
 
   /* ========================================
-   * Part 1 — QR Canvas Rendering
+   * Part 1 - QR Canvas Rendering
    * (referral panel, logged-in users)
    * ======================================== */
 
@@ -113,7 +113,7 @@
   });
 
   /* ========================================
-   * Part 2 — Landing Popup
+   * Part 2 - Landing Popup
    * (any page with ?pn_cm_qr_ref)
    * ======================================== */
 

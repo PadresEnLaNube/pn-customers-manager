@@ -19,7 +19,13 @@ class PN_CUSTOMERS_MANAGER_Tutorial
    */
   public static function should_display()
   {
-    return !get_option('pn_customers_manager_tutorial_completed', false);
+    // Migrate legacy installs: if the old completion flag exists but the new
+    // setting has never been saved, initialise it so the tutorial stays off.
+    if (get_option('pn_customers_manager_tutorial_completed', false) && get_option('pn_customers_manager_show_tutorial', null) === null) {
+      update_option('pn_customers_manager_show_tutorial', '');
+    }
+
+    return get_option('pn_customers_manager_show_tutorial', 'on') === 'on';
   }
 
   /**
@@ -290,7 +296,7 @@ class PN_CUSTOMERS_MANAGER_Tutorial
    */
   public static function mark_completed($completed = true)
   {
-    // Always store a truthy value — both "completed" and "skipped" mean
+    // Always store a truthy value - both "completed" and "skipped" mean
     // "don't show again". WordPress stores false as '' which get_option
     // returns as falsy, causing should_display() to re-show the tutorial.
     update_option('pn_customers_manager_tutorial_completed', $completed ? 'completed' : 'skipped');

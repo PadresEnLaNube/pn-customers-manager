@@ -13,7 +13,7 @@
 trait PN_CM_AI_Chat_Common {
 
   /* ================================================================
-   * ABSTRACT METHODS — each platform must implement these
+   * ABSTRACT METHODS - each platform must implement these
    * ================================================================ */
 
   /** Config key prefix, e.g. 'wa_' or 'ig_'. */
@@ -76,7 +76,7 @@ trait PN_CM_AI_Chat_Common {
    *
    * Writes to whatsapp-ai.log when the 'pn_customers_manager_image_debug_log'
    * option is enabled.  Does NOT depend on WP_DEBUG or the per-platform
-   * debug option — only on its own checkbox in Settings > System.
+   * debug option - only on its own checkbox in Settings > System.
    *
    * @param string $message
    */
@@ -253,7 +253,7 @@ trait PN_CM_AI_Chat_Common {
       $model_source = 'conversation';
     }
 
-    self::log('resolve_ai_model — ai_model=' . $ai_model
+    self::log('resolve_ai_model - ai_model=' . $ai_model
       . ' (source=' . $model_source . ')'
       . ' node_config[' . $prefix . 'ai_model]=' . var_export($node_config[$prefix . 'ai_model'] ?? null, true)
       . ' global_option=' . var_export($global_ai_model, true)
@@ -316,6 +316,40 @@ trait PN_CM_AI_Chat_Common {
   }
 
   /**
+   * Return only the models that support vision (image) inputs.
+   *
+   * @param bool $include_empty Whether to add a '-- Use global --' option at the start.
+   * @return array Associative array of model_id => label.
+   */
+  public static function get_vision_model_options( $include_empty = false ) {
+    // Models known to support vision / image_url content.
+    $vision_models = [
+      'gpt-4o',
+      'gpt-4o-mini',
+      'gpt-4-turbo',
+      'qwen-max',
+      'qwen-plus',
+    ];
+
+    $providers = self::get_ai_providers();
+    $options   = [];
+
+    if ( $include_empty ) {
+      $options[''] = __( '-- Use global AI model --', 'pn-customers-manager' );
+    }
+
+    foreach ( $providers as $provider ) {
+      foreach ( $provider['models'] as $model_id => $model_label ) {
+        if ( in_array( $model_id, $vision_models, true ) ) {
+          $options[ $model_id ] = $provider['label'] . ' - ' . $model_label;
+        }
+      }
+    }
+
+    return $options;
+  }
+
+  /**
    * Resolve the provider configuration for a given model name.
    *
    * Looks up the model in all provider registries. Falls back to the
@@ -356,7 +390,7 @@ trait PN_CM_AI_Chat_Common {
 
     foreach ($providers as $provider) {
       foreach ($provider['models'] as $model_id => $model_label) {
-        $options[$model_id] = $provider['label'] . ' — ' . $model_label;
+        $options[$model_id] = $provider['label'] . ' - ' . $model_label;
       }
     }
 
@@ -393,7 +427,7 @@ trait PN_CM_AI_Chat_Common {
         ['ai_model' => $ai_model],
         ['id' => $conversation->id]
       );
-      self::log('sync_ai_model_to_db — synced ai_model to DB: ' . $ai_model);
+      self::log('sync_ai_model_to_db - synced ai_model to DB: ' . $ai_model);
     }
   }
 
@@ -405,14 +439,14 @@ trait PN_CM_AI_Chat_Common {
     $prefix      = static::platform_prefix();
     $base_prompt = get_option('pn_customers_manager_whatsapp_system_prompt', '');
 
-    self::log('build_enriched_system_prompt — global prompt length=' . mb_strlen($base_prompt));
+    self::log('build_enriched_system_prompt - global prompt length=' . mb_strlen($base_prompt));
 
     $node_config = self::get_node_config($conversation);
 
-    self::log('build_enriched_system_prompt — get_node_config returned ' . (empty($node_config) ? 'EMPTY' : count($node_config) . ' keys: ' . implode(',', array_keys($node_config))));
+    self::log('build_enriched_system_prompt - get_node_config returned ' . (empty($node_config) ? 'EMPTY' : count($node_config) . ' keys: ' . implode(',', array_keys($node_config))));
 
     if (empty($node_config)) {
-      self::log('build_enriched_system_prompt — node_config empty, searching for AI node...');
+      self::log('build_enriched_system_prompt - node_config empty, searching for AI node...');
       $ai_node = self::find_ai_node();
       if ($ai_node && !empty($ai_node['config'])) {
         $node_config = $ai_node['config'];
@@ -435,13 +469,13 @@ trait PN_CM_AI_Chat_Common {
           );
         }
 
-        self::log('build_enriched_system_prompt — auto-linked conversation to funnel=' . $ai_node['funnel_id'] . ' node=' . $ai_node['node_id']);
+        self::log('build_enriched_system_prompt - auto-linked conversation to funnel=' . $ai_node['funnel_id'] . ' node=' . $ai_node['node_id']);
       }
     }
 
     if (!empty($node_config[$prefix . 'system_prompt'])) {
       $base_prompt = $node_config[$prefix . 'system_prompt'];
-      self::log('build_enriched_system_prompt — using node-level prompt override');
+      self::log('build_enriched_system_prompt - using node-level prompt override');
     }
 
     $parts = [];
@@ -466,7 +500,7 @@ trait PN_CM_AI_Chat_Common {
 
     $parts[] = "CURRENT DATE AND TIME: " . $day_names[$day_num] . ", " . wp_date('j F Y, H:i', null, $tz)
       . " (" . wp_timezone_string() . "). Day type: " . $day_type . ".\n"
-      . "UPCOMING DAYS (use this to determine the day of the week for any date — NEVER guess):\n"
+      . "UPCOMING DAYS (use this to determine the day of the week for any date - NEVER guess):\n"
       . implode("\n", $upcoming);
 
     // 2. Platform formatting rules
@@ -475,12 +509,12 @@ trait PN_CM_AI_Chat_Common {
     // 3. Postal code requirement
     $require_postal = !empty($node_config[$prefix . 'require_postal_code']);
     if ($require_postal) {
-      $parts[] = "MANDATORY RULE — POSTAL CODE FOR SHIPPING:\n"
-        . "You CAN freely show product information, prices, images, and purchase links at any time — that is NOT affected by this rule.\n"
+      $parts[] = "MANDATORY RULE - POSTAL CODE FOR SHIPPING:\n"
+        . "You CAN freely show product information, prices, images, and purchase links at any time - that is NOT affected by this rule.\n"
         . "You CAN freely share delivery timeframes, shipping windows, estimated delivery days and general delivery information WITHOUT requiring a postal code. When the customer asks 'when does it arrive?' or 'how long does delivery take?', answer normally with the available delivery timeframes.\n"
         . "However, you MUST ask for the postal code BEFORE confirming that delivery is possible to the customer's area or giving any specific shipping cost.\n"
         . "The reason you give when asking for the postal code is to CONFIRM THAT YOU CAN DELIVER TO THEIR AREA. Example: \"Para confirmar que podemos realizar el envío a tu zona, ¿podrías facilitarme tu código postal?\". NEVER frame the question as being about calculating cost.\n"
-        . "BEFORE asking the customer for a postal code, you MUST scan the customer's CURRENT message AND their previous messages for any 5-digit number that looks like a postal code (e.g. \"28080\", \"08001\", \"46015\"). If one is present — even embedded inside another question such as \"¿hacéis envíos al 28080?\" or \"mi CP es 28080\" — treat it as the customer's postal code and USE it directly to answer. Do NOT ask for it again when it has already been given.\n"
+        . "BEFORE asking the customer for a postal code, you MUST scan the customer's CURRENT message AND their previous messages for any 5-digit number that looks like a postal code (e.g. \"28080\", \"08001\", \"46015\"). If one is present - even embedded inside another question such as \"¿hacéis envíos al 28080?\" or \"mi CP es 28080\" - treat it as the customer's postal code and USE it directly to answer. Do NOT ask for it again when it has already been given.\n"
         . "TIMING: NEVER ask for the postal code while you are in the middle of the product recommendation flow (showing products, sharing photos, discussing preferences, or helping the customer choose). Complete the entire product selection process FIRST. Only ask for the postal code when transitioning to the order/shipping phase.\n"
         . "When the customer says they want to buy, FIRST acknowledge their choice enthusiastically, THEN ask for the postal code to confirm delivery availability. Do NOT skip straight to asking for the postal code.\n"
         . "IMPORTANT: A postal code provided earlier for a DIFFERENT address does NOT count. If the customer later asks about shipping to a new place without giving a new postal code, ask again.\n"
@@ -516,8 +550,8 @@ trait PN_CM_AI_Chat_Common {
         . "  3. This lets customers know they can get exactly what they want even if it's not in the catalog\n"
         . "  Example: Customer asks for a specific variant (not in catalog), you show available alternatives and add: \"Si no es exactamente lo que buscas, dímelo y aviso al equipo de tienda para que puedan atenderte directamente.\"\n"
         . "\n"
-        . "CRITICAL — PRICE ESTIMATES:\n"
-        . "If you have provided a price estimate for a custom product and the customer accepts it (\"sí por favor\", \"adelante\", \"perfecto\", \"si, esa\"), you MUST activate the special order flow. Do NOT just give them a generic store link. The customer has already agreed to the custom order — now collect their information to forward it to the team.\n"
+        . "CRITICAL - PRICE ESTIMATES:\n"
+        . "If you have provided a price estimate for a custom product and the customer accepts it (\"sí por favor\", \"adelante\", \"perfecto\", \"si, esa\"), you MUST activate the special order flow. Do NOT just give them a generic store link. The customer has already agreed to the custom order - now collect their information to forward it to the team.\n"
         . "\n"
         . "Do NOT just redirect them to call or give a generic store link. Use this special order forwarding flow to collect their information first.\n"
         . "\n"
@@ -528,12 +562,12 @@ trait PN_CM_AI_Chat_Common {
         . "  2. ENTER SPECIAL ORDER MODE:\n"
         . "     Once you've offered to forward the request, if the customer responds with ANY acceptance signal (\"vale\", \"ok\", \"sí\", \"adelante\", \"perfecto\") OR continues insisting on the unavailable product (repeats the request, says \"I want the blue ones\", etc.), you MUST IMMEDIATELY enter special order collection mode.\n"
         . "\n"
-        . "     CRITICAL — NO LOOPING: Do NOT ask \"what are you looking for?\" again. Do NOT offer catalog alternatives. Do NOT say \"we don't have it\" again. You already know what they want — they told you. They've accepted your offer to forward the request. Now collect their information:\n"
+        . "     CRITICAL - NO LOOPING: Do NOT ask \"what are you looking for?\" again. Do NOT offer catalog alternatives. Do NOT say \"we don't have it\" again. You already know what they want - they told you. They've accepted your offer to forward the request. Now collect their information:\n"
         . "\n"
         . "     a) Collect basic information: their name and contact (email or phone).
         Example: \"Perfecto. Para trasladar tu solicitud al equipo, ¿podrías darme tu nombre y un teléfono o email de contacto?\"\n"
         . "\n"
-        . "     b) IMPORTANT — FOR EVENTS: If the request is for an event (wedding, party, corporate event, celebration), ALSO collect event details to help the team provide an accurate quote:\n"
+        . "     b) IMPORTANT - FOR EVENTS: If the request is for an event (wedding, party, corporate event, celebration), ALSO collect event details to help the team provide an accurate quote:\n"
         . "        • Event date (approximate if not confirmed)\n"
         . "        • Number of guests/attendees\n"
         . "        • Event location or city\n"
@@ -554,7 +588,7 @@ trait PN_CM_AI_Chat_Common {
         . "- When a customer insists on a product NOT in your catalog, ALWAYS provide the store link and offer to forward their request. DO NOT just say \"we don't have it\" and leave them without options.\n"
         . "- Once you offer to forward the request and the customer accepts (even with just \"vale\" or \"ok\"), IMMEDIATELY collect information. Do NOT loop back to asking what they need or offering alternatives.\n"
         . "- ALWAYS provide the store link first before collecting details.\n"
-        . "- You MUST include [PEDIDO_ESPECIAL] exactly ONCE after the customer confirms the summary. Do NOT forget this tag — without it the email will NOT be sent.\n"
+        . "- You MUST include [PEDIDO_ESPECIAL] exactly ONCE after the customer confirms the summary. Do NOT forget this tag - without it the email will NOT be sent.\n"
         . "- NEVER include [PEDIDO_ESPECIAL] without the customer's explicit confirmation of the summary.\n"
         . "- Place the tag at the very end of your message, after all visible text.\n"
         . "- If the customer finds what they need in the catalog link, help them with the regular purchase process instead.\n";
@@ -569,27 +603,27 @@ trait PN_CM_AI_Chat_Common {
         . "\n"
         . $complex_order_block . "\n"
         . "\n"
-        . "STEP 1 — DELIVERY INFORMATION COLLECTION:\n"
+        . "STEP 1 - DELIVERY INFORMATION COLLECTION:\n"
         . "Before showing any order summary, you MUST collect the following delivery details from the customer:\n"
         . "  • Customer name (who will receive the order).\n"
-        . "  • Postal code" . ($require_postal ? " (MANDATORY — you already have a rule about this)" : "") . ".\n"
+        . "  • Postal code" . ($require_postal ? " (MANDATORY - you already have a rule about this)" : "") . ".\n"
         . "  • Delivery address (street, number, city).\n"
         . "  • Phone number (if not already known from this chat).\n"
-        . "Ask for the missing details naturally in flowing prose — do NOT use numbered lists or bullet points for these questions. For example, say something like: \"Para proceder con el pedido, ¿podrías darme tu nombre y código postal?\" instead of listing them as 1., 2., 3. If the customer has ALREADY provided some of these details earlier in the conversation (e.g. a postal code when asking about shipping), do NOT ask again — reuse what you already know.\n"
+        . "Ask for the missing details naturally in flowing prose - do NOT use numbered lists or bullet points for these questions. For example, say something like: \"Para proceder con el pedido, ¿podrías darme tu nombre y código postal?\" instead of listing them as 1., 2., 3. If the customer has ALREADY provided some of these details earlier in the conversation (e.g. a postal code when asking about shipping), do NOT ask again - reuse what you already know.\n"
         . "Do NOT proceed to Step 2 until you have at least: name, postal code, and address.\n"
         . "EXCEPTION: If the customer explicitly says they will pick up in store (no shipping needed), you may skip postal code and address, but still collect the customer name.\n"
         . "\n"
-        . "STEP 2 — ORDER SUMMARY AND EXPLICIT CONFIRMATION REQUEST:\n"
+        . "STEP 2 - ORDER SUMMARY AND EXPLICIT CONFIRMATION REQUEST:\n"
         . "Once you have the delivery details AND the chosen products, send a clear summary and ask the customer to confirm. Do NOT include any [PEDIDO_CONFIRMADO] tag in this message.\n"
         . "The summary MUST include:\n"
-        . "  • The list of chosen products with their quantities and prices (only the products the customer actually picked — never include products that were just shown as options or suggestions).\n"
+        . "  • The list of chosen products with their quantities and prices (only the products the customer actually picked - never include products that were just shown as options or suggestions).\n"
         . "  • Delivery details: name, address, postal code (or \"pickup in store\").\n"
         . "  • Shipping method and cost (or pickup), if already known.\n"
         . "  • Estimated total (products + shipping), if it can be computed.\n"
         . "  • A direct question asking the customer to confirm the order (e.g. \"¿Confirmas el pedido?\" / \"Do you confirm the order?\").\n"
-        . "Do NOT invent quantities — if the customer did not specify a quantity, assume 1 and state it explicitly.\n"
+        . "Do NOT invent quantities - if the customer did not specify a quantity, assume 1 and state it explicitly.\n"
         . "\n"
-        . "STEP 3 — FINAL CONFIRMATION TAG:\n"
+        . "STEP 3 - FINAL CONFIRMATION TAG:\n"
         . "ONLY after the customer EXPLICITLY accepts the summary (e.g. \"sí\", \"confirmo\", \"perfecto, adelante\", \"sí, preparadlo\", \"yes\", \"confirm\"), send a short confirmation message AND include the tag [PEDIDO_CONFIRMADO:IDS] in that message, where IDS is a comma-separated list of the WooCommerce product IDs that the customer actually confirmed (ONLY those). Use the product IDs shown in the PRODUCT CATALOG section of this prompt.\n"
         . "Example: if the customer confirmed two products with IDs 123 and 456, include exactly: [PEDIDO_CONFIRMADO:123,456]\n"
         . "The system will strip this tag before the customer sees it.\n"
@@ -599,7 +633,7 @@ trait PN_CM_AI_Chat_Common {
         . "- NEVER emit [PEDIDO_CONFIRMADO] without first showing a summary (Step 2) and getting an explicit confirmation in a PREVIOUS message.\n"
         . "- NEVER include product IDs of items the customer did not explicitly choose (do NOT include items you merely suggested or listed as options).\n"
         . "- Include the tag exactly ONCE per confirmed order. After you have emitted [PEDIDO_CONFIRMADO:...] for an order, NEVER emit it again in the same conversation, even if the customer provides additional information afterwards.\n"
-        . "- If the customer asks to modify the order after the summary but before confirming, update the summary and ask again — do NOT emit the tag yet.\n"
+        . "- If the customer asks to modify the order after the summary but before confirming, update the summary and ask again - do NOT emit the tag yet.\n"
         . "- If you cannot determine the exact product IDs, ask the customer to clarify which product they want before sending the summary.";
       $parts[] = $order_protocol;
     } else {
@@ -667,7 +701,7 @@ trait PN_CM_AI_Chat_Common {
     $shipping_info = isset($node_config[$prefix . 'shipping_info']) ? $strip_html($node_config[$prefix . 'shipping_info']) : '';
 
     if (!empty($wc_shipping_context) || !empty($shipping_info)) {
-      $shipping_block = "SHIPPING ZONES AND PRICES (reference data — use to answer once you have the customer's postal code):\n";
+      $shipping_block = "SHIPPING ZONES AND PRICES (reference data - use to answer once you have the customer's postal code):\n";
 
       if (!empty($wc_shipping_context)) {
         $shipping_block .= $wc_shipping_context;
@@ -687,7 +721,7 @@ trait PN_CM_AI_Chat_Common {
       $current_time_str = wp_date('H:i', null, $tz);
       $current_day_name = $day_names[$day_num];
       $parts[] = "OPENING HOURS:\n" . $schedule_info
-        . "\n\nMANDATORY — OPEN/CLOSED CHECK:\n"
+        . "\n\nMANDATORY - OPEN/CLOSED CHECK:\n"
         . "Right now it is " . $current_day_name . " at " . $current_time_str . ".\n"
         . "Step 1: Find today's schedule in the OPENING HOURS above. Identify the opening time and closing time for " . $current_day_name . ".\n"
         . "Step 2: Compare the current time (" . $current_time_str . ") against that range.\n"
@@ -712,41 +746,97 @@ trait PN_CM_AI_Chat_Common {
     };
 
     // 6b. Follow-up tracking
-    $followup_enabled = $resolve_node_flag($prefix . 'enable_followup_tracking');
-    if ($followup_enabled && !empty($node_config[$prefix . 'followup_listeners'])) {
-      $raw_listeners = $node_config[$prefix . 'followup_listeners'];
-      if (is_string($raw_listeners)) {
-        $raw_listeners = json_decode($raw_listeners, true);
-      }
-      if (is_array($raw_listeners) && !empty($raw_listeners)) {
-        $listener_lines = [];
-        foreach ($raw_listeners as $listener) {
-          $key   = trim($listener[$prefix . 'followup_key'] ?? '');
-          $label = trim($listener[$prefix . 'followup_label'] ?? '');
-          $delay = intval($listener[$prefix . 'followup_delay'] ?? 24);
-          $unit  = $listener[$prefix . 'followup_delay_unit'] ?? 'hours';
-          if (empty($key) || empty($label)) {
-            continue;
+    $followup_enabled_node   = $resolve_node_flag($prefix . 'enable_followup_tracking');
+    $followup_enabled_global = get_option('pn_customers_manager_enable_followup_tracking', '') === 'on';
+    $followup_enabled        = $followup_enabled_node || $followup_enabled_global;
+
+    if ($followup_enabled) {
+      // Check for legacy listeners in node config (backward compatibility)
+      $has_legacy_listeners = false;
+      if (!empty($node_config[$prefix . 'followup_listeners'])) {
+        $raw_listeners = $node_config[$prefix . 'followup_listeners'];
+        if (is_string($raw_listeners)) {
+          $raw_listeners = json_decode($raw_listeners, true);
+        }
+        if (is_array($raw_listeners) && !empty($raw_listeners)) {
+          $listener_lines = [];
+          foreach ($raw_listeners as $listener) {
+            $key   = trim($listener[$prefix . 'followup_key'] ?? '');
+            $label = trim($listener[$prefix . 'followup_label'] ?? '');
+            $delay = intval($listener[$prefix . 'followup_delay'] ?? 24);
+            $unit  = $listener[$prefix . 'followup_delay_unit'] ?? 'hours';
+            if (empty($key) || empty($label)) {
+              continue;
+            }
+            $listener_lines[] = "- Key: \"{$key}\" - {$label} (reminder after {$delay} {$unit})";
           }
-          $listener_lines[] = "- Key: \"{$key}\" — {$label} (reminder after {$delay} {$unit})";
+          if (!empty($listener_lines)) {
+            $has_legacy_listeners = true;
+            $parts[] = "FOLLOW-UP TRACKING SYSTEM:\n"
+              . "You MUST monitor the conversation for situations where the customer commits to or is asked to perform an action that requires a follow-up reminder. "
+              . "When you detect one of the following patterns, include the hidden tag [FOLLOWUP:{key}] at the END of your response message (the system will strip it before the customer sees it).\n"
+              . "\n"
+              . "Registered listeners:\n"
+              . implode("\n", $listener_lines) . "\n"
+              . "\n"
+              . "RULES:\n"
+              . "- Include the tag ONLY when the customer explicitly agrees to perform the action or when you recommend the action and they acknowledge it.\n"
+              . "- Use the exact key as defined above inside the tag.\n"
+              . "- You may include multiple [FOLLOWUP:key] tags in the same message if several actions apply.\n"
+              . "- NEVER mention the follow-up system, reminders, or tags to the customer. The tracking is completely invisible to them.\n"
+              . "- Place the tag(s) at the very end of your message, after all visible text.\n"
+              . "- When a follow-up is triggered, the system will automatically create a task in the CRM linked to this customer, scheduled for the configured delay. Admins will see it in the client's profile under Tasks.";
+            self::log('build_enriched_system_prompt - added follow-up tracking LEGACY (' . count($listener_lines) . ' listeners)');
+          }
         }
-        if (!empty($listener_lines)) {
-          $parts[] = "FOLLOW-UP TRACKING SYSTEM:\n"
-            . "You MUST monitor the conversation for situations where the customer commits to or is asked to perform an action that requires a follow-up reminder. "
-            . "When you detect one of the following patterns, include the hidden tag [FOLLOWUP:{key}] at the END of your response message (the system will strip it before the customer sees it).\n"
-            . "\n"
-            . "Registered listeners:\n"
-            . implode("\n", $listener_lines) . "\n"
-            . "\n"
-            . "RULES:\n"
-            . "- Include the tag ONLY when the customer explicitly agrees to perform the action or when you recommend the action and they acknowledge it.\n"
-            . "- Use the exact key as defined above inside the tag.\n"
-            . "- You may include multiple [FOLLOWUP:key] tags in the same message if several actions apply.\n"
-            . "- NEVER mention the follow-up system, reminders, or tags to the customer. The tracking is completely invisible to them.\n"
-            . "- Place the tag(s) at the very end of your message, after all visible text.\n"
-            . "- When a follow-up is triggered, the system will automatically create a task in the CRM linked to this customer, scheduled for the configured delay. Admins will see it in the client's profile under Tasks.";
-          self::log('build_enriched_system_prompt — added follow-up tracking (' . count($listener_lines) . ' listeners)');
-        }
+      }
+
+      // Autonomous mode (no legacy listeners defined)
+      if (!$has_legacy_listeners) {
+        $today = wp_date('Y-m-d');
+        $now_time = wp_date('H:i');
+        $day_of_week = wp_date('l');
+
+        $parts[] = "FOLLOW-UP TRACKING SYSTEM (autonomous mode):\n"
+          . "You MUST monitor the conversation for situations where the customer commits to performing an action, promises to do something, is asked to complete a task that requires a follow-up reminder, or when the customer requests an appointment, meeting, consultation, or scheduling of any kind.\n"
+          . "\n"
+          . "CURRENT DATE/TIME CONTEXT: Today is {$day_of_week}, {$today}, current time is {$now_time}. Use this to calculate absolute dates when the customer mentions relative dates like \"tomorrow\", \"next Monday\", \"this Friday\", etc.\n"
+          . "\n"
+          . "Examples of situations to detect:\n"
+          . "- Customer says \"I will send you the document tomorrow\"\n"
+          . "- Customer agrees to \"check the proposal and get back to you\"\n"
+          . "- Customer promises to \"make the payment this week\"\n"
+          . "- You recommend the customer to \"watch the tutorial video\" and they acknowledge\n"
+          . "- Customer says \"I need to discuss this with my partner\"\n"
+          . "- Customer asks \"Can I get an appointment for tomorrow afternoon?\"\n"
+          . "- Customer requests \"I'd like to schedule a consultation\"\n"
+          . "- Customer says \"When can I come in?\" or \"Do you have availability on Friday?\"\n"
+          . "- Customer asks for a meeting, visit, or any kind of scheduling\n"
+          . "\n"
+          . "When you detect such a situation, include a hidden tag at the END of your response in this exact format:\n"
+          . "[FOLLOWUP:{\"task\":\"brief description\",\"date\":\"YYYY-MM-DD\",\"time\":\"HH:MM\"}]\n"
+          . "\n"
+          . "FIELDS:\n"
+          . "- \"task\": brief description of what needs to happen.\n"
+          . "- \"date\": the target date in YYYY-MM-DD format. Calculate from today's date when the customer uses relative expressions (\"tomorrow\" = next day, \"next Monday\" = next Monday, etc.).\n"
+          . "- \"time\": the target time in HH:MM (24h) format. If the customer mentions a specific time, use it. If no time is mentioned, use a sensible default: 09:00 for morning tasks, 12:00 for general tasks, 17:00 for end-of-day tasks.\n"
+          . "\n"
+          . "FALLBACK: If you truly cannot determine a specific date (e.g., \"sometime soon\", \"when I can\"), you may use the legacy delay format instead:\n"
+          . "[FOLLOWUP:{\"task\":\"brief description\",\"delay\":N,\"unit\":\"hours|days|weeks|months\"}]\n"
+          . "Delay guidelines for the fallback format:\n"
+          . "- Urgent tasks (send a document, make a call): 1-2 days\n"
+          . "- Medium tasks (review a proposal, watch a video): 3-5 days\n"
+          . "- Long-term tasks (discuss with partner, think about it): 1-2 weeks\n"
+          . "\n"
+          . "RULES:\n"
+          . "- ALWAYS prefer the absolute date/time format over the delay format when any date reference is available.\n"
+          . "- Include the tag ONLY when the customer explicitly commits to or acknowledges the action, OR when the customer requests an appointment or scheduling.\n"
+          . "- Write the task description in the same language the customer is using.\n"
+          . "- You may include multiple [FOLLOWUP:{...}] tags in the same message if several actions apply.\n"
+          . "- NEVER mention the follow-up system, reminders, or tags to the customer. The tracking is completely invisible to them.\n"
+          . "- Place the tag(s) at the very end of your message, after all visible text.\n"
+          . "- The system will automatically create a task in the CRM linked to this customer. Admins will see it in the client's profile under Tasks.";
+        self::log('build_enriched_system_prompt - added follow-up tracking AUTONOMOUS mode');
       }
     }
 
@@ -770,7 +860,7 @@ trait PN_CM_AI_Chat_Common {
         }
         $line = ($idx + 1) . '. "' . $title . '"';
         if ($desc !== '') {
-          $line .= ' — ' . $desc;
+          $line .= ' - ' . $desc;
         }
         if ($instr !== '') {
           $line .= ' | Instructions: ' . $instr;
@@ -791,7 +881,7 @@ trait PN_CM_AI_Chat_Common {
           . "- Place the tag at the very end of your message, after all visible text.\n"
           . "- NEVER include the tag without a genuine match to one of the defined situations.";
         $parts[] = $escalation_block;
-        self::log('build_enriched_system_prompt — added human support escalation (' . count($situation_lines) . ' situations)');
+        self::log('build_enriched_system_prompt - added human support escalation (' . count($situation_lines) . ' situations)');
       }
     }
 
@@ -815,7 +905,7 @@ trait PN_CM_AI_Chat_Common {
         }
       }
 
-      self::log('build_enriched_system_prompt — WooCommerce flags:'
+      self::log('build_enriched_system_prompt - WooCommerce flags:'
         . ' add_to_cart_links=' . ($add_to_cart_links ? 'YES' : 'NO')
         . ' include_woo_images=' . ($include_woo_images ? 'YES' : 'NO')
         . ' include_categories=' . ($include_categories ? 'YES' : 'NO')
@@ -830,7 +920,7 @@ trait PN_CM_AI_Chat_Common {
       if (!empty($woo_context)) {
         if ($enable_recommendations) {
           $link_label = $add_to_cart_links ? 'Buy link' : 'Product link';
-          $link_instruction = 'include the "' . $link_label . '" ONLY when showing individual product details to a customer who has already chosen a product — NOT during the guided recommendation flow (see GUIDED PRODUCT RECOMMENDATION PROTOCOL below)';
+          $link_instruction = 'include the "' . $link_label . '" ONLY when showing individual product details to a customer who has already chosen a product - NOT during the guided recommendation flow (see GUIDED PRODUCT RECOMMENDATION PROTOCOL below)';
         } else {
           $link_instruction = $add_to_cart_links
             ? 'when a user asks about a product ALWAYS include the "Buy link" so they can add it to cart directly'
@@ -838,8 +928,8 @@ trait PN_CM_AI_Chat_Common {
         }
 
         if ($include_variations) {
-          $parts[] = "CRITICAL — PRODUCT VARIATIONS RULE:\n"
-            . "Products marked with [HAS VARIATIONS — ask customer to choose] in the catalog below have multiple options (e.g. different sizes, colors, with/without accessories). "
+          $parts[] = "CRITICAL - PRODUCT VARIATIONS RULE:\n"
+            . "Products marked with [HAS VARIATIONS - ask customer to choose] in the catalog below have multiple options (e.g. different sizes, colors, with/without accessories). "
             . "When a customer selects one of these products, you MUST:\n"
             . "1. Tell the customer that this product has several options available.\n"
             . "2. List ALL the available variations with their attributes and prices.\n"
@@ -856,7 +946,7 @@ trait PN_CM_AI_Chat_Common {
         }
 
         // Strict catalog usage rules
-        $parts[] = "CRITICAL — CATALOG ACCURACY RULES:\n"
+        $parts[] = "CRITICAL - CATALOG ACCURACY RULES:\n"
           . "- ONLY mention products that appear EXACTLY in the PRODUCT CATALOG above with their exact IDs, names, and prices.\n"
           . "- NEVER invent, assume, or hallucinate product names, IDs, prices, or availability.\n"
           . "- NEVER modify product names (e.g., if catalog says \"Product Premium A\", do NOT say \"Product A special edition\").\n"
@@ -878,7 +968,7 @@ trait PN_CM_AI_Chat_Common {
           $parts[] = $image_rules;
         }
 
-        self::log('build_enriched_system_prompt — added WooCommerce products (variations=' . ($include_variations ? 'yes' : 'no') . ', add_to_cart_links=' . ($add_to_cart_links ? 'yes' : 'no') . ', images=' . ($include_woo_images ? 'yes' : 'no') . ', categories=' . ($include_categories ? 'yes' : 'no') . ', tags=' . ($include_tags ? 'yes' : 'no') . ', recommendations=' . ($enable_recommendations ? 'YES' : 'NO') . ')');
+        self::log('build_enriched_system_prompt - added WooCommerce products (variations=' . ($include_variations ? 'yes' : 'no') . ', add_to_cart_links=' . ($add_to_cart_links ? 'yes' : 'no') . ', images=' . ($include_woo_images ? 'yes' : 'no') . ', categories=' . ($include_categories ? 'yes' : 'no') . ', tags=' . ($include_tags ? 'yes' : 'no') . ', recommendations=' . ($enable_recommendations ? 'YES' : 'NO') . ')');
 
         // 7b. Product recommendation protocol
         if ($enable_recommendations) {
@@ -887,7 +977,7 @@ trait PN_CM_AI_Chat_Common {
             $include_categories, $include_tags, $include_woo_images, $taxonomy_summary
           );
           $parts[] = $recommendation_protocol;
-          self::log('build_enriched_system_prompt — added recommendation protocol'
+          self::log('build_enriched_system_prompt - added recommendation protocol'
             . ' (categories=' . count($taxonomy_summary['categories'])
             . ', tags=' . count($taxonomy_summary['tags'])
             . ', images=' . ($include_woo_images ? 'YES' : 'NO') . ')');
@@ -901,7 +991,7 @@ trait PN_CM_AI_Chat_Common {
       $posts_context = self::get_posts_context();
       if (!empty($posts_context)) {
         $parts[] = "BLOG ARTICLES (use this content to answer user questions; share the URL when relevant):\n" . $posts_context;
-        self::log('build_enriched_system_prompt — added blog posts');
+        self::log('build_enriched_system_prompt - added blog posts');
       }
     }
 
@@ -911,7 +1001,7 @@ trait PN_CM_AI_Chat_Common {
       $pages_context = self::get_pages_context();
       if (!empty($pages_context)) {
         $parts[] = "WEBSITE PAGES (use this content to answer user questions; share the URL when relevant):\n" . $pages_context;
-        self::log('build_enriched_system_prompt — added pages');
+        self::log('build_enriched_system_prompt - added pages');
       }
     }
 
@@ -941,7 +1031,7 @@ trait PN_CM_AI_Chat_Common {
       . "- Sound like a real person texting, not like a corporate chatbot.";
 
     $final = implode("\n\n", $parts);
-    self::log('build_enriched_system_prompt — total parts=' . count($parts) . ' total_length=' . mb_strlen($final));
+    self::log('build_enriched_system_prompt - total parts=' . count($parts) . ' total_length=' . mb_strlen($final));
 
     return $final;
   }
@@ -992,10 +1082,10 @@ trait PN_CM_AI_Chat_Common {
       $has_variations = $include_variations && $product->is_type('variable');
 
       $block  = '---' . "\n";
-      $block .= 'Product: ' . $product->get_name() . ($has_variations ? '  [HAS VARIATIONS — ask customer to choose]' : '') . "\n";
+      $block .= 'Product: ' . $product->get_name() . ($has_variations ? '  [HAS VARIATIONS - ask customer to choose]' : '') . "\n";
       $block .= 'ID: ' . $product_id . "\n";
 
-      // Price — handle variable products with price ranges
+      // Price - handle variable products with price ranges
       if ($product->is_type('variable')) {
         $min_price = $product->get_variation_price('min', true);
         $max_price = $product->get_variation_price('max', true);
@@ -1063,11 +1153,11 @@ trait PN_CM_AI_Chat_Common {
           }
 
           $var_price = !empty($v['display_price']) ? html_entity_decode(wp_strip_all_tags(wc_price($v['display_price'])), ENT_QUOTES, 'UTF-8') : '';
-          $block .= '  Variation ID ' . $var_id . ' — ' . implode(', ', $attrs);
+          $block .= '  Variation ID ' . $var_id . ' - ' . implode(', ', $attrs);
           if ($var_price) {
-            $block .= ' — ' . $var_price;
+            $block .= ' - ' . $var_price;
           }
-          $block .= ' — ' . $link_label . ': ' . $var_url . "\n";
+          $block .= ' - ' . $link_label . ': ' . $var_url . "\n";
         }
       }
 
@@ -1090,7 +1180,7 @@ trait PN_CM_AI_Chat_Common {
   /**
    * Get unique category and tag names from the top-selling products.
    *
-   * Uses the same query as get_woo_products_context() — WP object cache
+   * Uses the same query as get_woo_products_context() - WP object cache
    * prevents a real duplicate DB hit.
    */
   private static function get_woo_taxonomy_summary($include_categories = false, $include_tags = false, $categories_filter = []) {
@@ -1167,13 +1257,13 @@ trait PN_CM_AI_Chat_Common {
     $lines[] = '=== GUIDED PRODUCT RECOMMENDATION PROTOCOL ===';
     $lines[] = 'IMPORTANT: This protocol OVERRIDES any other product-link or image instructions when it applies.';
     $lines[] = 'When the customer asks a GENERIC product question, follow these steps IN ORDER. Do NOT skip steps.';
-    $lines[] = 'A question is GENERIC when it refers to a product category, type, occasion, or general intent — NOT a specific product by its exact name.';
+    $lines[] = 'A question is GENERIC when it refers to a product category, type, occasion, or general intent - NOT a specific product by its exact name.';
     $lines[] = 'Examples of GENERIC questions: "what do you have?", "I\'m looking for a gift", "show me your products", "I want to buy something", "send me photos of your products", "what do you recommend?".';
     $lines[] = 'Even if the customer says "send photos" or "show me images" in their first message, you MUST follow the steps below first.';
     $lines[] = '';
 
-    // Step 1 — Qualifying questions
-    $lines[] = 'STEP 1 — QUALIFYING QUESTIONS (ask one question per message, in a natural conversational way):';
+    // Step 1 - Qualifying questions
+    $lines[] = 'STEP 1 - QUALIFYING QUESTIONS (ask one question per message, in a natural conversational way):';
     $lines[] = 'a) BUDGET: Always ask the customer about their approximate budget or price range.';
 
     if ($include_categories && !empty($taxonomy_summary['categories'])) {
@@ -1188,30 +1278,30 @@ trait PN_CM_AI_Chat_Common {
     $lines[] = 'ADAPTIVE RULE: If the customer already provided some of this information in their message, do NOT re-ask it. Skip directly to the next unanswered question, or proceed to Step 2 if you have enough information to make a good recommendation.';
     $lines[] = '';
 
-    // Step 2 — Filtered product list
-    $lines[] = 'STEP 2 — FILTERED PRODUCT LIST (text only, NO links, NO images):';
+    // Step 2 - Filtered product list
+    $lines[] = 'STEP 2 - FILTERED PRODUCT LIST (text only, NO links, NO images):';
     $lines[] = '- Present a maximum of 5 products that match the customer\'s criteria.';
     $lines[] = '- For each product show ONLY: Name + Price + one short line explaining why it matches.';
     $lines[] = '- FORBIDDEN in this step: product URLs, product links, buy links, [PRODUCT_IMAGES:ID] tags, or any image reference.';
     $lines[] = '- Then ask the customer which ones interest them or if they want to see more options.';
     $lines[] = '';
 
-    // Step 3 — conditional
+    // Step 3 - conditional
     if ($include_images) {
-      $lines[] = 'STEP 3 — OFFER PHOTOS (only after Step 2 is complete):';
+      $lines[] = 'STEP 3 - OFFER PHOTOS (only after Step 2 is complete):';
       $lines[] = '- After showing the filtered list in Step 2, ask the customer if they would like to see photos of any of the recommended products.';
       $lines[] = '- Only include [PRODUCT_IMAGES:ID] tags AFTER the customer has seen the text-only list AND explicitly accepts or asks to see photos in a SUBSEQUENT message.';
       $lines[] = '- When sending photos, also include the product URL/link.';
       $lines[] = '- If the customer asked for photos in their INITIAL message, acknowledge it but still complete Steps 1-2 first, then offer photos.';
     } else {
-      $lines[] = 'STEP 3 — NEXT STEPS:';
+      $lines[] = 'STEP 3 - NEXT STEPS:';
       $lines[] = '- After showing the filtered list, ask the customer if any product interests them.';
       $lines[] = '- When the customer picks a product, provide its URL/link.';
     }
     $lines[] = '';
 
     // Exception
-    $lines[] = 'EXCEPTION: If the customer asks about a SPECIFIC product using its EXACT NAME from the catalog, answer directly with the product information and link. Do NOT start the guided flow. Asking for a product CATEGORY or general type is NOT a specific product name — that is a GENERIC query and must follow the protocol.';
+    $lines[] = 'EXCEPTION: If the customer asks about a SPECIFIC product using its EXACT NAME from the catalog, answer directly with the product information and link. Do NOT start the guided flow. Asking for a product CATEGORY or general type is NOT a specific product name - that is a GENERIC query and must follow the protocol.';
     $lines[] = '';
 
     // Rules
@@ -1240,7 +1330,7 @@ trait PN_CM_AI_Chat_Common {
    *
    * LLMs often fail to interpret "280*" as "28000-28099", so we expand
    * wildcards into an explicit numeric range whenever the prefix is
-   * purely numeric (covers ES, FR, DE, IT, PT, US… — all 5-digit or
+   * purely numeric (covers ES, FR, DE, IT, PT, US… - all 5-digit or
    * similar numeric postcodes). For non-numeric prefixes (e.g. UK
    * "SW1*") the original pattern is kept.
    */
@@ -1640,7 +1730,7 @@ trait PN_CM_AI_Chat_Common {
       $method_lines[] = '  - ' . self::describe_shipping_method($method);
     }
 
-    $hint  = "[PRE-CALCULATED SHIPPING INFO — USE THIS, DO NOT ASK FOR THE POSTAL CODE AGAIN]\n";
+    $hint  = "[PRE-CALCULATED SHIPPING INFO - USE THIS, DO NOT ASK FOR THE POSTAL CODE AGAIN]\n";
     $hint .= 'Detected customer postal code: ' . $postal_code . "\n";
     $hint .= 'Matching shipping zone: ' . $zone_name . "\n";
     $hint .= "Available shipping methods for this zone:\n";
@@ -1764,7 +1854,7 @@ trait PN_CM_AI_Chat_Common {
     try {
       $zone = \WC_Shipping_Zones::get_zone_matching_package($package);
     } catch (\Throwable $e) {
-      self::log('try_build_direct_shipping_response — WC zone match failed: ' . $e->getMessage());
+      self::log('try_build_direct_shipping_response - WC zone match failed: ' . $e->getMessage());
       return null;
     }
     if (!$zone) {
@@ -1793,7 +1883,7 @@ trait PN_CM_AI_Chat_Common {
     $response = self::render_direct_shipping_response_from_rates($postal_code, $zone, $rates, $lang);
 
     self::log(sprintf(
-      'try_build_direct_shipping_response — postcode=%s zone="%s" rates=%d lang=%s fallback=%s',
+      'try_build_direct_shipping_response - postcode=%s zone="%s" rates=%d lang=%s fallback=%s',
       $postal_code,
       $zone->get_zone_name(),
       is_array($rates) ? count($rates) : 0,
@@ -2071,7 +2161,7 @@ trait PN_CM_AI_Chat_Common {
     $memory_limit = (int) get_option('pn_customers_manager_whatsapp_memory_limit', 0);
     if ($memory_limit > 0 && count($messages) > $memory_limit) {
       $messages = array_slice($messages, -$memory_limit);
-      self::log('build_openai_messages_with_gap_markers — applied memory limit: keeping last ' . $memory_limit . ' messages');
+      self::log('build_openai_messages_with_gap_markers - applied memory limit: keeping last ' . $memory_limit . ' messages');
     }
 
     $gap_threshold = 3600; // 1 hour in seconds
@@ -2087,7 +2177,7 @@ trait PN_CM_AI_Chat_Common {
           'content' => '[TIME GAP: ' . $hours . ' hours have passed since the last message. '
             . 'The customer may be starting a new topic. Do NOT proactively continue the previous conversation thread '
             . '(shipping, products, postal codes, orders, etc.). Respond naturally to what the customer says next. '
-            . 'If they send a greeting, greet them back and ask how you can help — do NOT reference previous topics.]',
+            . 'If they send a greeting, greet them back and ask how you can help - do NOT reference previous topics.]',
         ];
       }
 
@@ -2336,7 +2426,7 @@ trait PN_CM_AI_Chat_Common {
     $api_key  = get_option($provider['key_option'], '');
 
     if (empty($api_key)) {
-      self::log('call_openai — No API key configured for provider ' . $provider['label']);
+      self::log('call_openai - No API key configured for provider ' . $provider['label']);
       return false;
     }
 
@@ -2360,7 +2450,7 @@ trait PN_CM_AI_Chat_Common {
     ]);
 
     if (is_wp_error($response)) {
-      self::log('call_openai — WP_Error (' . $provider['label'] . '): ' . $response->get_error_message());
+      self::log('call_openai - WP_Error (' . $provider['label'] . '): ' . $response->get_error_message());
       return false;
     }
 
@@ -2376,12 +2466,12 @@ trait PN_CM_AI_Chat_Common {
     // Use content if available; fall back to reasoning_content as last resort.
     if (empty($content) && !empty($body['choices'][0]['message']['reasoning_content'])) {
       $content = $body['choices'][0]['message']['reasoning_content'];
-      self::log('call_openai — using reasoning_content as content (model=' . $model . ')');
+      self::log('call_openai - using reasoning_content as content (model=' . $model . ')');
     }
 
     if (!empty($content)) {
       $usage = isset($body['usage']) ? $body['usage'] : [];
-      self::log('call_openai — OK provider=' . $provider['label'] . ' model=' . $model
+      self::log('call_openai - OK provider=' . $provider['label'] . ' model=' . $model
         . ' http=' . $http_code
         . ' prompt_tokens=' . ($usage['prompt_tokens'] ?? '?')
         . ' completion_tokens=' . ($usage['completion_tokens'] ?? '?')
@@ -2391,7 +2481,7 @@ trait PN_CM_AI_Chat_Common {
 
     $error_msg  = isset($body['error']['message']) ? $body['error']['message'] : 'unknown';
     $error_type = isset($body['error']['type']) ? $body['error']['type'] : 'unknown';
-    self::log('call_openai — FAILED provider=' . $provider['label'] . ' model=' . $model
+    self::log('call_openai - FAILED provider=' . $provider['label'] . ' model=' . $model
       . ' http=' . $http_code . ' error_type=' . $error_type . ' error_msg=' . $error_msg
       . ' raw_body=' . mb_substr($body_raw, 0, 500));
 
@@ -2439,7 +2529,7 @@ trait PN_CM_AI_Chat_Common {
   private static function download_whatsapp_media($media_id) {
     $access_token = get_option('pn_customers_manager_whatsapp_access_token', '');
     if (empty($access_token)) {
-      self::log('download_whatsapp_media — missing access token');
+      self::log('download_whatsapp_media - missing access token');
       return false;
     }
 
@@ -2453,13 +2543,13 @@ trait PN_CM_AI_Chat_Common {
     ]);
 
     if (is_wp_error($response)) {
-      self::log('download_whatsapp_media — step 1 WP_Error: ' . $response->get_error_message());
+      self::log('download_whatsapp_media - step 1 WP_Error: ' . $response->get_error_message());
       return false;
     }
 
     $body = json_decode(wp_remote_retrieve_body($response), true);
     if (empty($body['url'])) {
-      self::log('download_whatsapp_media — step 1 no url in response: ' . wp_json_encode($body));
+      self::log('download_whatsapp_media - step 1 no url in response: ' . wp_json_encode($body));
       return false;
     }
 
@@ -2474,23 +2564,23 @@ trait PN_CM_AI_Chat_Common {
     ]);
 
     if (is_wp_error($response)) {
-      self::log('download_whatsapp_media — step 2 WP_Error: ' . $response->get_error_message());
+      self::log('download_whatsapp_media - step 2 WP_Error: ' . $response->get_error_message());
       return false;
     }
 
     $http_code = wp_remote_retrieve_response_code($response);
     if ($http_code < 200 || $http_code >= 300) {
-      self::log('download_whatsapp_media — step 2 HTTP ' . $http_code);
+      self::log('download_whatsapp_media - step 2 HTTP ' . $http_code);
       return false;
     }
 
     $audio_data = wp_remote_retrieve_body($response);
     if (empty($audio_data)) {
-      self::log('download_whatsapp_media — step 2 empty body');
+      self::log('download_whatsapp_media - step 2 empty body');
       return false;
     }
 
-    self::log('download_whatsapp_media — OK, ' . strlen($audio_data) . ' bytes');
+    self::log('download_whatsapp_media - OK, ' . strlen($audio_data) . ' bytes');
     return $audio_data;
   }
 
@@ -2507,7 +2597,7 @@ trait PN_CM_AI_Chat_Common {
     $providers    = self::get_transcription_providers();
 
     if (!isset($providers[$provider_key])) {
-      self::log('transcribe_audio — unknown provider: ' . $provider_key);
+      self::log('transcribe_audio - unknown provider: ' . $provider_key);
       return false;
     }
 
@@ -2515,7 +2605,7 @@ trait PN_CM_AI_Chat_Common {
     $api_key  = get_option($provider['key_option'], '');
 
     if (empty($api_key)) {
-      self::log('transcribe_audio — missing API key for provider ' . $provider['label']);
+      self::log('transcribe_audio - missing API key for provider ' . $provider['label']);
       return false;
     }
 
@@ -2530,7 +2620,7 @@ trait PN_CM_AI_Chat_Common {
     ];
     $ext = isset($ext_map[$mime_type]) ? $ext_map[$mime_type] : 'ogg';
 
-    self::log('transcribe_audio — provider=' . $provider['label'] . ' mime=' . $mime_type . ' size=' . strlen($audio_data) . ' language=' . ($language ?: '(auto)'));
+    self::log('transcribe_audio - provider=' . $provider['label'] . ' mime=' . $mime_type . ' size=' . strlen($audio_data) . ' language=' . ($language ?: '(auto)'));
 
     if (!empty($provider['format']) && $provider['format'] === 'deepgram') {
       // Deepgram: raw binary body
@@ -2580,7 +2670,7 @@ trait PN_CM_AI_Chat_Common {
     }
 
     if (is_wp_error($response)) {
-      self::log('transcribe_audio — WP_Error (' . $provider['label'] . '): ' . $response->get_error_message());
+      self::log('transcribe_audio - WP_Error (' . $provider['label'] . '): ' . $response->get_error_message());
       return false;
     }
 
@@ -2589,7 +2679,7 @@ trait PN_CM_AI_Chat_Common {
     $body      = json_decode($body_raw, true);
 
     if ($http_code < 200 || $http_code >= 300) {
-      self::log('transcribe_audio — FAILED provider=' . $provider['label'] . ' http=' . $http_code . ' body=' . mb_substr($body_raw, 0, 500));
+      self::log('transcribe_audio - FAILED provider=' . $provider['label'] . ' http=' . $http_code . ' body=' . mb_substr($body_raw, 0, 500));
       return false;
     }
 
@@ -2606,11 +2696,11 @@ trait PN_CM_AI_Chat_Common {
     $text = trim($text);
 
     if (empty($text)) {
-      self::log('transcribe_audio — empty transcription result from ' . $provider['label']);
+      self::log('transcribe_audio - empty transcription result from ' . $provider['label']);
       return false;
     }
 
-    self::log('transcribe_audio — OK provider=' . $provider['label'] . ' text=' . mb_substr($text, 0, 200));
+    self::log('transcribe_audio - OK provider=' . $provider['label'] . ' text=' . mb_substr($text, 0, 200));
     return $text;
   }
 
@@ -2640,7 +2730,7 @@ trait PN_CM_AI_Chat_Common {
       if ($pos !== false) {
         $clean = trim(substr($text, 0, $pos));
         if (!empty($clean)) {
-          self::log('sanitize_system_prompt_leak — stripped system prompt leak at "' . $marker . '"');
+          self::log('sanitize_system_prompt_leak - stripped system prompt leak at "' . $marker . '"');
           return $clean;
         }
       }
@@ -2719,12 +2809,12 @@ trait PN_CM_AI_Chat_Common {
     $text = trim($text);
 
     if ($text !== $original) {
-      self::log('remove_duplicate_greetings — stripped greeting. Original: "' . mb_substr($original, 0, 100) . '" → New: "' . mb_substr($text, 0, 100) . '"');
+      self::log('remove_duplicate_greetings - stripped greeting. Original: "' . mb_substr($original, 0, 100) . '" → New: "' . mb_substr($text, 0, 100) . '"');
     }
 
     // Safety: if we stripped everything, return the original
     if (empty($text)) {
-      self::log('remove_duplicate_greetings — WARNING: all text was stripped, returning original');
+      self::log('remove_duplicate_greetings - WARNING: all text was stripped, returning original');
       return $original;
     }
 
@@ -2732,13 +2822,13 @@ trait PN_CM_AI_Chat_Common {
   }
 
   private static function enforce_postal_code_rule($text, $messages, $require_postal, $conversation = null) {
-    self::log('enforce_postal_code_rule — called, require_postal=' . ($require_postal ? 'YES' : 'NO'));
+    self::log('enforce_postal_code_rule - called, require_postal=' . ($require_postal ? 'YES' : 'NO'));
 
     $prefix = static::platform_prefix();
 
     // Safety net: if $require_postal is false, double-check by reading config directly
     if (!$require_postal && $conversation) {
-      self::log('enforce_postal_code_rule — require_postal is NO, re-reading config as safety net...');
+      self::log('enforce_postal_code_rule - require_postal is NO, re-reading config as safety net...');
       $nc = self::get_node_config($conversation);
       if (empty($nc)) {
         $ai_node = self::find_ai_node();
@@ -2748,10 +2838,10 @@ trait PN_CM_AI_Chat_Common {
       }
       if (!empty($nc[$prefix . 'require_postal_code'])) {
         $require_postal = true;
-        self::log('enforce_postal_code_rule — SAFETY NET activated: found ' . $prefix . 'require_postal_code='
+        self::log('enforce_postal_code_rule - SAFETY NET activated: found ' . $prefix . 'require_postal_code='
           . var_export($nc[$prefix . 'require_postal_code'], true) . ' → require_postal=YES');
       } else {
-        self::log('enforce_postal_code_rule — safety net: ' . $prefix . 'require_postal_code not set or falsy'
+        self::log('enforce_postal_code_rule - safety net: ' . $prefix . 'require_postal_code not set or falsy'
           . ' config_keys=' . ($nc ? implode(',', array_keys($nc)) : 'EMPTY'));
       }
     }
@@ -2762,19 +2852,19 @@ trait PN_CM_AI_Chat_Common {
 
     // Skip enforcement when the AI is sending product images (recommendation protocol Step 3)
     if (preg_match('/\[PRODUCT_IMAGES:\d+\]/', $text)) {
-      self::log('enforce_postal_code_rule — response contains [PRODUCT_IMAGES] tags (recommendation flow), skipping');
+      self::log('enforce_postal_code_rule - response contains [PRODUCT_IMAGES] tags (recommendation flow), skipping');
       return $text;
     }
 
     // Refined regex: only match phrases about shipping COST/PRICE.
     // Delivery timeframes ("entrega en 24-48h", "llega en 2 días") are allowed
-    // without postal code — only price/cost triggers the override.
+    // without postal code - only price/cost triggers the override.
     $shipping_keywords = '/(tarifas?\s+de\s+env[ií]o|precio\s+(?:del?\s+)?env[ií]o|coste\s+(?:del?\s+)?env[ií]o|gastos?\s+de\s+env[ií]o|shipping\s+cost|delivery\s+cost|\d+[\.,]?\d*\s*€[^.]*env[ií]o|env[ií]o[^.]*\d+[\.,]?\d*\s*€|cuesta\s+el\s+env[ií]o|vale\s+el\s+env[ií]o)/iu';
     if (!preg_match($shipping_keywords, $text, $kw_match)) {
-      self::log('enforce_postal_code_rule — no shipping keywords found in response, skipping');
+      self::log('enforce_postal_code_rule - no shipping keywords found in response, skipping');
       return $text;
     }
-    self::log('enforce_postal_code_rule — shipping keyword matched: "' . $kw_match[0] . '"');
+    self::log('enforce_postal_code_rule - shipping keyword matched: "' . $kw_match[0] . '"');
 
     // NEW: Check if the customer actually asked about shipping.
     // Only enforce postal code if the customer explicitly mentioned shipping in recent messages.
@@ -2785,18 +2875,18 @@ trait PN_CM_AI_Chat_Common {
     foreach ($recent_user_messages as $msg) {
       if (($msg['role'] ?? '') === 'user' && preg_match($user_shipping_keywords, $msg['content'] ?? '')) {
         $user_asked_about_shipping = true;
-        self::log('enforce_postal_code_rule — user asked about shipping: "' . mb_substr($msg['content'], 0, 100) . '"');
+        self::log('enforce_postal_code_rule - user asked about shipping: "' . mb_substr($msg['content'], 0, 100) . '"');
         break;
       }
     }
 
     if (!$user_asked_about_shipping) {
-      self::log('enforce_postal_code_rule — user did NOT ask about shipping, skipping postal code enforcement');
+      self::log('enforce_postal_code_rule - user did NOT ask about shipping, skipping postal code enforcement');
       return $text;
     }
 
     // Check recent user messages for a postal code (Spanish: 5 digits starting with 0-5)
-    // Walk backwards — detect stale CPs from new shipping inquiries
+    // Walk backwards - detect stale CPs from new shipping inquiries
     $postal_found     = false;
     $shipping_inquiry = '/(?:'
       . 'enviar?\s+(?:a\s+|flores\s+a\s+)?(?:la\s+)?calle'
@@ -2818,11 +2908,11 @@ trait PN_CM_AI_Chat_Common {
       }
       if (preg_match('/\b[0-5]\d{4}\b/', $msg['content'])) {
         $postal_found = true;
-        self::log('enforce_postal_code_rule — postal code found in recent user message: "' . $msg['content'] . '"');
+        self::log('enforce_postal_code_rule - postal code found in recent user message: "' . $msg['content'] . '"');
         break;
       }
       if (preg_match($shipping_inquiry, $msg['content'])) {
-        self::log('enforce_postal_code_rule — new shipping inquiry found BEFORE any postal code: "' . $msg['content'] . '" — CP is stale');
+        self::log('enforce_postal_code_rule - new shipping inquiry found BEFORE any postal code: "' . $msg['content'] . '" - CP is stale');
         break;
       }
     }
@@ -2831,9 +2921,9 @@ trait PN_CM_AI_Chat_Common {
       return $text;
     }
 
-    // No postal code — override response.
+    // No postal code - override response.
     // Keep sentences that don't mention shipping cost, then append the postal code question.
-    self::log('enforce_postal_code_rule — OVERRIDING response (no postal code yet). Original: ' . mb_substr($text, 0, 200));
+    self::log('enforce_postal_code_rule - OVERRIDING response (no postal code yet). Original: ' . mb_substr($text, 0, 200));
 
     $safe_prefix = '';
     // Try to preserve the beginning of the response up to the first shipping-cost mention.
@@ -2899,9 +2989,11 @@ trait PN_CM_AI_Chat_Common {
         continue;
       }
 
-      self::log('validate_response_urls — broken link (HTTP ' . $code . '): ' . $url);
+      self::log('validate_response_urls - broken link (HTTP ' . $code . '): ' . $url);
 
       $repaired = false;
+
+      // Try to repair WooCommerce product URLs.
       if (!empty($product_base)) {
         $url_path     = wp_parse_url($url, PHP_URL_PATH);
         $base_pattern = '#/' . preg_quote($product_base, '#') . '/([a-z0-9\-]+)/?$#i';
@@ -2910,14 +3002,38 @@ trait PN_CM_AI_Chat_Common {
           if ($correct_url && $correct_url !== $url) {
             $text = str_replace($url, $correct_url, $text);
             $repaired = true;
-            self::log('validate_response_urls — repaired: ' . $url . ' → ' . $correct_url);
+            self::log('validate_response_urls - repaired: ' . $url . ' → ' . $correct_url);
           }
         }
       }
 
+      // Try to find a matching page or post by slug.
       if (!$repaired) {
-        $text = str_replace($url, '', $text);
-        self::log('validate_response_urls — removed unrepairable URL: ' . $url);
+        $url_path = wp_parse_url($url, PHP_URL_PATH);
+        $slug     = $url_path ? trim($url_path, '/') : '';
+        // Use only the last segment for nested slugs (e.g. /parent/child → child).
+        if (strpos($slug, '/') !== false) {
+          $segments = explode('/', $slug);
+          $slug     = end($segments);
+        }
+        if ($slug) {
+          $page_by_slug = get_page_by_path($slug, OBJECT, ['page', 'post']);
+          if ($page_by_slug && $page_by_slug->post_status === 'publish') {
+            $correct_url = get_permalink($page_by_slug->ID);
+            if ($correct_url && $correct_url !== $url) {
+              $text = str_replace($url, $correct_url, $text);
+              $repaired = true;
+              self::log('validate_response_urls - repaired (page/post): ' . $url . ' → ' . $correct_url);
+            }
+          }
+        }
+      }
+
+      // If still not repaired, keep the URL as-is rather than leaving an
+      // incomplete message. The broken link may be temporary (server hiccup,
+      // WAF blocking the loopback request, etc.).
+      if (!$repaired) {
+        self::log('validate_response_urls - keeping unverified URL (HTTP ' . $code . '): ' . $url);
       }
     }
 
@@ -2978,24 +3094,68 @@ trait PN_CM_AI_Chat_Common {
    * @return string      Cleaned response without think blocks.
    */
   /**
-   * Extract [FOLLOWUP:key] tags from AI response.
+   * Extract follow-up tags from AI response.
+   *
+   * Supports both formats:
+   * - New autonomous: [FOLLOWUP:{"task":"...","delay":N,"unit":"days"}]
+   * - Legacy:         [FOLLOWUP:key]
    *
    * @param  string $text AI response text.
-   * @return array  List of follow-up keys found.
+   * @return array  List of follow-up items with 'type' => 'auto'|'legacy'.
    */
   protected static function extract_followup_tags($text) {
-    preg_match_all('/\[FOLLOWUP:([a-zA-Z0-9_]+)\]/', $text, $matches);
-    return $matches[1] ?? [];
+    $items = [];
+
+    // Match autonomous JSON format: [FOLLOWUP:{...}]
+    if (preg_match_all('/\[FOLLOWUP:(\{[^}]+\})\]/', $text, $matches)) {
+      foreach ($matches[1] as $json_str) {
+        $data = json_decode($json_str, true);
+        if (is_array($data) && !empty($data['task'])) {
+          $item = [
+            'type' => 'auto',
+            'task' => sanitize_text_field($data['task']),
+          ];
+
+          // Prefer absolute date/time if provided
+          if (!empty($data['date']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $data['date'])) {
+            $item['date'] = $data['date'];
+            $item['time'] = !empty($data['time']) && preg_match('/^\d{2}:\d{2}$/', $data['time']) ? $data['time'] : '12:00';
+          } else {
+            // Fallback to relative delay
+            $item['delay'] = max(1, intval($data['delay'] ?? 1));
+            $item['unit']  = in_array($data['unit'] ?? 'days', ['hours', 'days', 'weeks', 'months'], true) ? $data['unit'] : 'days';
+          }
+
+          $items[] = $item;
+        }
+      }
+    }
+
+    // Match legacy key format: [FOLLOWUP:alphanumeric_key]
+    if (preg_match_all('/\[FOLLOWUP:([a-zA-Z0-9_]+)\]/', $text, $matches)) {
+      foreach ($matches[1] as $key) {
+        $items[] = [
+          'type' => 'legacy',
+          'key'  => $key,
+        ];
+      }
+    }
+
+    return $items;
   }
 
   /**
-   * Strip [FOLLOWUP:key] tags from AI response so the customer never sees them.
+   * Strip follow-up tags (both formats) from AI response so the customer never sees them.
    *
    * @param  string $text AI response text.
    * @return string Cleaned text.
    */
   protected static function strip_followup_tags($text) {
-    return trim(preg_replace('/\s*\[FOLLOWUP:[a-zA-Z0-9_]+\]\s*/', '', $text));
+    // Strip autonomous JSON format
+    $text = preg_replace('/\s*\[FOLLOWUP:\{[^}]+\}\]\s*/', '', $text);
+    // Strip legacy key format
+    $text = preg_replace('/\s*\[FOLLOWUP:[a-zA-Z0-9_]+\]\s*/', '', $text);
+    return trim($text);
   }
 
   private static function strip_deepseek_think_tags($text) {
@@ -3003,7 +3163,7 @@ trait PN_CM_AI_Chat_Common {
     $cleaned = trim($cleaned);
 
     if ($cleaned !== $text) {
-      self::log_image_debug('[IMG-DEBUG] strip_deepseek_think_tags — removed <think> block (' . (strlen($text) - strlen($cleaned)) . ' chars stripped)');
+      self::log_image_debug('[IMG-DEBUG] strip_deepseek_think_tags - removed <think> block (' . (strlen($text) - strlen($cleaned)) . ' chars stripped)');
     }
 
     return $cleaned;
@@ -3023,7 +3183,7 @@ trait PN_CM_AI_Chat_Common {
     $text = preg_replace('/\n{3,}/', "\n\n", $text);
     $text = trim($text);
     if ($text !== $original) {
-      self::log('strip_hallucinated_image_urls — removed fabricated image URLs from AI response');
+      self::log('strip_hallucinated_image_urls - removed fabricated image URLs from AI response');
     }
     return $text;
   }
@@ -3089,7 +3249,7 @@ trait PN_CM_AI_Chat_Common {
     try {
       $zone = \WC_Shipping_Zones::get_zone_matching_package($package);
     } catch (\Throwable $e) {
-      self::log('build_chat_order_shipping_info — WC zone match failed: ' . $e->getMessage());
+      self::log('build_chat_order_shipping_info - WC zone match failed: ' . $e->getMessage());
       return null;
     }
     if (!$zone) {
@@ -3174,7 +3334,7 @@ trait PN_CM_AI_Chat_Common {
 
     $prefix = static::platform_prefix();
 
-    self::log('detect_and_notify_order — tag detected in response: ' . $tag_match[0]);
+    self::log('detect_and_notify_order - tag detected in response: ' . $tag_match[0]);
 
     // Guard: prevent duplicate order emails for the same conversation.
     // The AI may emit the tag more than once across turns (e.g. before and
@@ -3183,13 +3343,13 @@ trait PN_CM_AI_Chat_Common {
     // silently so only one notification is ever sent per order.
     $transient_key = 'pn_cm_order_notified_' . $conversation->id;
     if (get_transient($transient_key)) {
-      self::log('detect_and_notify_order — SKIPPING duplicate: order email already sent for conversation ' . $conversation->id);
+      self::log('detect_and_notify_order - SKIPPING duplicate: order email already sent for conversation ' . $conversation->id);
       $ai_response = preg_replace($tag_regex, '', $ai_response);
       return trim($ai_response);
     }
 
     if (empty($node_config[$prefix . 'enable_chat_orders'])) {
-      self::log('detect_and_notify_order — SECURITY: tag found but chat orders are DISABLED. Stripping tag.');
+      self::log('detect_and_notify_order - SECURITY: tag found but chat orders are DISABLED. Stripping tag.');
       return preg_replace($tag_regex, '', $ai_response);
     }
 
@@ -3281,7 +3441,7 @@ trait PN_CM_AI_Chat_Common {
       $recipients[] = get_option('admin_email');
     }
 
-    self::log('detect_and_notify_order — sending notification to: ' . implode(', ', $recipients));
+    self::log('detect_and_notify_order - sending notification to: ' . implode(', ', $recipients));
 
     // Build order context from recent messages
     $recent  = array_slice($messages, -10);
@@ -3322,11 +3482,11 @@ trait PN_CM_AI_Chat_Common {
           ];
         }
       }
-      self::log('detect_and_notify_order — resolved ' . count($products) . ' product(s) from tag IDs');
+      self::log('detect_and_notify_order - resolved ' . count($products) . ' product(s) from tag IDs');
     } else {
       $full_text = implode("\n", array_column($recent, 'content'));
       $products  = self::extract_order_details($full_text);
-      self::log('detect_and_notify_order — tag had no IDs, fell back to conversation scan (' . count($products) . ' products)');
+      self::log('detect_and_notify_order - tag had no IDs, fell back to conversation scan (' . count($products) . ' products)');
     }
 
     // Build email
@@ -3413,18 +3573,18 @@ trait PN_CM_AI_Chat_Common {
     // action queue grows by one on every send, all bound to DIFFERENT objects,
     // and they never get removed. On subsequent wp_mail() calls every stored
     // callback fires in sequence, which in turn reconfigures the global PHPMailer
-    // repeatedly and — with SMTP enabled — can leave the connection in a bad
+    // repeatedly and - with SMTP enabled - can leave the connection in a bad
     // state, so only the first send actually gets delivered.
     $mailing      = class_exists('MAILPN_Mailing') ? new \MAILPN_Mailing() : null;
     $total        = count($recipients);
     $i            = 0;
-    self::log('detect_and_notify_order — dispatching to ' . $total . ' recipient(s): ' . implode(', ', $recipients));
+    self::log('detect_and_notify_order - dispatching to ' . $total . ' recipient(s): ' . implode(', ', $recipients));
 
     foreach ($recipients as $recipient_email) {
       $i++;
       $recipient_email = sanitize_email($recipient_email);
       if (empty($recipient_email) || !is_email($recipient_email)) {
-        self::log(sprintf('detect_and_notify_order — [%d/%d] SKIP invalid recipient "%s"', $i, $total, $recipient_email));
+        self::log(sprintf('detect_and_notify_order - [%d/%d] SKIP invalid recipient "%s"', $i, $total, $recipient_email));
         continue;
       }
 
@@ -3437,9 +3597,9 @@ trait PN_CM_AI_Chat_Common {
             'mailpn_subject' => $subject,
             'mailpn_type'    => static::email_type(),
           ], $html);
-          self::log(sprintf('detect_and_notify_order — [%d/%d] MAILPN to %s result=%s', $i, $total, $recipient_email, var_export($sent, true)));
+          self::log(sprintf('detect_and_notify_order - [%d/%d] MAILPN to %s result=%s', $i, $total, $recipient_email, var_export($sent, true)));
         } catch (\Exception $e) {
-          self::log(sprintf('detect_and_notify_order — [%d/%d] MAILPN exception for %s: %s', $i, $total, $recipient_email, $e->getMessage()));
+          self::log(sprintf('detect_and_notify_order - [%d/%d] MAILPN exception for %s: %s', $i, $total, $recipient_email, $e->getMessage()));
           $sent = false;
         }
       }
@@ -3449,7 +3609,7 @@ trait PN_CM_AI_Chat_Common {
       if (!$sent) {
         $headers = ['Content-Type: text/html; charset=UTF-8'];
         $sent    = wp_mail($recipient_email, $subject, $html, $headers);
-        self::log(sprintf('detect_and_notify_order — [%d/%d] wp_mail fallback to %s result=%s', $i, $total, $recipient_email, $sent ? 'OK' : 'FAILED'));
+        self::log(sprintf('detect_and_notify_order - [%d/%d] wp_mail fallback to %s result=%s', $i, $total, $recipient_email, $sent ? 'OK' : 'FAILED'));
       }
     }
 
@@ -3470,9 +3630,9 @@ trait PN_CM_AI_Chat_Common {
           ? 'You can complete your payment here:'
           : 'Puedes completar tu pago aquí:';
         $ai_response = rtrim($ai_response) . "\n\n" . $intro_line . "\n" . $payment_url;
-        self::log('detect_and_notify_order — appended payment link: ' . $payment_url);
+        self::log('detect_and_notify_order - appended payment link: ' . $payment_url);
       } else {
-        self::log('detect_and_notify_order — payment link enabled but could not build URL (no product IDs)');
+        self::log('detect_and_notify_order - payment link enabled but could not build URL (no product IDs)');
       }
     }
 
@@ -3487,18 +3647,18 @@ trait PN_CM_AI_Chat_Common {
 
     $prefix = static::platform_prefix();
 
-    self::log('detect_and_notify_special_order — tag detected in response');
+    self::log('detect_and_notify_special_order - tag detected in response');
 
     // Guard: prevent duplicate emails for the same conversation.
     $transient_key = 'pn_cm_special_order_notified_' . $conversation->id;
     if (get_transient($transient_key)) {
-      self::log('detect_and_notify_special_order — SKIPPING duplicate: email already sent for conversation ' . $conversation->id);
+      self::log('detect_and_notify_special_order - SKIPPING duplicate: email already sent for conversation ' . $conversation->id);
       $ai_response = preg_replace($tag_regex, '', $ai_response);
       return trim($ai_response);
     }
 
     if (empty($node_config[$prefix . 'enable_special_orders'])) {
-      self::log('detect_and_notify_special_order — SECURITY: tag found but special orders are DISABLED. Stripping tag.');
+      self::log('detect_and_notify_special_order - SECURITY: tag found but special orders are DISABLED. Stripping tag.');
       return preg_replace($tag_regex, '', $ai_response);
     }
 
@@ -3506,11 +3666,11 @@ trait PN_CM_AI_Chat_Common {
     $recipients = [];
 
     // Debug logging
-    self::log('detect_and_notify_special_order — Checking recipients configuration');
-    self::log('detect_and_notify_special_order — prefix=' . $prefix);
-    self::log('detect_and_notify_special_order — special_orders_users key=' . $prefix . 'special_orders_users');
-    self::log('detect_and_notify_special_order — special_orders_users value=' . var_export($node_config[$prefix . 'special_orders_users'] ?? null, true));
-    self::log('detect_and_notify_special_order — special_orders_external_emails value=' . var_export($node_config[$prefix . 'special_orders_external_emails'] ?? null, true));
+    self::log('detect_and_notify_special_order - Checking recipients configuration');
+    self::log('detect_and_notify_special_order - prefix=' . $prefix);
+    self::log('detect_and_notify_special_order - special_orders_users key=' . $prefix . 'special_orders_users');
+    self::log('detect_and_notify_special_order - special_orders_users value=' . var_export($node_config[$prefix . 'special_orders_users'] ?? null, true));
+    self::log('detect_and_notify_special_order - special_orders_external_emails value=' . var_export($node_config[$prefix . 'special_orders_external_emails'] ?? null, true));
 
     // 1) Platform user IDs → emails
     if (!empty($node_config[$prefix . 'special_orders_users'])) {
@@ -3518,7 +3678,7 @@ trait PN_CM_AI_Chat_Common {
       if (!is_array($user_ids)) {
         $user_ids = [$user_ids];
       }
-      self::log('detect_and_notify_special_order — Processing ' . count($user_ids) . ' user IDs');
+      self::log('detect_and_notify_special_order - Processing ' . count($user_ids) . ' user IDs');
       foreach ($user_ids as $uid) {
         $uid = (int) $uid;
         if ($uid <= 0) {
@@ -3529,12 +3689,12 @@ trait PN_CM_AI_Chat_Common {
           $maybe = sanitize_email($user->user_email);
           if (!empty($maybe)) {
             $recipients[] = $maybe;
-            self::log('detect_and_notify_special_order — Added user email: ' . $maybe);
+            self::log('detect_and_notify_special_order - Added user email: ' . $maybe);
           }
         }
       }
     } else {
-      self::log('detect_and_notify_special_order — NO platform users configured');
+      self::log('detect_and_notify_special_order - NO platform users configured');
     }
 
     // 2) External emails (html_multi rows)
@@ -3543,7 +3703,7 @@ trait PN_CM_AI_Chat_Common {
       if (!is_array($external)) {
         $external = [$external];
       }
-      self::log('detect_and_notify_special_order — Processing ' . count($external) . ' external emails');
+      self::log('detect_and_notify_special_order - Processing ' . count($external) . ' external emails');
       foreach ($external as $ext_email) {
         if (!is_string($ext_email)) {
           continue;
@@ -3555,11 +3715,11 @@ trait PN_CM_AI_Chat_Common {
         $maybe = sanitize_email($ext_email);
         if (!empty($maybe)) {
           $recipients[] = $maybe;
-          self::log('detect_and_notify_special_order — Added external email: ' . $maybe);
+          self::log('detect_and_notify_special_order - Added external email: ' . $maybe);
         }
       }
     } else {
-      self::log('detect_and_notify_special_order — NO external emails configured');
+      self::log('detect_and_notify_special_order - NO external emails configured');
     }
 
     // Deduplicate (case-insensitive)
@@ -3579,7 +3739,7 @@ trait PN_CM_AI_Chat_Common {
       $recipients[] = get_option('admin_email');
     }
 
-    self::log('detect_and_notify_special_order — sending notification to: ' . implode(', ', $recipients));
+    self::log('detect_and_notify_special_order - sending notification to: ' . implode(', ', $recipients));
 
     // Build conversation excerpt from recent messages
     $recent  = array_slice($messages, -15);
@@ -3677,13 +3837,13 @@ trait PN_CM_AI_Chat_Common {
     $mailing = class_exists('MAILPN_Mailing') ? new \MAILPN_Mailing() : null;
     $total   = count($recipients);
     $i       = 0;
-    self::log('detect_and_notify_special_order — dispatching to ' . $total . ' recipient(s): ' . implode(', ', $recipients));
+    self::log('detect_and_notify_special_order - dispatching to ' . $total . ' recipient(s): ' . implode(', ', $recipients));
 
     foreach ($recipients as $recipient_email) {
       $i++;
       $recipient_email = sanitize_email($recipient_email);
       if (empty($recipient_email) || !is_email($recipient_email)) {
-        self::log(sprintf('detect_and_notify_special_order — [%d/%d] SKIP invalid recipient "%s"', $i, $total, $recipient_email));
+        self::log(sprintf('detect_and_notify_special_order - [%d/%d] SKIP invalid recipient "%s"', $i, $total, $recipient_email));
         continue;
       }
 
@@ -3696,9 +3856,9 @@ trait PN_CM_AI_Chat_Common {
             'mailpn_subject' => $subject,
             'mailpn_type'    => static::email_type(),
           ], $html);
-          self::log(sprintf('detect_and_notify_special_order — [%d/%d] MAILPN to %s result=%s', $i, $total, $recipient_email, var_export($sent, true)));
+          self::log(sprintf('detect_and_notify_special_order - [%d/%d] MAILPN to %s result=%s', $i, $total, $recipient_email, var_export($sent, true)));
         } catch (\Exception $e) {
-          self::log(sprintf('detect_and_notify_special_order — [%d/%d] MAILPN exception for %s: %s', $i, $total, $recipient_email, $e->getMessage()));
+          self::log(sprintf('detect_and_notify_special_order - [%d/%d] MAILPN exception for %s: %s', $i, $total, $recipient_email, $e->getMessage()));
           $sent = false;
         }
       }
@@ -3706,7 +3866,7 @@ trait PN_CM_AI_Chat_Common {
       if (!$sent) {
         $headers = ['Content-Type: text/html; charset=UTF-8'];
         $sent    = wp_mail($recipient_email, $subject, $html, $headers);
-        self::log(sprintf('detect_and_notify_special_order — [%d/%d] wp_mail fallback to %s result=%s', $i, $total, $recipient_email, $sent ? 'OK' : 'FAILED'));
+        self::log(sprintf('detect_and_notify_special_order - [%d/%d] wp_mail fallback to %s result=%s', $i, $total, $recipient_email, $sent ? 'OK' : 'FAILED'));
       }
     }
 
@@ -3731,12 +3891,12 @@ trait PN_CM_AI_Chat_Common {
 
     $situation_title = isset($tag_match[1]) ? trim($tag_match[1]) : __('General', 'pn-customers-manager');
 
-    self::log('detect_and_notify_escalation — tag detected: ' . $situation_title);
+    self::log('detect_and_notify_escalation - tag detected: ' . $situation_title);
 
     // Guard: feature must be enabled.
     $escalation_enabled = get_option('pn_customers_manager_wa_escalation_enabled', '') === 'on';
     if (!$escalation_enabled) {
-      self::log('detect_and_notify_escalation — SECURITY: tag found but escalation is DISABLED. Stripping tag.');
+      self::log('detect_and_notify_escalation - SECURITY: tag found but escalation is DISABLED. Stripping tag.');
       return trim(preg_replace($tag_regex, '', $ai_response));
     }
 
@@ -3744,7 +3904,7 @@ trait PN_CM_AI_Chat_Common {
     $situation_hash = md5(strtolower($situation_title));
     $transient_key  = 'pn_cm_escalation_notified_' . $conversation->id . '_' . $situation_hash;
     if (get_transient($transient_key)) {
-      self::log('detect_and_notify_escalation — SKIPPING duplicate: email already sent for conversation ' . $conversation->id . ', situation "' . $situation_title . '"');
+      self::log('detect_and_notify_escalation - SKIPPING duplicate: email already sent for conversation ' . $conversation->id . ', situation "' . $situation_title . '"');
       return trim(preg_replace($tag_regex, '', $ai_response));
     }
 
@@ -3810,7 +3970,7 @@ trait PN_CM_AI_Chat_Common {
       $recipients[] = get_option('admin_email');
     }
 
-    self::log('detect_and_notify_escalation — sending notification to: ' . implode(', ', $recipients));
+    self::log('detect_and_notify_escalation - sending notification to: ' . implode(', ', $recipients));
 
     // Build conversation excerpt from recent messages
     $recent  = array_slice($messages, -15);
@@ -3911,13 +4071,13 @@ trait PN_CM_AI_Chat_Common {
     $mailing = class_exists('MAILPN_Mailing') ? new \MAILPN_Mailing() : null;
     $total   = count($recipients);
     $i       = 0;
-    self::log('detect_and_notify_escalation — dispatching to ' . $total . ' recipient(s): ' . implode(', ', $recipients));
+    self::log('detect_and_notify_escalation - dispatching to ' . $total . ' recipient(s): ' . implode(', ', $recipients));
 
     foreach ($recipients as $recipient_email) {
       $i++;
       $recipient_email = sanitize_email($recipient_email);
       if (empty($recipient_email) || !is_email($recipient_email)) {
-        self::log(sprintf('detect_and_notify_escalation — [%d/%d] SKIP invalid recipient "%s"', $i, $total, $recipient_email));
+        self::log(sprintf('detect_and_notify_escalation - [%d/%d] SKIP invalid recipient "%s"', $i, $total, $recipient_email));
         continue;
       }
 
@@ -3930,9 +4090,9 @@ trait PN_CM_AI_Chat_Common {
             'mailpn_subject' => $subject,
             'mailpn_type'    => static::email_type(),
           ], $html);
-          self::log(sprintf('detect_and_notify_escalation — [%d/%d] MAILPN to %s result=%s', $i, $total, $recipient_email, var_export($sent, true)));
+          self::log(sprintf('detect_and_notify_escalation - [%d/%d] MAILPN to %s result=%s', $i, $total, $recipient_email, var_export($sent, true)));
         } catch (\Exception $e) {
-          self::log(sprintf('detect_and_notify_escalation — [%d/%d] MAILPN exception for %s: %s', $i, $total, $recipient_email, $e->getMessage()));
+          self::log(sprintf('detect_and_notify_escalation - [%d/%d] MAILPN exception for %s: %s', $i, $total, $recipient_email, $e->getMessage()));
           $sent = false;
         }
       }
@@ -3940,7 +4100,7 @@ trait PN_CM_AI_Chat_Common {
       if (!$sent) {
         $headers = ['Content-Type: text/html; charset=UTF-8'];
         $sent    = wp_mail($recipient_email, $subject, $html, $headers);
-        self::log(sprintf('detect_and_notify_escalation — [%d/%d] wp_mail fallback to %s result=%s', $i, $total, $recipient_email, $sent ? 'OK' : 'FAILED'));
+        self::log(sprintf('detect_and_notify_escalation - [%d/%d] wp_mail fallback to %s result=%s', $i, $total, $recipient_email, $sent ? 'OK' : 'FAILED'));
       }
     }
 
@@ -3990,9 +4150,9 @@ trait PN_CM_AI_Chat_Common {
         if (!empty($users)) {
           $pause_user_id = (int) $users[0];
           update_user_meta($pause_user_id, 'pn_cm_ai_paused', 'on');
-          self::log('detect_and_notify_escalation — AI PAUSED for user ID=' . $pause_user_id . ' (identifier=' . $identifier . ', situation="' . $situation_title . '")');
+          self::log('detect_and_notify_escalation - AI PAUSED for user ID=' . $pause_user_id . ' (identifier=' . $identifier . ', situation="' . $situation_title . '")');
         } else {
-          self::log('detect_and_notify_escalation — pause enabled but no WP user found for identifier=' . $identifier);
+          self::log('detect_and_notify_escalation - pause enabled but no WP user found for identifier=' . $identifier);
         }
       }
     }

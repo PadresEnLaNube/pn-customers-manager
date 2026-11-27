@@ -41,7 +41,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Form {
     wp_register_script(
       'pn-customers-manager-contact-form-block',
       PN_CUSTOMERS_MANAGER_URL . 'assets/js/blocks/pn-customers-manager-contact-form.js',
-      ['wp-blocks', 'wp-element', 'wp-i18n', 'wp-components', 'wp-block-editor'],
+      ['wp-blocks', 'wp-element', 'wp-i18n', 'wp-components', 'wp-block-editor', 'pn-customers-manager-block-preview'],
       $this->version,
       true
     );

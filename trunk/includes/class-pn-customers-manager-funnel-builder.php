@@ -41,16 +41,35 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       $canvas_data = get_post_meta($funnel_id, self::CANVAS_META_KEY, true);
       if (!$canvas_data) {
         $canvas_data = '';
-      } elseif (json_decode($canvas_data, true) === null) {
-        $repaired = preg_replace_callback('/[\x00-\x1f\x7f]/', function($m) {
-          $c = $m[0];
-          if ($c === "\n") return '\\n';
-          if ($c === "\r") return '\\r';
-          if ($c === "\t") return '\\t';
-          return sprintf('\\u%04x', ord($c));
-        }, $canvas_data);
-        if (json_decode($repaired, true) !== null) {
-          $canvas_data = $repaired;
+      }
+
+      // Fix existing data: ensure node config is always a JSON object, not array.
+      // PHP json_decode(…, true) turns {} into [], which json_encode outputs as [].
+      // In JS, JSON.stringify ignores string-keyed properties on arrays, losing all config.
+      $decoded = json_decode($canvas_data, true);
+      if ($decoded && isset($decoded['nodes']) && is_array($decoded['nodes'])) {
+        $needs_fix = false;
+        foreach ($decoded['nodes'] as &$node) {
+          if (array_key_exists('config', $node) && is_array($node['config']) && empty($node['config'])) {
+            $node['config'] = new \stdClass();
+            $needs_fix = true;
+          }
+        }
+        unset($node);
+        if ($needs_fix) {
+          $canvas_data = wp_json_encode($decoded, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+          // Persist the fix so it doesn't need to run every page load.
+          // Use $wpdb directly to bypass wp_slash/wp_unslash issues.
+          global $wpdb;
+          // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+          $wpdb->update(
+            $wpdb->postmeta,
+            ['meta_value' => $canvas_data],
+            ['post_id' => $funnel_id, 'meta_key' => self::CANVAS_META_KEY], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+            ['%s'],
+            ['%d', '%s']
+          );
+          wp_cache_delete($funnel_id, 'post_meta');
         }
       }
     }
@@ -74,17 +93,29 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
             <?php endforeach; ?>
           </select>
         </div>
+        <div class="pn-cm-fb-topbar-center">
+          <span class="material-icons-outlined pn-cm-fb-search-icon">search</span>
+          <input type="text" id="pn-cm-fb-search" class="pn-cm-fb-search"
+                 placeholder="<?php esc_attr_e('Filter nodes...', 'pn-customers-manager'); ?>" />
+        </div>
         <div class="pn-cm-fb-topbar-right">
-          <button type="button" id="pn-cm-fb-btn-create" class="pn-cm-fb-topbar-icon-btn" title="<?php esc_attr_e('New funnel', 'pn-customers-manager'); ?>">
+          <button type="button" id="pn-cm-fb-btn-create" class="pn-cm-fb-topbar-icon-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('New funnel', 'pn-customers-manager'); ?>">
             <span class="material-icons-outlined">add</span>
           </button>
-          <button type="button" id="pn-cm-fb-btn-rename" class="pn-cm-fb-topbar-icon-btn" title="<?php esc_attr_e('Rename funnel', 'pn-customers-manager'); ?>" <?php echo !$funnel ? 'disabled' : ''; ?>>
+          <button type="button" id="pn-cm-fb-btn-rename" class="pn-cm-fb-topbar-icon-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Rename funnel', 'pn-customers-manager'); ?>" <?php echo !$funnel ? 'disabled' : ''; ?>>
             <span class="material-icons-outlined">edit</span>
           </button>
-          <button type="button" id="pn-cm-fb-btn-delete" class="pn-cm-fb-topbar-icon-btn pn-cm-fb-topbar-icon-btn--danger" title="<?php esc_attr_e('Delete funnel', 'pn-customers-manager'); ?>" <?php echo !$funnel ? 'disabled' : ''; ?>>
+          <button type="button" id="pn-cm-fb-btn-delete" class="pn-cm-fb-topbar-icon-btn pn-cm-fb-topbar-icon-btn--danger pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Delete funnel', 'pn-customers-manager'); ?>" <?php echo !$funnel ? 'disabled' : ''; ?>>
             <span class="material-icons-outlined">delete_outline</span>
           </button>
-          <button type="button" id="pn-cm-fb-btn-save" class="pn-cm-fb-topbar-icon-btn pn-cm-fb-topbar-icon-btn--primary" title="<?php esc_attr_e('Save', 'pn-customers-manager'); ?>" <?php echo !$funnel ? 'disabled' : ''; ?>>
+          <button type="button" id="pn-cm-fb-btn-export" class="pn-cm-fb-topbar-icon-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Export funnel', 'pn-customers-manager'); ?>" <?php echo !$funnel ? 'disabled' : ''; ?>>
+            <span class="material-icons-outlined">file_download</span>
+          </button>
+          <button type="button" id="pn-cm-fb-btn-import" class="pn-cm-fb-topbar-icon-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Import funnel', 'pn-customers-manager'); ?>">
+            <span class="material-icons-outlined">file_upload</span>
+          </button>
+          <input type="file" id="pn-cm-fb-import-file" accept=".json" style="display:none;" />
+          <button type="button" id="pn-cm-fb-btn-save" class="pn-cm-fb-topbar-icon-btn pn-cm-fb-topbar-icon-btn--primary pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Save', 'pn-customers-manager'); ?>" <?php echo !$funnel ? 'disabled' : ''; ?>>
             <span class="material-icons-outlined">save</span>
           </button>
         </div>
@@ -300,16 +331,63 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
             <p><?php esc_html_e('Select an element to see its properties', 'pn-customers-manager'); ?></p>
           </div>
           <div class="pn-cm-fb-props-panel" id="pn-cm-fb-props-panel" style="display:none;">
-            <div class="pn-cm-fb-sidebar-heading"><?php esc_html_e('Properties', 'pn-customers-manager'); ?></div>
+            <div class="pn-cm-fb-sidebar-heading" id="pn-cm-fb-props-heading"><?php esc_html_e('Properties', 'pn-customers-manager'); ?></div>
             <div class="pn-cm-fb-prop-group">
               <label class="pn-cm-fb-prop-label"><?php esc_html_e('Name', 'pn-customers-manager'); ?></label>
               <input type="text" id="pn-cm-fb-prop-label" class="pn-cm-fb-prop-input" />
             </div>
 
-            <button type="button" id="pn-cm-fb-btn-settings" class="pn-cm-fb-btn pn-cm-fb-btn-settings">
-              <span class="material-icons-outlined">settings</span>
-              <?php esc_html_e('Settings', 'pn-customers-manager'); ?>
-            </button>
+            <!-- Node action buttons (icon-only) -->
+            <div class="pn-cm-fb-props-actions">
+              <button type="button" id="pn-cm-fb-btn-settings" class="pn-cm-fb-props-icon-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Settings', 'pn-customers-manager'); ?>">
+                <span class="material-icons-outlined">settings</span>
+              </button>
+              <div id="pn-cm-fb-wa-chat-btn-wrap" style="display:none;">
+                <button type="button" id="pn-cm-fb-wa-chat-btn" class="pn-cm-fb-props-icon-btn pn-cm-fb-props-icon-btn--whatsapp pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('View conversations', 'pn-customers-manager'); ?>">
+                  <span class="material-icons-outlined">chat</span>
+                </button>
+              </div>
+              <div id="pn-cm-fb-wa-stats-btn-wrap" style="display:none;">
+                <button type="button" id="pn-cm-fb-wa-stats-btn" class="pn-cm-fb-props-icon-btn pn-cm-fb-props-icon-btn--whatsapp pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Statistics', 'pn-customers-manager'); ?>">
+                  <span class="material-icons-outlined">bar_chart</span>
+                </button>
+              </div>
+              <div id="pn-cm-fb-wa-dashboard-btn-wrap" style="display:none;">
+                <a id="pn-cm-fb-wa-dashboard-btn" class="pn-cm-fb-props-icon-btn pn-cm-fb-props-icon-btn--whatsapp pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Go to dashboard', 'pn-customers-manager'); ?>" href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai')); ?>" target="_blank">
+                  <span class="material-icons-outlined">open_in_new</span>
+                </a>
+              </div>
+              <div id="pn-cm-fb-ig-chat-btn-wrap" style="display:none;">
+                <button type="button" id="pn-cm-fb-ig-chat-btn" class="pn-cm-fb-props-icon-btn pn-cm-fb-props-icon-btn--instagram pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('View conversations', 'pn-customers-manager'); ?>">
+                  <span class="material-icons-outlined">photo_camera</span>
+                </button>
+              </div>
+              <div id="pn-cm-fb-ig-stats-btn-wrap" style="display:none;">
+                <button type="button" id="pn-cm-fb-ig-stats-btn" class="pn-cm-fb-props-icon-btn pn-cm-fb-props-icon-btn--instagram pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Statistics', 'pn-customers-manager'); ?>">
+                  <span class="material-icons-outlined">bar_chart</span>
+                </button>
+              </div>
+              <div id="pn-cm-fb-ig-dashboard-btn-wrap" style="display:none;">
+                <a id="pn-cm-fb-ig-dashboard-btn" class="pn-cm-fb-props-icon-btn pn-cm-fb-props-icon-btn--instagram pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Go to dashboard', 'pn-customers-manager'); ?>" href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_instagram_ai')); ?>" target="_blank">
+                  <span class="material-icons-outlined">open_in_new</span>
+                </a>
+              </div>
+              <div id="pn-cm-fb-form-submissions-btn-wrap" style="display:none;">
+                <button type="button" id="pn-cm-fb-form-submissions-btn" class="pn-cm-fb-props-icon-btn pn-cm-fb-props-icon-btn--primary pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('View submissions', 'pn-customers-manager'); ?>">
+                  <span class="material-icons-outlined">assignment</span>
+                </button>
+              </div>
+              <button type="button" id="pn-cm-fb-props-export" class="pn-cm-fb-props-icon-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Export node', 'pn-customers-manager'); ?>">
+                <span class="material-icons-outlined">file_download</span>
+              </button>
+              <button type="button" id="pn-cm-fb-props-import" class="pn-cm-fb-props-icon-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Import node', 'pn-customers-manager'); ?>">
+                <span class="material-icons-outlined">file_upload</span>
+              </button>
+              <input type="file" id="pn-cm-fb-import-node-file" accept=".json" style="display:none;" />
+              <button type="button" id="pn-cm-fb-btn-delete-node" class="pn-cm-fb-props-icon-btn pn-cm-fb-props-icon-btn--danger pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Delete', 'pn-customers-manager'); ?>">
+                <span class="material-icons-outlined">delete</span>
+              </button>
+            </div>
 
             <!-- Shortcode quick-copy (shown for button/form nodes) -->
             <div id="pn-cm-fb-props-shortcode-wrap" style="display:none;">
@@ -317,7 +395,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
                 <label class="pn-cm-fb-prop-label"><?php esc_html_e('Shortcode', 'pn-customers-manager'); ?></label>
                 <div class="pn-cm-fb-props-shortcode-row">
                   <input type="text" id="pn-cm-fb-props-shortcode" class="pn-cm-fb-prop-input pn-cm-fb-props-shortcode-input" readonly />
-                  <button type="button" id="pn-cm-fb-props-shortcode-copy" class="pn-cm-fb-btn pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="" title="<?php esc_attr_e('Copy', 'pn-customers-manager'); ?>">
+                  <button type="button" id="pn-cm-fb-props-shortcode-copy" class="pn-cm-fb-props-icon-btn pn-customers-manager-btn-copy pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Copy', 'pn-customers-manager'); ?>" data-pn-customers-manager-copy-text="">
                     <span class="material-icons-outlined">content_copy</span>
                   </button>
                 </div>
@@ -330,45 +408,12 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
                 <label class="pn-cm-fb-prop-label"><?php esc_html_e('Webhook URL', 'pn-customers-manager'); ?></label>
                 <div class="pn-cm-fb-props-shortcode-row">
                   <input type="text" id="pn-cm-fb-props-webhook-url" class="pn-cm-fb-prop-input pn-cm-fb-props-shortcode-input" readonly />
-                  <button type="button" id="pn-cm-fb-props-webhook-copy" class="pn-cm-fb-btn pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="" title="<?php esc_attr_e('Copy', 'pn-customers-manager'); ?>">
+                  <button type="button" id="pn-cm-fb-props-webhook-copy" class="pn-cm-fb-props-icon-btn pn-customers-manager-btn-copy pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Copy', 'pn-customers-manager'); ?>" data-pn-customers-manager-copy-text="">
                     <span class="material-icons-outlined">content_copy</span>
                   </button>
                 </div>
               </div>
             </div>
-
-            <!-- Form submissions button (shown for form nodes) -->
-            <div id="pn-cm-fb-form-submissions-btn-wrap" style="display:none;">
-              <hr class="pn-cm-fb-prop-divider">
-              <button type="button" id="pn-cm-fb-form-submissions-btn" class="pn-cm-fb-btn pn-cm-fb-btn-form-submissions">
-                <span class="material-icons-outlined">assignment</span>
-                <?php esc_html_e('View submissions', 'pn-customers-manager'); ?>
-              </button>
-            </div>
-
-            <!-- WhatsApp conversations button (shown for whatsapp/whatsapp_ai nodes) -->
-            <div id="pn-cm-fb-wa-chat-btn-wrap" style="display:none;">
-              <hr class="pn-cm-fb-prop-divider">
-              <button type="button" id="pn-cm-fb-wa-chat-btn" class="pn-cm-fb-btn pn-cm-fb-btn-wa-chat">
-                <span class="material-icons-outlined">chat</span>
-                <?php esc_html_e('View conversations', 'pn-customers-manager'); ?>
-              </button>
-            </div>
-
-            <!-- Instagram conversations button (shown for instagram_ai nodes) -->
-            <div id="pn-cm-fb-ig-chat-btn-wrap" style="display:none;">
-              <hr class="pn-cm-fb-prop-divider">
-              <button type="button" id="pn-cm-fb-ig-chat-btn" class="pn-cm-fb-btn pn-cm-fb-btn-ig-chat">
-                <span class="material-icons-outlined">photo_camera</span>
-                <?php esc_html_e('View conversations', 'pn-customers-manager'); ?>
-              </button>
-            </div>
-
-            <hr class="pn-cm-fb-prop-divider">
-            <button type="button" id="pn-cm-fb-btn-delete-node" class="pn-cm-fb-btn pn-cm-fb-btn-danger">
-              <span class="material-icons-outlined">delete</span>
-              <?php esc_html_e('Delete', 'pn-customers-manager'); ?>
-            </button>
           </div>
         </div>
       </div>
@@ -381,6 +426,9 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
           <button type="button" id="pn-cm-fb-wa-popup-back" class="pn-cm-fb-conv-popup-back" style="display:none;"><span class="material-icons-outlined">arrow_back</span></button>
           <span class="material-icons-outlined pn-cm-fb-conv-popup-icon">chat</span>
           <h3 id="pn-cm-fb-wa-popup-title" class="pn-customers-manager-mt-0 pn-customers-manager-mb-0"><?php esc_html_e('WhatsApp Conversations', 'pn-customers-manager'); ?></h3>
+          <a href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai')); ?>" target="_blank" class="pn-cm-fb-conv-popup-dashboard-link pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Go to dashboard', 'pn-customers-manager'); ?>">
+            <span class="material-icons-outlined">open_in_new</span>
+          </a>
           <button type="button" id="pn-cm-fb-wa-popup-close" class="pn-customers-manager-popup-close-wrapper"><i class="material-icons-outlined">close</i></button>
         </div>
         <div id="pn-cm-fb-wa-popup-body" class="pn-cm-fb-conv-popup-body">
@@ -396,11 +444,69 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
           <button type="button" id="pn-cm-fb-ig-popup-back" class="pn-cm-fb-conv-popup-back" style="display:none;"><span class="material-icons-outlined">arrow_back</span></button>
           <span class="material-icons-outlined pn-cm-fb-conv-popup-icon">photo_camera</span>
           <h3 id="pn-cm-fb-ig-popup-title" class="pn-customers-manager-mt-0 pn-customers-manager-mb-0"><?php esc_html_e('Instagram Conversations', 'pn-customers-manager'); ?></h3>
+          <a href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_instagram_ai')); ?>" target="_blank" class="pn-cm-fb-conv-popup-dashboard-link pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Go to dashboard', 'pn-customers-manager'); ?>">
+            <span class="material-icons-outlined">open_in_new</span>
+          </a>
           <button type="button" id="pn-cm-fb-ig-popup-close" class="pn-customers-manager-popup-close-wrapper"><i class="material-icons-outlined">close</i></button>
         </div>
         <div id="pn-cm-fb-ig-popup-body" class="pn-cm-fb-conv-popup-body">
           <div class="pn-customers-manager-loader-circle-wrapper"><div class="pn-customers-manager-text-align-center"><div class="pn-customers-manager-loader-circle"><div></div><div></div><div></div><div></div></div></div></div>
         </div>
+      </div>
+    </div>
+
+    <!-- Statistics Popup (WhatsApp / Instagram) -->
+    <div id="pn-cm-fb-stats-overlay" class="pn-cm-wa-stats-overlay" style="display:none;"></div>
+    <div id="pn-cm-fb-stats-popup" class="pn-cm-wa-stats-popup" style="display:none;">
+      <div class="pn-cm-wa-stats-popup-header">
+        <h2>
+          <span id="pn-cm-fb-stats-icon" class="material-icons-outlined" style="font-size:20px;">bar_chart</span>
+          <span id="pn-cm-fb-stats-title"><?php esc_html_e('Statistics', 'pn-customers-manager'); ?></span>
+        </h2>
+        <div class="pn-cm-wa-stats-header-actions">
+          <div class="pn-cm-wa-stats-range-group" id="pn-cm-fb-stats-range-group">
+            <button type="button" class="pn-cm-wa-stats-range-btn" data-range="today"><?php esc_html_e('Today', 'pn-customers-manager'); ?></button>
+            <button type="button" class="pn-cm-wa-stats-range-btn" data-range="7d"><?php esc_html_e('7d', 'pn-customers-manager'); ?></button>
+            <button type="button" class="pn-cm-wa-stats-range-btn active" data-range="30d"><?php esc_html_e('30d', 'pn-customers-manager'); ?></button>
+            <button type="button" class="pn-cm-wa-stats-range-btn" data-range="90d"><?php esc_html_e('90d', 'pn-customers-manager'); ?></button>
+            <button type="button" class="pn-cm-wa-stats-range-btn" data-range="custom"><?php esc_html_e('Custom', 'pn-customers-manager'); ?></button>
+          </div>
+          <div id="pn-cm-fb-stats-custom-dates" class="pn-cm-wa-stats-custom-dates">
+            <input type="date" id="pn-cm-fb-stats-date-from" />
+            <span>&ndash;</span>
+            <input type="date" id="pn-cm-fb-stats-date-to" />
+            <button type="button" class="button" id="pn-cm-fb-stats-apply-custom"><?php esc_html_e('Apply', 'pn-customers-manager'); ?></button>
+          </div>
+          <button type="button" id="pn-cm-fb-stats-close" class="pn-cm-wa-log-popup-close">
+            <span class="material-icons-outlined">close</span>
+          </button>
+        </div>
+      </div>
+      <div class="pn-cm-wa-stats-popup-body" id="pn-cm-fb-stats-body">
+        <div id="pn-cm-fb-stats-kpi" class="pn-cm-wa-stats-kpi-grid"></div>
+        <div class="pn-cm-wa-stats-charts-grid">
+          <div class="pn-cm-wa-stats-chart-box wide">
+            <h3><?php esc_html_e('Messages per day', 'pn-customers-manager'); ?></h3>
+            <canvas id="pn-cm-fb-chart-messages-day"></canvas>
+          </div>
+          <div class="pn-cm-wa-stats-chart-box">
+            <h3><?php esc_html_e('Messages by hour', 'pn-customers-manager'); ?></h3>
+            <canvas id="pn-cm-fb-chart-messages-hour"></canvas>
+          </div>
+          <div class="pn-cm-wa-stats-chart-box">
+            <h3><?php esc_html_e('Conversations by status', 'pn-customers-manager'); ?></h3>
+            <canvas id="pn-cm-fb-chart-status"></canvas>
+          </div>
+          <div class="pn-cm-wa-stats-chart-box">
+            <h3><?php esc_html_e('Top contacts', 'pn-customers-manager'); ?></h3>
+            <canvas id="pn-cm-fb-chart-top-contacts"></canvas>
+          </div>
+          <div class="pn-cm-wa-stats-chart-box">
+            <h3><?php esc_html_e('Conversations by funnel', 'pn-customers-manager'); ?></h3>
+            <canvas id="pn-cm-fb-chart-funnels"></canvas>
+          </div>
+        </div>
+        <div id="pn-cm-fb-stats-truncated" class="pn-cm-wa-stats-truncated" style="display:none;"></div>
       </div>
     </div>
 
@@ -430,11 +536,28 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       PN_CUSTOMERS_MANAGER_VERSION
     );
 
+    // Enqueue WhatsApp AI dashboard CSS for the embedded popup
+    wp_enqueue_style(
+      'pn-customers-manager-whatsapp-ai',
+      PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-whatsapp-ai.css',
+      [],
+      PN_CUSTOMERS_MANAGER_VERSION
+    );
+
+    // Enqueue Chart.js (used by statistics popup)
+    wp_enqueue_script(
+      'pn-cm-chartjs',
+      PN_CUSTOMERS_MANAGER_URL . 'assets/js/vendor/chart.min.js',
+      [],
+      PN_CUSTOMERS_MANAGER_VERSION,
+      true
+    );
+
     // Enqueue script
     wp_enqueue_script(
       'pn-customers-manager-funnel-builder',
       PN_CUSTOMERS_MANAGER_URL . 'assets/js/admin/pn-customers-manager-funnel-builder.js',
-      [],
+      ['pn-cm-chartjs'],
       PN_CUSTOMERS_MANAGER_VERSION,
       true
     );
@@ -485,6 +608,10 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'ghl'  => class_exists('PN_CUSTOMERS_MANAGER_GHL') ? PN_CUSTOMERS_MANAGER_GHL::get_webhook_url() : '',
         'zoho' => class_exists('PN_CUSTOMERS_MANAGER_Zoho') ? PN_CUSTOMERS_MANAGER_Zoho::get_webhook_url() : '',
       ],
+      'dashboardUrls' => [
+        'whatsapp'  => admin_url('admin.php?page=pn_customers_manager_whatsapp_ai'),
+        'instagram' => admin_url('admin.php?page=pn_customers_manager_instagram_ai'),
+      ],
       'i18n'       => [
         'saved'              => __('Funnel saved successfully.', 'pn-customers-manager'),
         'saveError'          => __('Error saving funnel.', 'pn-customers-manager'),
@@ -534,6 +661,33 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'formAddOption'      => __('Add option', 'pn-customers-manager'),
         // translators: %d is the number of selected elements to delete
         'confirmDeleteMulti' => __('Delete %d selected elements?', 'pn-customers-manager'),
+        'properties'         => __('Properties', 'pn-customers-manager'),
+        'exportError'        => __('Error exporting funnel.', 'pn-customers-manager'),
+        'importError'        => __('Error importing funnel.', 'pn-customers-manager'),
+        'importSuccess'      => __('Funnel imported successfully.', 'pn-customers-manager'),
+        'confirmImport'      => __('Import this funnel? A new funnel will be created.', 'pn-customers-manager'),
+        'invalidFile'        => __('Invalid file. Please select a valid funnel JSON export.', 'pn-customers-manager'),
+        'noFunnelExport'     => __('Select a funnel first to export.', 'pn-customers-manager'),
+        'statistics'         => __('Statistics', 'pn-customers-manager'),
+        'goToDashboard'      => __('Go to dashboard', 'pn-customers-manager'),
+        'statsError'         => __('Error loading statistics.', 'pn-customers-manager'),
+        'totalConv'          => __('Total Conversations', 'pn-customers-manager'),
+        'activeConv'         => __('Active', 'pn-customers-manager'),
+        'received'           => __('Received', 'pn-customers-manager'),
+        'sent'               => __('Sent', 'pn-customers-manager'),
+        'uniqueContacts'     => __('Unique Contacts', 'pn-customers-manager'),
+        'avgMsgsConv'        => __('Avg Msgs/Conv', 'pn-customers-manager'),
+        'avgRespTime'        => __('Avg Response Time', 'pn-customers-manager'),
+        'messagesLabel'      => __('Messages', 'pn-customers-manager'),
+        'noFunnelLabel'      => __('No funnel', 'pn-customers-manager'),
+        'statsTruncated'     => __('Statistics are based on the most recent 1000 conversations in the selected range. Some data may be approximate.', 'pn-customers-manager'),
+        'today'              => __('Today', 'pn-customers-manager'),
+        'apply'              => __('Apply', 'pn-customers-manager'),
+        'msgPerDay'          => __('Messages per day', 'pn-customers-manager'),
+        'msgByHour'          => __('Messages by hour', 'pn-customers-manager'),
+        'convByStatus'       => __('Conversations by status', 'pn-customers-manager'),
+        'topContacts'        => __('Top contacts', 'pn-customers-manager'),
+        'convByFunnel'       => __('Conversations by funnel', 'pn-customers-manager'),
       ],
     ]);
   }
@@ -571,27 +725,106 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
 
     $canvas_json = isset($_POST['canvas_data']) ? wp_unslash($_POST['canvas_data']) : '';
 
+    // --- DEBUG: log incoming data ---
+    $debug = [];
+    $debug['input_length'] = strlen($canvas_json);
+
     // Validate JSON
     $decoded = json_decode($canvas_json, true);
     if ($canvas_json !== '' && $decoded === null) {
+      $debug['json_error'] = json_last_error_msg();
       echo wp_json_encode([
         'error_key'     => 'invalid_json',
         'error_content' => esc_html__('Invalid canvas data.', 'pn-customers-manager'),
+        'debug'         => $debug,
       ]);
       exit;
     }
 
+    $debug['nodes_count'] = isset($decoded['nodes']) ? count($decoded['nodes']) : 0;
+
+    // Log each node's config state
+    if (isset($decoded['nodes'])) {
+      foreach ($decoded['nodes'] as $idx => $n) {
+        $nid = isset($n['id']) ? $n['id'] : $idx;
+        $cfg = isset($n['config']) ? $n['config'] : null;
+        $debug['nodes'][$nid] = [
+          'config_type'   => is_array($cfg) ? (empty($cfg) ? 'empty_array' : 'assoc_array') : gettype($cfg),
+          'config_keys'   => is_array($cfg) ? count($cfg) : 0,
+          'has_schedule'  => is_array($cfg) && isset($cfg['wa_schedule_enabled']) ? $cfg['wa_schedule_enabled'] : '(not set)',
+        ];
+      }
+    }
+
     // Re-encode through wp_json_encode with UNESCAPED_UNICODE to preserve
     // emojis and other multi-byte characters properly.
+    // Ensure node config objects stay as objects (not arrays) after roundtrip.
     if ($decoded !== null) {
+      if (isset($decoded['nodes']) && is_array($decoded['nodes'])) {
+        foreach ($decoded['nodes'] as &$node) {
+          if (array_key_exists('config', $node) && is_array($node['config']) && empty($node['config'])) {
+            $node['config'] = new \stdClass();
+          }
+        }
+        unset($node);
+      }
       $canvas_json = wp_json_encode($decoded, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 
-    update_post_meta($funnel_id, self::CANVAS_META_KEY, wp_slash($canvas_json));
+    $debug['output_length'] = strlen($canvas_json);
+
+    // Write directly via $wpdb to bypass the wp_slash/wp_unslash roundtrip
+    // in update_post_meta which silently fails when the stored value has
+    // different escaping than the new value.
+    global $wpdb;
+
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+    $meta_id = $wpdb->get_var($wpdb->prepare(
+      "SELECT meta_id FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = %s LIMIT 1",
+      $funnel_id,
+      self::CANVAS_META_KEY
+    ));
+
+    if ($meta_id) {
+      // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+      $result = $wpdb->update(
+        $wpdb->postmeta,
+        ['meta_value' => $canvas_json],
+        ['meta_id' => $meta_id],
+        ['%s'],
+        ['%d']
+      );
+    } else {
+      // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+      $result = $wpdb->insert(
+        $wpdb->postmeta,
+        [
+          'post_id'    => $funnel_id,
+          'meta_key'   => self::CANVAS_META_KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+          'meta_value' => $canvas_json, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+        ],
+        ['%d', '%s', '%s']
+      );
+    }
+
+    $debug['wpdb_result'] = $result;
+    $debug['wpdb_last_error'] = $wpdb->last_error;
+
+    // Invalidate the meta cache so subsequent reads reflect the new value.
+    wp_cache_delete($funnel_id, 'post_meta');
+
+    // Verify what was actually stored.
+    $stored = get_post_meta($funnel_id, self::CANVAS_META_KEY, true);
+    $debug['stored_length'] = strlen($stored);
+    $debug['stored_equals_sent'] = ($stored === $canvas_json);
+
+    $ok = ($result !== false && $debug['stored_equals_sent']);
 
     echo wp_json_encode([
-      'error_key' => '',
-      'success'   => true,
+      'error_key'     => $ok ? '' : 'save_failed',
+      'error_content' => $ok ? '' : esc_html__('Failed to save canvas data.', 'pn-customers-manager'),
+      'success'       => $ok,
+      'debug'         => $debug,
     ]);
     exit;
   }
@@ -791,6 +1024,119 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
   }
 
   /**
+   * AJAX: Export funnel as JSON.
+   *
+   * @param int $funnel_id
+   */
+  public static function ajax_export_funnel($funnel_id) {
+    if (empty($funnel_id)) {
+      echo wp_json_encode([
+        'error_key'     => 'missing_funnel_id',
+        'error_content' => esc_html__('No funnel ID provided.', 'pn-customers-manager'),
+      ]);
+      exit;
+    }
+
+    $funnel = get_post($funnel_id);
+    if (!$funnel || $funnel->post_type !== 'pn_cm_funnel') {
+      echo wp_json_encode([
+        'error_key'     => 'invalid_funnel',
+        'error_content' => esc_html__('Funnel not found.', 'pn-customers-manager'),
+      ]);
+      exit;
+    }
+
+    $canvas_data = get_post_meta($funnel_id, self::CANVAS_META_KEY, true);
+    $canvas_obj  = $canvas_data ? json_decode($canvas_data, true) : null;
+
+    echo wp_json_encode([
+      'error_key'       => '',
+      'pn_cm_export_type' => 'funnel',
+      'version'         => '1.0',
+      'title'           => $funnel->post_title,
+      'canvas_data'     => $canvas_obj,
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  /**
+   * AJAX: Import funnel from JSON.
+   */
+  public static function ajax_import_funnel() {
+    if (!current_user_can('edit_pn_cm_funnel')) {
+      echo wp_json_encode([
+        'error_key'     => 'no_permission',
+        'error_content' => esc_html__('You do not have permission to create funnels.', 'pn-customers-manager'),
+      ]);
+      exit;
+    }
+
+    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON payload parsed and validated below
+    $raw_json = isset($_POST['import_data']) ? wp_unslash($_POST['import_data']) : '';
+
+    if (empty($raw_json)) {
+      echo wp_json_encode([
+        'error_key'     => 'missing_data',
+        'error_content' => esc_html__('No import data provided.', 'pn-customers-manager'),
+      ]);
+      exit;
+    }
+
+    $data = json_decode($raw_json, true);
+
+    if (!$data || !isset($data['pn_cm_export_type']) || $data['pn_cm_export_type'] !== 'funnel') {
+      echo wp_json_encode([
+        'error_key'     => 'invalid_format',
+        'error_content' => esc_html__('Invalid funnel export file.', 'pn-customers-manager'),
+      ]);
+      exit;
+    }
+
+    $title = isset($data['title']) ? sanitize_text_field($data['title']) : __('Imported Funnel', 'pn-customers-manager');
+    // translators: %s is the original funnel title
+    $title = sprintf(__('%s (Import)', 'pn-customers-manager'), $title);
+
+    $funnel_id = wp_insert_post([
+      'post_type'   => 'pn_cm_funnel',
+      'post_title'  => $title,
+      'post_status' => 'publish',
+    ]);
+
+    if (is_wp_error($funnel_id)) {
+      echo wp_json_encode([
+        'error_key'     => 'creation_failed',
+        'error_content' => esc_html__('Failed to create funnel.', 'pn-customers-manager'),
+      ]);
+      exit;
+    }
+
+    if (!empty($data['canvas_data'])) {
+      $canvas_json = wp_json_encode($data['canvas_data'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+      global $wpdb;
+      // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+      $wpdb->insert(
+        $wpdb->postmeta,
+        [
+          'post_id'    => $funnel_id,
+          'meta_key'   => self::CANVAS_META_KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+          'meta_value' => $canvas_json, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+        ],
+        ['%d', '%s', '%s']
+      );
+      wp_cache_delete($funnel_id, 'post_meta');
+    }
+
+    echo wp_json_encode([
+      'error_key'  => '',
+      'success'    => true,
+      'funnel_id'  => $funnel_id,
+      'funnel_url' => admin_url('admin.php?page=pn_customers_manager_funnel_builder&funnel_id=' . $funnel_id),
+    ]);
+    exit;
+  }
+
+  /**
    * Get the settings field definitions for a given node subtype.
    *
    * @param string $subtype
@@ -806,6 +1152,19 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       'input'       => 'textarea',
       'label'       => __('Notes', 'pn-customers-manager'),
     ];
+
+    // Page URL field for landing page and checkout subtypes
+    $page_subtypes = ['opt_in', 'webinar', 'sales_page', 'squeeze', 'order_form', 'upsell', 'downsell', 'thank_you'];
+    if (in_array($subtype, $page_subtypes, true)) {
+      $fields[] = [
+        'id'          => 'page_url',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'input',
+        'type'        => 'url',
+        'label'       => __('Page URL', 'pn-customers-manager'),
+        'placeholder' => 'https://',
+      ];
+    }
 
     // Button specific fields
     if ($subtype === 'button') {
@@ -1268,7 +1627,8 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
           [
             'id'    => 'wa_meta_template_use_vars',
             'class' => 'pn-customers-manager-checkbox',
-            'input' => 'checkbox',
+            'input' => 'input',
+            'type'  => 'checkbox',
             'label' => __('Use dynamic variables', 'pn-customers-manager'),
           ],
           [
@@ -1360,7 +1720,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       ], admin_url('admin.php'));
       $wa_key_warning = '<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:6px;background:#fef3c7;color:#92400e;font-size:13px">'
         . '<span class="material-icons-outlined" style="font-size:16px">warning</span>'
-        . '%s — '
+        . '%s - '
         . '<a href="' . esc_url($settings_url) . '" target="_blank" style="color:#92400e;font-weight:500">'
         . esc_html__('Configure in Settings', 'pn-customers-manager') . '</a></div>';
 
@@ -1389,7 +1749,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'type'          => 'text',
         'label'         => __('Transcription language', 'pn-customers-manager'),
         'placeholder'   => 'es',
-        'description'   => __('ISO 639-1 code (e.g. <code>es</code>, <code>en</code>). Optional — improves accuracy.', 'pn-customers-manager'),
+        'description'   => __('ISO 639-1 code (e.g. <code>es</code>, <code>en</code>). Optional - improves accuracy.', 'pn-customers-manager'),
         'parent'        => 'wa_audio_transcription_enabled',
         'parent_option' => 'on',
       ];
@@ -1441,57 +1801,8 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'input'       => 'input',
         'type'        => 'checkbox',
         'label'       => __('Enable follow-up tracking', 'pn-customers-manager'),
-        'description' => __('The AI will detect patterns in the conversation that require a follow-up action (e.g. watch a video, write a review, check a document) and tag them with a hidden marker so the system can schedule a reminder.', 'pn-customers-manager'),
+        'description' => __('The AI will autonomously detect customer commitments and pending actions in the conversation and create follow-up reminder tasks in the CRM. No manual configuration needed - the AI decides what to track and when.', 'pn-customers-manager'),
         'parent'      => 'this',
-      ];
-      $fields[] = [
-        'id'                => 'wa_followup_listeners',
-        'class'             => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
-        'input'             => 'html_multi',
-        'label'             => __('Follow-up listeners', 'pn-customers-manager'),
-        'description'       => __('Define the actions the AI should detect. Each listener has a key (used internally), a label describing the action, and a delay before the reminder is sent.', 'pn-customers-manager'),
-        'parent'            => 'wa_enable_followup_tracking',
-        'parent_option'     => 'on',
-        'html_multi_fields' => [
-          [
-            'id'          => 'wa_followup_key',
-            'class'       => 'pn-customers-manager-input',
-            'input'       => 'input',
-            'type'        => 'text',
-            'label'       => __('Key', 'pn-customers-manager'),
-            'placeholder' => __('e.g. watch_video', 'pn-customers-manager'),
-          ],
-          [
-            'id'          => 'wa_followup_label',
-            'class'       => 'pn-customers-manager-input',
-            'input'       => 'input',
-            'type'        => 'text',
-            'label'       => __('Description', 'pn-customers-manager'),
-            'placeholder' => __('e.g. Customer should watch the tutorial video', 'pn-customers-manager'),
-          ],
-          [
-            'id'          => 'wa_followup_delay',
-            'class'       => 'pn-customers-manager-input',
-            'input'       => 'input',
-            'type'        => 'number',
-            'label'       => __('Delay', 'pn-customers-manager'),
-            'placeholder' => '24',
-            'min'         => 1,
-          ],
-          [
-            'id'      => 'wa_followup_delay_unit',
-            'class'   => 'pn-customers-manager-select',
-            'input'   => 'select',
-            'type'    => 'select',
-            'label'   => __('Unit', 'pn-customers-manager'),
-            'options' => [
-              'hours'  => __('Hours', 'pn-customers-manager'),
-              'days'   => __('Days', 'pn-customers-manager'),
-              'weeks'  => __('Weeks', 'pn-customers-manager'),
-              'months' => __('Months', 'pn-customers-manager'),
-            ],
-          ],
-        ],
       ];
 
       // ── Bot schedule ──
@@ -1943,7 +2254,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
 
       $ig_key_warning = '<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:6px;background:#fef3c7;color:#92400e;font-size:13px">'
         . '<span class="material-icons-outlined" style="font-size:16px">warning</span>'
-        . '%s — '
+        . '%s - '
         . '<a href="' . esc_url($settings_url) . '" target="_blank" style="color:#92400e;font-weight:500">'
         . esc_html__('Configure in Settings', 'pn-customers-manager') . '</a></div>';
 
@@ -1972,7 +2283,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'type'          => 'text',
         'label'         => __('Transcription language', 'pn-customers-manager'),
         'placeholder'   => 'es',
-        'description'   => __('ISO 639-1 code (e.g. <code>es</code>, <code>en</code>). Optional — improves accuracy.', 'pn-customers-manager'),
+        'description'   => __('ISO 639-1 code (e.g. <code>es</code>, <code>en</code>). Optional - improves accuracy.', 'pn-customers-manager'),
         'parent'        => 'ig_audio_transcription_enabled',
         'parent_option' => 'on',
       ];
@@ -2030,57 +2341,8 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'input'       => 'input',
         'type'        => 'checkbox',
         'label'       => __('Enable follow-up tracking', 'pn-customers-manager'),
-        'description' => __('The AI will detect patterns in the conversation that require a follow-up action (e.g. watch a video, write a review, check a document) and tag them with a hidden marker so the system can schedule a reminder.', 'pn-customers-manager'),
+        'description' => __('The AI will autonomously detect customer commitments and pending actions in the conversation and create follow-up reminder tasks in the CRM. No manual configuration needed - the AI decides what to track and when.', 'pn-customers-manager'),
         'parent'      => 'this',
-      ];
-      $fields[] = [
-        'id'                => 'ig_followup_listeners',
-        'class'             => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
-        'input'             => 'html_multi',
-        'label'             => __('Follow-up listeners', 'pn-customers-manager'),
-        'description'       => __('Define the actions the AI should detect. Each listener has a key (used internally), a label describing the action, and a delay before the reminder is sent.', 'pn-customers-manager'),
-        'parent'            => 'ig_enable_followup_tracking',
-        'parent_option'     => 'on',
-        'html_multi_fields' => [
-          [
-            'id'          => 'ig_followup_key',
-            'class'       => 'pn-customers-manager-input',
-            'input'       => 'input',
-            'type'        => 'text',
-            'label'       => __('Key', 'pn-customers-manager'),
-            'placeholder' => __('e.g. watch_video', 'pn-customers-manager'),
-          ],
-          [
-            'id'          => 'ig_followup_label',
-            'class'       => 'pn-customers-manager-input',
-            'input'       => 'input',
-            'type'        => 'text',
-            'label'       => __('Description', 'pn-customers-manager'),
-            'placeholder' => __('e.g. Customer should watch the tutorial video', 'pn-customers-manager'),
-          ],
-          [
-            'id'          => 'ig_followup_delay',
-            'class'       => 'pn-customers-manager-input',
-            'input'       => 'input',
-            'type'        => 'number',
-            'label'       => __('Delay', 'pn-customers-manager'),
-            'placeholder' => '24',
-            'min'         => 1,
-          ],
-          [
-            'id'      => 'ig_followup_delay_unit',
-            'class'   => 'pn-customers-manager-select',
-            'input'   => 'select',
-            'type'    => 'select',
-            'label'   => __('Unit', 'pn-customers-manager'),
-            'options' => [
-              'hours'  => __('Hours', 'pn-customers-manager'),
-              'days'   => __('Days', 'pn-customers-manager'),
-              'weeks'  => __('Weeks', 'pn-customers-manager'),
-              'months' => __('Months', 'pn-customers-manager'),
-            ],
-          ],
-        ],
       ];
 
       // ── Bot schedule ──
@@ -2668,7 +2930,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_input_wrapper_builder(
         $field,
         'post',  // type context (post meta, but with id=0 returns empty)
-        0,       // no post ID — fields will be empty, JS populates them
+        0,       // no post ID - fields will be empty, JS populates them
         0,       // not disabled
         'half'   // half-width layout
       );

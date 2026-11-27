@@ -18,6 +18,7 @@
   }
 
   registerBlockType('pn-customers-manager/email-campaigns', {
+    apiVersion: 3,
     title: __('Email Campaigns pn-customers-manager', 'pn-customers-manager'),
     icon: 'email',
     category: 'widgets',
@@ -50,18 +51,12 @@
             })
           )
         ),
-        element.createElement(
-          'div',
-          { className: 'pn-customers-manager-email-campaigns-block-preview', style: { padding: '24px', background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: '8px', textAlign: 'center' } },
-          element.createElement('strong', null, __('Email Campaigns', 'pn-customers-manager')),
-          element.createElement(
-            'p',
-            null,
-            attributes.campaign
-              ? __('Campaign: ', 'pn-customers-manager') + attributes.campaign
-              : __('All campaigns will be displayed.', 'pn-customers-manager')
-          )
-        )
+        window.pnCmBlockPreview({
+          icon: 'campaign',
+          title: __('Email Campaigns', 'pn-customers-manager'),
+          description: __('Email campaigns panel with mailpn integration.', 'pn-customers-manager'),
+          badges: attributes.campaign ? [attributes.campaign] : [__('all campaigns', 'pn-customers-manager')],
+        })
       );
     },
     save: function() { return null; }

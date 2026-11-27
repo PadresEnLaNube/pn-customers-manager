@@ -6,12 +6,13 @@
 
 	var data = typeof pnCmMockupFlowBlock !== 'undefined' ? pnCmMockupFlowBlock : { flows: [] };
 
-	var options = [{ label: '— ' + (i18n.__('Select a Mockup Flow', 'pn-customers-manager') || 'Select a Mockup Flow') + ' —', value: '0' }];
+	var options = [{ label: '- ' + (i18n.__('Select a Mockup Flow', 'pn-customers-manager') || 'Select a Mockup Flow') + ' -', value: '0' }];
 	data.flows.forEach(function (f) {
 		options.push({ label: f.title, value: String(f.id) });
 	});
 
 	blocks.registerBlockType('pn-customers-manager/mockup-flow', {
+		apiVersion: 3,
 		title: i18n.__('Mockup Flow', 'pn-customers-manager') || 'Mockup Flow',
 		description: i18n.__('Display a Mockup Flow viewer.', 'pn-customers-manager') || 'Display a Mockup Flow viewer.',
 		icon: 'images-alt2',
@@ -35,16 +36,14 @@
 						props.setAttributes({ mockupFlowId: parseInt(val) || 0 });
 					}
 				}),
-				mockupFlowId > 0
-					? el('div', { style: { padding: '20px', background: '#f0f0f0', borderRadius: '6px', textAlign: 'center', marginTop: '8px' } },
-						el('span', { className: 'dashicons dashicons-images-alt2', style: { fontSize: '32px', color: '#999' } }),
-						el('p', { style: { margin: '8px 0 0', color: '#666' } }, selectedFlow ? selectedFlow.title : 'Mockup Flow #' + mockupFlowId)
-					)
-					: el(Placeholder, {
-						icon: 'images-alt2',
-						label: i18n.__('Mockup Flow', 'pn-customers-manager') || 'Mockup Flow',
-						instructions: i18n.__('Select a Mockup Flow to display.', 'pn-customers-manager') || 'Select a Mockup Flow to display.'
-					})
+				window.pnCmBlockPreview({
+					icon: 'dashboard',
+					title: i18n.__('Mockup Flow', 'pn-customers-manager') || 'Mockup Flow',
+					description: selectedFlow
+						? selectedFlow.title
+						: (i18n.__('Select a Mockup Flow to display.', 'pn-customers-manager') || 'Select a Mockup Flow to display.'),
+					badges: [],
+				})
 			);
 		},
 

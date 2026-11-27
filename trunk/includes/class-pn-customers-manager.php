@@ -54,7 +54,7 @@ class PN_CUSTOMERS_MANAGER
 		if (defined('PN_CUSTOMERS_MANAGER_VERSION')) {
 			$this->pn_customers_manager_version = PN_CUSTOMERS_MANAGER_VERSION;
 		} else {
-			$this->pn_customers_manager_version = '1.2.165';
+			$this->pn_customers_manager_version = '1.2.210';
 		}
 
 		$this->pn_customers_manager_plugin_name = 'pn-customers-manager';
@@ -90,8 +90,10 @@ class PN_CUSTOMERS_MANAGER
 		self::pn_customers_manager_define_projections_hooks();
 		self::pn_customers_manager_define_cta_hooks();
 		self::pn_customers_manager_define_recurring_invoices_hooks();
+		self::pn_customers_manager_define_activity_log_hooks();
 		self::pn_customers_manager_define_woocommerce_hooks();
 		self::pn_customers_manager_define_mockup_flow_hooks();
+		self::pn_customers_manager_load_devtools();
 	}
 
 	/**
@@ -471,10 +473,16 @@ class PN_CUSTOMERS_MANAGER
 		// Tutorial assets
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('admin_enqueue_scripts', 'PN_CUSTOMERS_MANAGER_Tutorial', 'enqueue_assets');
 
+		// Register shared block preview script early so it is available as dependency at init.
+		$this->pn_customers_manager_loader->pn_customers_manager_add_action('init', $this, 'pn_customers_manager_register_block_preview_script', 5);
+		// Shared block editor preview assets: JS in editor frame, CSS inside editor iframe.
+		$this->pn_customers_manager_loader->pn_customers_manager_add_action('enqueue_block_editor_assets', $this, 'pn_customers_manager_enqueue_block_editor_scripts');
+		$this->pn_customers_manager_loader->pn_customers_manager_add_action('enqueue_block_assets', $this, 'pn_customers_manager_enqueue_block_editor_styles');
+
 		// One-time migration: budget items from custom table to post meta.
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('admin_init', $this, 'pn_customers_manager_maybe_migrate_budget_items');
 
-		// Database version check — show admin notice if DB needs updating.
+		// Database version check - show admin notice if DB needs updating.
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('admin_notices', $this, 'pn_customers_manager_db_update_notice');
 
 		// Activity Log: hook into save_post for all CPTs
@@ -483,6 +491,59 @@ class PN_CUSTOMERS_MANAGER
 		}
 		// Activity Log: hook into trashed_post
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('trashed_post', 'PN_CUSTOMERS_MANAGER_Activity_Log', 'on_trash_post');
+	}
+
+	/**
+	 * Enqueue shared block editor preview JS (runs in the editor parent frame).
+	 *
+	 * @since 1.2.49
+	 */
+	public function pn_customers_manager_enqueue_block_editor_scripts() {
+		// The script is registered early at init (see pn_customers_manager_register_block_preview_script)
+		// so it is available as a dependency for block editor_script handles.
+		wp_enqueue_script( 'pn-customers-manager-block-preview' );
+	}
+
+	/**
+	 * Register the shared block preview script early so it is available as a
+	 * dependency for editor_script handles used in register_block_type().
+	 */
+	public function pn_customers_manager_register_block_preview_script() {
+		wp_register_script(
+			'pn-customers-manager-block-preview',
+			PN_CUSTOMERS_MANAGER_URL . 'assets/js/blocks/pn-customers-manager-block-preview.js',
+			[ 'wp-element' ],
+			PN_CUSTOMERS_MANAGER_VERSION,
+			true
+		);
+	}
+
+	/**
+	 * Enqueue block editor preview styles inside the editor iframe.
+	 *
+	 * Uses enqueue_block_assets so the CSS loads inside the WP 6.x+ editor
+	 * iframe. Guarded with is_admin() to avoid loading on the frontend.
+	 *
+	 * @since 1.2.49
+	 */
+	public function pn_customers_manager_enqueue_block_editor_styles() {
+		if ( ! is_admin() ) {
+			return;
+		}
+
+		wp_enqueue_style(
+			'pn-customers-manager-block-editor',
+			PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-block-editor.css',
+			[],
+			PN_CUSTOMERS_MANAGER_VERSION
+		);
+
+		wp_enqueue_style(
+			'pn-cm-material-icons-outlined',
+			'https://fonts.googleapis.com/icon?family=Material+Icons+Outlined',
+			[],
+			null
+		);
 	}
 
 	/**
@@ -513,23 +574,27 @@ class PN_CUSTOMERS_MANAGER
 		$main_color = sanitize_hex_color(get_option('pn_customers_manager_color_main', '#0000aa'));
 		?>
 		<style>
-			.pn-cm-db-notice {
-				margin: 20px 20px 20px 2px;
-				padding: 0;
-				border: none;
+			.notice.pn-cm-db-notice {
+				margin: 20px 20px 20px 2px !important;
+				padding: 0 !important;
+				border: none !important;
+				border-left: none !important;
 				border-radius: 12px;
-				background: #fff;
+				background: #fff !important;
 				box-shadow: 0 2px 12px rgba(0,0,0,.08);
 				overflow: hidden;
+				display: block !important;
 			}
-			.pn-cm-db-notice-inner {
-				display: flex;
+			.pn-cm-db-notice .pn-cm-db-notice-inner {
+				display: flex !important;
+				flex-direction: row !important;
 				align-items: center;
 				gap: 20px;
 				padding: 24px 28px;
 			}
-			.pn-cm-db-notice-icon {
+			.pn-cm-db-notice .pn-cm-db-notice-icon {
 				width: 48px;
+				min-width: 48px;
 				height: 48px;
 				border-radius: 12px;
 				background: <?php echo esc_attr($main_color); ?>;
@@ -538,34 +603,34 @@ class PN_CUSTOMERS_MANAGER
 				justify-content: center;
 				flex-shrink: 0;
 			}
-			.pn-cm-db-notice-icon svg {
+			.pn-cm-db-notice .pn-cm-db-notice-icon svg {
 				width: 24px;
 				height: 24px;
 				fill: #fff;
 			}
-			.pn-cm-db-notice-body {
-				flex: 1;
+			.pn-cm-db-notice .pn-cm-db-notice-body {
+				flex: 1 1 auto;
 				min-width: 0;
 			}
-			.pn-cm-db-notice-title {
+			.pn-cm-db-notice .pn-cm-db-notice-title {
 				font-size: 15px;
 				font-weight: 600;
 				color: #1d2327;
 				margin: 0 0 4px;
 			}
-			.pn-cm-db-notice-desc {
+			.pn-cm-db-notice .pn-cm-db-notice-desc {
 				font-size: 13px;
 				color: #646970;
 				margin: 0;
 				line-height: 1.5;
 			}
-			.pn-cm-db-notice-desc code {
+			.pn-cm-db-notice .pn-cm-db-notice-desc code {
 				background: #f0f0f1;
 				padding: 1px 6px;
 				border-radius: 3px;
 				font-size: 12px;
 			}
-			.pn-cm-db-notice-action {
+			.pn-cm-db-notice .pn-cm-db-notice-action {
 				flex-shrink: 0;
 			}
 			#pn-cm-db-update-btn {
@@ -745,7 +810,7 @@ class PN_CUSTOMERS_MANAGER
 					} else if (ajaxOk) {
 						targetPct = Math.max(85, timePct * 95);
 					} else {
-						// Error — freeze and show error.
+						// Error - freeze and show error.
 						clearInterval(interval);
 						step.textContent = ajaxError;
 						step.style.color = '#d63638';
@@ -812,6 +877,10 @@ class PN_CUSTOMERS_MANAGER
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('wp_head', $this, 'pn_customers_manager_maybe_noindex_crm_pages', 1);
 
 		$this->pn_customers_manager_loader->pn_customers_manager_add_filter('rest_pre_dispatch', $this, 'pn_customers_manager_restrict_crm_rest_api', 10, 3);
+
+		// Register the "No Title" page template from the plugin.
+		$this->pn_customers_manager_loader->pn_customers_manager_add_filter('theme_page_templates', $this, 'pn_customers_manager_register_page_templates');
+		$this->pn_customers_manager_loader->pn_customers_manager_add_filter('page_template', $this, 'pn_customers_manager_load_page_template');
 	}
 
 	/**
@@ -870,6 +939,34 @@ class PN_CUSTOMERS_MANAGER
 				return;
 			}
 		}
+	}
+
+	/**
+	 * Add the plugin's "No Title" template to the page template dropdown in the editor.
+	 *
+	 * @param array $templates Existing page templates.
+	 * @return array
+	 */
+	public function pn_customers_manager_register_page_templates( $templates ) {
+		$templates['pn-customers-manager-no-title'] = __( 'PN Customers Manager — No Title', 'pn-customers-manager' );
+		return $templates;
+	}
+
+	/**
+	 * Load the plugin's page template file when selected.
+	 *
+	 * @param string $template Current template path.
+	 * @return string
+	 */
+	public function pn_customers_manager_load_page_template( $template ) {
+		$page_template_slug = get_page_template_slug();
+		if ( 'pn-customers-manager-no-title' === $page_template_slug ) {
+			$plugin_template = PN_CUSTOMERS_MANAGER_DIR . 'templates/pn-customers-manager-no-title.php';
+			if ( file_exists( $plugin_template ) ) {
+				return $plugin_template;
+			}
+		}
+		return $template;
 	}
 
 	/**
@@ -958,6 +1055,7 @@ class PN_CUSTOMERS_MANAGER
 		$this->pn_customers_manager_loader->pn_customers_manager_add_filter('manage_edit-pn_cm_invoice_sortable_columns', $plugin_post_type_invoice, 'pn_cm_invoice_admin_sortable_columns');
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('pre_get_posts', $plugin_post_type_invoice, 'pn_cm_invoice_admin_sort_columns');
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('admin_enqueue_scripts', $plugin_post_type_invoice, 'pn_cm_invoice_admin_list_styles');
+		$this->pn_customers_manager_loader->pn_customers_manager_add_action('init', 'PN_CUSTOMERS_MANAGER_Post_Type_Invoice', 'register_invoice_list_block');
 
 	}
 
@@ -1337,6 +1435,7 @@ class PN_CUSTOMERS_MANAGER
 		// Lightweight check (reads WP cron option) that ensures templates fire
 		// even when DISABLE_WP_CRON is true or WP Cron is unreliable.
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('init', 'PN_CUSTOMERS_MANAGER_WhatsApp_AI', 'process_pending_template_events', 20);
+		$this->pn_customers_manager_loader->pn_customers_manager_add_action('wp_ajax_pn_cm_wa_view_log', 'PN_CUSTOMERS_MANAGER_WhatsApp_AI', 'ajax_view_log');
 	}
 
 	/**
@@ -1374,6 +1473,12 @@ class PN_CUSTOMERS_MANAGER
 	private function pn_customers_manager_define_clients_hooks()
 	{
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('init', 'PN_CUSTOMERS_MANAGER_Clients', 'register_block');
+
+		// Invalidate stage counts cache when a user meta or post meta changes.
+		$this->pn_customers_manager_loader->pn_customers_manager_add_action('updated_user_meta', 'PN_CUSTOMERS_MANAGER_Clients', 'maybe_invalidate_stage_cache_user', 10, 3);
+		$this->pn_customers_manager_loader->pn_customers_manager_add_action('added_user_meta', 'PN_CUSTOMERS_MANAGER_Clients', 'maybe_invalidate_stage_cache_user', 10, 3);
+		$this->pn_customers_manager_loader->pn_customers_manager_add_action('updated_post_meta', 'PN_CUSTOMERS_MANAGER_Clients', 'maybe_invalidate_stage_cache_post', 10, 3);
+		$this->pn_customers_manager_loader->pn_customers_manager_add_action('added_post_meta', 'PN_CUSTOMERS_MANAGER_Clients', 'maybe_invalidate_stage_cache_post', 10, 3);
 	}
 
 	/**
@@ -1401,6 +1506,14 @@ class PN_CUSTOMERS_MANAGER
 	}
 
 	/**
+	 * Register hooks for activity log auto-pruning.
+	 */
+	private function pn_customers_manager_define_activity_log_hooks()
+	{
+		$this->pn_customers_manager_loader->pn_customers_manager_add_action('pn_cm_activity_log_prune_cron', 'PN_CUSTOMERS_MANAGER_Activity_Log', 'cron_prune');
+	}
+
+	/**
 	 * Register WooCommerce integration hooks.
 	 *
 	 * @since    1.1.75
@@ -1423,6 +1536,18 @@ class PN_CUSTOMERS_MANAGER
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('init', 'PN_CUSTOMERS_MANAGER_Mockup_Flow', 'register_post_type');
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('admin_init', 'PN_CUSTOMERS_MANAGER_Mockup_Flow', 'add_meta_box');
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('save_post_pn_cm_mockup_flow', 'PN_CUSTOMERS_MANAGER_Mockup_Flow', 'save_post');
+		$this->pn_customers_manager_loader->pn_customers_manager_add_action('wp_head', 'PN_CUSTOMERS_MANAGER_Mockup_Flow', 'output_og_meta_tags');
+	}
+
+	/**
+	 * @since 1.0.24
+	 */
+	private function pn_customers_manager_load_devtools()
+	{
+		$f = PN_CUSTOMERS_MANAGER_DIR . 'devtools/loader.php';
+		if (defined('WP_DEBUG') && WP_DEBUG && file_exists($f)) {
+			require_once $f;
+		}
 	}
 
 	/**

@@ -38,7 +38,7 @@ if ( ! empty( $budget_client_notes_raw ) && in_array( trim( wp_strip_all_tags( $
 	$budget_client_notes_raw = '';
 	delete_post_meta( $budget_id, 'pn_cm_budget_client_notes' );
 }
-$budget_client_notes = ! empty( $budget_client_notes_raw ) ? $budget_client_notes_raw : get_option( 'pn_customers_manager_budget_default_client_notes', '' );
+$budget_client_notes = ! empty( $budget_client_notes_raw ) ? $budget_client_notes_raw : get_option( 'pn_customers_manager_accounting_client_notes', get_option( 'pn_customers_manager_budget_default_client_notes', '' ) );
 $budget_token           = get_post_meta( $budget_id, 'pn_cm_budget_token', true );
 $budget_subtotal        = floatval( get_post_meta( $budget_id, 'pn_cm_budget_subtotal', true ) );
 $budget_tax_amount      = floatval( get_post_meta( $budget_id, 'pn_cm_budget_tax_amount', true ) );
@@ -56,6 +56,7 @@ $org_postal    = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organizatio
 $org_country_code = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_country', true ) : '';
 $org_country   = PN_CUSTOMERS_MANAGER_Post_Type_Organization::pn_cm_organization_get_country_name( $org_country_code );
 $org_fiscal_id = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_fiscal_id', true ) : '';
+$org_cif       = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_cif', true ) : '';
 
 // Company data from settings.
 $company_name      = get_option( 'pn_customers_manager_budget_company_name', '' );
@@ -70,13 +71,13 @@ if ( ! empty( $budget_conditions ) && in_array( trim( wp_strip_all_tags( $budget
 	$budget_conditions = '';
 	delete_post_meta( $budget_id, 'pn_cm_budget_conditions' );
 }
-$terms             = ! empty( $budget_conditions ) ? $budget_conditions : get_option( 'pn_customers_manager_budget_terms', '' );
+$terms             = ! empty( $budget_conditions ) ? $budget_conditions : get_option( 'pn_customers_manager_accounting_terms', get_option( 'pn_customers_manager_budget_terms', '' ) );
 $budget_others     = get_post_meta( $budget_id, 'pn_cm_budget_others', true );
 if ( ! empty( $budget_others ) && in_array( trim( wp_strip_all_tags( $budget_others ) ), $pn_cm_placeholder_strings, true ) ) {
 	$budget_others = '';
 	delete_post_meta( $budget_id, 'pn_cm_budget_others' );
 }
-$default_others    = get_option( 'pn_customers_manager_budget_default_others', '' );
+$default_others    = get_option( 'pn_customers_manager_accounting_client_notes', get_option( 'pn_customers_manager_budget_default_others', '' ) );
 $others            = ! empty( $budget_others ) ? $budget_others : $default_others;
 
 // Currency settings.
@@ -255,7 +256,7 @@ if ( $is_admin ) {
 add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 	// Styles to always remove (conflict with budget standalone layout).
 	$styles_to_remove = array(
-		'pn-customers-manager',              // Main plugin CSS — overrides budget layout
+		'pn-customers-manager',              // Main plugin CSS - overrides budget layout
 		'pn-customers-manager-public',       // Public styles not needed on budget page
 		'pn-customers-manager-selector',
 		'wph-owl',
@@ -267,7 +268,7 @@ add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 	// Scripts to always remove (not needed or cause layout shift).
 	$scripts_to_remove = array(
 		'pn-customers-manager',              // Main plugin JS
-		'pn-customers-manager-aux',          // Initializes Selector on ALL selects — causes layout shift
+		'pn-customers-manager-aux',          // Initializes Selector on ALL selects - causes layout shift
 		'pn-customers-manager-public',       // Calls owlCarousel which is not loaded here
 		'pn-customers-manager-selector',
 		'pn-customers-manager-forms',
@@ -342,12 +343,13 @@ add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 		}
 	}
 
-	// Also remove ALL theme/other plugin scripts — only keep our whitelist.
+	// Also remove ALL theme/other plugin scripts - only keep our whitelist.
 	$allowed_scripts = array(
 		'jquery',
 		'jquery-core',
 		'jquery-migrate',
 		'pn-customers-manager-budget',
+		'pn-cm-qrcode',
 	);
 
 	if ( $is_admin ) {
@@ -419,7 +421,7 @@ foreach ( $items as $item ) {
 	/* translators: %s: budget reference number */
 	$pn_cm_og_title = sprintf( __( 'Budget %s', 'pn-customers-manager' ), $budget_number );
 	if ( ! empty( $company_name ) ) {
-		$pn_cm_og_title .= ' — ' . $company_name;
+		$pn_cm_og_title .= ' - ' . $company_name;
 	}
 	$pn_cm_og_description = '';
 	if ( ! empty( $org_name ) ) {
@@ -519,8 +521,12 @@ foreach ( $items as $item ) {
 				<?php if ( ! empty( $org_address ) ) : ?>
 					<p><?php echo esc_html( implode( ', ', array_filter( array( $org_address, $org_postal, $org_city, $org_country ) ) ) ); ?></p>
 				<?php endif; ?>
-				<?php if ( ! empty( $org_fiscal_id ) ) : ?>
-					<p><?php echo esc_html( $org_fiscal_id ); ?></p>
+				<?php
+				// Show fiscal ID (Tax ID / VAT / EIN) and/or CIF/NIF.
+				$org_tax_ids = array_filter( array_unique( array( $org_fiscal_id, $org_cif ) ) );
+				if ( ! empty( $org_tax_ids ) ) :
+				?>
+					<p><?php echo esc_html( implode( ' / ', $org_tax_ids ) ); ?></p>
 				<?php endif; ?>
 				<?php if ( ! empty( $org_email ) ) : ?>
 					<p><?php echo esc_html( $org_email ); ?></p>
@@ -1303,6 +1309,31 @@ foreach ( $items as $item ) {
 		<?php endif; ?>
 
 
+		<!-- Payment details -->
+		<?php
+		$budget_payment_details_raw = get_post_meta( $budget_id, 'pn_cm_budget_payment_details', true );
+		$payment_details = ! empty( $budget_payment_details_raw )
+			? $budget_payment_details_raw
+			: get_option( 'pn_customers_manager_accounting_payment_details', get_option( 'pn_customers_manager_invoice_payment_details', '' ) );
+		if ( ! empty( $payment_details ) || $is_admin ) :
+		?>
+			<div class="pn-cm-budget-payment-details" id="pn-cm-budget-payment-details-block">
+				<h3>
+					<?php esc_html_e( 'Payment details', 'pn-customers-manager' ); ?>
+					<?php if ( $is_admin ) : ?>
+						<a href="#" class="pn-cm-budget-field-edit pn-customers-manager-tooltip" data-field="pn_cm_budget_payment_details" data-label="<?php esc_attr_e( 'Payment details', 'pn-customers-manager' ); ?>" data-pn-customers-manager-tooltip="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>">
+							<i class="material-icons-outlined">edit</i>
+						</a>
+					<?php endif; ?>
+				</h3>
+				<?php if ( ! empty( $payment_details ) ) : ?>
+					<div class="pn-cm-budget-payment-details-content pn-cm-budget-field-content"><?php echo wp_kses_post( nl2br( $payment_details ) ); ?></div>
+				<?php else : ?>
+					<div class="pn-cm-budget-payment-details-content pn-cm-budget-field-content pn-cm-budget-field-empty"><em><?php esc_html_e( 'No payment details configured.', 'pn-customers-manager' ); ?></em></div>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
+
 		<!-- Terms -->
 		<?php if ( ! empty( $terms ) || $is_admin ) : ?>
 			<div class="pn-cm-budget-terms" id="pn-cm-budget-terms-block">
@@ -1319,19 +1350,6 @@ foreach ( $items as $item ) {
 				<?php else : ?>
 					<div class="pn-cm-budget-terms-content pn-cm-budget-field-content pn-cm-budget-field-empty"><em><?php esc_html_e( 'No terms configured.', 'pn-customers-manager' ); ?></em></div>
 				<?php endif; ?>
-			</div>
-		<?php endif; ?>
-
-		<!-- Payment details -->
-		<?php
-		$payment_details = get_option( 'pn_customers_manager_invoice_payment_details', '' );
-		if ( ! empty( $payment_details ) ) :
-		?>
-			<div class="pn-cm-budget-payment-details">
-				<h3><?php esc_html_e( 'Payment details', 'pn-customers-manager' ); ?></h3>
-				<div class="pn-cm-budget-payment-details-content">
-					<?php echo wp_kses_post( nl2br( $payment_details ) ); ?>
-				</div>
 			</div>
 		<?php endif; ?>
 
@@ -1352,6 +1370,15 @@ foreach ( $items as $item ) {
 					<div class="pn-cm-budget-others-content pn-cm-budget-field-content pn-cm-budget-field-empty"><em><?php esc_html_e( 'No additional information.', 'pn-customers-manager' ); ?></em></div>
 				<?php endif; ?>
 			</div>
+		<?php endif; ?>
+
+		<!-- QR Code -->
+		<?php if ( get_option( 'pn_cm_budget_qr_code' ) ) : ?>
+			<?php
+			wp_enqueue_script( 'pn-cm-qrcode', PN_CUSTOMERS_MANAGER_URL . 'assets/js/qrcode.min.js', array(), PN_CUSTOMERS_MANAGER_VERSION, true );
+			wp_add_inline_script( 'pn-cm-qrcode', 'var qr=qrcode(0,"H");qr.addData(window.location.href);qr.make();document.getElementById("pn-cm-budget-qr").innerHTML=qr.createImgTag(3,0);' );
+			?>
+			<div class="pn-cm-budget-qr-code" id="pn-cm-budget-qr"></div>
 		<?php endif; ?>
 
 		<!-- Print button -->
