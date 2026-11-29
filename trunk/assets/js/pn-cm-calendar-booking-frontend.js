@@ -12,6 +12,7 @@
   var isMember = false;
   var adminMode = false;
   var qty = 1;
+  var summaryLines = []; // Store line data for price recalculation on distribution change
 
   // Normalizar: asegurar que todas las fechas e IDs son strings únicos
   var usedIds = {};
@@ -425,15 +426,28 @@
   }
 
   /**
-   * Check if group distribution is valid for all blocks
+   * Check if group distribution is valid: global sum across all blocks must equal qty
    */
   function isDistributionValid() {
     var blockIds = getBlocksNeedingGroups();
+    if (blockIds.length === 0) return true;
+    var globalSum = 0;
     for (var i = 0; i < blockIds.length; i++) {
-      var wid = blockIds[i];
-      if (getDistributionSum(wid) !== qty) return false;
+      globalSum += getDistributionSum(blockIds[i]);
     }
-    return true;
+    return globalSum === qty;
+  }
+
+  /**
+   * Get sum of all group distributions across all blocks
+   */
+  function getGlobalDistributionSum() {
+    var blockIds = getBlocksNeedingGroups();
+    var sum = 0;
+    for (var i = 0; i < blockIds.length; i++) {
+      sum += getDistributionSum(blockIds[i]);
+    }
+    return sum;
   }
 
   /**
@@ -532,8 +546,19 @@
       total += effectiveDayPrice;
     });
 
-    // Multiply total by qty
-    var totalWithQty = total * qty;
+    // Store lines for recalculation on distribution change
+    summaryLines = lines;
+
+    // Calculate total with distribution: blocks with groups use their distributed spots, others use qty
+    var totalWithQty = 0;
+    var blocksWithGroups = getBlocksNeedingGroups();
+    lines.forEach(function (l) {
+      if (l.weekId && l.groups.length > 0 && blocksWithGroups.indexOf(l.weekId) !== -1) {
+        totalWithQty += l.price * getDistributionSum(l.weekId);
+      } else {
+        totalWithQty += l.price * qty;
+      }
+    });
 
     var html = '';
     if (lines.length === 0) {
@@ -564,16 +589,30 @@
       });
       html += '</div>';
 
+      // Global distribution status (sum across all blocks vs qty)
+      if (blocksWithGroups.length > 0) {
+        var globalSum = getGlobalDistributionSum();
+        var gCls = 'pn-cm-calendar-group-dist-status pn-cm-calendar-group-dist-global';
+        if (globalSum === qty) {
+          gCls += ' pn-cm-calendar-group-dist-status--ok';
+        } else {
+          gCls += ' pn-cm-calendar-group-dist-status--error';
+        }
+        html += '<div class="' + gCls + '" id="pn-cm-calendar-dist-status-global">';
+        html += data.i18n.distributeSpots + ': ' + globalSum + ' / ' + qty;
+        html += '</div>';
+      }
+
       // Qty line (show "N plazas × price = total" when qty > 1)
       if (qty > 1) {
-        html += '<div class="pn-cm-calendar-qty-line">';
-        html += qty + ' ' + data.i18n.plazasLine + ' &times; ' + formatPrice(total) + ' = ' + formatPrice(totalWithQty);
+        html += '<div class="pn-cm-calendar-qty-line" id="pn-cm-calendar-qty-line">';
+        html += qty + ' ' + data.i18n.plazasLine + ' &times; ' + formatPrice(totalWithQty / qty) + ' = ' + formatPrice(totalWithQty);
         html += '</div>';
       }
 
       html += '<div class="pn-cm-calendar-summary-total">';
       html += '<span>' + data.i18n.total + ':</span>';
-      html += '<span>' + formatPrice(totalWithQty) + '</span>';
+      html += '<span id="pn-cm-calendar-total-value">' + formatPrice(totalWithQty) + '</span>';
       html += '</div>';
     }
 
@@ -630,15 +669,9 @@
       html += '</div>';
     });
 
-    // Distribution status
-    var statusCls = 'pn-cm-calendar-group-dist-status';
-    if (distSum === qty) {
-      statusCls += ' pn-cm-calendar-group-dist-status--ok';
-    } else {
-      statusCls += ' pn-cm-calendar-group-dist-status--error';
-    }
-    html += '<div class="' + statusCls + '" id="pn-cm-calendar-dist-status-' + weekId + '">';
-    html += distSum + ' / ' + qty;
+    // Per-block distribution sum (no per-block validation, global validation is done separately)
+    html += '<div class="pn-cm-calendar-group-dist-status" id="pn-cm-calendar-dist-status-' + weekId + '">';
+    html += distSum;
     html += '</div>';
 
     html += '</div>';
@@ -651,12 +684,46 @@
   function updateDistributionStatus(weekId) {
     var sum = getDistributionSum(weekId);
     var $status = $('#pn-cm-calendar-dist-status-' + weekId);
-    $status.text(sum + ' / ' + qty);
-    $status.removeClass('pn-cm-calendar-group-dist-status--ok pn-cm-calendar-group-dist-status--error');
-    if (sum === qty) {
-      $status.addClass('pn-cm-calendar-group-dist-status--ok');
-    } else {
-      $status.addClass('pn-cm-calendar-group-dist-status--error');
+    $status.text(sum);
+
+    // Update global distribution status and recalculate price
+    updateGlobalDistributionStatus();
+  }
+
+  /**
+   * Update the global distribution status and recalculate the total price
+   */
+  function updateGlobalDistributionStatus() {
+    var globalSum = getGlobalDistributionSum();
+    var $gStatus = $('#pn-cm-calendar-dist-status-global');
+    if ($gStatus.length) {
+      $gStatus.text(data.i18n.distributeSpots + ': ' + globalSum + ' / ' + qty);
+      $gStatus.removeClass('pn-cm-calendar-group-dist-status--ok pn-cm-calendar-group-dist-status--error');
+      if (globalSum === qty) {
+        $gStatus.addClass('pn-cm-calendar-group-dist-status--ok');
+      } else {
+        $gStatus.addClass('pn-cm-calendar-group-dist-status--error');
+      }
+    }
+
+    // Recalculate total price based on distribution
+    if (summaryLines.length > 0) {
+      var blocksWithGroups = getBlocksNeedingGroups();
+      var newTotal = 0;
+      summaryLines.forEach(function (l) {
+        if (l.weekId && l.groups.length > 0 && blocksWithGroups.indexOf(l.weekId) !== -1) {
+          newTotal += l.price * getDistributionSum(l.weekId);
+        } else {
+          newTotal += l.price * qty;
+        }
+      });
+      $('#pn-cm-calendar-total-value').text(formatPrice(newTotal));
+      if (qty > 1) {
+        var $qtyLine = $('#pn-cm-calendar-qty-line');
+        if ($qtyLine.length) {
+          $qtyLine.html(qty + ' ' + data.i18n.plazasLine + ' &times; ' + formatPrice(newTotal / qty) + ' = ' + formatPrice(newTotal));
+        }
+      }
     }
   }
 
@@ -753,20 +820,15 @@
 
   /* ─── Validación antes de add to cart ─── */
   $(document).on('click', '.single_add_to_cart_button', function (e) {
-    var blocksMissingGroup = getBlocksNeedingGroups();
-    for (var i = 0; i < blocksMissingGroup.length; i++) {
-      var wid = blocksMissingGroup[i];
-      var distSum = getDistributionSum(wid);
-      if (distSum !== qty) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        alert(data.i18n.invalidDistribution);
-        var $summary = $('#pn-cm-calendar-summary');
-        if ($summary.length) {
-          $summary[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-        return false;
+    if (!isDistributionValid()) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      alert(data.i18n.invalidDistribution);
+      var $summary = $('#pn-cm-calendar-summary');
+      if ($summary.length) {
+        $summary[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
+      return false;
     }
   });
 

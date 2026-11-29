@@ -217,6 +217,109 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 		return $normalized;
 	}
 
+	/**
+	 * Calculate the final price with distribution-aware pricing.
+	 * Blocks with groups: block_price × spots_in_block.
+	 * Blocks/days without groups: price × qty.
+	 */
+	private function calculate_distributed_price($product_id, $selected_dates, $selected_weeks, $selected_groups, $qty, $is_member = false)
+	{
+		$enable_member = get_post_meta($product_id, '_pn_cm_woo_calendar_enable_member_discount', true) === 'yes';
+		$is_member     = $is_member && $enable_member;
+
+		$weeks            = $this->get_weeks($product_id);
+		$base_day_price   = (float) $this->get_day_price($product_id);
+		$member_day_price = (float) $this->get_member_day_price($product_id);
+		$active_day_price = ($is_member && $member_day_price > 0) ? $member_day_price : $base_day_price;
+
+		$week_map = [];
+		foreach ($weeks as $week) {
+			$week_map[$week['id']] = $week;
+		}
+
+		// Identify blocks that have groups
+		$blocks_with_groups = [];
+		foreach ($weeks as $w) {
+			if (!empty($w['groups'])) {
+				$blocks_with_groups[$w['id']] = true;
+			}
+		}
+
+		$total = 0;
+		$covered_dates = [];
+
+		// Selected full blocks
+		foreach ($selected_weeks as $week_id) {
+			if (!isset($week_map[$week_id])) continue;
+			$w = $week_map[$week_id];
+			$week_price = (float) $w['price'];
+			if ($is_member && isset($w['member_price']) && (float) $w['member_price'] > 0) {
+				$week_price = (float) $w['member_price'];
+			}
+			$week_price = $this->apply_discount($week_price, $w['discount'], $w['discount_type']);
+
+			if (!empty($blocks_with_groups[$week_id]) && !empty($selected_groups[$week_id])) {
+				// Block with groups: price × spots in this block
+				$block_spots = array_sum($selected_groups[$week_id]);
+				$total += $week_price * $block_spots;
+			} else {
+				$total += $week_price * $qty;
+			}
+
+			foreach ($w['dates'] as $d) {
+				$covered_dates[] = $d;
+			}
+		}
+
+		// Loose days
+		foreach ($selected_dates as $date) {
+			if (in_array($date, $covered_dates, true)) continue;
+
+			$dp = $active_day_price;
+			$parent_block_id = null;
+
+			if ($dp <= 0) {
+				foreach ($weeks as $w) {
+					if (!empty($w['dates']) && in_array($date, $w['dates'], true)) {
+						$w_price = ($is_member && isset($w['member_price']) && (float) $w['member_price'] > 0) ? (float) $w['member_price'] : (float) $w['price'];
+						$cnt = count($w['dates']);
+						if ($cnt > 0) {
+							$dp = $w_price / $cnt;
+						}
+						$parent_block_id = $w['id'];
+						break;
+					}
+				}
+			}
+
+			if ($dp <= 0) {
+				$wc_prod = wc_get_product($product_id);
+				if ($wc_prod && (float) $wc_prod->get_price() > 0) {
+					$dp = (float) $wc_prod->get_price();
+				}
+			}
+
+			// Check if this loose day belongs to a block with groups
+			if ($parent_block_id === null) {
+				foreach ($weeks as $w) {
+					if (!empty($w['dates']) && in_array($date, $w['dates'], true) && !empty($w['groups'])) {
+						$parent_block_id = $w['id'];
+						break;
+					}
+				}
+			}
+
+			if ($parent_block_id && !empty($blocks_with_groups[$parent_block_id]) && !empty($selected_groups[$parent_block_id])) {
+				$block_spots = array_sum($selected_groups[$parent_block_id]);
+				$total += $dp * $block_spots;
+			} else {
+				$total += $dp * $qty;
+			}
+		}
+
+		return $total;
+	}
+
 	private function calculate_price($product_id, $selected_dates, $selected_weeks, $is_member = false)
 	{
 		$enable_member = get_post_meta($product_id, '_pn_cm_woo_calendar_enable_member_discount', true) === 'yes';
@@ -972,13 +1075,12 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 			}
 		}
 
-		// Validate groups: blocks with groups must have a valid group distribution
+		// Validate groups: blocks with groups must have valid group IDs
+		$global_dist_sum = 0;
 		foreach ($blocks_needing_group as $week_id => $week_data) {
 			if (empty($selected_groups[$week_id])) {
-				if (function_exists('wc_add_notice')) {
-					wc_add_notice(__('Please select a group for each block with activity groups.', 'pn-customers-manager'), 'error');
-				}
-				return false;
+				// Block with groups but no distribution — allow 0 spots in this block
+				continue;
 			}
 
 			$distribution = $selected_groups[$week_id];
@@ -994,14 +1096,15 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 				}
 			}
 
-			// Validate distribution sum equals qty
-			$dist_sum = array_sum($distribution);
-			if ($dist_sum !== $qty) {
-				if (function_exists('wc_add_notice')) {
-					wc_add_notice(__('The spot distribution does not match the selected total.', 'pn-customers-manager'), 'error');
-				}
-				return false;
+			$global_dist_sum += array_sum($distribution);
+		}
+
+		// Validate global distribution sum equals qty (spots distributed across all blocks)
+		if (!empty($blocks_needing_group) && $global_dist_sum !== $qty) {
+			if (function_exists('wc_add_notice')) {
+				wc_add_notice(__('The spot distribution does not match the selected total.', 'pn-customers-manager'), 'error');
 			}
+			return false;
 		}
 
 		$availability = $this->get_availability($product_id);
@@ -1073,14 +1176,14 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 		$qty = isset($_POST['pn_cm_calendar_qty']) ? max(1, (int) $_POST['pn_cm_calendar_qty']) : 1;
 		$is_member = !empty($_POST['pn_cm_calendar_is_member']) && $_POST['pn_cm_calendar_is_member'] === '1';
 
-		$base_price = $this->calculate_price($product_id, $dates, $weeks, $is_member);
+		$final_price = $this->calculate_distributed_price($product_id, $dates, $weeks, $groups, $qty, $is_member);
 
 		$cart_item_data['pn_cm_calendar_dates']     = $dates;
 		$cart_item_data['pn_cm_calendar_weeks']     = $weeks;
 		$cart_item_data['pn_cm_calendar_groups']    = $groups;
 		$cart_item_data['pn_cm_calendar_is_member'] = $is_member;
 		$cart_item_data['pn_cm_calendar_qty']       = $qty;
-		$cart_item_data['pn_cm_calendar_price']     = $base_price * $qty;
+		$cart_item_data['pn_cm_calendar_price']     = $final_price;
 		$cart_item_data['unique_key']           = md5(microtime() . wp_rand());
 
 		return $cart_item_data;

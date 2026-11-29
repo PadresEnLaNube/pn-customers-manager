@@ -534,10 +534,9 @@
         html += '</div>';
       });
 
-      // Distribution status
-      var statusColor = distSum === modalState.qty ? '#4caf50' : '#f44336';
-      html += '<div class="pn-cm-calendar-order-dist-status" style="font-size: 12px; font-weight: 700; color: ' + statusColor + '; margin-top: 4px;">';
-      html += distSum + ' / ' + modalState.qty;
+      // Per-block distribution sum (global validation is done separately)
+      html += '<div class="pn-cm-calendar-order-dist-status" style="font-size: 12px; font-weight: 700; color: #666; margin-top: 4px;">';
+      html += distSum;
       html += '</div>';
 
       html += '</div>';
@@ -554,11 +553,10 @@
       if (!modalState.selectedGroups[weekId]) modalState.selectedGroups[weekId] = {};
       modalState.selectedGroups[weekId][groupId] = val;
 
-      // Update status display
+      // Update per-block status display
       var sum = getDistributionSum(weekId);
       var $status = $(this).closest('.pn-cm-calendar-group-distribution').find('.pn-cm-calendar-order-dist-status');
-      $status.text(sum + ' / ' + modalState.qty);
-      $status.css('color', sum === modalState.qty ? '#4caf50' : '#f44336');
+      $status.text(sum);
 
       renderSummary();
     });
@@ -754,13 +752,13 @@
       if (anySelected) blocksNeedingGroups.push(week.id);
     });
 
+    var globalDistSum = 0;
     for (var i = 0; i < blocksNeedingGroups.length; i++) {
-      var wid = blocksNeedingGroups[i];
-      var distSum = getDistributionSum(wid);
-      if (distSum !== modalState.qty) {
-        alert(config.i18n.invalidDistribution);
-        return;
-      }
+      globalDistSum += getDistributionSum(blocksNeedingGroups[i]);
+    }
+    if (blocksNeedingGroups.length > 0 && globalDistSum !== modalState.qty) {
+      alert(config.i18n.invalidDistribution);
+      return;
     }
 
     // Verificar disponibilidad

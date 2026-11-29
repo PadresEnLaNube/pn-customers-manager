@@ -379,6 +379,12 @@
   color: #c62828;
   background: #ffebee;
 }
+.pn-cm-calendar-group-dist-global {
+  margin-top: 12px;
+  padding: 6px 12px;
+  text-align: center;
+  font-size: 13px;
+}
 
 /* ═══════════════════════════════════════════
    Frontend: Línea de qty en resumen
