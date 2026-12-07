@@ -271,32 +271,7 @@ class PN_CUSTOMERS_MANAGER_Offer_Page_Generator {
 			</div>
 		</div>
 
-		<style>
-			.pn-cm-offer-page-generator {
-				max-width: 1200px;
-			}
-			.pn-cm-created-pages-section {
-				background: #fff;
-				padding: 20px;
-				margin: 20px 0;
-				border: 1px solid #ccd0d4;
-				box-shadow: 0 1px 1px rgba(0,0,0,.04);
-			}
-			.pn-cm-generator-form-section {
-				background: #fff;
-				padding: 20px;
-				margin: 20px 0;
-				border: 1px solid #ccd0d4;
-				box-shadow: 0 1px 1px rgba(0,0,0,.04);
-			}
-			#pn-cm-generate-btn.loading .pn-cm-btn-text {
-				display: none;
-			}
-			#pn-cm-generate-btn.loading .pn-cm-btn-spinner {
-				display: inline-block;
-				visibility: visible;
-			}
-		</style>
+		<!-- Styles moved to assets/css/admin/pn-customers-manager-admin.css -->
 
 		<script>
 		jQuery(document).ready(function($) {
@@ -626,9 +601,9 @@ class PN_CUSTOMERS_MANAGER_Offer_Page_Generator {
 		}
 
 		// Get form data
-		$page_type = sanitize_text_field($_POST['page_type'] ?? '');
-		$page_title = sanitize_text_field($_POST['page_title'] ?? '');
-		$additional_comments = sanitize_textarea_field($_POST['additional_comments'] ?? '');
+		$page_type = sanitize_text_field(wp_unslash($_POST['page_type'] ?? ''));
+		$page_title = sanitize_text_field(wp_unslash($_POST['page_title'] ?? ''));
+		$additional_comments = sanitize_textarea_field(wp_unslash($_POST['additional_comments'] ?? ''));
 
 		// Get marketing data from form
 		$marketing_data = [];
@@ -640,7 +615,7 @@ class PN_CUSTOMERS_MANAGER_Offer_Page_Generator {
 
 		foreach ($marketing_fields as $field) {
 			$key = 'marketing_' . $field;
-			$marketing_data[$field] = isset($_POST[$key]) ? sanitize_textarea_field($_POST[$key]) : '';
+			$marketing_data[$field] = isset($_POST[$key]) ? sanitize_textarea_field(wp_unslash($_POST[$key])) : '';
 		}
 
 		// Validate
@@ -704,7 +679,7 @@ class PN_CUSTOMERS_MANAGER_Offer_Page_Generator {
 		}
 
 		$page_id = absint($_POST['page_id'] ?? 0);
-		$page_type = sanitize_text_field($_POST['page_type'] ?? '');
+		$page_type = sanitize_text_field(wp_unslash($_POST['page_type'] ?? ''));
 
 		if (!$page_id) {
 			wp_send_json_error([
@@ -799,26 +774,32 @@ Los bloques deben estar en formato HTML comentado de Gutenberg: <!-- wp:block-ty
 			['role' => 'user', 'content' => $prompt],
 		];
 
+		// phpcs:disable WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		error_log('PN_CM_Offer_Generator: Calling OpenAI with model gpt-4o');
 		error_log('PN_CM_Offer_Generator: System prompt length: ' . strlen($this->build_system_prompt()));
 		error_log('PN_CM_Offer_Generator: User prompt length: ' . strlen($prompt));
+		// phpcs:enable WordPress.PHP.DevelopmentFunctions.error_log_error_log
 
 		// Call OpenAI with detailed logging
 		$response = $this->call_openai_with_logging($messages, 'gpt-4o', 0.7);
 
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		error_log('PN_CM_Offer_Generator: OpenAI returned: ' . ($response === false ? 'FALSE' : 'response length ' . strlen($response)));
 
 		if ($response === false) {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 			error_log('PN_CM_Offer_Generator: call_openai returned false (admin)');
 			return false;
 		}
 
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		error_log('PN_CM_Offer_Generator: OpenAI response received (admin), length: ' . strlen($response));
 
 		// Extract and clean the response
 		$cleaned = $this->clean_gutenberg_response($response);
 
 		if (empty($cleaned)) {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 			error_log('PN_CM_Offer_Generator: clean_gutenberg_response returned empty (admin)');
 			// Return the original response if cleaning failed
 			return $response;
@@ -881,27 +862,33 @@ Los bloques deben estar en formato HTML comentado de Gutenberg: <!-- wp:block-ty
 			['role' => 'user', 'content' => $prompt],
 		];
 
+		// phpcs:disable WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		error_log('PN_CM_Offer_Generator: Calling OpenAI with model gpt-4o and custom colors');
 		error_log('PN_CM_Offer_Generator: Colors: ' . json_encode($colors));
 		error_log('PN_CM_Offer_Generator: System prompt length: ' . strlen($this->build_system_prompt_with_colors($colors)));
 		error_log('PN_CM_Offer_Generator: User prompt length: ' . strlen($prompt));
+		// phpcs:enable WordPress.PHP.DevelopmentFunctions.error_log_error_log
 
 		// Call OpenAI with detailed logging
 		$response = $this->call_openai_with_logging($messages, 'gpt-4o', 0.7);
 
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		error_log('PN_CM_Offer_Generator: OpenAI returned: ' . ($response === false ? 'FALSE' : 'response length ' . strlen($response)));
 
 		if ($response === false) {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 			error_log('PN_CM_Offer_Generator: call_openai returned false');
 			return false;
 		}
 
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		error_log('PN_CM_Offer_Generator: OpenAI response received, length: ' . strlen($response));
 
 		// Extract and clean the response
 		$cleaned = $this->clean_gutenberg_response($response);
 
 		if (empty($cleaned)) {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 			error_log('PN_CM_Offer_Generator: clean_gutenberg_response returned empty');
 			// Return the original response if cleaning failed
 			return $response;
@@ -1130,10 +1117,12 @@ IMPORTANTE:
 		$api_key  = get_option($provider['key_option'], '');
 
 		if (empty($api_key)) {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 			error_log('PN_CM_Offer_Generator: API key is empty for provider ' . $provider['label']);
 			return false;
 		}
 
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		error_log('PN_CM_Offer_Generator: Making API call to ' . $provider['label'] . '...');
 
 		$body = [
@@ -1157,6 +1146,7 @@ IMPORTANTE:
 		]);
 
 		if (is_wp_error($response)) {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 			error_log('PN_CM_Offer_Generator: WP_Error: ' . $response->get_error_message());
 			return false;
 		}
@@ -1165,6 +1155,7 @@ IMPORTANTE:
 		$body_raw  = wp_remote_retrieve_body($response);
 		$body_data = json_decode($body_raw, true);
 
+		// phpcs:disable WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		error_log('PN_CM_Offer_Generator: HTTP Code: ' . $http_code);
 		error_log('PN_CM_Offer_Generator: Response body length: ' . strlen($body_raw));
 
@@ -1187,6 +1178,7 @@ IMPORTANTE:
 		} else {
 			error_log('PN_CM_Offer_Generator: Unexpected response structure: ' . substr($body_raw, 0, 500));
 		}
+		// phpcs:enable WordPress.PHP.DevelopmentFunctions.error_log_error_log
 
 		return false;
 	}
@@ -1199,6 +1191,7 @@ IMPORTANTE:
 	 */
 	private function clean_gutenberg_response($response) {
 		if (empty($response)) {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 			error_log('PN_CM_Offer_Generator: Empty response from OpenAI');
 			return false;
 		}
@@ -1209,10 +1202,12 @@ IMPORTANTE:
 		$response = trim($response);
 
 		// Log the first 500 chars for debugging
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		error_log('PN_CM_Offer_Generator: Response preview: ' . substr($response, 0, 500));
 
 		// Try to find Gutenberg blocks
 		if (strpos($response, '<!-- wp:') === false) {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 			error_log('PN_CM_Offer_Generator: No Gutenberg blocks found in response');
 			// If no Gutenberg blocks found, return the response anyway
 			// It might be valid HTML that can be used
@@ -1225,6 +1220,7 @@ IMPORTANTE:
 			$response = substr($response, $pos);
 		}
 
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		error_log('PN_CM_Offer_Generator: Successfully cleaned response, length: ' . strlen($response));
 		return $response;
 	}

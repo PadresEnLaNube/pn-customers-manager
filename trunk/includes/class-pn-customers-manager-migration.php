@@ -16,13 +16,14 @@ class PN_CUSTOMERS_MANAGER_Migration {
     $table = $wpdb->prefix . 'pn_cm_budget_items';
 
     // Check if table exists
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) !== $table ) {
       update_option( 'pn_cm_budget_items_migrated', '1' );
       return;
     }
 
     // Get all distinct budget_ids
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name is safe.
     $budget_ids = $wpdb->get_col( "SELECT DISTINCT budget_id FROM {$table}" );
 
     if ( empty( $budget_ids ) ) {
@@ -43,9 +44,10 @@ class PN_CUSTOMERS_MANAGER_Migration {
         continue;
       }
 
+      // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
       $rows = $wpdb->get_results(
         $wpdb->prepare(
-          "SELECT * FROM {$table} WHERE budget_id = %d ORDER BY sort_order ASC",
+          "SELECT * FROM {$table} WHERE budget_id = %d ORDER BY sort_order ASC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix.
           $budget_id
         ),
         ARRAY_A

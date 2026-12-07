@@ -376,21 +376,47 @@ class PN_CUSTOMERS_MANAGER_Forms {
               <option value=""><?php echo esc_html($pn_customers_manager_input['placeholder']); ?></option>
             <?php endif; ?>
             
-            <?php 
-            $selected_values = array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple'] ? 
-              (is_array($pn_customers_manager_value) ? $pn_customers_manager_value : array()) : 
+            <?php
+            $selected_values = array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple'] ?
+              (is_array($pn_customers_manager_value) ? $pn_customers_manager_value : array()) :
               array($pn_customers_manager_value);
-            
-            foreach ($pn_customers_manager_input['options'] as $value => $label): 
-              $is_selected = in_array($value, $selected_values);
+
+            // Support optgroup: if 'optgroups' key exists, render grouped options.
+            if ( ! empty( $pn_customers_manager_input['optgroups'] ) && is_array( $pn_customers_manager_input['optgroups'] ) ) :
+              foreach ( $pn_customers_manager_input['optgroups'] as $pn_cm_optgroup ) :
+                $pn_cm_og_label   = isset( $pn_cm_optgroup['label'] ) ? $pn_cm_optgroup['label'] : '';
+                $pn_cm_og_options = isset( $pn_cm_optgroup['options'] ) ? $pn_cm_optgroup['options'] : [];
+                if ( empty( $pn_cm_og_options ) ) {
+                  continue;
+                }
             ?>
-              <option 
+              <optgroup label="<?php echo esc_attr( $pn_cm_og_label ); ?>">
+                <?php foreach ( $pn_cm_og_options as $value => $label ) :
+                  $is_selected = in_array( $value, $selected_values );
+                ?>
+                  <option
+                    value="<?php echo esc_attr( $value ); ?>"
+                    <?php echo $is_selected ? 'selected="selected"' : ''; ?>
+                  >
+                    <?php echo esc_html( $label ); ?>
+                  </option>
+                <?php endforeach; ?>
+              </optgroup>
+            <?php
+              endforeach;
+            else :
+              // Flat options (original behavior).
+              foreach ($pn_customers_manager_input['options'] as $value => $label):
+                $is_selected = in_array($value, $selected_values);
+            ?>
+              <option
                 value="<?php echo esc_attr($value); ?>"
                 <?php echo $is_selected ? 'selected="selected"' : ''; ?>
               >
                 <?php echo esc_html($label); ?>
               </option>
-            <?php endforeach; ?>
+            <?php endforeach;
+            endif; ?>
           </select>
           <?php
         }
@@ -520,9 +546,9 @@ class PN_CUSTOMERS_MANAGER_Forms {
                 <div class="pn-customers-manager-html-multi-group pn-customers-manager-display-table pn-customers-manager-width-100-percent pn-customers-manager-mb-10">
                   <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-90-percent">
                     <?php foreach ($pn_customers_manager_input['html_multi_fields'] as $index => $html_multi_field): ?>
-                      <div class="pn-customers-manager-html-multi-field-wrapper" style="margin-bottom: 10px;">
+                      <div class="pn-customers-manager-html-multi-field-wrapper pn-customers-manager-mb-10">
                         <?php if (isset($html_multi_field['label']) && !empty($html_multi_field['label'])): ?>
-                          <label class="pn-customers-manager-html-multi-label" style="display: block; font-weight: 600; margin-bottom: 4px; color: #333; font-size: 13px;">
+                          <label class="pn-customers-manager-html-multi-label pn-cm-multi-field-label">
                             <?php echo esc_html($html_multi_field['label']); ?>
                           </label>
                         <?php endif; ?>
@@ -543,9 +569,9 @@ class PN_CUSTOMERS_MANAGER_Forms {
               <div class="pn-customers-manager-html-multi-group pn-customers-manager-mb-50">
                 <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-90-percent">
                   <?php foreach ($pn_customers_manager_input['html_multi_fields'] as $html_multi_field): ?>
-                    <div class="pn-customers-manager-html-multi-field-wrapper" style="margin-bottom: 10px;">
+                    <div class="pn-customers-manager-html-multi-field-wrapper pn-customers-manager-mb-10">
                       <?php if (isset($html_multi_field['label']) && !empty($html_multi_field['label'])): ?>
-                        <label class="pn-customers-manager-html-multi-label" style="display: block; font-weight: 600; margin-bottom: 4px; color: #333; font-size: 13px;">
+                        <label class="pn-customers-manager-html-multi-label pn-cm-multi-field-label">
                           <?php echo esc_html($html_multi_field['label']); ?>
                         </label>
                       <?php endif; ?>
@@ -1144,9 +1170,20 @@ class PN_CUSTOMERS_MANAGER_Forms {
               } else {
                 // Handle single select
                 $current_value = is_scalar($current_value) ? (string)$current_value : '';
-                if (isset($pn_customers_manager_input['options'][$current_value])) {
+                $pn_cm_display_label = '';
+                if ( isset( $pn_customers_manager_input['options'][ $current_value ] ) ) {
+                  $pn_cm_display_label = $pn_customers_manager_input['options'][ $current_value ];
+                } elseif ( ! empty( $pn_customers_manager_input['optgroups'] ) && is_array( $pn_customers_manager_input['optgroups'] ) ) {
+                  foreach ( $pn_customers_manager_input['optgroups'] as $pn_cm_og ) {
+                    if ( isset( $pn_cm_og['options'][ $current_value ] ) ) {
+                      $pn_cm_display_label = $pn_cm_og['options'][ $current_value ];
+                      break;
+                    }
+                  }
+                }
+                if ( ! empty( $pn_cm_display_label ) ) {
                   ?>
-                  <span class="pn-customers-manager-select-value"><?php echo esc_html($pn_customers_manager_input['options'][$current_value]); ?></span>
+                  <span class="pn-customers-manager-select-value"><?php echo esc_html( $pn_cm_display_label ); ?></span>
                   <?php
                 }
               }

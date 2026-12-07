@@ -54,7 +54,7 @@ class PN_CUSTOMERS_MANAGER
 		if (defined('PN_CUSTOMERS_MANAGER_VERSION')) {
 			$this->pn_customers_manager_version = PN_CUSTOMERS_MANAGER_VERSION;
 		} else {
-			$this->pn_customers_manager_version = '1.2.210';
+			$this->pn_customers_manager_version = '1.2.213';
 		}
 
 		$this->pn_customers_manager_plugin_name = 'pn-customers-manager';
@@ -86,6 +86,7 @@ class PN_CUSTOMERS_MANAGER
 		self::pn_customers_manager_define_instagram_ai_hooks();
 		self::pn_customers_manager_define_ghl_hooks();
 		self::pn_customers_manager_define_zoho_hooks();
+		self::pn_customers_manager_define_conversation_connector_hooks();
 		self::pn_customers_manager_define_clients_hooks();
 		self::pn_customers_manager_define_projections_hooks();
 		self::pn_customers_manager_define_cta_hooks();
@@ -365,6 +366,16 @@ class PN_CUSTOMERS_MANAGER
 		require_once PN_CUSTOMERS_MANAGER_DIR . 'includes/class-pn-customers-manager-zoho.php';
 
 		/**
+		 * Conversation connector infrastructure.
+		 */
+		require_once PN_CUSTOMERS_MANAGER_DIR . 'includes/class-pn-customers-manager-conversation-connector.php';
+		require_once PN_CUSTOMERS_MANAGER_DIR . 'includes/class-pn-customers-manager-conversation-connectors.php';
+		require_once PN_CUSTOMERS_MANAGER_DIR . 'includes/connectors/class-pn-customers-manager-connector-gmail.php';
+		require_once PN_CUSTOMERS_MANAGER_DIR . 'includes/connectors/class-pn-customers-manager-connector-outlook.php';
+		require_once PN_CUSTOMERS_MANAGER_DIR . 'includes/connectors/class-pn-customers-manager-connector-telegram.php';
+		require_once PN_CUSTOMERS_MANAGER_DIR . 'includes/connectors/class-pn-customers-manager-connector-slack.php';
+
+		/**
 		 * The class providing the CRM Clients dashboard.
 		 */
 		require_once PN_CUSTOMERS_MANAGER_DIR . 'includes/class-pn-customers-manager-clients.php';
@@ -538,6 +549,7 @@ class PN_CUSTOMERS_MANAGER
 			PN_CUSTOMERS_MANAGER_VERSION
 		);
 
+		// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- External Google Fonts resource, no version available
 		wp_enqueue_style(
 			'pn-cm-material-icons-outlined',
 			'https://fonts.googleapis.com/icon?family=Material+Icons+Outlined',
@@ -573,134 +585,7 @@ class PN_CUSTOMERS_MANAGER
 		$nonce = wp_create_nonce('pn-customers-manager-nonce');
 		$main_color = sanitize_hex_color(get_option('pn_customers_manager_color_main', '#0000aa'));
 		?>
-		<style>
-			.notice.pn-cm-db-notice {
-				margin: 20px 20px 20px 2px !important;
-				padding: 0 !important;
-				border: none !important;
-				border-left: none !important;
-				border-radius: 12px;
-				background: #fff !important;
-				box-shadow: 0 2px 12px rgba(0,0,0,.08);
-				overflow: hidden;
-				display: block !important;
-			}
-			.pn-cm-db-notice .pn-cm-db-notice-inner {
-				display: flex !important;
-				flex-direction: row !important;
-				align-items: center;
-				gap: 20px;
-				padding: 24px 28px;
-			}
-			.pn-cm-db-notice .pn-cm-db-notice-icon {
-				width: 48px;
-				min-width: 48px;
-				height: 48px;
-				border-radius: 12px;
-				background: <?php echo esc_attr($main_color); ?>;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				flex-shrink: 0;
-			}
-			.pn-cm-db-notice .pn-cm-db-notice-icon svg {
-				width: 24px;
-				height: 24px;
-				fill: #fff;
-			}
-			.pn-cm-db-notice .pn-cm-db-notice-body {
-				flex: 1 1 auto;
-				min-width: 0;
-			}
-			.pn-cm-db-notice .pn-cm-db-notice-title {
-				font-size: 15px;
-				font-weight: 600;
-				color: #1d2327;
-				margin: 0 0 4px;
-			}
-			.pn-cm-db-notice .pn-cm-db-notice-desc {
-				font-size: 13px;
-				color: #646970;
-				margin: 0;
-				line-height: 1.5;
-			}
-			.pn-cm-db-notice .pn-cm-db-notice-desc code {
-				background: #f0f0f1;
-				padding: 1px 6px;
-				border-radius: 3px;
-				font-size: 12px;
-			}
-			.pn-cm-db-notice .pn-cm-db-notice-action {
-				flex-shrink: 0;
-			}
-			#pn-cm-db-update-btn {
-				display: inline-flex;
-				align-items: center;
-				gap: 8px;
-				padding: 10px 24px;
-				border: none;
-				border-radius: 8px;
-				background: <?php echo esc_attr($main_color); ?>;
-				color: #fff;
-				font-size: 13px;
-				font-weight: 600;
-				cursor: pointer;
-				transition: opacity .2s, transform .1s;
-				line-height: 1;
-			}
-			#pn-cm-db-update-btn:hover {
-				opacity: .9;
-				transform: translateY(-1px);
-			}
-			#pn-cm-db-update-btn:disabled {
-				opacity: .6;
-				cursor: default;
-				transform: none;
-			}
-			.pn-cm-db-progress-wrap {
-				display: none;
-				padding: 0 28px 24px;
-			}
-			.pn-cm-db-progress-track {
-				width: 100%;
-				height: 6px;
-				background: #f0f0f1;
-				border-radius: 3px;
-				overflow: hidden;
-			}
-			.pn-cm-db-progress-bar {
-				height: 100%;
-				width: 0%;
-				border-radius: 3px;
-				background: <?php echo esc_attr($main_color); ?>;
-				transition: width .3s ease;
-			}
-			.pn-cm-db-progress-label {
-				display: flex;
-				justify-content: space-between;
-				align-items: center;
-				margin-top: 8px;
-				font-size: 12px;
-				color: #646970;
-			}
-			.pn-cm-db-notice-success {
-				display: none;
-				padding: 24px 28px;
-				text-align: center;
-			}
-			.pn-cm-db-notice-success svg {
-				width: 40px;
-				height: 40px;
-				fill: #00a32a;
-				margin-bottom: 8px;
-			}
-			.pn-cm-db-notice-success p {
-				margin: 0;
-				font-size: 14px;
-				font-weight: 600;
-				color: #1d2327;
-			}
-		</style>
+		<style>.pn-cm-db-notice { --pn-cm-main-color: <?php echo esc_attr($main_color); ?>; }</style>
 		<div class="notice pn-cm-db-notice" id="pn-cm-db-update-notice">
 			<div class="pn-cm-db-notice-inner" id="pn-cm-db-main">
 				<div class="pn-cm-db-notice-icon">
@@ -1468,6 +1353,19 @@ class PN_CUSTOMERS_MANAGER
 	}
 
 	/**
+	 * Register hooks for conversation connectors (Gmail, Outlook, Telegram, Slack).
+	 */
+	private function pn_customers_manager_define_conversation_connector_hooks()
+	{
+		// OAuth callbacks.
+		$this->pn_customers_manager_loader->pn_customers_manager_add_action('admin_init', 'PN_CUSTOMERS_MANAGER_Connector_Gmail', 'maybe_handle_oauth_callback');
+		$this->pn_customers_manager_loader->pn_customers_manager_add_action('admin_init', 'PN_CUSTOMERS_MANAGER_Connector_Outlook', 'maybe_handle_oauth_callback');
+
+		// Telegram webhook REST route.
+		$this->pn_customers_manager_loader->pn_customers_manager_add_action('rest_api_init', 'PN_CUSTOMERS_MANAGER_Connector_Telegram', 'register_routes');
+	}
+
+	/**
 	 * Register hooks for CRM Clients dashboard.
 	 */
 	private function pn_customers_manager_define_clients_hooks()
@@ -1477,8 +1375,6 @@ class PN_CUSTOMERS_MANAGER
 		// Invalidate stage counts cache when a user meta or post meta changes.
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('updated_user_meta', 'PN_CUSTOMERS_MANAGER_Clients', 'maybe_invalidate_stage_cache_user', 10, 3);
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('added_user_meta', 'PN_CUSTOMERS_MANAGER_Clients', 'maybe_invalidate_stage_cache_user', 10, 3);
-		$this->pn_customers_manager_loader->pn_customers_manager_add_action('updated_post_meta', 'PN_CUSTOMERS_MANAGER_Clients', 'maybe_invalidate_stage_cache_post', 10, 3);
-		$this->pn_customers_manager_loader->pn_customers_manager_add_action('added_post_meta', 'PN_CUSTOMERS_MANAGER_Clients', 'maybe_invalidate_stage_cache_post', 10, 3);
 	}
 
 	/**

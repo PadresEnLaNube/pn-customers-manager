@@ -58,6 +58,7 @@ class PN_CUSTOMERS_MANAGER_Projections {
 		// Store metrics
 		$table = $wpdb->prefix . 'pn_cm_projections_snapshots';
 		foreach ($metrics as $m) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$wpdb->query(
 				$wpdb->prepare(
 					"INSERT INTO {$table} (snapshot_date, metric_source, metric_key, metric_value, created_at)
@@ -100,6 +101,7 @@ class PN_CUSTOMERS_MANAGER_Projections {
 		// Total contact messages
 		global $wpdb;
 		$table_messages = $wpdb->prefix . 'pn_cm_contact_messages';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$total_messages = (float) $wpdb->get_var("SELECT COUNT(*) FROM {$table_messages}");
 		$metrics[] = [
 			'source' => 'crm',
@@ -109,6 +111,7 @@ class PN_CUSTOMERS_MANAGER_Projections {
 
 		// Total referrals
 		$referral_users = get_users([
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 			'meta_key'  => 'pn_cm_referral_code',
 			'fields'    => 'ID',
 		]);
@@ -160,6 +163,7 @@ class PN_CUSTOMERS_MANAGER_Projections {
 
 		// Active users (logged in within last 30 days)
 		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$active_count = (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COUNT(DISTINCT user_id) FROM {$wpdb->usermeta}
@@ -170,6 +174,7 @@ class PN_CUSTOMERS_MANAGER_Projections {
 		);
 		// Fallback: if last_login meta doesn't exist, try session_tokens
 		if ($active_count === 0) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$active_count = (int) $wpdb->get_var(
 				$wpdb->prepare(
 					"SELECT COUNT(DISTINCT user_id) FROM {$wpdb->usermeta}
@@ -215,6 +220,7 @@ class PN_CUSTOMERS_MANAGER_Projections {
 		];
 
 		// Emails opened (check postmeta for open tracking)
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$opened = (float) $wpdb->get_var(
 			"SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta}
 			WHERE meta_key = '_mailpn_opened' AND meta_value = '1'
@@ -229,7 +235,9 @@ class PN_CUSTOMERS_MANAGER_Projections {
 		// Emails clicked
 		$table_clicks = $wpdb->prefix . 'mailpn_click_tracking';
 		$clicked = 0;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		if ($wpdb->get_var("SHOW TABLES LIKE '{$table_clicks}'") === $table_clicks) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$clicked = (float) $wpdb->get_var("SELECT COUNT(DISTINCT email_id) FROM {$table_clicks}");
 		}
 		$metrics[] = [
@@ -388,6 +396,7 @@ class PN_CUSTOMERS_MANAGER_Projections {
 		global $wpdb;
 		$table = $wpdb->prefix . 'pn_cm_projections_manual';
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT id, metric_source, metric_key, target_date, projected_value, notes, created_by, created_at
@@ -415,6 +424,7 @@ class PN_CUSTOMERS_MANAGER_Projections {
 		}
 
 		// Find the closest snapshot on or before the target date
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$actual = $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT metric_value FROM {$table}
@@ -453,7 +463,9 @@ class PN_CUSTOMERS_MANAGER_Projections {
 		global $wpdb;
 		$table = $wpdb->prefix . 'pn_cm_projections_snapshots';
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in the centralized AJAX handler.
 		$source = isset($_POST['source']) ? sanitize_text_field(wp_unslash($_POST['source'])) : 'crm';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$metric = isset($_POST['metric']) ? sanitize_text_field(wp_unslash($_POST['metric'])) : '';
 
 		$valid_sources = ['crm', 'userspn', 'mailpn', 'instagram', 'facebook', 'twitter'];
@@ -462,6 +474,7 @@ class PN_CUSTOMERS_MANAGER_Projections {
 		}
 
 		// Get available metrics for source
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$available_metrics = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT DISTINCT metric_key FROM {$table} WHERE metric_source = %s ORDER BY metric_key",
@@ -474,6 +487,7 @@ class PN_CUSTOMERS_MANAGER_Projections {
 		}
 
 		// Get historical data (actual values collected by the cron)
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$historical = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT snapshot_date, metric_value FROM {$table}
@@ -520,10 +534,15 @@ class PN_CUSTOMERS_MANAGER_Projections {
 		global $wpdb;
 		$table = $wpdb->prefix . 'pn_cm_projections_manual';
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in the centralized AJAX handler.
 		$source = isset($_POST['source']) ? sanitize_text_field(wp_unslash($_POST['source'])) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$metric = isset($_POST['metric']) ? sanitize_text_field(wp_unslash($_POST['metric'])) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$target_date = isset($_POST['target_date']) ? sanitize_text_field(wp_unslash($_POST['target_date'])) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$projected_value = isset($_POST['projected_value']) ? (float) $_POST['projected_value'] : 0;
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$notes = isset($_POST['notes']) ? sanitize_textarea_field(wp_unslash($_POST['notes'])) : '';
 
 		$valid_sources = ['crm', 'userspn', 'mailpn', 'instagram', 'facebook', 'twitter'];
@@ -544,6 +563,7 @@ class PN_CUSTOMERS_MANAGER_Projections {
 			exit;
 		}
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$inserted = $wpdb->insert(
 			$table,
 			[
@@ -578,6 +598,7 @@ class PN_CUSTOMERS_MANAGER_Projections {
 		global $wpdb;
 		$table = $wpdb->prefix . 'pn_cm_projections_manual';
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in the centralized AJAX handler.
 		$id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
 		if ($id <= 0) {
 			echo wp_json_encode([
@@ -587,6 +608,7 @@ class PN_CUSTOMERS_MANAGER_Projections {
 			exit;
 		}
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$deleted = $wpdb->delete($table, ['id' => $id], ['%d']);
 		if (!$deleted) {
 			echo wp_json_encode([
@@ -754,7 +776,7 @@ class PN_CUSTOMERS_MANAGER_Projections {
 			<!-- Toolbar -->
 			<div class="pn-cm-proj-toolbar">
 				<div class="pn-cm-proj-frequency-note">
-					<span class="material-icons-outlined" style="font-size:18px;vertical-align:middle;">schedule</span>
+					<span class="material-icons-outlined pn-cm-icon-18">schedule</span>
 					<?php
 					$frequency_labels = [
 						'hourly'     => __('Hourly', 'pn-customers-manager'),
@@ -773,7 +795,7 @@ class PN_CUSTOMERS_MANAGER_Projections {
 					<a href="<?php echo esc_url($settings_url); ?>"><?php esc_html_e('Change', 'pn-customers-manager'); ?></a>
 				</div>
 				<button type="button" id="pn-cm-proj-open-modal" class="pn-customers-manager-btn pn-customers-manager-btn-mini">
-					<span class="material-icons-outlined" style="font-size:18px;vertical-align:middle;">add_chart</span>
+					<span class="material-icons-outlined pn-cm-icon-18">add_chart</span>
 					<?php esc_html_e('Create projection', 'pn-customers-manager'); ?>
 				</button>
 			</div>

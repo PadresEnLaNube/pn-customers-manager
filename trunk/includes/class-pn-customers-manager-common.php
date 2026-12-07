@@ -251,10 +251,10 @@ class PN_CUSTOMERS_MANAGER_Common
 		$pn_customers_manager_tab = '';
 
 		if ($nonce_verified) {
-			$pn_customers_manager_action = !empty($_GET['pn_customers_manager_action']) ? PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(wp_unslash($_GET['pn_customers_manager_action'])) : '';
-			$pn_customers_manager_btn_id = !empty($_GET['pn_customers_manager_btn_id']) ? PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(wp_unslash($_GET['pn_customers_manager_btn_id'])) : '';
-			$pn_customers_manager_popup = !empty($_GET['pn_customers_manager_popup']) ? PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(wp_unslash($_GET['pn_customers_manager_popup'])) : '';
-			$pn_customers_manager_tab = !empty($_GET['pn_customers_manager_tab']) ? PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(wp_unslash($_GET['pn_customers_manager_tab'])) : '';
+			$pn_customers_manager_action = !empty($_GET['pn_customers_manager_action']) ? sanitize_text_field(wp_unslash($_GET['pn_customers_manager_action'])) : '';
+			$pn_customers_manager_btn_id = !empty($_GET['pn_customers_manager_btn_id']) ? sanitize_text_field(wp_unslash($_GET['pn_customers_manager_btn_id'])) : '';
+			$pn_customers_manager_popup = !empty($_GET['pn_customers_manager_popup']) ? sanitize_text_field(wp_unslash($_GET['pn_customers_manager_popup'])) : '';
+			$pn_customers_manager_tab = !empty($_GET['pn_customers_manager_tab']) ? sanitize_text_field(wp_unslash($_GET['pn_customers_manager_tab'])) : '';
 		}
 
 		wp_localize_script($this->plugin_name, 'pn_customers_manager_action', [

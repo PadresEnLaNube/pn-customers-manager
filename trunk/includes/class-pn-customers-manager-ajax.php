@@ -42,7 +42,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
         exit;
       }
 
-      $pn_customers_manager_ajax_type = PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(wp_unslash($_POST['pn_customers_manager_ajax_type']));
+      $pn_customers_manager_ajax_type = sanitize_text_field(wp_unslash($_POST['pn_customers_manager_ajax_type']));
 
       // Only CRM managers and administrators can use the CRM AJAX endpoints.
       if (!current_user_can('edit_pn_cm_funnel') && !current_user_can('edit_pn_cm_organization') && !current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
@@ -53,6 +53,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
         exit;
       }
 
+      // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each element is sanitized individually in the callback.
       $pn_customers_manager_ajax_keys = !empty($_POST['pn_customers_manager_ajax_keys']) ? array_map(function($key) {
         return array(
           'id' => sanitize_key($key['id']),
@@ -62,8 +63,8 @@ class PN_CUSTOMERS_MANAGER_Ajax {
         );
       }, wp_unslash($_POST['pn_customers_manager_ajax_keys'])) : [];
 
-      $pn_cm_funnel_id = !empty($_POST['pn_cm_funnel_id']) ? PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(wp_unslash($_POST['pn_cm_funnel_id'])) : 0;
-      $pn_cm_organization_id = !empty($_POST['pn_cm_organization_id']) ? PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(wp_unslash($_POST['pn_cm_organization_id'])) : 0;
+      $pn_cm_funnel_id = !empty($_POST['pn_cm_funnel_id']) ? sanitize_text_field(wp_unslash($_POST['pn_cm_funnel_id'])) : 0;
+      $pn_cm_organization_id = !empty($_POST['pn_cm_organization_id']) ? sanitize_text_field(wp_unslash($_POST['pn_cm_organization_id'])) : 0;
       
       $pn_customers_manager_key_value = [];
 
@@ -74,6 +75,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             ${$pn_customers_manager_clear_key} = $pn_customers_manager_key_value[$pn_customers_manager_clear_key] = [];
 
             if (!empty($_POST[$pn_customers_manager_clear_key])) {
+              // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Values are sanitized via pn_customers_manager_sanitizer in the callback below.
               $unslashed_array = wp_unslash($_POST[$pn_customers_manager_clear_key]);
               $sanitized_array = array_map(function($value) use ($pn_customers_manager_key) {
                 return PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(
@@ -94,7 +96,8 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             }
           } else {
             $sanitized_key = sanitize_key($pn_customers_manager_key['id']);
-            $pn_customers_manager_key_id = !empty($_POST[$sanitized_key]) ? 
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Value is sanitized via pn_customers_manager_sanitizer below.
+            $pn_customers_manager_key_id = !empty($_POST[$sanitized_key]) ?
               PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(
                 wp_unslash($_POST[$sanitized_key]), 
                 $pn_customers_manager_key['node'], 
@@ -203,6 +206,40 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             echo wp_json_encode([
               'error_key' => 'pn_cm_funnel_remove_error', 
               'error_content' => esc_html(__('An error occurred while removing the Funnel.', 'pn-customers-manager')), 
+            ]);
+
+            exit;
+          }
+          break;
+        case 'pn_cm_funnel_toggle_active':
+          if (!empty($pn_cm_funnel_id)) {
+            $current_value = get_post_meta($pn_cm_funnel_id, 'pn_cm_funnel_active', true);
+            if ($current_value === '') {
+              $current_value = '1';
+            }
+            $new_value = $current_value === '1' ? '0' : '1';
+            update_post_meta($pn_cm_funnel_id, 'pn_cm_funnel_active', $new_value);
+
+            $pn_cm_funnel_title = get_the_title($pn_cm_funnel_id);
+            PN_CUSTOMERS_MANAGER_Activity_Log::log(
+              'update',
+              'funnel',
+              $pn_cm_funnel_id,
+              $pn_cm_funnel_title,
+              /* translators: %1$s: funnel ID, %2$s: new status (enabled/disabled) */
+              sprintf(__('Toggled Funnel #%1$s %2$s', 'pn-customers-manager'), $pn_cm_funnel_id, $new_value === '1' ? 'enabled' : 'disabled')
+            );
+
+            echo wp_json_encode([
+              'error_key' => '',
+              'new_value' => $new_value,
+            ]);
+
+            exit;
+          } else {
+            echo wp_json_encode([
+              'error_key' => 'pn_cm_funnel_toggle_error',
+              'error_content' => esc_html(__('An error occurred while toggling the Funnel.', 'pn-customers-manager')),
             ]);
 
             exit;
@@ -754,6 +791,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             'order'   => 'ASC',
           ];
           if (!empty($existing_contacts)) {
+            // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude
             $user_args['exclude'] = $existing_contacts;
           }
           $available_users = get_users($user_args);
@@ -928,6 +966,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
 
           if (!empty($message_id)) {
             global $wpdb;
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             $wpdb->update(
               $wpdb->prefix . 'pn_cm_contact_messages',
               ['is_read' => 1],
@@ -961,6 +1000,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
 
           if (!empty($message_id)) {
             global $wpdb;
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             $wpdb->delete(
               $wpdb->prefix . 'pn_cm_contact_messages',
               ['id' => $message_id],
@@ -996,10 +1036,12 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             $table = $wpdb->prefix . 'pn_cm_contact_messages';
 
             // Load existing row to submit ham/spam feedback to Akismet
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
             $existing = $wpdb->get_row(
               $wpdb->prepare("SELECT * FROM {$table} WHERE id = %d", $message_id)
             );
 
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             $wpdb->update(
               $table,
               ['is_spam' => $unmark ? 0 : 1],
@@ -1058,6 +1100,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
 
           if (!empty($message_id)) {
             global $wpdb;
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             $wpdb->update(
               $wpdb->prefix . 'pn_cm_funnel_form_submissions',
               ['is_read' => 1],
@@ -1091,6 +1134,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
 
           if (!empty($message_id)) {
             global $wpdb;
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             $wpdb->delete(
               $wpdb->prefix . 'pn_cm_funnel_form_submissions',
               ['id' => $message_id],
@@ -1400,6 +1444,59 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           PN_CUSTOMERS_MANAGER_Zoho::ajax_get_deal_stages();
           exit;
 
+        // ── Conversation Connectors ──
+        case 'pn_cm_gmail_test':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
+            exit;
+          }
+          PN_CUSTOMERS_MANAGER_Connector_Gmail::ajax_test();
+          exit;
+        case 'pn_cm_gmail_disconnect':
+          if (!current_user_can('manage_options')) {
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
+            exit;
+          }
+          PN_CUSTOMERS_MANAGER_Connector_Gmail::disconnect();
+          echo wp_json_encode(['error_key' => '', 'message' => esc_html__('Gmail disconnected.', 'pn-customers-manager')]);
+          exit;
+        case 'pn_cm_outlook_test':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
+            exit;
+          }
+          PN_CUSTOMERS_MANAGER_Connector_Outlook::ajax_test();
+          exit;
+        case 'pn_cm_outlook_disconnect':
+          if (!current_user_can('manage_options')) {
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
+            exit;
+          }
+          PN_CUSTOMERS_MANAGER_Connector_Outlook::disconnect();
+          echo wp_json_encode(['error_key' => '', 'message' => esc_html__('Outlook disconnected.', 'pn-customers-manager')]);
+          exit;
+        case 'pn_cm_telegram_test':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
+            exit;
+          }
+          PN_CUSTOMERS_MANAGER_Connector_Telegram::ajax_test();
+          exit;
+        case 'pn_cm_slack_test':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
+            exit;
+          }
+          PN_CUSTOMERS_MANAGER_Connector_Slack::ajax_test();
+          exit;
+        case 'pn_cm_refresh_conversations':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organization')) {
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
+            exit;
+          }
+          PN_CUSTOMERS_MANAGER_Conversation_Connectors::ajax_refresh();
+          exit;
+
         // ── Organizations Dashboard ──
         case 'pn_cm_org_get_list':
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organization')) {
@@ -1443,12 +1540,40 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           }
           PN_CUSTOMERS_MANAGER_Post_Type_organization::ajax_delete_organization();
           exit;
+        case 'pn_cm_org_to_client':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organization')) {
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
+            exit;
+          }
+          PN_CUSTOMERS_MANAGER_Post_Type_organization::ajax_org_to_client();
+          exit;
         case 'pn_cm_org_export_csv':
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organization')) {
             echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
           PN_CUSTOMERS_MANAGER_Post_Type_organization::ajax_export_csv();
+          exit;
+        case 'pn_cm_org_search_contacts':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organization')) {
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
+            exit;
+          }
+          PN_CUSTOMERS_MANAGER_Post_Type_organization::ajax_org_search_contacts();
+          exit;
+        case 'pn_cm_org_link_contact':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organization')) {
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
+            exit;
+          }
+          PN_CUSTOMERS_MANAGER_Post_Type_organization::ajax_org_link_contact();
+          exit;
+        case 'pn_cm_org_add_conversation':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organization')) {
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
+            exit;
+          }
+          PN_CUSTOMERS_MANAGER_Post_Type_organization::ajax_org_add_conversation();
           exit;
 
         // ── Clients Dashboard ──
@@ -1552,6 +1677,14 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           PN_CUSTOMERS_MANAGER_Clients::ajax_merge_duplicates();
           exit;
 
+        case 'pn_cm_client_to_org':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
+            exit;
+          }
+          PN_CUSTOMERS_MANAGER_Clients::ajax_client_to_org();
+          exit;
+
         case 'pn_cm_db_update':
           if (!current_user_can('manage_options')) {
             echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
@@ -1619,7 +1752,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             exit;
           }
 
-          $raw = isset($_POST['settings']) ? wp_unslash($_POST['settings']) : '';
+          $raw = isset($_POST['settings']) ? sanitize_text_field(wp_unslash($_POST['settings'])) : '';
           $import = json_decode($raw, true);
 
           if (!is_array($import) || empty($import)) {
@@ -1649,7 +1782,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             exit;
           }
 
-          $slug = isset($_POST['slug']) ? sanitize_text_field($_POST['slug']) : '';
+          $slug = isset($_POST['slug']) ? sanitize_text_field(wp_unslash($_POST['slug'])) : '';
           $allowed_slugs = ['mailpn', 'userspn', 'pn-tasks-manager', 'pn-cookies-manager'];
 
           if (!in_array($slug, $allowed_slugs, true)) {
@@ -1694,7 +1827,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             exit;
           }
 
-          $slug = isset($_POST['slug']) ? sanitize_text_field($_POST['slug']) : '';
+          $slug = isset($_POST['slug']) ? sanitize_text_field(wp_unslash($_POST['slug'])) : '';
           $plugin_files = [
             'mailpn'             => 'mailpn/mailpn.php',
             'userspn'            => 'userspn/userspn.php',
@@ -1805,7 +1938,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
                 update_post_meta($new_id, 'pn_cm_budget_status', 'draft');
                 update_post_meta($new_id, 'pn_cm_budget_token', PN_CUSTOMERS_MANAGER_Post_Type_Budget::pn_cm_budget_generate_token());
 
-                // Copy items from post meta â€” reassign IDs
+                // Copy items from post meta — reassign IDs
                 $src_items = PN_CUSTOMERS_MANAGER_Post_Type_Budget::get_budget_items($pn_cm_budget_id);
                 $new_items = [];
                 $next_id   = 1;
@@ -1936,7 +2069,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             wp_send_json(['error_key' => 'pn_cm_budget_bulk_remove_error', 'error_content' => esc_html(__('You do not have permission.', 'pn-customers-manager'))]);
           }
           $pn_cm_budget_id = !empty($_POST['budget_id']) ? intval($_POST['budget_id']) : 0;
-          $item_ids = !empty($_POST['item_ids']) ? json_decode(stripslashes($_POST['item_ids']), true) : [];
+          $item_ids = !empty($_POST['item_ids']) ? json_decode(sanitize_text_field(wp_unslash($_POST['item_ids'])), true) : [];
           if (!empty($pn_cm_budget_id) && !empty($item_ids) && is_array($item_ids)) {
             foreach ($item_ids as $iid) {
               PN_CUSTOMERS_MANAGER_Post_Type_Budget::delete_budget_item($pn_cm_budget_id, intval($iid));
@@ -1961,9 +2094,9 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             wp_send_json(['error_key' => 'pn_cm_budget_bulk_update_error', 'error_content' => esc_html(__('You do not have permission.', 'pn-customers-manager'))]);
           }
           $pn_cm_budget_id = !empty($_POST['budget_id']) ? intval($_POST['budget_id']) : 0;
-          $item_ids = !empty($_POST['item_ids']) ? json_decode(stripslashes($_POST['item_ids']), true) : [];
-          $field = !empty($_POST['field']) ? sanitize_text_field($_POST['field']) : '';
-          $value = intval($_POST['value'] ?? 0);
+          $item_ids = !empty($_POST['item_ids']) ? json_decode(sanitize_text_field(wp_unslash($_POST['item_ids'])), true) : [];
+          $field = !empty($_POST['field']) ? sanitize_text_field(wp_unslash($_POST['field'])) : '';
+          $value = isset($_POST['value']) ? intval($_POST['value']) : 0;
           if (!empty($pn_cm_budget_id) && !empty($item_ids) && is_array($item_ids) && in_array($field, ['is_optional', 'is_recurring'], true)) {
             foreach ($item_ids as $iid) {
               PN_CUSTOMERS_MANAGER_Post_Type_Budget::update_budget_item($pn_cm_budget_id, intval($iid), [$field => $value ? 1 : 0]);
@@ -2145,7 +2278,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           $field_value = isset($_POST['field_value']) ? wp_kses_post(wp_unslash($_POST['field_value'])) : '';
 
           $allowed_fields = ['pn_cm_budget_client_notes', 'pn_cm_budget_conditions', 'pn_cm_budget_others', 'pn_cm_budget_payment_details'];
-          $allowed_status_values = ['draft', 'sent', 'accepted', 'rejected'];
+          $allowed_status_values = ['draft', 'sent', 'accepted', 'rejected', 'paid'];
 
           if (!empty($pn_cm_budget_id) && $field_key === 'pn_cm_budget_status') {
             $status_value = sanitize_text_field(wp_unslash($_POST['field_value']));
@@ -2210,7 +2343,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           $token = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::pn_cm_invoice_generate_token();
           update_post_meta($invoice_id, 'pn_cm_invoice_token', $token);
 
-          // Copy meta from budget
+          // Copy meta from budget (composite value: org_<id> or user_<id>).
           update_post_meta($invoice_id, 'pn_cm_invoice_organization_id', $budget_org_id);
           update_post_meta($invoice_id, 'pn_cm_invoice_tax_rate', $budget_tax_rate);
           update_post_meta($invoice_id, 'pn_cm_invoice_discount_rate', $budget_discount_rate);
@@ -2316,11 +2449,11 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             wp_send_json(['error_key' => 'pn_cm_budget_import_items_error', 'error_content' => esc_html(__('Budget ID is required.', 'pn-customers-manager'))]);
           }
 
-          if (empty($_FILES['csv_file']) || $_FILES['csv_file']['error'] !== UPLOAD_ERR_OK) {
+          if (!isset($_FILES['csv_file']) || empty($_FILES['csv_file']) || $_FILES['csv_file']['error'] !== UPLOAD_ERR_OK) {
             wp_send_json(['error_key' => 'pn_cm_budget_import_items_error', 'error_content' => esc_html(__('No valid CSV file uploaded.', 'pn-customers-manager'))]);
           }
 
-          $csv_file = $_FILES['csv_file']['tmp_name'];
+          $csv_file = sanitize_text_field($_FILES['csv_file']['tmp_name']);
           // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Reading uploaded CSV temp file.
           $handle = fopen($csv_file, 'r');
           if (!$handle) {
@@ -2742,6 +2875,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             'post_status' => 'any',
             'numberposts' => -1,
             'fields'      => 'ids',
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
             'meta_key'    => 'pn_cm_invoice_date',
             'orderby'     => 'meta_value',
             'order'       => 'DESC',
@@ -2779,8 +2913,10 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             if ('expense' === $csv_inv_type) {
               $csv_inv_number = get_post_meta($csv_inv_id, 'pn_cm_invoice_supplier_number', true);
             }
-            $csv_org_id   = get_post_meta($csv_inv_id, 'pn_cm_invoice_organization_id', true);
-            $csv_org_name = !empty($csv_org_id) ? get_the_title($csv_org_id) : '';
+            $csv_org_raw    = get_post_meta($csv_inv_id, 'pn_cm_invoice_organization_id', true);
+            $csv_org_parsed = PN_CUSTOMERS_MANAGER_Post_Type_Budget::parse_client_selector_value($csv_org_raw);
+            $csv_org_billing = PN_CUSTOMERS_MANAGER_Post_Type_Budget::get_billing_data($csv_org_parsed['type'], $csv_org_parsed['id']);
+            $csv_org_name   = $csv_org_billing['name'];
 
             fputcsv($csv_output, [
               !empty($csv_inv_type) ? $csv_inv_type : 'income',
@@ -2808,11 +2944,11 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             wp_send_json(['error_key' => 'pn_cm_invoice_list_import_csv_error', 'error_content' => esc_html(__('You do not have permission.', 'pn-customers-manager'))]);
           }
 
-          if (empty($_FILES['csv_file']) || $_FILES['csv_file']['error'] !== UPLOAD_ERR_OK) {
+          if (!isset($_FILES['csv_file']) || empty($_FILES['csv_file']) || $_FILES['csv_file']['error'] !== UPLOAD_ERR_OK) {
             wp_send_json(['error_key' => 'pn_cm_invoice_list_import_csv_error', 'error_content' => esc_html(__('No valid CSV file uploaded.', 'pn-customers-manager'))]);
           }
 
-          $csv_import_file = $_FILES['csv_file']['tmp_name'];
+          $csv_import_file = sanitize_text_field($_FILES['csv_file']['tmp_name']);
           // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Reading uploaded CSV temp file.
           $csv_import_handle = fopen($csv_import_file, 'r');
           if (!$csv_import_handle) {
@@ -2893,9 +3029,30 @@ class PN_CUSTOMERS_MANAGER_Ajax {
               }
             }
             if (!empty($csv_org_val)) {
-              $csv_org_post = get_page_by_title($csv_org_val, OBJECT, 'pn_cm_organization');
+              // Try to match an organization first.
+              $csv_org_query = new WP_Query([
+                'post_type'      => 'pn_cm_organization',
+                'title'          => $csv_org_val,
+                'post_status'    => 'any',
+                'posts_per_page' => 1,
+                'fields'         => 'ids',
+              ]);
+              $csv_org_post = !empty($csv_org_query->posts) ? get_post($csv_org_query->posts[0]) : null;
               if ($csv_org_post) {
-                update_post_meta($csv_new_id, 'pn_cm_invoice_organization_id', $csv_org_post->ID);
+                update_post_meta($csv_new_id, 'pn_cm_invoice_organization_id', 'org_' . $csv_org_post->ID);
+              } else {
+                // Try to match an individual client (WordPress user) by display name.
+                $csv_client_users = get_users([
+                  'search'         => $csv_org_val,
+                  'search_columns' => ['display_name'],
+                  // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+                  'meta_key'       => 'pn_cm_client_stage',
+                  'meta_compare'   => 'EXISTS',
+                  'number'         => 1,
+                ]);
+                if (!empty($csv_client_users)) {
+                  update_post_meta($csv_new_id, 'pn_cm_invoice_organization_id', 'user_' . $csv_client_users[0]->ID);
+                }
               }
             }
 
@@ -2995,11 +3152,11 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             wp_send_json(['error_key' => 'pn_cm_invoice_import_items_error', 'error_content' => esc_html(__('Invoice ID is required.', 'pn-customers-manager'))]);
           }
 
-          if (empty($_FILES['csv_file']) || $_FILES['csv_file']['error'] !== UPLOAD_ERR_OK) {
+          if (!isset($_FILES['csv_file']) || empty($_FILES['csv_file']) || $_FILES['csv_file']['error'] !== UPLOAD_ERR_OK) {
             wp_send_json(['error_key' => 'pn_cm_invoice_import_items_error', 'error_content' => esc_html(__('No valid CSV file uploaded.', 'pn-customers-manager'))]);
           }
 
-          $csv_file = $_FILES['csv_file']['tmp_name'];
+          $csv_file = sanitize_text_field($_FILES['csv_file']['tmp_name']);
           // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Reading uploaded CSV temp file.
           $handle = fopen($csv_file, 'r');
           if (!$handle) {
@@ -3089,7 +3246,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             wp_send_json(['error_key' => 'pn_cm_invoice_bulk_remove_error', 'error_content' => esc_html(__('You do not have permission.', 'pn-customers-manager'))]);
           }
           $pn_cm_invoice_id = !empty($_POST['invoice_id']) ? intval($_POST['invoice_id']) : 0;
-          $item_ids = !empty($_POST['item_ids']) ? json_decode(stripslashes($_POST['item_ids']), true) : [];
+          $item_ids = !empty($_POST['item_ids']) ? json_decode(sanitize_text_field(wp_unslash($_POST['item_ids'])), true) : [];
           if (!empty($pn_cm_invoice_id) && !empty($item_ids) && is_array($item_ids)) {
             foreach ($item_ids as $iid) {
               PN_CUSTOMERS_MANAGER_Post_Type_Invoice::delete_invoice_item($pn_cm_invoice_id, intval($iid));
@@ -3187,6 +3344,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           if (empty($pn_cm_invoice_id) || empty($_FILES['file'])) {
             wp_send_json(['error_key' => 'pn_cm_invoice_upload_file_error', 'error_content' => esc_html(__('Invoice ID and file are required.', 'pn-customers-manager'))]);
           }
+          // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- $_FILES['file'] is passed to WordPress media handling which sanitizes internally.
           $result = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::add_invoice_file($pn_cm_invoice_id, $_FILES['file']);
           if (is_wp_error($result)) {
             wp_send_json(['error_key' => 'pn_cm_invoice_upload_file_error', 'error_content' => $result->get_error_message()]);
@@ -3319,6 +3477,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             $org_name = sanitize_text_field($result['organization']);
             PN_CUSTOMERS_MANAGER_Post_Type_Invoice::ai_vision_log( 'Organization resolution', [ 'org_name' => $org_name ] );
             global $wpdb;
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             $found_id = $wpdb->get_var($wpdb->prepare(
               "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'pn_cm_organization' AND post_status = 'publish' AND LOWER(post_title) = LOWER(%s) LIMIT 1",
               $org_name
@@ -3385,6 +3544,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           if ($invoice_type === 'expense' && !empty($result['supplier_number'])) {
             $supplier_num = sanitize_text_field($result['supplier_number']);
             global $wpdb;
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             $dup_id = $wpdb->get_var($wpdb->prepare(
               "SELECT p.ID FROM {$wpdb->posts} p
                INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
@@ -3434,22 +3594,26 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             wp_send_json(['error_key' => 'pn_cm_invoice_ai_analyze_error', 'error_content' => esc_html(__('You do not have permission.', 'pn-customers-manager'))]);
           }
 
-          if (empty($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
+          // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated -- Checked on next line.
+          if (!isset($_FILES['file']) || empty($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
             PN_CUSTOMERS_MANAGER_Post_Type_Invoice::ai_vision_log( 'No file uploaded or upload error', [
-              'files_empty' => empty($_FILES['file']),
-              'error_code'  => ! empty($_FILES['file']['error']) ? $_FILES['file']['error'] : 'N/A',
+              'files_empty' => !isset($_FILES['file']) || empty($_FILES['file']),
+              'error_code'  => isset($_FILES['file']['error']) ? intval($_FILES['file']['error']) : 'N/A',
             ], 'ERROR' );
             wp_send_json(['error_key' => 'pn_cm_invoice_ai_analyze_error', 'error_content' => esc_html(__('No file uploaded.', 'pn-customers-manager'))]);
           }
 
           $allowed_mimes = ['application/pdf', 'image/jpeg', 'image/png'];
-          $file_mime = mime_content_type($_FILES['file']['tmp_name']);
+          $file_tmp_name = sanitize_text_field($_FILES['file']['tmp_name']);
+          $file_mime = mime_content_type($file_tmp_name);
+          $file_name_raw = sanitize_file_name($_FILES['file']['name']);
+          $file_size = intval($_FILES['file']['size']);
           PN_CUSTOMERS_MANAGER_Post_Type_Invoice::ai_vision_log( 'Upload received', [
-            'original_name' => $_FILES['file']['name'],
+            'original_name' => $file_name_raw,
             'mime_type'     => $file_mime,
-            'size'          => size_format($_FILES['file']['size']),
-            'size_bytes'    => $_FILES['file']['size'],
-            'tmp_name'      => $_FILES['file']['tmp_name'],
+            'size'          => size_format($file_size),
+            'size_bytes'    => $file_size,
+            'tmp_name'      => $file_tmp_name,
           ] );
           if (!in_array($file_mime, $allowed_mimes, true)) {
             PN_CUSTOMERS_MANAGER_Post_Type_Invoice::ai_vision_log( 'Invalid mime type', [ 'mime' => $file_mime, 'allowed' => $allowed_mimes ], 'ERROR' );
@@ -3457,8 +3621,8 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           }
 
           $max_size = 10 * 1024 * 1024; // 10 MB
-          if ($_FILES['file']['size'] > $max_size) {
-            PN_CUSTOMERS_MANAGER_Post_Type_Invoice::ai_vision_log( 'File too large', [ 'size' => $_FILES['file']['size'], 'max' => $max_size ], 'ERROR' );
+          if ($file_size > $max_size) {
+            PN_CUSTOMERS_MANAGER_Post_Type_Invoice::ai_vision_log( 'File too large', [ 'size' => $file_size, 'max' => $max_size ], 'ERROR' );
             wp_send_json(['error_key' => 'pn_cm_invoice_ai_analyze_error', 'error_content' => esc_html(__('File is too large. Maximum size is 10 MB.', 'pn-customers-manager'))]);
           }
 
@@ -3468,7 +3632,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             $invoice_type = 'expense';
           }
           $dir = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::get_invoice_files_dir();
-          $original_name = sanitize_file_name($_FILES['file']['name']);
+          $original_name = $file_name_raw;
           $unique_hash = wp_generate_password(12, false);
           $temp_name = 'tmp-' . $unique_hash . '-' . $original_name;
           $temp_path = $dir . '/' . $temp_name;
@@ -3479,11 +3643,12 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             'temp_name'     => $temp_name,
             'temp_path'     => $temp_path,
             'dir_exists'    => is_dir($dir) ? 'Yes' : 'No',
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable
             'dir_writable'  => is_writable($dir) ? 'Yes' : 'No',
           ] );
 
           // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- move_uploaded_file is the standard PHP function for handling uploads.
-          if (!move_uploaded_file($_FILES['file']['tmp_name'], $temp_path)) {
+          if (!move_uploaded_file($file_tmp_name, $temp_path)) {
             PN_CUSTOMERS_MANAGER_Post_Type_Invoice::ai_vision_log( 'move_uploaded_file failed', null, 'ERROR' );
             wp_send_json(['error_key' => 'pn_cm_invoice_ai_analyze_error', 'error_content' => esc_html(__('Could not save the file.', 'pn-customers-manager'))]);
           }
@@ -3525,6 +3690,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             if (empty($existing_orgs)) {
               // Also try a case-insensitive search via SQL.
               global $wpdb;
+              // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
               $found_id = $wpdb->get_var($wpdb->prepare(
                 "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'pn_cm_organization' AND post_status = 'publish' AND LOWER(post_title) = LOWER(%s) LIMIT 1",
                 $org_name
@@ -3583,6 +3749,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           if (!empty($dup_number_to_check) && !empty($dup_meta_key)) {
             if (PN_CUSTOMERS_MANAGER_Post_Type_Invoice::pn_cm_invoice_number_exists($dup_number_to_check, $invoice_id)) {
               global $wpdb;
+              // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
               $dup_id = $wpdb->get_var($wpdb->prepare(
                 "SELECT pm.post_id FROM {$wpdb->postmeta} pm
                  INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
@@ -3592,7 +3759,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
                 $dup_meta_key,
                 $dup_number_to_check,
                 $invoice_id
-              )); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+              ));
 
               if ($dup_id) {
                 $dup_title = get_the_title($dup_id);

@@ -36,8 +36,9 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
         exit;
       }
 
-      $pn_customers_manager_ajax_nopriv_type = PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(wp_unslash($_POST['pn_customers_manager_ajax_nopriv_type']));
+      $pn_customers_manager_ajax_nopriv_type = sanitize_text_field(wp_unslash($_POST['pn_customers_manager_ajax_nopriv_type']));
       
+      // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each element is sanitized individually in the callback.
       $pn_customers_manager_ajax_keys = !empty($_POST['pn_customers_manager_ajax_keys']) ? array_map(function($key) {
         $sanitized_key = wp_unslash($key);
         return array(
@@ -57,6 +58,7 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
             ${$pn_customers_manager_clear_key} = $pn_customers_manager_key_value[$pn_customers_manager_clear_key] = [];
 
             if (!empty($_POST[$pn_customers_manager_clear_key])) {
+              // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Values are sanitized via pn_customers_manager_sanitizer in the callback below.
               $unslashed_array = wp_unslash($_POST[$pn_customers_manager_clear_key]);
               
               if (!is_array($unslashed_array)) {
@@ -88,6 +90,7 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
             }
           } else {
             $sanitized_key = $pn_customers_manager_key['id'];
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Value is sanitized via pn_customers_manager_sanitizer below.
             $unslashed_value = !empty($_POST[$sanitized_key]) ? wp_unslash($_POST[$sanitized_key]) : '';
 
             $pn_customers_manager_key_id = !empty($unslashed_value) ?
@@ -125,7 +128,7 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
           }
 
           // Rate limit: 5 attempts per IP per hour
-          $ip_hash = md5(sanitize_text_field($_SERVER['REMOTE_ADDR'] ?? ''));
+          $ip_hash = md5(sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? '')));
           $rate_key = 'pn_cm_qr_rate_' . $ip_hash;
           $attempts = (int) get_transient($rate_key);
 
@@ -221,9 +224,9 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
           if ($akismet_enabled && class_exists('Akismet') && method_exists('Akismet', 'get_api_key') && Akismet::get_api_key()) {
             $akismet_params = [
               'blog'                 => home_url(),
-              'user_ip'              => sanitize_text_field($_SERVER['REMOTE_ADDR'] ?? ''),
-              'user_agent'           => sanitize_text_field($_SERVER['HTTP_USER_AGENT'] ?? ''),
-              'referrer'             => sanitize_text_field($_SERVER['HTTP_REFERER'] ?? ''),
+              'user_ip'              => sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? '')),
+              'user_agent'           => sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? '')),
+              'referrer'             => sanitize_text_field(wp_unslash($_SERVER['HTTP_REFERER'] ?? '')),
               'permalink'            => $source_url,
               'comment_type'         => 'contact-form',
               'comment_author'       => $contact_name,
@@ -275,6 +278,7 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
 
           // Save to database (always, regardless of email result)
           global $wpdb;
+          // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
           $wpdb->insert(
             $wpdb->prefix . 'pn_cm_contact_messages',
             [
@@ -285,7 +289,7 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
               'recipient_email' => $to,
               'source_url'      => $source_url,
               'source_title'    => $source_title,
-              'ip_address'      => sanitize_text_field($_SERVER['REMOTE_ADDR'] ?? ''),
+              'ip_address'      => sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? '')),
               'is_read'         => 0,
               'is_spam'         => $is_spam,
               'created_at'      => current_time('mysql'),
@@ -376,14 +380,14 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
           break;
 
         case 'cm_pn_form_save':
-          $cm_pn_form_type = !empty($_POST['cm_pn_form_type']) ? PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(wp_unslash($_POST['cm_pn_form_type'])) : '';
+          $cm_pn_form_type = !empty($_POST['cm_pn_form_type']) ? sanitize_text_field(wp_unslash($_POST['cm_pn_form_type'])) : '';
 
           if (!empty($pn_customers_manager_key_value) && !empty($cm_pn_form_type)) {
-            $cm_pn_form_id = !empty($_POST['cm_pn_form_id']) ? PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(wp_unslash($_POST['cm_pn_form_id'])) : 0;
-            $cm_pn_form_subtype = !empty($_POST['cm_pn_form_subtype']) ? PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(wp_unslash($_POST['cm_pn_form_subtype'])) : '';
-            $user_id = !empty($_POST['cm_pn_form_user_id']) ? PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(wp_unslash($_POST['cm_pn_form_user_id'])) : 0;
-            $post_id = !empty($_POST['cm_pn_form_post_id']) ? PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(wp_unslash($_POST['cm_pn_form_post_id'])) : 0;
-            $post_type = !empty($_POST['cm_pn_form_post_type']) ? PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(wp_unslash($_POST['cm_pn_form_post_type'])) : '';
+            $cm_pn_form_id = !empty($_POST['cm_pn_form_id']) ? sanitize_text_field(wp_unslash($_POST['cm_pn_form_id'])) : 0;
+            $cm_pn_form_subtype = !empty($_POST['cm_pn_form_subtype']) ? sanitize_text_field(wp_unslash($_POST['cm_pn_form_subtype'])) : '';
+            $user_id = !empty($_POST['cm_pn_form_user_id']) ? sanitize_text_field(wp_unslash($_POST['cm_pn_form_user_id'])) : 0;
+            $post_id = !empty($_POST['cm_pn_form_post_id']) ? sanitize_text_field(wp_unslash($_POST['cm_pn_form_post_id'])) : 0;
+            $post_type = !empty($_POST['cm_pn_form_post_type']) ? sanitize_text_field(wp_unslash($_POST['cm_pn_form_post_type'])) : '';
 
             if (($cm_pn_form_type == 'user' && empty($user_id) && !in_array($cm_pn_form_subtype, ['user_alt_new'])) || ($cm_pn_form_type == 'post' && (empty($post_id) && !(!empty($cm_pn_form_subtype) && in_array($cm_pn_form_subtype, ['post_new', 'post_edit'])))) || ($cm_pn_form_type == 'option' && !is_user_logged_in())) {
               session_start();
@@ -404,9 +408,9 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
                   if (!in_array($cm_pn_form_subtype, ['user_alt_new'])) {
                     if (empty($user_id)) {
                       if (PN_CUSTOMERS_MANAGER_Functions_User::pn_customers_manager_user_is_admin(get_current_user_id())) {
-                        $user_login = !empty($_POST['user_login']) ? PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(wp_unslash($_POST['user_login'])) : 0;
-                        $user_password = !empty($_POST['user_password']) ? PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(wp_unslash($_POST['user_password'])) : 0;
-                        $user_email = !empty($_POST['user_email']) ? PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(wp_unslash($_POST['user_email'])) : 0;
+                        $user_login = !empty($_POST['user_login']) ? sanitize_text_field(wp_unslash($_POST['user_login'])) : 0;
+                        $user_password = !empty($_POST['user_password']) ? sanitize_text_field(wp_unslash($_POST['user_password'])) : 0;
+                        $user_email = !empty($_POST['user_email']) ? sanitize_text_field(wp_unslash($_POST['user_email'])) : 0;
 
                         $user_id = PN_CUSTOMERS_MANAGER_Functions_User::pn_customers_manager_user_insert($user_login, $user_password, $user_email);
                       }
@@ -445,8 +449,8 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
                     if (empty($post_id)) {
                       if (PN_CUSTOMERS_MANAGER_Functions_User::pn_customers_manager_user_is_admin(get_current_user_id())) {
                         $post_functions = new PN_CUSTOMERS_MANAGER_Functions_Post();
-                        $title = !empty($_POST[$post_type . '_title']) ? PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(wp_unslash($_POST[$post_type . '_title'])) : '';
-                        $description = !empty($_POST[$post_type . '_description']) ? PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(wp_unslash($_POST[$post_type . '_description'])) : '';
+                        $title = !empty($_POST[$post_type . '_title']) ? sanitize_text_field(wp_unslash($_POST[$post_type . '_title'])) : '';
+                        $description = !empty($_POST[$post_type . '_description']) ? sanitize_text_field(wp_unslash($_POST[$post_type . '_description'])) : '';
                         
                         $post_id = $post_functions->pn_customers_manager_insert_post($title, $description, '', sanitize_title($title), $post_type, 'publish', get_current_user_id());
                       }
@@ -817,6 +821,7 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
           }
 
           // Save signature image as attachment.
+          // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Base64 image data is validated on the next line; sanitize_text_field would corrupt it.
           $signature_data = isset($_POST['signature_data']) ? wp_unslash($_POST['signature_data']) : '';
           if (!empty($signature_data) && strpos($signature_data, 'data:image/png;base64,') === 0) {
             $base64 = str_replace('data:image/png;base64,', '', $signature_data);
@@ -953,7 +958,7 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
           }
 
           // Rate limit: 5 attempts per IP per hour.
-          $ip_hash  = md5(sanitize_text_field(isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : ''));
+          $ip_hash  = md5(sanitize_text_field(wp_unslash(isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '')));
           $rate_key = 'pn_cm_inv_guest_' . $ip_hash;
           $attempts = (int) get_transient($rate_key);
 
@@ -998,7 +1003,7 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
           }
 
           // Rate limit: 5 attempts per IP per hour.
-          $ip_hash  = md5( sanitize_text_field( isset( $_SERVER['REMOTE_ADDR'] ) ? $_SERVER['REMOTE_ADDR'] : '' ) );
+          $ip_hash  = md5( sanitize_text_field( wp_unslash( isset( $_SERVER['REMOTE_ADDR'] ) ? $_SERVER['REMOTE_ADDR'] : '' ) ) );
           $rate_key = 'pn_cm_inv_guest_' . $ip_hash;
           $attempts = (int) get_transient( $rate_key );
           if ( $attempts >= 5 ) {
@@ -1132,9 +1137,11 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
     $total          = floatval( get_post_meta( $budget_id, 'pn_cm_budget_total', true ) );
 
     // Organization / client data.
-    $org_id    = get_post_meta( $budget_id, 'pn_cm_budget_organization_id', true );
-    $org_name  = ! empty( $org_id ) ? get_the_title( $org_id ) : '';
-    $org_email = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_email', true ) : '';
+    $pn_cm_np_raw     = get_post_meta( $budget_id, 'pn_cm_budget_organization_id', true );
+    $pn_cm_np_parsed  = PN_CUSTOMERS_MANAGER_Post_Type_Budget::parse_client_selector_value( $pn_cm_np_raw );
+    $pn_cm_np_billing = PN_CUSTOMERS_MANAGER_Post_Type_Budget::get_billing_data( $pn_cm_np_parsed['type'], $pn_cm_np_parsed['id'] );
+    $org_name  = $pn_cm_np_billing['name'];
+    $org_email = $pn_cm_np_billing['email'];
 
     // Company data.
     $company_name = get_option( 'pn_customers_manager_budget_company_name', '' );

@@ -17,6 +17,7 @@ class PN_CUSTOMERS_MANAGER_i18n {
 	 * @since    1.0.0
 	 */
 	public function pn_customers_manager_load_plugin_textdomain() {
+		// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- Standard textdomain loading
 		load_plugin_textdomain(
 			'pn-customers-manager',
 			false,

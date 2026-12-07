@@ -53,6 +53,7 @@ class PN_CUSTOMERS_MANAGER_Admin {
 		wp_enqueue_style($this->plugin_name . '-invoice', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-invoice.css', [], $this->version, 'all');
 
 		// Load tutorial styles on settings page
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading GET parameter for conditional asset loading only
 		if (isset($_GET['page']) && $_GET['page'] === 'pn_customers_manager_options') {
 			PN_CUSTOMERS_MANAGER_Tutorial::enqueue_assets();
 		}

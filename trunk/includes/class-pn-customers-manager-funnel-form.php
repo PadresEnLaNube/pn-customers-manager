@@ -356,7 +356,9 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
    * Handle AJAX form submission.
    */
   public static function handle_submission() {
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Public form; honeypot and Akismet provide protection.
     $funnel_id = isset($_POST['pn_cm_funnel_id']) ? absint($_POST['pn_cm_funnel_id']) : 0;
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing
     $node_id   = isset($_POST['pn_cm_node_id']) ? sanitize_text_field(wp_unslash($_POST['pn_cm_node_id'])) : '';
 
     if (empty($funnel_id) || empty($node_id)) {
@@ -383,6 +385,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
 
     // Honeypot check
     if ($honeypot) {
+      // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Public form submission.
       $honey_val = isset($_POST['pn_cm_ff_website']) ? sanitize_text_field(wp_unslash($_POST['pn_cm_ff_website'])) : '';
       if (!empty($honey_val)) {
         echo wp_json_encode(['error_key' => '']);
@@ -408,12 +411,15 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
       // File upload handling
       if ($type === 'file') {
         $value = '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotValidated -- Public form; file validated below.
         if (!empty($_FILES[$fid]) && $_FILES[$fid]['error'] === UPLOAD_ERR_OK) {
           // Validate file extension against accepted types
           $accept_str = isset($field['placeholder']) ? $field['placeholder'] : '';
           if (!empty($accept_str)) {
             $accepted = array_map('trim', explode(',', $accept_str));
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- File name used for extension check only.
             $file_ext = '.' . strtolower(pathinfo($_FILES[$fid]['name'], PATHINFO_EXTENSION));
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- tmp_name used for MIME type detection.
             $file_mime = mime_content_type($_FILES[$fid]['tmp_name']);
             $allowed = false;
             foreach ($accepted as $acc) {
@@ -454,6 +460,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
           }
 
           require_once ABSPATH . 'wp-admin/includes/file.php';
+          // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Public form submission.
           $upload = wp_handle_upload($_FILES[$fid], ['test_form' => false]);
           if (!empty($upload['url'])) {
             $value = $upload['url'];
@@ -477,6 +484,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
         continue;
       }
 
+      // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Public form; value sanitized per type below.
       $raw_value = isset($_POST[$fid]) ? wp_unslash($_POST[$fid]) : '';
 
       // Sanitize by type
@@ -527,7 +535,9 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
       exit;
     }
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Public form submission.
     $source_url   = isset($_POST['pn_cm_ff_source_url']) ? esc_url_raw(wp_unslash($_POST['pn_cm_ff_source_url'])) : '';
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing
     $source_title = isset($_POST['pn_cm_ff_source_title']) ? sanitize_text_field(wp_unslash($_POST['pn_cm_ff_source_title'])) : '';
 
     // Akismet bot detection
@@ -544,9 +554,9 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
     if ($akismet_enabled && class_exists('Akismet') && method_exists('Akismet', 'get_api_key') && Akismet::get_api_key()) {
       $akismet_params = [
         'blog'                 => home_url(),
-        'user_ip'              => sanitize_text_field($_SERVER['REMOTE_ADDR'] ?? ''),
-        'user_agent'           => sanitize_text_field($_SERVER['HTTP_USER_AGENT'] ?? ''),
-        'referrer'             => sanitize_text_field($_SERVER['HTTP_REFERER'] ?? ''),
+        'user_ip'              => sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ) ),
+        'user_agent'           => sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ),
+        'referrer'             => sanitize_text_field( wp_unslash( $_SERVER['HTTP_REFERER'] ?? '' ) ),
         'permalink'            => $source_url,
         'comment_type'         => 'contact-form',
         'comment_author_email' => $sender_email,
@@ -588,6 +598,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
     // Save to database
     global $wpdb;
     $user_id = get_current_user_id();
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $wpdb->insert(
       $wpdb->prefix . 'pn_cm_funnel_form_submissions',
       [
@@ -598,7 +609,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
         'sender_email'   => $sender_email,
         'source_url'     => $source_url,
         'source_title'   => $source_title,
-        'ip_address'     => sanitize_text_field($_SERVER['REMOTE_ADDR'] ?? ''),
+        'ip_address'     => sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ) ),
         'user_id'        => $user_id,
         'is_read'        => 0,
         'is_spam'        => $is_spam,
@@ -625,16 +636,26 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
       ? sprintf('[%s] %s', $site_name, $form_title)
       : sprintf('[%s] %s', $site_name, esc_html__('Nueva entrada de formulario', 'pn-customers-manager'));
 
-    // Build email body
-    $html_body = '';
+    // Build email body (HTML)
+    ob_start();
+    foreach ($submitted_data as $datum) {
+      ?>
+      <p><strong><?php echo esc_html($datum['label']); ?>:</strong> <?php echo esc_html($datum['value']); ?></p>
+      <?php
+    }
+    if (!empty($source_url)) {
+      ?>
+      <p><strong><?php echo esc_html__('Page', 'pn-customers-manager'); ?>:</strong> <?php echo esc_html($source_url); ?></p>
+      <?php
+    }
+    $html_body = ob_get_clean();
+
+    // Build email body (plain text)
     $plain_body = '';
     foreach ($submitted_data as $datum) {
-      $html_body  .= sprintf('<p><strong>%s:</strong> %s</p>', esc_html($datum['label']), esc_html($datum['value']));
       $plain_body .= sprintf("%s: %s\n", $datum['label'], $datum['value']);
     }
-
     if (!empty($source_url)) {
-      $html_body  .= sprintf('<p><strong>%s:</strong> %s</p>', esc_html__('Page', 'pn-customers-manager'), esc_html($source_url));
       $plain_body .= sprintf("%s: %s\n", __('Página', 'pn-customers-manager'), $source_url);
     }
 

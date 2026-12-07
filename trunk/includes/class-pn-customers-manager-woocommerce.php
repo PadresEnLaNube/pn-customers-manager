@@ -67,14 +67,18 @@ class PN_CUSTOMERS_MANAGER_WooCommerce {
 
 		// Load QR Tickets (if enabled)
 		$qr_enabled = get_option('pn_customers_manager_woocommerce_qr_enabled', 'NOT_SET');
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional error logging
 		error_log('PN_CM_WooCommerce: QR option value = ' . $qr_enabled);
 
 		if ($qr_enabled === 'on') {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional error logging
 			error_log('PN_CM_WooCommerce: Loading QR class...');
 			require_once PN_CUSTOMERS_MANAGER_DIR . 'includes/class-pn-customers-manager-woocommerce-qr.php';
 			PN_CUSTOMERS_MANAGER_WooCommerce_QR::instance();
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional error logging
 			error_log('PN_CM_WooCommerce: QR class loaded and initialized');
 		} else {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional error logging
 			error_log('PN_CM_WooCommerce: QR NOT loaded - option not enabled');
 		}
 

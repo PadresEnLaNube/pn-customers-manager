@@ -86,6 +86,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 		$btn_text   = get_post_meta($product_id, '_pn_cm_woo_fila_cero_button_text', true);
 		$names_head = get_post_meta($product_id, '_pn_cm_woo_fila_cero_names_heading', true);
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$total = (int) $wpdb->get_var($wpdb->prepare(
 			"SELECT COUNT(*) FROM {$wpdb->prefix}pn_cm_woo_fila_cero WHERE product_id = %d AND status = 'active'",
 			$product_id
@@ -141,20 +142,29 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 	 * ──────────────────────────────────────────── */
 
 	public function save_product_meta($product_id) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified by WooCommerce in its save_post hook.
 		$enabled = isset($_POST['_pn_cm_woo_fila_cero_enabled']) ? 'yes' : 'no';
 		update_post_meta($product_id, '_pn_cm_woo_fila_cero_enabled', $enabled);
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if (isset($_POST['_pn_cm_woo_fila_cero_heading'])) {
-			update_post_meta($product_id, '_pn_cm_woo_fila_cero_heading', sanitize_text_field($_POST['_pn_cm_woo_fila_cero_heading']));
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing
+			update_post_meta($product_id, '_pn_cm_woo_fila_cero_heading', sanitize_text_field(wp_unslash($_POST['_pn_cm_woo_fila_cero_heading'])));
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if (isset($_POST['_pn_cm_woo_fila_cero_description'])) {
-			update_post_meta($product_id, '_pn_cm_woo_fila_cero_description', sanitize_textarea_field($_POST['_pn_cm_woo_fila_cero_description']));
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing
+			update_post_meta($product_id, '_pn_cm_woo_fila_cero_description', sanitize_textarea_field(wp_unslash($_POST['_pn_cm_woo_fila_cero_description'])));
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if (isset($_POST['_pn_cm_woo_fila_cero_button_text'])) {
-			update_post_meta($product_id, '_pn_cm_woo_fila_cero_button_text', sanitize_text_field($_POST['_pn_cm_woo_fila_cero_button_text']));
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing
+			update_post_meta($product_id, '_pn_cm_woo_fila_cero_button_text', sanitize_text_field(wp_unslash($_POST['_pn_cm_woo_fila_cero_button_text'])));
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if (isset($_POST['_pn_cm_woo_fila_cero_names_heading'])) {
-			update_post_meta($product_id, '_pn_cm_woo_fila_cero_names_heading', sanitize_text_field($_POST['_pn_cm_woo_fila_cero_names_heading']));
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing
+			update_post_meta($product_id, '_pn_cm_woo_fila_cero_names_heading', sanitize_text_field(wp_unslash($_POST['_pn_cm_woo_fila_cero_names_heading'])));
 		}
 	}
 
@@ -331,9 +341,11 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 	 * ──────────────────────────────────────────── */
 
 	public function add_cart_item_data($cart_item_data, $product_id) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce validates nonce in add-to-cart flow.
 		if (isset($_POST['pn_cm_fila_cero_name'])) {
 			$cart_item_data['pn_cm_fila_cero']      = 1;
-			$cart_item_data['pn_cm_fila_cero_name']  = sanitize_text_field($_POST['pn_cm_fila_cero_name']);
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$cart_item_data['pn_cm_fila_cero_name']  = sanitize_text_field(wp_unslash($_POST['pn_cm_fila_cero_name']));
 		}
 		return $cart_item_data;
 	}
@@ -385,7 +397,9 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 			}
 
 			// Deduplicate by order_id + product_id
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$exists = $wpdb->get_var($wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table uses $wpdb->prefix.
 				"SELECT id FROM {$table} WHERE order_id = %d AND product_id = %d",
 				$order_id,
 				$product_id
@@ -393,8 +407,10 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 
 			if ($exists) {
 				// Reactivate if it was hidden
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				$wpdb->update($table, ['status' => 'active'], ['id' => $exists]);
 			} else {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 				$wpdb->insert($table, [
 					'product_id'   => $product_id,
 					'order_id'     => $order_id,
@@ -412,6 +428,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 
 	public function remove_fila_cero($order_id) {
 		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->update(
 			$wpdb->prefix . 'pn_cm_woo_fila_cero',
 			['status' => 'hidden'],
@@ -486,13 +503,17 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 		$table = $wpdb->prefix . 'pn_cm_woo_fila_cero';
 
 		if ($include_hidden) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			return $wpdb->get_results($wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table uses $wpdb->prefix.
 				"SELECT * FROM {$table} WHERE product_id = %d ORDER BY created_at DESC",
 				$product_id
 			));
 		}
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		return $wpdb->get_results($wpdb->prepare(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table uses $wpdb->prefix.
 			"SELECT * FROM {$table} WHERE product_id = %d AND status = 'active' ORDER BY created_at DESC",
 			$product_id
 		));
@@ -507,12 +528,14 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 			wp_send_json_error(['message' => __('Unauthorized', 'pn-customers-manager')]);
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified by the plugin AJAX handler.
 		$entry_id = isset($_POST['entry_id']) ? absint($_POST['entry_id']) : 0;
 		if (!$entry_id) {
 			wp_send_json_error(['message' => __('Invalid entry', 'pn-customers-manager')]);
 		}
 
 		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->update(
 			$wpdb->prefix . 'pn_cm_woo_fila_cero',
 			['status' => 'hidden'],

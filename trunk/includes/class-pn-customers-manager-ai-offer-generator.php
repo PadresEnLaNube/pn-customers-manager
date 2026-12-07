@@ -305,20 +305,20 @@ class PN_CUSTOMERS_MANAGER_AI_Offer_Generator {
 
 		// Get and sanitize form data
 		$business_data = [
-			'business_name'    => sanitize_text_field($_POST['business_name'] ?? ''),
-			'tagline'          => sanitize_textarea_field($_POST['tagline'] ?? ''),
-			'description'      => sanitize_textarea_field($_POST['description'] ?? ''),
-			'target_audience'  => sanitize_textarea_field($_POST['target_audience'] ?? ''),
-			'offer_title'      => sanitize_text_field($_POST['offer_title'] ?? ''),
-			'offer_includes'   => sanitize_textarea_field($_POST['offer_includes'] ?? ''),
-			'transformation'   => sanitize_textarea_field($_POST['transformation'] ?? ''),
-			'price'            => sanitize_text_field($_POST['price'] ?? ''),
-			'tone'             => sanitize_text_field($_POST['tone'] ?? 'conversational'),
-			'length'           => sanitize_text_field($_POST['length'] ?? 'medium'),
+			'business_name'    => sanitize_text_field( wp_unslash( $_POST['business_name'] ?? '' ) ),
+			'tagline'          => sanitize_textarea_field( wp_unslash( $_POST['tagline'] ?? '' ) ),
+			'description'      => sanitize_textarea_field( wp_unslash( $_POST['description'] ?? '' ) ),
+			'target_audience'  => sanitize_textarea_field( wp_unslash( $_POST['target_audience'] ?? '' ) ),
+			'offer_title'      => sanitize_text_field( wp_unslash( $_POST['offer_title'] ?? '' ) ),
+			'offer_includes'   => sanitize_textarea_field( wp_unslash( $_POST['offer_includes'] ?? '' ) ),
+			'transformation'   => sanitize_textarea_field( wp_unslash( $_POST['transformation'] ?? '' ) ),
+			'price'            => sanitize_text_field( wp_unslash( $_POST['price'] ?? '' ) ),
+			'tone'             => sanitize_text_field( wp_unslash( $_POST['tone'] ?? 'conversational' ) ),
+			'length'           => sanitize_text_field( wp_unslash( $_POST['length'] ?? 'medium' ) ),
 			'include_faq'      => isset($_POST['include_faq']) && $_POST['include_faq'] === 'yes',
 		];
 
-		$offer_type = sanitize_text_field($_POST['offer_type'] ?? 'genuine');
+		$offer_type = sanitize_text_field( wp_unslash( $_POST['offer_type'] ?? 'genuine' ) );
 
 		// Validate required fields
 		if (empty($business_data['business_name']) || empty($business_data['description']) || empty($business_data['offer_title'])) {
@@ -582,29 +582,34 @@ Responde SOLO con JSON:
 	 * @return string Gutenberg blocks HTML.
 	 */
 	private function generate_gutenberg_blocks($content_sections, $metadata) {
-		$blocks = '';
+		ob_start();
 
 		foreach ($content_sections as $section_key => $content) {
 			switch ($section_key) {
 				case 'hero':
-					$blocks .= $this->generate_hero_block($content);
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Gutenberg block markup escaped in generator method
+					echo $this->generate_hero_block($content);
 					break;
 				case 'problems':
-					$blocks .= $this->generate_problem_block($content);
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Gutenberg block markup escaped in generator method
+					echo $this->generate_problem_block($content);
 					break;
 				case 'solution':
-					$blocks .= $this->generate_solution_block($content);
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Gutenberg block markup escaped in generator method
+					echo $this->generate_solution_block($content);
 					break;
 				case 'transformation':
-					$blocks .= $this->generate_transformation_block($content);
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Gutenberg block markup escaped in generator method
+					echo $this->generate_transformation_block($content);
 					break;
 				case 'cta_final':
-					$blocks .= $this->generate_cta_block($content, $metadata);
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Gutenberg block markup escaped in generator method
+					echo $this->generate_cta_block($content, $metadata);
 					break;
 			}
 		}
 
-		return $blocks;
+		return ob_get_clean();
 	}
 
 	/**
@@ -617,33 +622,30 @@ Responde SOLO con JSON:
 
 		$cta_url = get_option('pn_customers_manager_marketing_cta_primary_url', '#');
 
-		return sprintf(
-			'<!-- wp:group {"style":{"spacing":{"padding":{"top":"80px","bottom":"80px"}},"color":{"gradient":"linear-gradient(135deg,rgb(102,126,234) 0%%,rgb(118,75,162) 100%%)"}},"layout":{"type":"constrained","contentSize":"700px"}} -->
-<div class="wp-block-group has-background" style="background:linear-gradient(135deg,rgb(102,126,234) 0%%,rgb(118,75,162) 100%%);padding-top:80px;padding-bottom:80px">
+		ob_start();
+		?>
+<!-- wp:group {"style":{"spacing":{"padding":{"top":"80px","bottom":"80px"}},"color":{"gradient":"linear-gradient(135deg,rgb(102,126,234) 0%,rgb(118,75,162) 100%)"}},"layout":{"type":"constrained","contentSize":"700px"}} -->
+<div class="wp-block-group has-background" style="background:linear-gradient(135deg,rgb(102,126,234) 0%,rgb(118,75,162) 100%);padding-top:80px;padding-bottom:80px">
 	<!-- wp:heading {"textAlign":"center","level":1,"style":{"color":{"text":"#ffffff"}}} -->
-	<h1 class="wp-block-heading has-text-align-center" style="color:#ffffff">%s</h1>
+	<h1 class="wp-block-heading has-text-align-center" style="color:#ffffff"><?php echo esc_html($headline); ?></h1>
 	<!-- /wp:heading -->
 
 	<!-- wp:paragraph {"align":"center","style":{"color":{"text":"#ffffff"},"typography":{"fontSize":"1.25rem"}}} -->
-	<p class="has-text-align-center" style="color:#ffffff;font-size:1.25rem">%s</p>
+	<p class="has-text-align-center" style="color:#ffffff;font-size:1.25rem"><?php echo esc_html($subtitle); ?></p>
 	<!-- /wp:paragraph -->
 
 	<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
 	<div class="wp-block-buttons">
 		<div class="wp-block-button">
-			<a class="wp-block-button__link wp-element-button" href="%s">%s</a>
+			<a class="wp-block-button__link wp-element-button" href="<?php echo esc_url($cta_url); ?>"><?php echo esc_html($cta_text); ?></a>
 		</div>
 	</div>
 	<!-- /wp:buttons -->
 </div>
 <!-- /wp:group -->
 
-',
-			esc_html($headline),
-			esc_html($subtitle),
-			esc_url($cta_url),
-			esc_html($cta_text)
-		);
+<?php
+		return ob_get_clean();
 	}
 
 	/**
@@ -656,36 +658,29 @@ Responde SOLO con JSON:
 			return '';
 		}
 
-		$problems_html = '';
-		foreach ($problems as $problem) {
-			$problems_html .= sprintf(
-				'	<!-- wp:list-item -->
-	<li>%s</li>
-	<!-- /wp:list-item -->
-
-',
-				esc_html($problem)
-			);
-		}
-
-		return sprintf(
-			'<!-- wp:group {"style":{"spacing":{"padding":{"top":"60px","bottom":"60px"}},"color":{"background":"#f8f9fa"}},"layout":{"type":"constrained","contentSize":"800px"}} -->
+		ob_start();
+		?>
+<!-- wp:group {"style":{"spacing":{"padding":{"top":"60px","bottom":"60px"}},"color":{"background":"#f8f9fa"}},"layout":{"type":"constrained","contentSize":"800px"}} -->
 <div class="wp-block-group has-background" style="background-color:#f8f9fa;padding-top:60px;padding-bottom:60px">
 	<!-- wp:heading {"textAlign":"center"} -->
-	<h2 class="wp-block-heading has-text-align-center">%s</h2>
+	<h2 class="wp-block-heading has-text-align-center"><?php echo esc_html__('Are you facing these challenges?', 'pn-customers-manager'); ?></h2>
 	<!-- /wp:heading -->
 
 	<!-- wp:list -->
 	<ul class="wp-block-list">
-%s	</ul>
+<?php foreach ($problems as $problem) : ?>
+	<!-- wp:list-item -->
+	<li><?php echo esc_html($problem); ?></li>
+	<!-- /wp:list-item -->
+
+<?php endforeach; ?>
+	</ul>
 	<!-- /wp:list -->
 </div>
 <!-- /wp:group -->
 
-',
-			esc_html__('Are you facing these challenges?', 'pn-customers-manager'),
-			$problems_html
-		);
+<?php
+		return ob_get_clean();
 	}
 
 	/**
@@ -695,23 +690,22 @@ Responde SOLO con JSON:
 		$headline = $content['headline'] ?? __('The Solution', 'pn-customers-manager');
 		$body = $content['body'] ?? '';
 
-		return sprintf(
-			'<!-- wp:group {"style":{"spacing":{"padding":{"top":"60px","bottom":"60px"}}},"layout":{"type":"constrained","contentSize":"800px"}} -->
+		ob_start();
+		?>
+<!-- wp:group {"style":{"spacing":{"padding":{"top":"60px","bottom":"60px"}}},"layout":{"type":"constrained","contentSize":"800px"}} -->
 <div class="wp-block-group" style="padding-top:60px;padding-bottom:60px">
 	<!-- wp:heading {"textAlign":"center"} -->
-	<h2 class="wp-block-heading has-text-align-center">%s</h2>
+	<h2 class="wp-block-heading has-text-align-center"><?php echo esc_html($headline); ?></h2>
 	<!-- /wp:heading -->
 
 	<!-- wp:paragraph {"fontSize":"large"} -->
-	<p class="has-large-font-size">%s</p>
+	<p class="has-large-font-size"><?php echo esc_html($body); ?></p>
 	<!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 
-',
-			esc_html($headline),
-			esc_html($body)
-		);
+<?php
+		return ob_get_clean();
 	}
 
 	/**
@@ -722,11 +716,12 @@ Responde SOLO con JSON:
 		$before = $content['before'] ?? '';
 		$after = $content['after'] ?? '';
 
-		return sprintf(
-			'<!-- wp:group {"style":{"spacing":{"padding":{"top":"60px","bottom":"60px"}},"color":{"gradient":"linear-gradient(135deg,rgb(240,147,251) 0%%,rgb(245,87,108) 100%%)"}},"layout":{"type":"constrained","contentSize":"900px"}} -->
-<div class="wp-block-group has-background" style="background:linear-gradient(135deg,rgb(240,147,251) 0%%,rgb(245,87,108) 100%%);padding-top:60px;padding-bottom:60px">
+		ob_start();
+		?>
+<!-- wp:group {"style":{"spacing":{"padding":{"top":"60px","bottom":"60px"}},"color":{"gradient":"linear-gradient(135deg,rgb(240,147,251) 0%,rgb(245,87,108) 100%)"}},"layout":{"type":"constrained","contentSize":"900px"}} -->
+<div class="wp-block-group has-background" style="background:linear-gradient(135deg,rgb(240,147,251) 0%,rgb(245,87,108) 100%);padding-top:60px;padding-bottom:60px">
 	<!-- wp:heading {"textAlign":"center","style":{"color":{"text":"#ffffff"}}} -->
-	<h2 class="wp-block-heading has-text-align-center" style="color:#ffffff">%s</h2>
+	<h2 class="wp-block-heading has-text-align-center" style="color:#ffffff"><?php echo esc_html($headline); ?></h2>
 	<!-- /wp:heading -->
 
 	<!-- wp:columns {"style":{"spacing":{"blockGap":{"top":"2rem","left":"2rem"}}}} -->
@@ -734,10 +729,10 @@ Responde SOLO con JSON:
 		<!-- wp:column -->
 		<div class="wp-block-column">
 			<!-- wp:heading {"level":3,"style":{"color":{"text":"#ffffff"}}} -->
-			<h3 class="wp-block-heading" style="color:#ffffff">%s</h3>
+			<h3 class="wp-block-heading" style="color:#ffffff"><?php echo esc_html__('Before', 'pn-customers-manager'); ?></h3>
 			<!-- /wp:heading -->
 			<!-- wp:paragraph {"style":{"color":{"text":"#ffffff"}}} -->
-			<p style="color:#ffffff">%s</p>
+			<p style="color:#ffffff"><?php echo esc_html($before); ?></p>
 			<!-- /wp:paragraph -->
 		</div>
 		<!-- /wp:column -->
@@ -745,7 +740,7 @@ Responde SOLO con JSON:
 		<!-- wp:column {"width":"100px"} -->
 		<div class="wp-block-column" style="flex-basis:100px">
 			<!-- wp:paragraph {"align":"center","style":{"typography":{"fontSize":"3rem"},"color":{"text":"#ffffff"}}} -->
-			<p class="has-text-align-center" style="color:#ffffff;font-size:3rem">→</p>
+			<p class="has-text-align-center" style="color:#ffffff;font-size:3rem">&rarr;</p>
 			<!-- /wp:paragraph -->
 		</div>
 		<!-- /wp:column -->
@@ -753,10 +748,10 @@ Responde SOLO con JSON:
 		<!-- wp:column -->
 		<div class="wp-block-column">
 			<!-- wp:heading {"level":3,"style":{"color":{"text":"#ffffff"}}} -->
-			<h3 class="wp-block-heading" style="color:#ffffff">%s</h3>
+			<h3 class="wp-block-heading" style="color:#ffffff"><?php echo esc_html__('After', 'pn-customers-manager'); ?></h3>
 			<!-- /wp:heading -->
 			<!-- wp:paragraph {"style":{"color":{"text":"#ffffff"}}} -->
-			<p style="color:#ffffff">%s</p>
+			<p style="color:#ffffff"><?php echo esc_html($after); ?></p>
 			<!-- /wp:paragraph -->
 		</div>
 		<!-- /wp:column -->
@@ -765,13 +760,8 @@ Responde SOLO con JSON:
 </div>
 <!-- /wp:group -->
 
-',
-			esc_html($headline),
-			esc_html__('Before', 'pn-customers-manager'),
-			esc_html($before),
-			esc_html__('After', 'pn-customers-manager'),
-			esc_html($after)
-		);
+<?php
+		return ob_get_clean();
 	}
 
 	/**
@@ -784,33 +774,30 @@ Responde SOLO con JSON:
 		$cta_text = get_option('pn_customers_manager_marketing_cta_primary_text', __('Get Started', 'pn-customers-manager'));
 		$cta_url = get_option('pn_customers_manager_marketing_cta_primary_url', '#');
 
-		return sprintf(
-			'<!-- wp:group {"style":{"spacing":{"padding":{"top":"80px","bottom":"80px"}},"color":{"gradient":"linear-gradient(135deg,rgb(102,126,234) 0%%,rgb(118,75,162) 100%%)"}},"layout":{"type":"constrained","contentSize":"700px"}} -->
-<div class="wp-block-group has-background" style="background:linear-gradient(135deg,rgb(102,126,234) 0%%,rgb(118,75,162) 100%%);padding-top:80px;padding-bottom:80px">
+		ob_start();
+		?>
+<!-- wp:group {"style":{"spacing":{"padding":{"top":"80px","bottom":"80px"}},"color":{"gradient":"linear-gradient(135deg,rgb(102,126,234) 0%,rgb(118,75,162) 100%)"}},"layout":{"type":"constrained","contentSize":"700px"}} -->
+<div class="wp-block-group has-background" style="background:linear-gradient(135deg,rgb(102,126,234) 0%,rgb(118,75,162) 100%);padding-top:80px;padding-bottom:80px">
 	<!-- wp:heading {"textAlign":"center","style":{"color":{"text":"#ffffff"}}} -->
-	<h2 class="wp-block-heading has-text-align-center" style="color:#ffffff">%s</h2>
+	<h2 class="wp-block-heading has-text-align-center" style="color:#ffffff"><?php echo esc_html($headline); ?></h2>
 	<!-- /wp:heading -->
 
 	<!-- wp:paragraph {"align":"center","style":{"color":{"text":"#ffffff"},"typography":{"fontSize":"1.25rem"}}} -->
-	<p class="has-text-align-center" style="color:#ffffff;font-size:1.25rem">%s</p>
+	<p class="has-text-align-center" style="color:#ffffff;font-size:1.25rem"><?php echo esc_html($body); ?></p>
 	<!-- /wp:paragraph -->
 
 	<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
 	<div class="wp-block-buttons">
 		<div class="wp-block-button">
-			<a class="wp-block-button__link wp-element-button" href="%s">%s</a>
+			<a class="wp-block-button__link wp-element-button" href="<?php echo esc_url($cta_url); ?>"><?php echo esc_html($cta_text); ?></a>
 		</div>
 	</div>
 	<!-- /wp:buttons -->
 </div>
 <!-- /wp:group -->
 
-',
-			esc_html($headline),
-			esc_html($body),
-			esc_url($cta_url),
-			esc_html($cta_text)
-		);
+<?php
+		return ob_get_clean();
 	}
 
 	/* ================================================================

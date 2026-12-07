@@ -167,32 +167,76 @@
         }
 
         updateOptions() {
-            const options = $(this.element).find('option');
+            var self = this;
+            var $el = $(this.element);
             this.optionsContainer.empty();
+            var totalOptions = 0;
 
-            options.each((_, option) => {
-                const $option = $(option);
-                const value = $option.val();
-                const label = $option.text();
+            // Check if the select has optgroup children.
+            var $optgroups = $el.children('optgroup');
+            if ($optgroups.length > 0) {
+                // Render optgroup headers + their options.
+                $optgroups.each(function() {
+                    var $og = $(this);
+                    var groupLabel = $og.attr('label') || '';
+                    if (groupLabel) {
+                        var groupHeader = $('<div class="pn-customers-manager-selector__optgroup-label"></div>').text(groupLabel);
+                        self.optionsContainer.append(groupHeader);
+                    }
+                    $og.children('option').each(function() {
+                        var $option = $(this);
+                        var value = $option.val();
+                        var label = $option.text();
+                        if (value === '') return;
+                        totalOptions++;
+                        var isSelected = self.selectedValues.includes(value);
+                        var optionElement = $('<div class="pn-customers-manager-selector__option"></div>')
+                            .text(label)
+                            .data('value', value)
+                            .attr('data-group', groupLabel);
+                        if (isSelected) {
+                            optionElement.addClass('-selector__option--is-selected');
+                        }
+                        self.optionsContainer.append(optionElement);
+                    });
+                });
+                // Also render any top-level options (outside optgroups, e.g. the placeholder).
+                $el.children('option').each(function() {
+                    var $option = $(this);
+                    var value = $option.val();
+                    if (value === '') return;
+                    totalOptions++;
+                    var label = $option.text();
+                    var isSelected = self.selectedValues.includes(value);
+                    var optionElement = $('<div class="pn-customers-manager-selector__option"></div>')
+                        .text(label)
+                        .data('value', value);
+                    if (isSelected) {
+                        optionElement.addClass('-selector__option--is-selected');
+                    }
+                    self.optionsContainer.prepend(optionElement);
+                });
+            } else {
+                // Flat options (original behavior).
+                $el.find('option').each(function() {
+                    var $option = $(this);
+                    var value = $option.val();
+                    var label = $option.text();
+                    if (value === '') return;
+                    totalOptions++;
+                    var isSelected = self.selectedValues.includes(value);
+                    var optionElement = $('<div class="pn-customers-manager-selector__option"></div>')
+                        .text(label)
+                        .data('value', value);
+                    if (isSelected) {
+                        optionElement.addClass('-selector__option--is-selected');
+                    }
+                    self.optionsContainer.append(optionElement);
+                });
+            }
 
-                // Do not show empty option
-                if (value === '') return;
-
-                const isSelected = this.selectedValues.includes(value);
-
-                const optionElement = $('<div class="pn-customers-manager-selector__option"></div>')
-                    .text(label)
-                    .data('value', value);
-
-                if (isSelected) {
-                    optionElement.addClass('-selector__option--is-selected');
-                }
-
-                this.optionsContainer.append(optionElement);
-            });
-
-            // Show search if options exceed threshold
-            if (this.options.searchable && options.length > this.options.searchThreshold) {
+            // Show search if options exceed threshold.
+            if (this.options.searchable && totalOptions > this.options.searchThreshold) {
                 this.searchInput.parent().show();
             } else {
                 this.searchInput.parent().hide();
@@ -201,6 +245,7 @@
 
         filterOptions(searchTerm) {
             const options = this.optionsContainer.find('.pn-customers-manager-selector__option');
+            const groupLabels = this.optionsContainer.find('.pn-customers-manager-selector__optgroup-label');
             const term = searchTerm.toLowerCase();
 
             // Function to normalize text by removing accents
@@ -210,12 +255,27 @@
                           .toLowerCase();
             };
 
+            const normalizedTerm = normalizeText(term);
+
             options.each((_, option) => {
                 const $option = $(option);
                 const text = $option.text();
                 const normalizedText = normalizeText(text);
-                const normalizedTerm = normalizeText(term);
                 $option.toggle(normalizedText.includes(normalizedTerm));
+            });
+
+            // Hide optgroup labels that have no visible options.
+            groupLabels.each((_, label) => {
+                const $label = $(label);
+                const groupName = $label.text();
+                var hasVisible = false;
+                $label.nextUntil('.pn-customers-manager-selector__optgroup-label').filter('.pn-customers-manager-selector__option').each(function() {
+                    if ($(this).is(':visible')) {
+                        hasVisible = true;
+                        return false; // break
+                    }
+                });
+                $label.toggle(hasVisible);
             });
         }
 

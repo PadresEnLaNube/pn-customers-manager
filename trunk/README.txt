@@ -4,14 +4,14 @@ Donate link: https://padresenlanube.com/
 Tags: crm, crm plugin, contact management, lead management, sales pipeline
 Requires at least: 5.9
 Tested up to: 7.1
-Stable tag: 1.2.210
+Stable tag: 1.2.213
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
-A powerful WordPress CRM with AI WhatsApp/Instagram chat, sales funnels, budgets, invoices, PDF generation, GHL/Zoho integrations, and WooCommerce features.
+A powerful WordPress CRM with AI WhatsApp/Instagram chat, sales funnels, budgets, invoices, PDF generation, GHL/Zoho integrations, conversation connectors (Gmail, Outlook, Telegram, Slack), and WooCommerce features.
 
 == Description ==
 
-PN Customers Manager is a powerful CRM plugin for WordPress. Collect, organize, and manage leads and customers directly from your website - with AI-powered chatbots, sales funnels, budgets, invoices, PDF generation, Go High Level and Zoho CRM integrations, and WooCommerce features.
+PN Customers Manager is a powerful CRM plugin for WordPress. Collect, organize, and manage leads and customers directly from your website - with AI-powered chatbots, sales funnels, budgets, invoices, PDF generation, Go High Level and Zoho CRM integrations, conversation connectors (Gmail, Outlook, Telegram, Slack), and WooCommerce features.
 
 = AI-Powered Conversations =
 
@@ -48,9 +48,17 @@ PN Customers Manager is a powerful CRM plugin for WordPress. Collect, organize, 
 * **Go High Level**: Bidirectional contact sync, conversation mirroring, field mapping, webhooks, and connection testing.
 * **Zoho CRM**: OAuth 2.0 authentication with auto-refresh, bidirectional sync, multi-region support, and connection testing.
 
+= Conversation Connectors =
+
+* **Gmail**: OAuth 2.0 integration to fetch and display email conversations inside client and organization detail popups.
+* **Outlook / Microsoft 365**: OAuth 2.0 with Microsoft Graph API to import email threads per client.
+* **Telegram**: Bot-based connector with webhook message receiving and local storage linked via chat ID.
+* **Slack**: Bot token integration to fetch DM conversation history by client email.
+* All connector conversations are merged alongside WhatsApp/Instagram threads in the unified client and organization detail views.
+
 = Budgets & Invoices =
 
-* **Budgets**: Professional proposals with items, phases, tax/discount rates, optional items, recurring items, item alternatives, before/after image compare, bulk actions, CSV import/export, customer acceptance workflow, and PDF generation.
+* **Budgets**: Professional proposals with items, phases, tax/discount rates, optional items, recurring items, item alternatives, before/after image compare, bulk actions, CSV import/export, customer acceptance workflow, and PDF generation. Assign to organizations or individual clients.
 * **Invoices**: Automatic numbering (multiple formats), status tracking (Draft/Sent/Paid/Cancelled), income and expense types, IRPF withholding tax, recurring frequencies, payment details, terms and conditions, footer image, and PDF generation via DOMPDF.
 * **Invoice AI Vision**: Upload expense invoices and extract data automatically with OpenAI GPT-4o Mini or Qwen Max vision providers, with fallback strategy.
 * **Invoice List Block**: Gutenberg block with guest password-protected access for sharing read-only invoice views with non-logged-in visitors.
@@ -62,7 +70,7 @@ PN Customers Manager is a powerful CRM plugin for WordPress. Collect, organize, 
 = Core CRM Features =
 
 * **Sales Funnels**: Visual funnel builder with multimedia content, custom stages, organization linking, undo/redo, multi-select, search, export/import (full funnel or individual nodes), and node statistics dashboard.
-* **Organizations**: Company management with contact info, billing, lead scoring, geographic data (200+ countries with localized names), tags, and notes.
+* **Organizations**: Company management with contact info, billing, lead scoring, geographic data (200+ countries with localized names), tags, notes, linked contacts, and tabbed detail popup (Info, Clients, Conversations, Tasks, Appointments). Convert between organizations and individual clients.
 * **Contact Messages**: Inbox with Spam and Forms tabs, unread counters, and Akismet spam protection.
 * **Email Campaigns**: Create and send campaigns with template support, audience segmentation, and performance tracking.
 
@@ -215,6 +223,41 @@ Go to the 'Plugins' screen in WordPress, find the PN Customers Manager plugin, a
 
 
 == Changelog ==
+
+= 1.2.212 =
+
+- Add conversation connectors system: abstract connector infrastructure with shared caching (15-min list cache, 5-min message cache), unified API for fetching conversations across all configured platforms, and AJAX refresh from client/organization detail popups
+- Add Gmail connector: OAuth 2.0 integration with Gmail API (read-only scope), automatic token refresh, and thread-based email fetching by client email address
+- Add Outlook / Microsoft 365 connector: OAuth 2.0 with Microsoft Graph API (Mail.Read scope), multi-tenant support, and email thread fetching per client
+- Add Telegram connector: bot token integration with webhook-based message receiving, local message storage in `pn_cm_conversations` table linked via `pn_cm_telegram_chat_id` user meta, and REST route for webhook delivery
+- Add Slack connector: bot token integration using `users.lookupByEmail` and Conversations API to fetch DM history per client email
+- Add connector settings subsections for Gmail, Outlook, Telegram, and Slack under CRM integrations with connect/disconnect buttons and connection testing
+- Add connector conversation badges (Gmail, Outlook, Telegram, Slack) with connected/pending status indicators in the client detail popup conversations tab
+- Add "Refresh conversations" button in client detail popup that fetches latest data from all configured connectors via AJAX
+- Add `pn_cm_conversations` database table for storing connector-sourced and manually-added conversations with platform, external ID, subject, messages JSON, and caching metadata
+- Add individual client billing on budgets and invoices: the client selector now shows both organizations and individual CRM clients (WordPress users) grouped in optgroups, using composite values (`org_<id>` / `user_<id>`) with automatic lazy migration of legacy plain numeric IDs
+- Add `get_client_selector_data()`, `parse_client_selector_value()`, and `get_billing_data()` shared helper methods in the Budget class for unified client resolution across budgets, invoices, templates, PDF generation, CSV export/import, and email notifications
+- Add optgroup support in the forms select renderer: field definitions with an `optgroups` key render `<optgroup>` elements with labeled groups, and the display mode resolves selected values from optgroups
+- Add optgroup rendering in the custom `pn_customers_manager_Selector` jQuery plugin with group header labels and search filtering that hides empty groups
+- Add organization detail popup with tabbed interface: Info, Clients (linked contacts), Conversations, Tasks, and Appointments tabs aggregating data from the organization and all linked contacts
+- Add "Link client" button in the organization detail popup with live search to find and link existing CRM clients as contacts on the organization
+- Add manual conversation creation from the organization detail popup with type selector (phone, email, in-person, other) and notes field, stored in the `pn_cm_conversations` table
+- Add client-to-organization transformation: create a new organization from a WordPress user's data (name, email, phone, address, CIF) and link the original user as a contact
+- Add organization-to-client transformation: create or update a WordPress user from organization data, copy linked contacts, set CRM client stage, and delete the original organization
+- Add connector-sourced conversations merged alongside WhatsApp/Instagram threads in both client and organization detail popups, sorted by updated_at DESC
+- Add generic conversations support: manually-added conversations stored in `pn_cm_conversations` DB table are displayed in both client and organization detail views
+- Add organizations dashboard now enqueues the clients JS with localized data so shared task/appointment/conversation handlers work from within the organization view popup
+- Add page manager actions changed from text buttons to icon-only links with tooltips for View, Edit, and Unlink actions
+- Fix budget "Paid" status not accepted by the AJAX handler: added `'paid'` to the `$allowed_status_values` whitelist and added `pn-cm-budget-status-paid` to the CSS class cleanup in the admin JS
+- Fix client detail popup shared event handlers (tasks, appointments, conversations, contact linking) not working in organization popups: `bindEvents()` is now called unconditionally before the clients-dashboard-specific initialization
+- Fix corrupted UTF-8 characters (mojibake) in several translatable strings: broken ellipsis and em-dash characters replaced with correct encoding
+- Remove post meta stage cache invalidation hooks (`updated_post_meta`, `added_post_meta`) that were triggering unnecessary cache clears on any post meta change
+- Remove `openspecs/` directory from the plugin trunk (API spec files moved to parent level)
+- Refactor 32 functions across 12 PHP files from `.=` string concatenation to `ob_start()`/`ob_get_clean()` output buffering for cleaner template rendering
+- Refactor 6 embedded `<style>` blocks from PHP files to external CSS files (`pn-customers-manager-admin.css`, `pn-cm-qr.css`), using CSS custom properties for dynamic values
+- Refactor 110 inline `style=""` attributes across 12 PHP files to 26 new CSS utility classes for consistent, maintainable styling
+- Add proper `esc_attr()` and `esc_html()` escaping to integer outputs in the clients pagination function matching the organizations pagination pattern
+- Update Spanish translation files (POT, PO, MO, l10n.php) with all new strings
 
 = 1.2.209 =
 

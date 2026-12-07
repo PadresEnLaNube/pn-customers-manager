@@ -108,8 +108,10 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 				$since
 			);
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$count = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->posts} {$where_clause}");
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_results(
 			"SELECT ID, post_title, post_date, post_status FROM {$wpdb->posts} {$where_clause} ORDER BY post_date DESC LIMIT 50"
 		);
@@ -127,6 +129,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 		global $wpdb;
 		$table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table));
 		if (!$table_exists) {
 			return ['count' => 0, 'html' => '<p class="pn-cm-ms-empty">' . esc_html__('No data for this period.', 'pn-customers-manager') . '</p>'];
@@ -138,8 +141,10 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 			? "WHERE status = 'active'"
 			: $wpdb->prepare("WHERE status = 'active' AND created_at >= %s", $since);
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$count = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table} {$where_period}");
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_results(
 			"SELECT id, phone, status, created_at FROM {$table} {$where_period} ORDER BY created_at DESC LIMIT 50"
 		);
@@ -157,6 +162,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 		global $wpdb;
 		$table = $wpdb->prefix . 'pn_cm_contact_messages';
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table));
 		if (!$table_exists) {
 			return ['count' => 0, 'html' => '<p class="pn-cm-ms-empty">' . esc_html__('No data for this period.', 'pn-customers-manager') . '</p>'];
@@ -168,8 +174,10 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 			? "WHERE is_spam = 0"
 			: $wpdb->prepare("WHERE is_spam = 0 AND created_at >= %s", $since);
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$count = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table} {$where_clause}");
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_results(
 			"SELECT id, name, email, message, is_read, created_at FROM {$table} {$where_clause} ORDER BY created_at DESC LIMIT 50"
 		);
@@ -231,6 +239,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 		$maps = [];
 		foreach ($post_types as $key => $pt) {
 			$where_since = $period === 'all' ? '' : $wpdb->prepare("AND post_date >= %s", $since);
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$rows = $wpdb->get_results(
 				$wpdb->prepare(
 					"SELECT DATE_FORMAT(post_date, %s) AS period_key, COUNT(*) AS cnt
@@ -441,6 +450,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 	   ────────────────────────────────── */
 
 	public static function ajax_dashboard_period() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in the centralized AJAX handler.
 		$period = isset($_POST['period']) ? sanitize_text_field(wp_unslash($_POST['period'])) : 'week';
 		if (!in_array($period, self::$periods)) {
 			$period = 'week';
@@ -519,6 +529,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 	   ────────────────────────────────── */
 
 	public static function render_page() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Admin page load, no state change.
 		$period = isset($_GET['period']) ? sanitize_text_field(wp_unslash($_GET['period'])) : 'week';
 		if (!in_array($period, self::$periods)) {
 			$period = 'week';

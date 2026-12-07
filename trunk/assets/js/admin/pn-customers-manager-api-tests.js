@@ -77,6 +77,21 @@
     if (zohoDisconnectBtn) {
       zohoDisconnectBtn.addEventListener('click', disconnectZoho);
     }
+
+    // Conversation connector buttons.
+    var gmailTestBtn        = document.getElementById('pn-cm-gmail-test-btn');
+    var gmailDisconnectBtn  = document.getElementById('pn-cm-gmail-disconnect-btn');
+    var outlookTestBtn      = document.getElementById('pn-cm-outlook-test-btn');
+    var outlookDisconnectBtn = document.getElementById('pn-cm-outlook-disconnect-btn');
+    var telegramTestBtn     = document.getElementById('pn-cm-telegram-test-btn');
+    var slackTestBtn        = document.getElementById('pn-cm-slack-test-btn');
+
+    if (gmailTestBtn)         gmailTestBtn.addEventListener('click', testGmail);
+    if (gmailDisconnectBtn)   gmailDisconnectBtn.addEventListener('click', disconnectGmail);
+    if (outlookTestBtn)       outlookTestBtn.addEventListener('click', testOutlook);
+    if (outlookDisconnectBtn) outlookDisconnectBtn.addEventListener('click', disconnectOutlook);
+    if (telegramTestBtn)      telegramTestBtn.addEventListener('click', testTelegram);
+    if (slackTestBtn)         slackTestBtn.addEventListener('click', testSlack);
   }
 
   function testOpenAI() {
@@ -804,6 +819,95 @@
       .then(function () {
         location.reload();
       });
+  }
+
+  // ── Conversation Connectors: test & disconnect ──
+
+  function simpleTest(ajaxType, btnId, resultId) {
+    var btn    = document.getElementById(btnId);
+    var result = document.getElementById(resultId);
+    if (!btn || !result) return;
+
+    btn.disabled = true;
+    result.textContent = i18n.testing || 'Testing...';
+    result.style.color = '#666';
+
+    var formData = new FormData();
+    formData.append('action', 'pn_customers_manager_ajax');
+    formData.append('pn_customers_manager_ajax_nonce', cfg.nonce);
+    formData.append('pn_customers_manager_ajax_type', ajaxType);
+
+    fetch(cfg.ajaxUrl, {
+      method: 'POST',
+      credentials: 'same-origin',
+      body: formData,
+    })
+      .then(function (r) {
+        if (!r.ok) {
+          return r.text().then(function (txt) {
+            throw new Error('HTTP ' + r.status + ': ' + txt.substring(0, 300));
+          });
+        }
+        return r.json();
+      })
+      .then(function (res) {
+        btn.disabled = false;
+        if (res.error_key) {
+          result.textContent = (i18n.error || 'Error:') + ' ' + res.error_content;
+          result.style.color = '#d63638';
+        } else {
+          result.textContent = res.message;
+          result.style.color = '#00a32a';
+        }
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        result.textContent = (i18n.error || 'Error') + ': ' + err.message;
+        result.style.color = '#d63638';
+      });
+  }
+
+  function simpleDisconnect(ajaxType, confirmMsg) {
+    if (!confirm(confirmMsg)) return;
+
+    var formData = new FormData();
+    formData.append('action', 'pn_customers_manager_ajax');
+    formData.append('pn_customers_manager_ajax_nonce', cfg.nonce);
+    formData.append('pn_customers_manager_ajax_type', ajaxType);
+
+    fetch(cfg.ajaxUrl, {
+      method: 'POST',
+      credentials: 'same-origin',
+      body: formData,
+    })
+      .then(function (r) { return r.json(); })
+      .then(function () {
+        location.reload();
+      });
+  }
+
+  function testGmail() {
+    simpleTest('pn_cm_gmail_test', 'pn-cm-gmail-test-btn', 'pn-cm-gmail-test-result');
+  }
+
+  function disconnectGmail() {
+    simpleDisconnect('pn_cm_gmail_disconnect', i18n.confirmDisconnectGmail || 'Are you sure you want to disconnect Gmail?');
+  }
+
+  function testOutlook() {
+    simpleTest('pn_cm_outlook_test', 'pn-cm-outlook-test-btn', 'pn-cm-outlook-test-result');
+  }
+
+  function disconnectOutlook() {
+    simpleDisconnect('pn_cm_outlook_disconnect', i18n.confirmDisconnectOutlook || 'Are you sure you want to disconnect Outlook?');
+  }
+
+  function testTelegram() {
+    simpleTest('pn_cm_telegram_test', 'pn-cm-telegram-test-btn', 'pn-cm-telegram-test-result');
+  }
+
+  function testSlack() {
+    simpleTest('pn_cm_slack_test', 'pn-cm-slack-test-btn', 'pn-cm-slack-test-result');
   }
 
   if (document.readyState === 'loading') {

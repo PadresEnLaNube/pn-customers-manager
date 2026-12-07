@@ -240,10 +240,11 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Funnel {
           $pn_customers_manager_input = array_key_exists('input', $pn_customers_manager_field) ? $pn_customers_manager_field['input'] : '';
 
           if (array_key_exists($pn_customers_manager_field['id'], $_POST) || $pn_customers_manager_input == 'html_multi') {
-            $pn_customers_manager_value = array_key_exists($pn_customers_manager_field['id'], $_POST) ? 
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via pn_customers_manager_sanitizer.
+            $pn_customers_manager_value = array_key_exists($pn_customers_manager_field['id'], $_POST) ?
               PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(
                 wp_unslash($_POST[$pn_customers_manager_field['id']]),
-                $pn_customers_manager_field['input'], 
+                $pn_customers_manager_field['input'],
                 !empty($pn_customers_manager_field['type']) ? $pn_customers_manager_field['type'] : '',
                 $pn_customers_manager_field // Pass the entire field config
               ) : '';
@@ -267,6 +268,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Funnel {
                     $multi_array = [];
                     $empty = true;
 
+                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via pn_customers_manager_sanitizer in the loop.
                     foreach (wp_unslash($_POST[$pn_customers_manager_field['id']]) as $multi_value) {
                       $multi_array[] = PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(
                         $multi_value, 
@@ -289,7 +291,8 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Funnel {
                       $empty = true;
 
                       // Sanitize the POST data before using it
-                      $sanitized_post_data = isset($_POST[$pn_customers_manager_multi_field['id']]) ? 
+                      // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Values are sanitized via sanitize_text_field and wp_unslash in the callback.
+                      $sanitized_post_data = isset($_POST[$pn_customers_manager_multi_field['id']]) ?
                         array_map(function($value) {
                             return sanitize_text_field(wp_unslash($value));
                         }, (array)$_POST[$pn_customers_manager_multi_field['id']]) : [];
@@ -320,6 +323,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Funnel {
                   // Handle tags field - save as array
                   $tags_array_field_name = $pn_customers_manager_field['id'] . '_tags_array';
                   if (array_key_exists($tags_array_field_name, $_POST)) {
+                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via pn_customers_manager_sanitizer.
                     $tags_json = PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(
                       wp_unslash($_POST[$tags_array_field_name]),
                       'input',
@@ -333,6 +337,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Funnel {
                       update_post_meta($post_id, $pn_customers_manager_field['id'], $tags_array);
                     } else {
                       // Fallback: treat as comma-separated string
+                      // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via pn_customers_manager_sanitizer.
                       $tags_string = PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(
                         wp_unslash($_POST[$pn_customers_manager_field['id']]),
                         'input',
@@ -345,6 +350,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Funnel {
                     }
                   } else {
                     // Fallback: save the text input value as comma-separated array
+                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via pn_customers_manager_sanitizer.
                     $tags_string = PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(
                       wp_unslash($_POST[$pn_customers_manager_field['id']]),
                       'input',

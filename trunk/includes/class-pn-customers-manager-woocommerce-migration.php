@@ -40,7 +40,9 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Migration {
 		$products = get_posts([
 			'post_type' => 'product',
 			'posts_per_page' => -1,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Meta query is required here
 			'meta_key' => '_free_camp_enabled',
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Meta query is required here
 			'meta_value' => 'yes',
 			'post_status' => 'any',
 		]);
@@ -80,6 +82,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Migration {
 		}
 
 		// Migrate meta in orders (order line items)
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Direct query needed for bulk migration
 		$order_meta_updated = $wpdb->query($wpdb->prepare("
 			UPDATE {$wpdb->prefix}woocommerce_order_itemmeta
 			SET meta_key = REPLACE(meta_key, '_free_camp_', '_pn_cm_woo_calendar_')
@@ -91,6 +94,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Migration {
 		}
 
 		// Migrate order meta (bookings counted flag)
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Direct query needed for bulk migration
 		$wpdb->query("
 			UPDATE {$wpdb->prefix}postmeta
 			SET meta_key = '_pn_cm_woo_calendar_bookings_counted'

@@ -122,6 +122,10 @@ trait PN_CM_AI_Chat_Common {
       return [];
     }
 
+    if (get_post_meta($conversation->funnel_id, 'pn_cm_funnel_active', true) === '0') {
+      return [];
+    }
+
     $canvas_data = get_post_meta($conversation->funnel_id, 'pn_cm_funnel_canvas', true);
     if (!$canvas_data) {
       return [];
@@ -156,6 +160,11 @@ trait PN_CM_AI_Chat_Common {
     $target_subtype = static::node_subtype();
 
     foreach ($funnels as $funnel_id) {
+      $is_active = get_post_meta($funnel_id, 'pn_cm_funnel_active', true);
+      if ($is_active === '0') {
+        continue;
+      }
+
       $canvas_data = get_post_meta($funnel_id, 'pn_cm_funnel_canvas', true);
       if (!$canvas_data) {
         continue;
@@ -253,6 +262,7 @@ trait PN_CM_AI_Chat_Common {
       $model_source = 'conversation';
     }
 
+    // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export
     self::log('resolve_ai_model - ai_model=' . $ai_model
       . ' (source=' . $model_source . ')'
       . ' node_config[' . $prefix . 'ai_model]=' . var_export($node_config[$prefix . 'ai_model'] ?? null, true)
@@ -275,6 +285,7 @@ trait PN_CM_AI_Chat_Common {
     return [
       'openai' => [
         'label'      => 'OpenAI',
+        // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration
         'url'        => 'https://api.openai.com/v1/chat/completions',
         'key_option' => 'pn_customers_manager_whatsapp_openai_key',
         'models'     => [
@@ -285,6 +296,7 @@ trait PN_CM_AI_Chat_Common {
       ],
       'deepseek' => [
         'label'      => 'DeepSeek',
+        // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration
         'url'        => 'https://api.deepseek.com/v1/chat/completions',
         'key_option' => 'pn_customers_manager_deepseek_api_key',
         'models'     => [
@@ -422,6 +434,7 @@ trait PN_CM_AI_Chat_Common {
   protected static function sync_ai_model_to_db($ai_model, $conversation) {
     if ($ai_model !== ($conversation->ai_model ?? '')) {
       global $wpdb;
+      // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
       $wpdb->update(
         $wpdb->prefix . static::conversations_table_suffix(),
         ['ai_model' => $ai_model],
@@ -452,6 +465,7 @@ trait PN_CM_AI_Chat_Common {
         $node_config = $ai_node['config'];
 
         global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $wpdb->update(
           $wpdb->prefix . static::conversations_table_suffix(),
           [
@@ -462,6 +476,7 @@ trait PN_CM_AI_Chat_Common {
         );
 
         if (!empty($ai_node['config'][$prefix . 'ai_model'])) {
+          // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
           $wpdb->update(
             $wpdb->prefix . static::conversations_table_suffix(),
             ['ai_model' => $ai_node['config'][$prefix . 'ai_model']],
@@ -2501,12 +2516,14 @@ trait PN_CM_AI_Chat_Common {
     return [
       'openai' => [
         'label'      => 'OpenAI Whisper',
+        // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration
         'url'        => 'https://api.openai.com/v1/audio/transcriptions',
         'key_option' => 'pn_customers_manager_whatsapp_openai_key',
         'model'      => 'whisper-1',
       ],
       'groq' => [
         'label'      => 'Groq',
+        // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration
         'url'        => 'https://api.groq.com/openai/v1/audio/transcriptions',
         'key_option' => 'pn_customers_manager_groq_api_key',
         'model'      => 'whisper-large-v3-turbo',
@@ -2838,6 +2855,7 @@ trait PN_CM_AI_Chat_Common {
       }
       if (!empty($nc[$prefix . 'require_postal_code'])) {
         $require_postal = true;
+        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export
         self::log('enforce_postal_code_rule - SAFETY NET activated: found ' . $prefix . 'require_postal_code='
           . var_export($nc[$prefix . 'require_postal_code'], true) . ' → require_postal=YES');
       } else {
@@ -3052,6 +3070,7 @@ trait PN_CM_AI_Chat_Common {
     }
 
     $prefix     = substr($broken_slug, 0, 8);
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $candidates = $wpdb->get_results($wpdb->prepare(
       "SELECT ID, post_name FROM {$wpdb->posts}
        WHERE post_type = 'product' AND post_status = 'publish'
@@ -3597,6 +3616,7 @@ trait PN_CM_AI_Chat_Common {
             'mailpn_subject' => $subject,
             'mailpn_type'    => static::email_type(),
           ], $html);
+          // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export
           self::log(sprintf('detect_and_notify_order - [%d/%d] MAILPN to %s result=%s', $i, $total, $recipient_email, var_export($sent, true)));
         } catch (\Exception $e) {
           self::log(sprintf('detect_and_notify_order - [%d/%d] MAILPN exception for %s: %s', $i, $total, $recipient_email, $e->getMessage()));
@@ -3669,7 +3689,9 @@ trait PN_CM_AI_Chat_Common {
     self::log('detect_and_notify_special_order - Checking recipients configuration');
     self::log('detect_and_notify_special_order - prefix=' . $prefix);
     self::log('detect_and_notify_special_order - special_orders_users key=' . $prefix . 'special_orders_users');
+    // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export
     self::log('detect_and_notify_special_order - special_orders_users value=' . var_export($node_config[$prefix . 'special_orders_users'] ?? null, true));
+    // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export
     self::log('detect_and_notify_special_order - special_orders_external_emails value=' . var_export($node_config[$prefix . 'special_orders_external_emails'] ?? null, true));
 
     // 1) Platform user IDs → emails
@@ -3856,6 +3878,7 @@ trait PN_CM_AI_Chat_Common {
             'mailpn_subject' => $subject,
             'mailpn_type'    => static::email_type(),
           ], $html);
+          // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export
           self::log(sprintf('detect_and_notify_special_order - [%d/%d] MAILPN to %s result=%s', $i, $total, $recipient_email, var_export($sent, true)));
         } catch (\Exception $e) {
           self::log(sprintf('detect_and_notify_special_order - [%d/%d] MAILPN exception for %s: %s', $i, $total, $recipient_email, $e->getMessage()));
@@ -4090,6 +4113,7 @@ trait PN_CM_AI_Chat_Common {
             'mailpn_subject' => $subject,
             'mailpn_type'    => static::email_type(),
           ], $html);
+          // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export
           self::log(sprintf('detect_and_notify_escalation - [%d/%d] MAILPN to %s result=%s', $i, $total, $recipient_email, var_export($sent, true)));
         } catch (\Exception $e) {
           self::log(sprintf('detect_and_notify_escalation - [%d/%d] MAILPN exception for %s: %s', $i, $total, $recipient_email, $e->getMessage()));
@@ -4126,6 +4150,7 @@ trait PN_CM_AI_Chat_Common {
       if ($identifier) {
         // Resolve identifier (phone or sender_id) to a WordPress user.
         $users = get_users([
+          // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
           'meta_key'   => 'billing_phone',
           'meta_value' => $identifier,
           'number'     => 1,
@@ -4133,6 +4158,7 @@ trait PN_CM_AI_Chat_Common {
         ]);
         if (empty($users)) {
           $users = get_users([
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
             'meta_key'   => 'billing_phone',
             'meta_value' => ltrim($identifier, '+'),
             'number'     => 1,
@@ -4141,6 +4167,7 @@ trait PN_CM_AI_Chat_Common {
         }
         if (empty($users)) {
           $users = get_users([
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
             'meta_key'   => 'phone',
             'meta_value' => $identifier,
             'number'     => 1,
@@ -4173,6 +4200,7 @@ trait PN_CM_AI_Chat_Common {
     }
 
     $users = get_users([
+      // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
       'meta_key'   => 'billing_phone',
       'meta_value' => $identifier,
       'number'     => 1,
@@ -4180,6 +4208,7 @@ trait PN_CM_AI_Chat_Common {
     ]);
     if (empty($users)) {
       $users = get_users([
+        // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
         'meta_key'   => 'billing_phone',
         'meta_value' => ltrim($identifier, '+'),
         'number'     => 1,
@@ -4188,6 +4217,7 @@ trait PN_CM_AI_Chat_Common {
     }
     if (empty($users)) {
       $users = get_users([
+        // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
         'meta_key'   => 'phone',
         'meta_value' => $identifier,
         'number'     => 1,

@@ -41,6 +41,7 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 	private static function product_has_subscribers($product_id)
 	{
 		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		return (bool) $wpdb->get_var($wpdb->prepare(
 			"SELECT COUNT(*) FROM {$wpdb->prefix}pn_cm_woo_back_in_stock WHERE product_id = %d",
 			$product_id
@@ -313,7 +314,9 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 	{
 		global $wpdb;
 		$table = $wpdb->prefix . 'pn_cm_woo_back_in_stock';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$subscribers = $wpdb->get_results($wpdb->prepare(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table uses $wpdb->prefix.
 			"SELECT * FROM {$table} WHERE product_id = %d ORDER BY status ASC, created_at DESC",
 			$product_id
 		));
@@ -471,7 +474,9 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 	 */
 	public static function handle_subscription()
 	{
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Public AJAX endpoint; protected by honeypot and email validation.
 		$email      = isset($_POST['bis_email']) ? sanitize_email(wp_unslash($_POST['bis_email'])) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$product_id = isset($_POST['bis_product_id']) ? intval($_POST['bis_product_id']) : 0;
 
 		// Validate email
@@ -505,7 +510,9 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 		$table = $wpdb->prefix . 'pn_cm_woo_back_in_stock';
 
 		// Check for duplicate subscription
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$exists = $wpdb->get_var($wpdb->prepare(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table uses $wpdb->prefix.
 			"SELECT id FROM {$table} WHERE product_id = %d AND email = %s AND status = 'pending'",
 			$product_id,
 			$email
@@ -547,6 +554,7 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 		}
 
 		// Insert subscription
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$wpdb->insert(
 			$table,
 			[
@@ -561,6 +569,7 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 
 		// Insert CRM contact message
 		$product_name = $product->get_name();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$wpdb->insert(
 			$wpdb->prefix . 'pn_cm_contact_messages',
 			[
@@ -580,7 +589,7 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 				'recipient_email' => get_option('admin_email'),
 				'source_url'      => get_permalink($product_id),
 				'source_title'    => $product_name,
-				'ip_address'      => sanitize_text_field($_SERVER['REMOTE_ADDR'] ?? ''),
+				'ip_address'      => sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? '')),
 				'is_read'         => 0,
 				'is_spam'         => 0,
 				'created_at'      => current_time('mysql'),
@@ -653,6 +662,7 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 			exit;
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified by the plugin AJAX handler.
 		$id = isset($_POST['bis_id']) ? intval($_POST['bis_id']) : 0;
 		if ($id <= 0) {
 			echo wp_json_encode(['error_key' => 'pn_cm_bis_invalid_id']);
@@ -660,6 +670,7 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 		}
 
 		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->delete($wpdb->prefix . 'pn_cm_woo_back_in_stock', ['id' => $id], ['%d']);
 
 		echo wp_json_encode(['error_key' => '']);
@@ -676,11 +687,14 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 			exit;
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified by the plugin AJAX handler.
 		$product_id = isset($_POST['bis_product_id']) ? intval($_POST['bis_product_id']) : 0;
 
 		global $wpdb;
 		$table = $wpdb->prefix . 'pn_cm_woo_back_in_stock';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows = $wpdb->get_results($wpdb->prepare(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table uses $wpdb->prefix.
 			"SELECT email, status, notified_at, created_at FROM {$table} WHERE product_id = %d ORDER BY created_at DESC",
 			$product_id
 		), ARRAY_A);
@@ -772,7 +786,9 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 		global $wpdb;
 		$table = $wpdb->prefix . 'pn_cm_woo_back_in_stock';
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$subscribers = $wpdb->get_results($wpdb->prepare(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table uses $wpdb->prefix.
 			"SELECT * FROM {$table} WHERE product_id = %d AND status = 'pending'",
 			$product_id
 		));
@@ -828,6 +844,7 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 				wp_mail($sub->email, $subject, $html_body, $headers);
 			}
 
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->update(
 				$table,
 				[

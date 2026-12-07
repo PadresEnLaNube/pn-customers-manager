@@ -773,7 +773,7 @@ class PN_CUSTOMERS_MANAGER_Settings
         'html_content' => '<button type="button" id="pn-cm-accounting-test-btn" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent">
             ' . __('Send Test Email', 'pn-customers-manager') . '
           </button>
-          <div id="pn-cm-accounting-test-result" style="margin-top: 10px;"></div>',
+          <div id="pn-cm-accounting-test-result" class="pn-customers-manager-mt-10"></div>',
       ];
 
       // Back in Stock Notifications
@@ -1142,9 +1142,9 @@ class PN_CUSTOMERS_MANAGER_Settings
     $pn_customers_manager_options['pn_customers_manager_invoice_reset_counter_block'] = [
       'id' => 'pn_customers_manager_invoice_reset_counter_block',
       'input' => 'html',
-      'html_content' => '<div class="pn-cm-invoice-reset-counter-wrapper" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">'
+      'html_content' => '<div class="pn-cm-invoice-reset-counter-wrapper pn-cm-flex-center-gap-10 pn-cm-flex-wrap">'
         . '<button type="button" id="pn-cm-invoice-reset-counter-btn" class="pn-customers-manager-btn pn-customers-manager-btn-mini"' . ($invoice_locked ? ' disabled style="opacity:.5;cursor:not-allowed;"' : '') . '>'
-        . '<i class="material-icons-outlined pn-customers-manager-vertical-align-middle" style="font-size:16px;">restart_alt</i> '
+        . '<i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-16">restart_alt</i> '
         . esc_html__('Reset counter to 1', 'pn-customers-manager')
         . '</button>'
         . '<span id="pn-cm-invoice-reset-counter-msg" style="font-size:13px;"></span>'
@@ -2141,6 +2141,198 @@ class PN_CUSTOMERS_MANAGER_Settings
       'section' => 'end',
     ];
 
+    // ── Gmail (nested subsection) ──
+    $pn_customers_manager_options['pn_customers_manager_gmail_section_start'] = [
+      'id' => 'pn_customers_manager_gmail_section_start',
+      'section' => 'start',
+      'label' => __('Gmail', 'pn-customers-manager'),
+      'description' => __('Connect with Gmail to load email conversations with your clients into the CRM.', 'pn-customers-manager'),
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_gmail_client_id'] = [
+      'id' => 'pn_customers_manager_gmail_client_id',
+      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+      'input' => 'input',
+      'type' => 'text',
+      'label' => __('Client ID', 'pn-customers-manager'),
+      'description' => __('Enter your Google OAuth Client ID. Create a Web Application in the Google Cloud Console under APIs & Services > Credentials.', 'pn-customers-manager'),
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_gmail_client_secret'] = [
+      'id' => 'pn_customers_manager_gmail_client_secret',
+      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+      'input' => 'input',
+      'type' => 'password',
+      'label' => __('Client Secret', 'pn-customers-manager'),
+      'description' => __('Enter your Google OAuth Client Secret.', 'pn-customers-manager'),
+    ];
+
+    // Connect / Disconnect button for Gmail.
+    $gmail_connected = class_exists( 'PN_CUSTOMERS_MANAGER_Connector_Gmail' ) && PN_CUSTOMERS_MANAGER_Connector_Gmail::is_configured();
+    if ( $gmail_connected ) {
+      $gmail_btn_html = '<span style="color:#00a32a;font-weight:500">' . esc_html__('Connected', 'pn-customers-manager') . ' &#10003;</span>'
+        . ' <input type="button" id="pn-cm-gmail-disconnect-btn" class="pn-customers-manager-btn pn-customers-manager-btn-mini" value="' . esc_attr__('Disconnect', 'pn-customers-manager') . '" style="margin-left:10px" />';
+    } else {
+      $gmail_oauth_url = class_exists( 'PN_CUSTOMERS_MANAGER_Connector_Gmail' ) ? PN_CUSTOMERS_MANAGER_Connector_Gmail::get_oauth_url() : '#';
+      $gmail_btn_html = '<a href="' . esc_url( $gmail_oauth_url ) . '" class="pn-customers-manager-btn pn-customers-manager-btn-mini">' . esc_html__('Connect Gmail', 'pn-customers-manager') . '</a>';
+    }
+
+    $pn_customers_manager_options['pn_customers_manager_gmail_connect'] = [
+      'id' => 'pn_customers_manager_gmail_connect',
+      'input' => 'html',
+      'label' => __('Connection', 'pn-customers-manager'),
+      'description' => __('Authorize the plugin to access your Gmail account (read-only).', 'pn-customers-manager'),
+      'html_content' => $gmail_btn_html,
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_gmail_test'] = [
+      'id' => 'pn_customers_manager_gmail_test',
+      'input' => 'html',
+      'label' => __('Test Gmail connection', 'pn-customers-manager'),
+      'description' => __('Sends a test request to Gmail to verify the connection.', 'pn-customers-manager'),
+      'html_content' => '<input type="button" id="pn-cm-gmail-test-btn" class="pn-customers-manager-btn pn-customers-manager-btn-mini" value="' . esc_attr__('Test connection', 'pn-customers-manager') . '" /><span id="pn-cm-gmail-test-result" class="pn-customers-manager-ml-10"></span>',
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_gmail_section_end'] = [
+      'id' => 'pn_customers_manager_gmail_section_end',
+      'section' => 'end',
+    ];
+
+    // ── Outlook (nested subsection) ──
+    $pn_customers_manager_options['pn_customers_manager_outlook_section_start'] = [
+      'id' => 'pn_customers_manager_outlook_section_start',
+      'section' => 'start',
+      'label' => __('Outlook', 'pn-customers-manager'),
+      'description' => __('Connect with Outlook/Microsoft 365 to load email conversations with your clients into the CRM.', 'pn-customers-manager'),
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_outlook_client_id'] = [
+      'id' => 'pn_customers_manager_outlook_client_id',
+      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+      'input' => 'input',
+      'type' => 'text',
+      'label' => __('Application (client) ID', 'pn-customers-manager'),
+      'description' => __('Enter your Azure AD Application (client) ID. Register an app in the Azure Portal under App registrations.', 'pn-customers-manager'),
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_outlook_client_secret'] = [
+      'id' => 'pn_customers_manager_outlook_client_secret',
+      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+      'input' => 'input',
+      'type' => 'password',
+      'label' => __('Client Secret', 'pn-customers-manager'),
+      'description' => __('Enter your Azure AD Client Secret.', 'pn-customers-manager'),
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_outlook_tenant_id'] = [
+      'id' => 'pn_customers_manager_outlook_tenant_id',
+      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+      'input' => 'input',
+      'type' => 'text',
+      'label' => __('Tenant ID', 'pn-customers-manager'),
+      'description' => __('Azure AD Tenant ID. Use "common" for multi-tenant, or your specific tenant ID for single-tenant apps. Default: common.', 'pn-customers-manager'),
+      'default' => 'common',
+    ];
+
+    // Connect / Disconnect button for Outlook.
+    $outlook_connected = class_exists( 'PN_CUSTOMERS_MANAGER_Connector_Outlook' ) && PN_CUSTOMERS_MANAGER_Connector_Outlook::is_configured();
+    if ( $outlook_connected ) {
+      $outlook_btn_html = '<span style="color:#00a32a;font-weight:500">' . esc_html__('Connected', 'pn-customers-manager') . ' &#10003;</span>'
+        . ' <input type="button" id="pn-cm-outlook-disconnect-btn" class="pn-customers-manager-btn pn-customers-manager-btn-mini" value="' . esc_attr__('Disconnect', 'pn-customers-manager') . '" style="margin-left:10px" />';
+    } else {
+      $outlook_oauth_url = class_exists( 'PN_CUSTOMERS_MANAGER_Connector_Outlook' ) ? PN_CUSTOMERS_MANAGER_Connector_Outlook::get_oauth_url() : '#';
+      $outlook_btn_html = '<a href="' . esc_url( $outlook_oauth_url ) . '" class="pn-customers-manager-btn pn-customers-manager-btn-mini">' . esc_html__('Connect Outlook', 'pn-customers-manager') . '</a>';
+    }
+
+    $pn_customers_manager_options['pn_customers_manager_outlook_connect'] = [
+      'id' => 'pn_customers_manager_outlook_connect',
+      'input' => 'html',
+      'label' => __('Connection', 'pn-customers-manager'),
+      'description' => __('Authorize the plugin to access your Outlook mailbox (read-only).', 'pn-customers-manager'),
+      'html_content' => $outlook_btn_html,
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_outlook_test'] = [
+      'id' => 'pn_customers_manager_outlook_test',
+      'input' => 'html',
+      'label' => __('Test Outlook connection', 'pn-customers-manager'),
+      'description' => __('Sends a test request to Microsoft Graph to verify the connection.', 'pn-customers-manager'),
+      'html_content' => '<input type="button" id="pn-cm-outlook-test-btn" class="pn-customers-manager-btn pn-customers-manager-btn-mini" value="' . esc_attr__('Test connection', 'pn-customers-manager') . '" /><span id="pn-cm-outlook-test-result" class="pn-customers-manager-ml-10"></span>',
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_outlook_section_end'] = [
+      'id' => 'pn_customers_manager_outlook_section_end',
+      'section' => 'end',
+    ];
+
+    // ── Telegram (nested subsection) ──
+    $pn_customers_manager_options['pn_customers_manager_telegram_section_start'] = [
+      'id' => 'pn_customers_manager_telegram_section_start',
+      'section' => 'start',
+      'label' => __('Telegram', 'pn-customers-manager'),
+      'description' => __('Connect a Telegram Bot to receive and display Telegram conversations in the CRM. Messages are stored when users message your bot.', 'pn-customers-manager'),
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_telegram_bot_token'] = [
+      'id' => 'pn_customers_manager_telegram_bot_token',
+      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+      'input' => 'input',
+      'type' => 'password',
+      'label' => __('Bot Token', 'pn-customers-manager'),
+      'description' => __('Enter your Telegram Bot Token. Create a bot using @BotFather on Telegram to get the token.', 'pn-customers-manager'),
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_telegram_test'] = [
+      'id' => 'pn_customers_manager_telegram_test',
+      'input' => 'html',
+      'label' => __('Test Telegram connection', 'pn-customers-manager'),
+      'description' => __('Sends a test request to the Telegram Bot API to verify the token.', 'pn-customers-manager'),
+      'html_content' => '<input type="button" id="pn-cm-telegram-test-btn" class="pn-customers-manager-btn pn-customers-manager-btn-mini" value="' . esc_attr__('Test connection', 'pn-customers-manager') . '" /><span id="pn-cm-telegram-test-result" class="pn-customers-manager-ml-10"></span>',
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_telegram_webhook_url'] = [
+      'id' => 'pn_customers_manager_telegram_webhook_url',
+      'input' => 'html',
+      'label' => __('Webhook URL', 'pn-customers-manager'),
+      'description' => __('Set this URL as the Telegram Bot webhook to receive messages automatically.', 'pn-customers-manager'),
+      'html_content' => '<code>' . esc_html( rest_url( 'pn-cm/v1/telegram-webhook' ) ) . '</code>',
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_telegram_section_end'] = [
+      'id' => 'pn_customers_manager_telegram_section_end',
+      'section' => 'end',
+    ];
+
+    // ── Slack (nested subsection) ──
+    $pn_customers_manager_options['pn_customers_manager_slack_section_start'] = [
+      'id' => 'pn_customers_manager_slack_section_start',
+      'section' => 'start',
+      'label' => __('Slack', 'pn-customers-manager'),
+      'description' => __('Connect a Slack Bot to fetch direct message conversations with clients from your Slack workspace.', 'pn-customers-manager'),
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_slack_bot_token'] = [
+      'id' => 'pn_customers_manager_slack_bot_token',
+      'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+      'input' => 'input',
+      'type' => 'password',
+      'label' => __('Bot User OAuth Token', 'pn-customers-manager'),
+      'description' => __('Enter your Slack Bot User OAuth Token (xoxb-...). Create a Slack App, add the users:read.email, im:history, and im:read scopes, and install it to your workspace.', 'pn-customers-manager'),
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_slack_test'] = [
+      'id' => 'pn_customers_manager_slack_test',
+      'input' => 'html',
+      'label' => __('Test Slack connection', 'pn-customers-manager'),
+      'description' => __('Sends a test request to the Slack API to verify the bot token.', 'pn-customers-manager'),
+      'html_content' => '<input type="button" id="pn-cm-slack-test-btn" class="pn-customers-manager-btn pn-customers-manager-btn-mini" value="' . esc_attr__('Test connection', 'pn-customers-manager') . '" /><span id="pn-cm-slack-test-result" class="pn-customers-manager-ml-10"></span>',
+    ];
+
+    $pn_customers_manager_options['pn_customers_manager_slack_section_end'] = [
+      'id' => 'pn_customers_manager_slack_section_end',
+      'section' => 'end',
+    ];
+
     $pn_customers_manager_options['pn_customers_manager_api_parent_section_end'] = [
       'id' => 'pn_customers_manager_api_parent_section_end',
       'section' => 'end',
@@ -2540,57 +2732,54 @@ class PN_CUSTOMERS_MANAGER_Settings
       $config = [];
     }
 
-    $html = '<div class="pn-cm-cpt-fields-editor pn-customers-manager-tabs-wrapper">';
+    ob_start();
+    ?>
+    <div class="pn-cm-cpt-fields-editor pn-customers-manager-tabs-wrapper">
+      <div class="pn-customers-manager-tabs">
+        <?php $first = true; ?>
+        <?php foreach ($registry as $cpt_key => $cpt_data) : ?>
+          <button type="button" class="pn-customers-manager-tab-links<?php echo $first ? ' active' : ''; ?>" data-pn-customers-manager-id="pn-cm-cpt-panel-<?php echo esc_attr($cpt_key); ?>"><?php echo esc_html($cpt_data['label']); ?></button>
+          <?php $first = false; ?>
+        <?php endforeach; ?>
+      </div>
 
-    // Tab nav
-    $html .= '<div class="pn-customers-manager-tabs">';
-    $first = true;
-    foreach ($registry as $cpt_key => $cpt_data) {
-      $active = $first ? ' active' : '';
-      $html .= '<button type="button" class="pn-customers-manager-tab-links' . $active . '" data-pn-customers-manager-id="pn-cm-cpt-panel-' . esc_attr($cpt_key) . '">' . esc_html($cpt_data['label']) . '</button>';
-      $first = false;
-    }
-    $html .= '</div>';
+      <?php $first = true; ?>
+      <?php foreach ($registry as $cpt_key => $cpt_data) : ?>
+        <div class="pn-customers-manager-tab-content pn-cm-cpt-fields-panel<?php echo $first ? '' : ' pn-customers-manager-display-none'; ?>" id="pn-cm-cpt-panel-<?php echo esc_attr($cpt_key); ?>">
 
-    // Tab panels
-    $first = true;
-    foreach ($registry as $cpt_key => $cpt_data) {
-      $hidden = $first ? '' : ' pn-customers-manager-display-none';
-      $html .= '<div class="pn-customers-manager-tab-content pn-cm-cpt-fields-panel' . $hidden . '" id="pn-cm-cpt-panel-' . esc_attr($cpt_key) . '">';
+          <?php // Custom renderer for special tabs (e.g. funnel states). ?>
+          <?php if ( ! empty( $cpt_data['custom_renderer'] ) && method_exists( __CLASS__, $cpt_data['custom_renderer'] ) ) : ?>
+            <?php echo call_user_func( [ __CLASS__, $cpt_data['custom_renderer'] ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered by trusted internal method ?>
+          <?php else : ?>
+            <div class="pn-cm-cpt-fields-grid">
+              <?php foreach ($cpt_data['groups'] as $group_label => $fields) : ?>
+                <div class="pn-cm-cpt-fields-group-header"><?php echo esc_html($group_label); ?></div>
+                <?php foreach ($fields as $field_id => $field_label) : ?>
+                  <?php $checked = !isset($config[$cpt_key][$field_id]) || $config[$cpt_key][$field_id] !== '0'; ?>
+                  <label class="pn-cm-cpt-field-item">
+                    <label class="pn-customers-manager-switch pn-cm-cpt-field-switch">
+                      <input type="checkbox" class="pn-customers-manager-checkbox pn-customers-manager-checkbox-switch pn-cm-cpt-field-checkbox" data-cpt="<?php echo esc_attr($cpt_key); ?>" data-field="<?php echo esc_attr($field_id); ?>"<?php echo $checked ? ' checked' : ''; ?>>
+                      <span class="pn-customers-manager-slider pn-customers-manager-round"></span>
+                    </label>
+                    <span><?php echo esc_html($field_label); ?></span>
+                  </label>
+                <?php endforeach; ?>
+              <?php endforeach; ?>
+            </div>
+          <?php endif; ?>
 
-      // Custom renderer for special tabs (e.g. funnel states).
-      if ( ! empty( $cpt_data['custom_renderer'] ) && method_exists( __CLASS__, $cpt_data['custom_renderer'] ) ) {
-        $html .= call_user_func( [ __CLASS__, $cpt_data['custom_renderer'] ] );
-      } else {
-        $html .= '<div class="pn-cm-cpt-fields-grid">';
-        foreach ($cpt_data['groups'] as $group_label => $fields) {
-          $html .= '<div class="pn-cm-cpt-fields-group-header">' . esc_html($group_label) . '</div>';
-          foreach ($fields as $field_id => $field_label) {
-            $checked = !isset($config[$cpt_key][$field_id]) || $config[$cpt_key][$field_id] !== '0';
-            $html .= '<label class="pn-cm-cpt-field-item">';
-            $html .= '<label class="pn-customers-manager-switch pn-cm-cpt-field-switch">';
-            $html .= '<input type="checkbox" class="pn-customers-manager-checkbox pn-customers-manager-checkbox-switch pn-cm-cpt-field-checkbox" data-cpt="' . esc_attr($cpt_key) . '" data-field="' . esc_attr($field_id) . '"' . ($checked ? ' checked' : '') . '>';
-            $html .= '<span class="pn-customers-manager-slider pn-customers-manager-round"></span>';
-            $html .= '</label>';
-            $html .= '<span>' . esc_html($field_label) . '</span>';
-            $html .= '</label>';
-          }
-        }
-        $html .= '</div>';
-      }
+        </div>
+        <?php $first = false; ?>
+      <?php endforeach; ?>
 
-      $html .= '</div>';
-      $first = false;
-    }
-
-    // Hidden input to store JSON config
-    $html .= '<input type="hidden" name="pn_customers_manager_cpt_fields_config" id="pn-cm-cpt-fields-config-data" value="' . esc_attr(wp_json_encode($config)) . '">';
-    $html .= '</div>';
-
+      <?php // Hidden input to store JSON config ?>
+      <input type="hidden" name="pn_customers_manager_cpt_fields_config" id="pn-cm-cpt-fields-config-data" value="<?php echo esc_attr(wp_json_encode($config)); ?>">
+    </div>
+    <?php
     // JS for tab switching and config serialization is output via wp_add_inline_script
     // in the settings page rendering (see pn_customers_manager_enqueue_cpt_fields_js).
 
-    return $html;
+    return ob_get_clean();
   }
 
   /**
@@ -2615,19 +2804,21 @@ class PN_CUSTOMERS_MANAGER_Settings
       ];
     }
 
-    $html = '<div id="pn-cm-stages-editor" class="pn-cm-stages-editor">';
-    $html .= '<h4 style="margin:0 0 12px;">' . esc_html__( 'Client stages', 'pn-customers-manager' ) . '</h4>';
-    $html .= '<p style="margin:0 0 12px;color:#787c82;font-size:13px;">' . esc_html__( 'Define the pipeline stages for the Clients dashboard. Each stage has a name, color, and optional description shown as tooltip.', 'pn-customers-manager' ) . '</p>';
-    $html .= '<div id="pn-cm-stages-rows">';
-    foreach ( $config as $i => $stage ) {
-      $html .= self::pn_customers_manager_render_stage_row( $i, $stage );
-    }
-    $html .= '</div>';
-    $html .= '<button type="button" id="pn-cm-stages-add" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent" style="margin-top:8px;"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle" style="font-size:16px;">add</i> ' . esc_html__( 'Add stage', 'pn-customers-manager' ) . '</button>';
-    $html .= '<input type="hidden" name="pn_customers_manager_client_stages_config" id="pn-cm-stages-config-data" value="' . esc_attr( wp_json_encode( $config ) ) . '">';
-    $html .= '</div>';
-
-    return $html;
+    ob_start();
+    ?>
+    <div id="pn-cm-stages-editor" class="pn-cm-stages-editor">
+      <h4 style="margin:0 0 12px;"><?php echo esc_html__( 'Client stages', 'pn-customers-manager' ); ?></h4>
+      <p style="margin:0 0 12px;color:#787c82;font-size:13px;"><?php echo esc_html__( 'Define the pipeline stages for the Clients dashboard. Each stage has a name, color, and optional description shown as tooltip.', 'pn-customers-manager' ); ?></p>
+      <div id="pn-cm-stages-rows">
+        <?php foreach ( $config as $i => $stage ) : ?>
+          <?php echo self::pn_customers_manager_render_stage_row( $i, $stage ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered by trusted internal method ?>
+        <?php endforeach; ?>
+      </div>
+      <button type="button" id="pn-cm-stages-add" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent pn-cm-mt-8"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-16">add</i> <?php echo esc_html__( 'Add stage', 'pn-customers-manager' ); ?></button>
+      <input type="hidden" name="pn_customers_manager_client_stages_config" id="pn-cm-stages-config-data" value="<?php echo esc_attr( wp_json_encode( $config ) ); ?>">
+    </div>
+    <?php
+    return ob_get_clean();
   }
 
   /**
@@ -2638,13 +2829,16 @@ class PN_CUSTOMERS_MANAGER_Settings
    * @return string HTML.
    */
   private static function pn_customers_manager_render_stage_row( $index, $stage ) {
-    $html  = '<div class="pn-cm-stages-row" style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">';
-    $html .= '<input type="color" class="pn-cm-stages-color" value="' . esc_attr( $stage['color'] ) . '" style="width:36px;height:36px;padding:2px;border:1px solid #c3c4c7;border-radius:4px;cursor:pointer;" title="' . esc_attr__( 'Color', 'pn-customers-manager' ) . '">';
-    $html .= '<input type="text" class="pn-cm-stages-name" value="' . esc_attr( $stage['name'] ) . '" placeholder="' . esc_attr__( 'Stage name', 'pn-customers-manager' ) . '" style="flex:1;min-width:100px;max-width:200px;padding:6px 10px;border:1px solid #c3c4c7;border-radius:4px;font-size:13px;">';
-    $html .= '<input type="text" class="pn-cm-stages-desc" value="' . esc_attr( isset( $stage['description'] ) ? $stage['description'] : '' ) . '" placeholder="' . esc_attr__( 'Description (tooltip)', 'pn-customers-manager' ) . '" style="flex:2;min-width:150px;padding:6px 10px;border:1px solid #c3c4c7;border-radius:4px;font-size:13px;">';
-    $html .= '<button type="button" class="pn-cm-stages-remove" style="background:none;border:none;cursor:pointer;color:#cc1016;padding:4px;display:flex;" title="' . esc_attr__( 'Remove', 'pn-customers-manager' ) . '"><i class="material-icons-outlined" style="font-size:18px;">delete</i></button>';
-    $html .= '</div>';
-    return $html;
+    ob_start();
+    ?>
+    <div class="pn-cm-stages-row pn-cm-flex-center-gap-8 pn-cm-mb-6">
+      <input type="color" class="pn-cm-stages-color pn-cm-color-picker-sm" value="<?php echo esc_attr( $stage['color'] ); ?>" title="<?php echo esc_attr__( 'Color', 'pn-customers-manager' ); ?>">
+      <input type="text" class="pn-cm-stages-name" value="<?php echo esc_attr( $stage['name'] ); ?>" placeholder="<?php echo esc_attr__( 'Stage name', 'pn-customers-manager' ); ?>" style="flex:1;min-width:100px;max-width:200px;padding:6px 10px;border:1px solid #c3c4c7;border-radius:4px;font-size:13px;">
+      <input type="text" class="pn-cm-stages-desc" value="<?php echo esc_attr( isset( $stage['description'] ) ? $stage['description'] : '' ); ?>" placeholder="<?php echo esc_attr__( 'Description (tooltip)', 'pn-customers-manager' ); ?>" style="flex:2;min-width:150px;padding:6px 10px;border:1px solid #c3c4c7;border-radius:4px;font-size:13px;">
+      <button type="button" class="pn-cm-stages-remove pn-cm-btn-icon-delete" title="<?php echo esc_attr__( 'Remove', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined pn-customers-manager-font-size-18">delete</i></button>
+    </div>
+    <?php
+    return ob_get_clean();
   }
 
   /**
@@ -2714,38 +2908,38 @@ class PN_CUSTOMERS_MANAGER_Settings
     $zoho_tok = get_option( 'pn_customers_manager_zoho_access_token', '' );
     $zoho_ok  = ! empty( $zoho_tok );
 
-    $html  = '<div id="pn-cm-fstates-editor" class="pn-cm-stages-editor">';
-    $html .= '<h4 style="margin:0 0 12px;">' . esc_html__( 'Funnel States', 'pn-customers-manager' ) . '</h4>';
-    $html .= '<p style="margin:0 0 12px;color:#787c82;font-size:13px;">' . esc_html__( 'Define the funnel statuses available for organizations. Toggle each state on/off, set a color and an optional description.', 'pn-customers-manager' ) . '</p>';
+    ob_start();
+    ?>
+    <div id="pn-cm-fstates-editor" class="pn-cm-stages-editor">
+      <h4 style="margin:0 0 12px;"><?php echo esc_html__( 'Funnel States', 'pn-customers-manager' ); ?></h4>
+      <p style="margin:0 0 12px;color:#787c82;font-size:13px;"><?php echo esc_html__( 'Define the funnel statuses available for organizations. Toggle each state on/off, set a color and an optional description.', 'pn-customers-manager' ); ?></p>
 
-    // Sync buttons row.
-    if ( $ghl_ok || $zoho_ok ) {
-      $html .= '<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">';
-      if ( $ghl_ok ) {
-        $html .= '<button type="button" id="pn-cm-fstates-sync-ghl" class="pn-customers-manager-btn pn-customers-manager-btn-mini" style="display:inline-flex;align-items:center;gap:4px;">';
-        $html .= '<i class="material-icons-outlined" style="font-size:16px;">sync</i> ';
-        $html .= esc_html__( 'Sync from GHL', 'pn-customers-manager' );
-        $html .= '</button>';
-      }
-      if ( $zoho_ok ) {
-        $html .= '<button type="button" id="pn-cm-fstates-sync-zoho" class="pn-customers-manager-btn pn-customers-manager-btn-mini" style="display:inline-flex;align-items:center;gap:4px;">';
-        $html .= '<i class="material-icons-outlined" style="font-size:16px;">sync</i> ';
-        $html .= esc_html__( 'Sync from Zoho', 'pn-customers-manager' );
-        $html .= '</button>';
-      }
-      $html .= '</div>';
-    }
+      <?php // Sync buttons row. ?>
+      <?php if ( $ghl_ok || $zoho_ok ) : ?>
+        <div class="pn-cm-flex-gap-8 pn-cm-mb-12 pn-cm-flex-wrap">
+          <?php if ( $ghl_ok ) : ?>
+            <button type="button" id="pn-cm-fstates-sync-ghl" class="pn-customers-manager-btn pn-customers-manager-btn-mini" style="display:inline-flex;align-items:center;gap:4px;">
+              <i class="material-icons-outlined pn-customers-manager-font-size-16">sync</i> <?php echo esc_html__( 'Sync from GHL', 'pn-customers-manager' ); ?>
+            </button>
+          <?php endif; ?>
+          <?php if ( $zoho_ok ) : ?>
+            <button type="button" id="pn-cm-fstates-sync-zoho" class="pn-customers-manager-btn pn-customers-manager-btn-mini" style="display:inline-flex;align-items:center;gap:4px;">
+              <i class="material-icons-outlined pn-customers-manager-font-size-16">sync</i> <?php echo esc_html__( 'Sync from Zoho', 'pn-customers-manager' ); ?>
+            </button>
+          <?php endif; ?>
+        </div>
+      <?php endif; ?>
 
-    $html .= '<div id="pn-cm-fstates-rows">';
-    foreach ( $config as $state ) {
-      $html .= self::pn_customers_manager_render_fstate_row( $state );
-    }
-    $html .= '</div>';
-    $html .= '<button type="button" id="pn-cm-fstates-add" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent" style="margin-top:8px;"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle" style="font-size:16px;">add</i> ' . esc_html__( 'Add state', 'pn-customers-manager' ) . '</button>';
-    $html .= '<input type="hidden" name="pn_customers_manager_funnel_states_config" id="pn-cm-fstates-config-data" value="' . esc_attr( wp_json_encode( $config ) ) . '">';
-    $html .= '</div>';
-
-    return $html;
+      <div id="pn-cm-fstates-rows">
+        <?php foreach ( $config as $state ) : ?>
+          <?php echo self::pn_customers_manager_render_fstate_row( $state ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered by trusted internal method ?>
+        <?php endforeach; ?>
+      </div>
+      <button type="button" id="pn-cm-fstates-add" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent pn-cm-mt-8"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-16">add</i> <?php echo esc_html__( 'Add state', 'pn-customers-manager' ); ?></button>
+      <input type="hidden" name="pn_customers_manager_funnel_states_config" id="pn-cm-fstates-config-data" value="<?php echo esc_attr( wp_json_encode( $config ) ); ?>">
+    </div>
+    <?php
+    return ob_get_clean();
   }
 
   /**
@@ -2758,24 +2952,27 @@ class PN_CUSTOMERS_MANAGER_Settings
     $enabled = ! empty( $state['enabled'] );
     $id      = isset( $state['id'] ) ? $state['id'] : sanitize_title( $state['name'] );
 
-    $html  = '<div class="pn-cm-fstates-row" style="margin-bottom:8px;">';
-    // Toggle + name row
-    $html .= '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">';
-    $html .= '<label class="pn-customers-manager-switch" style="flex-shrink:0;">';
-    $html .= '<input type="checkbox" class="pn-customers-manager-checkbox pn-customers-manager-checkbox-switch pn-cm-fstates-enabled"' . ( $enabled ? ' checked' : '' ) . '>';
-    $html .= '<span class="pn-customers-manager-slider pn-customers-manager-round"></span>';
-    $html .= '</label>';
-    $html .= '<input type="text" class="pn-cm-fstates-name" value="' . esc_attr( $state['name'] ) . '" placeholder="' . esc_attr__( 'State name', 'pn-customers-manager' ) . '" style="flex:1;min-width:120px;max-width:220px;padding:6px 10px;border:1px solid #c3c4c7;border-radius:4px;font-size:13px;">';
-    $html .= '<input type="hidden" class="pn-cm-fstates-id" value="' . esc_attr( $id ) . '">';
-    $html .= '<button type="button" class="pn-cm-fstates-remove" style="background:none;border:none;cursor:pointer;color:#cc1016;padding:4px;display:flex;" title="' . esc_attr__( 'Remove', 'pn-customers-manager' ) . '"><i class="material-icons-outlined" style="font-size:18px;">delete</i></button>';
-    $html .= '</div>';
-    // Editable fields (shown when enabled)
-    $html .= '<div class="pn-cm-fstates-fields" style="' . ( $enabled ? 'display:flex;' : 'display:none;' ) . 'align-items:center;gap:8px;padding-left:52px;">';
-    $html .= '<input type="color" class="pn-cm-fstates-color" value="' . esc_attr( $state['color'] ) . '" style="width:36px;height:36px;padding:2px;border:1px solid #c3c4c7;border-radius:4px;cursor:pointer;" title="' . esc_attr__( 'Color', 'pn-customers-manager' ) . '">';
-    $html .= '<input type="text" class="pn-cm-fstates-desc" value="' . esc_attr( isset( $state['description'] ) ? $state['description'] : '' ) . '" placeholder="' . esc_attr__( 'Description', 'pn-customers-manager' ) . '" style="flex:1;min-width:150px;padding:6px 10px;border:1px solid #c3c4c7;border-radius:4px;font-size:13px;">';
-    $html .= '</div>';
-    $html .= '</div>';
-    return $html;
+    ob_start();
+    ?>
+    <div class="pn-cm-fstates-row pn-cm-mb-8">
+      <?php // Toggle + name row ?>
+      <div class="pn-cm-flex-center-gap-8 pn-cm-mb-4">
+        <label class="pn-customers-manager-switch" style="flex-shrink:0;">
+          <input type="checkbox" class="pn-customers-manager-checkbox pn-customers-manager-checkbox-switch pn-cm-fstates-enabled"<?php echo $enabled ? ' checked' : ''; ?>>
+          <span class="pn-customers-manager-slider pn-customers-manager-round"></span>
+        </label>
+        <input type="text" class="pn-cm-fstates-name" value="<?php echo esc_attr( $state['name'] ); ?>" placeholder="<?php echo esc_attr__( 'State name', 'pn-customers-manager' ); ?>" style="flex:1;min-width:120px;max-width:220px;padding:6px 10px;border:1px solid #c3c4c7;border-radius:4px;font-size:13px;">
+        <input type="hidden" class="pn-cm-fstates-id" value="<?php echo esc_attr( $id ); ?>">
+        <button type="button" class="pn-cm-fstates-remove pn-cm-btn-icon-delete" title="<?php echo esc_attr__( 'Remove', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined pn-customers-manager-font-size-18">delete</i></button>
+      </div>
+      <?php // Editable fields (shown when enabled) ?>
+      <div class="pn-cm-fstates-fields pn-cm-flex-center-gap-8" style="<?php echo $enabled ? '' : 'display:none;'; ?>padding-left:52px;">
+        <input type="color" class="pn-cm-fstates-color pn-cm-color-picker-sm" value="<?php echo esc_attr( $state['color'] ); ?>" title="<?php echo esc_attr__( 'Color', 'pn-customers-manager' ); ?>">
+        <input type="text" class="pn-cm-fstates-desc" value="<?php echo esc_attr( isset( $state['description'] ) ? $state['description'] : '' ); ?>" placeholder="<?php echo esc_attr__( 'Description', 'pn-customers-manager' ); ?>" style="flex:1;min-width:150px;padding:6px 10px;border:1px solid #c3c4c7;border-radius:4px;font-size:13px;">
+      </div>
+    </div>
+    <?php
+    return ob_get_clean();
   }
 
   /**
@@ -3356,12 +3553,11 @@ class PN_CUSTOMERS_MANAGER_Settings
                             'var hiddenInput=document.getElementById("pn-cm-stages-config-data");' .
                             'if(!container||!addBtn||!hiddenInput)return;' .
                             'function makeRow(color,name,desc){' .
-                              'var d=document.createElement("div");d.className="pn-cm-stages-row";' .
-                              'd.style.cssText="display:flex;align-items:center;gap:8px;margin-bottom:6px;";' .
-                              'd.innerHTML=\'<input type="color" class="pn-cm-stages-color" value="\'+color+\'" style="width:36px;height:36px;padding:2px;border:1px solid #c3c4c7;border-radius:4px;cursor:pointer;">\'' .
+                              'var d=document.createElement("div");d.className="pn-cm-stages-row pn-cm-flex-center-gap-8 pn-cm-mb-6";' .
+                              'd.innerHTML=\'<input type="color" class="pn-cm-stages-color pn-cm-color-picker-sm" value="\'+color+\'">\'' .
                               '+\'<input type="text" class="pn-cm-stages-name" value="\'+name.replace(/"/g,"&quot;")+\'" placeholder="Stage name" style="flex:1;min-width:100px;max-width:200px;padding:6px 10px;border:1px solid #c3c4c7;border-radius:4px;font-size:13px;">\'' .
                               '+\'<input type="text" class="pn-cm-stages-desc" value="\'+desc.replace(/"/g,"&quot;")+\'" placeholder="Description" style="flex:2;min-width:150px;padding:6px 10px;border:1px solid #c3c4c7;border-radius:4px;font-size:13px;">\'' .
-                              '+\'<button type="button" class="pn-cm-stages-remove" style="background:none;border:none;cursor:pointer;color:#cc1016;padding:4px;display:flex;"><i class="material-icons-outlined" style="font-size:18px;">delete</i></button>\';' .
+                              '+\'<button type="button" class="pn-cm-stages-remove pn-cm-btn-icon-delete"><i class="material-icons-outlined pn-customers-manager-font-size-18">delete</i></button>\';' .
                               'return d;' .
                             '}' .
                             'addBtn.addEventListener("click",function(){' .
@@ -3407,17 +3603,16 @@ class PN_CUSTOMERS_MANAGER_Settings
                             'addBtn.addEventListener("click",function(){' .
                               'var colors=["#6c757d","#0d6efd","#6f42c1","#fd7e14","#e83e8c","#198754","#dc3545"];' .
                               'var idx=container.children.length;' .
-                              'var d=document.createElement("div");d.className="pn-cm-fstates-row";' .
-                              'd.style.cssText="margin-bottom:8px;";' .
+                              'var d=document.createElement("div");d.className="pn-cm-fstates-row pn-cm-mb-8";' .
                               'd.innerHTML=' .
-                                '\'<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">\'' .
+                                '\'<div class="pn-cm-flex-center-gap-8 pn-cm-mb-4">\'' .
                                 '+\'<label class="pn-customers-manager-switch" style="flex-shrink:0;"><input type="checkbox" class="pn-customers-manager-checkbox pn-customers-manager-checkbox-switch pn-cm-fstates-enabled" checked><span class="pn-customers-manager-slider pn-customers-manager-round"></span></label>\'' .
                                 '+\'<input type="text" class="pn-cm-fstates-name" value="" placeholder="' . esc_attr__( 'State name', 'pn-customers-manager' ) . '" style="flex:1;min-width:120px;max-width:220px;padding:6px 10px;border:1px solid #c3c4c7;border-radius:4px;font-size:13px;">\'' .
                                 '+\'<input type="hidden" class="pn-cm-fstates-id" value="">\'' .
-                                '+\'<button type="button" class="pn-cm-fstates-remove" style="background:none;border:none;cursor:pointer;color:#cc1016;padding:4px;display:flex;" title="' . esc_attr__( 'Remove', 'pn-customers-manager' ) . '"><i class="material-icons-outlined" style="font-size:18px;">delete</i></button>\'' .
+                                '+\'<button type="button" class="pn-cm-fstates-remove pn-cm-btn-icon-delete" title="' . esc_attr__( 'Remove', 'pn-customers-manager' ) . '"><i class="material-icons-outlined pn-customers-manager-font-size-18">delete</i></button>\'' .
                                 '+\'</div>\'' .
-                                '+\'<div class="pn-cm-fstates-fields" style="display:flex;align-items:center;gap:8px;padding-left:52px;">\'' .
-                                '+\'<input type="color" class="pn-cm-fstates-color" value="\'+colors[idx%colors.length]+\'" style="width:36px;height:36px;padding:2px;border:1px solid #c3c4c7;border-radius:4px;cursor:pointer;">\'' .
+                                '+\'<div class="pn-cm-fstates-fields pn-cm-flex-center-gap-8" style="padding-left:52px;">\'' .
+                                '+\'<input type="color" class="pn-cm-fstates-color pn-cm-color-picker-sm" value="\'+colors[idx%colors.length]+\'">\'' .
                                 '+\'<input type="text" class="pn-cm-fstates-desc" value="" placeholder="' . esc_attr__( 'Description', 'pn-customers-manager' ) . '" style="flex:1;min-width:150px;padding:6px 10px;border:1px solid #c3c4c7;border-radius:4px;font-size:13px;">\'' .
                                 '+\'</div>\';' .
                               'container.appendChild(d);' .
@@ -3458,18 +3653,17 @@ class PN_CUSTOMERS_MANAGER_Settings
 
                             // Helper to build a row DOM element from state data.
                             'function buildRow(s){' .
-                              'var d=document.createElement("div");d.className="pn-cm-fstates-row";' .
-                              'd.style.cssText="margin-bottom:8px;";' .
+                              'var d=document.createElement("div");d.className="pn-cm-fstates-row pn-cm-mb-8";' .
                               'var esc=function(v){return $("<span>").text(v).html();};' .
                               'd.innerHTML=' .
-                                '\'<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">\'' .
+                                '\'<div class="pn-cm-flex-center-gap-8 pn-cm-mb-4">\'' .
                                 '+\'<label class="pn-customers-manager-switch" style="flex-shrink:0;"><input type="checkbox" class="pn-customers-manager-checkbox pn-customers-manager-checkbox-switch pn-cm-fstates-enabled" checked><span class="pn-customers-manager-slider pn-customers-manager-round"></span></label>\'' .
                                 '+\'<input type="text" class="pn-cm-fstates-name" value="\'+esc(s.name)+\'" style="flex:1;min-width:120px;max-width:220px;padding:6px 10px;border:1px solid #c3c4c7;border-radius:4px;font-size:13px;">\'' .
                                 '+\'<input type="hidden" class="pn-cm-fstates-id" value="\'+esc(s.id)+\'">\'' .
-                                '+\'<button type="button" class="pn-cm-fstates-remove" style="background:none;border:none;cursor:pointer;color:#cc1016;padding:4px;display:flex;"><i class="material-icons-outlined" style="font-size:18px;">delete</i></button>\'' .
+                                '+\'<button type="button" class="pn-cm-fstates-remove pn-cm-btn-icon-delete"><i class="material-icons-outlined pn-customers-manager-font-size-18">delete</i></button>\'' .
                                 '+\'</div>\'' .
-                                '+\'<div class="pn-cm-fstates-fields" style="display:flex;align-items:center;gap:8px;padding-left:52px;">\'' .
-                                '+\'<input type="color" class="pn-cm-fstates-color" value="\'+esc(s.color)+\'" style="width:36px;height:36px;padding:2px;border:1px solid #c3c4c7;border-radius:4px;cursor:pointer;">\'' .
+                                '+\'<div class="pn-cm-fstates-fields pn-cm-flex-center-gap-8" style="padding-left:52px;">\'' .
+                                '+\'<input type="color" class="pn-cm-fstates-color pn-cm-color-picker-sm" value="\'+esc(s.color)+\'">\'' .
                                 '+\'<input type="text" class="pn-cm-fstates-desc" value="\'+esc(s.description||"")+\'" style="flex:1;min-width:150px;padding:6px 10px;border:1px solid #c3c4c7;border-radius:4px;font-size:13px;">\'' .
                                 '+\'</div>\';' .
                               'return d;' .
@@ -3478,7 +3672,7 @@ class PN_CUSTOMERS_MANAGER_Settings
                             // Generic sync handler.
                             'function syncStates(ajaxType,btn){' .
                               'var origHtml=btn.innerHTML;' .
-                              'btn.disabled=true;btn.innerHTML=\'<i class="material-icons-outlined" style="font-size:16px;">hourglass_empty</i> ' . esc_attr__( 'Syncing...', 'pn-customers-manager' ) . '\';' .
+                              'btn.disabled=true;btn.innerHTML=\'<i class="material-icons-outlined pn-customers-manager-font-size-16">hourglass_empty</i> ' . esc_attr__( 'Syncing...', 'pn-customers-manager' ) . '\';' .
                               'var fd=new FormData();' .
                               'fd.append("action","pn_customers_manager_ajax");' .
                               'fd.append("pn_customers_manager_ajax_nonce","' . esc_attr( wp_create_nonce( 'pn-customers-manager-nonce' ) ) . '");' .

@@ -35,6 +35,7 @@ class PN_CUSTOMERS_MANAGER_Activity_Log {
 			$ip = sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR']));
 		}
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$wpdb->insert(
 			$wpdb->prefix . 'pn_cm_activity_log',
 			[
@@ -63,7 +64,7 @@ class PN_CUSTOMERS_MANAGER_Activity_Log {
 		$table = $wpdb->prefix . 'pn_cm_activity_log';
 		$days  = max( 1, intval( $days ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table is safely built from $wpdb->prefix.
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		return (int) $wpdb->query( $wpdb->prepare(
 			"DELETE FROM {$table} WHERE created_at < %s",
 			gmdate( 'Y-m-d H:i:s', strtotime( "-{$days} days" ) )
@@ -140,13 +141,13 @@ class PN_CUSTOMERS_MANAGER_Activity_Log {
 
 		// Count
 		if (!empty($values)) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table and $where_sql are safely constructed; user values use placeholders.
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 			$count = (int) $wpdb->get_var($wpdb->prepare(
 				"SELECT COUNT(*) FROM {$table} {$where_sql}",
 				$values
 			));
 		} else {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table is safely built from $wpdb->prefix.
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
 			$count = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table}");
 		}
 
@@ -154,7 +155,7 @@ class PN_CUSTOMERS_MANAGER_Activity_Log {
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table, $where_sql, and $order are safely constructed; user values use placeholders.
 		$query = "SELECT * FROM {$table} {$where_sql} ORDER BY created_at {$order}, id {$order} LIMIT %d OFFSET %d";
 		$query_values = array_merge($values, [$per_page, $offset]);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $query is built above with interpolated safe values and %d placeholders; prepared on this line.
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		$items = $wpdb->get_results($wpdb->prepare($query, $query_values));
 
 		$pages    = (int) ceil($count / $per_page);
@@ -187,7 +188,7 @@ class PN_CUSTOMERS_MANAGER_Activity_Log {
 					<span class="pn-cm-al-total" id="pn-cm-al-total"></span>
 				</h2>
 				<button type="button" id="pn-cm-al-sort-toggle" class="pn-cm-al-load-more" title="<?php esc_attr_e('Toggle sort order', 'pn-customers-manager'); ?>">
-					<i class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">swap_vert</i>
+					<i class="material-icons-outlined pn-cm-icon-16">swap_vert</i>
 					<?php esc_html_e('Sort', 'pn-customers-manager'); ?>
 				</button>
 			</div>
@@ -240,37 +241,37 @@ class PN_CUSTOMERS_MANAGER_Activity_Log {
 			'export'        => 'file_upload',
 		];
 
-		$html = '';
-		foreach ($items as $item) {
-			$icon_class = 'pn-cm-al-icon-' . esc_attr($item->action_type);
-			$icon_name  = isset($icons[$item->action_type]) ? $icons[$item->action_type] : 'info';
+		ob_start();
+		foreach ($items as $item) :
+			$icon_class  = 'pn-cm-al-icon-' . esc_attr($item->action_type);
+			$icon_name   = isset($icons[$item->action_type]) ? $icons[$item->action_type] : 'info';
 			$badge_label = isset($action_types[$item->action_type]) ? $action_types[$item->action_type] : ucfirst($item->action_type);
-			$time_ago   = human_time_diff(strtotime($item->created_at), current_time('timestamp')) . ' ' . __('ago', 'pn-customers-manager');
-
-			$html .= '<div class="pn-cm-al-entry">';
-			$html .= '<div class="pn-cm-al-entry-icon ' . $icon_class . '"><i class="material-icons-outlined">' . esc_html($icon_name) . '</i></div>';
-			$html .= '<div class="pn-cm-al-entry-body">';
-			$html .= '<div class="pn-cm-al-entry-desc">';
-			$html .= '<span class="pn-cm-al-badge ' . $icon_class . '">' . esc_html($badge_label) . '</span> ';
-			if (!empty($item->object_title)) {
-				$html .= '<strong>' . esc_html($item->object_title) . '</strong> &mdash; ';
-			}
-			$html .= esc_html($item->description);
-			$html .= '</div>';
-			$html .= '<div class="pn-cm-al-entry-meta">';
-			$html .= esc_html($item->user_name) . ' &middot; ' . esc_html($time_ago);
-			$html .= '</div>';
-			$html .= '</div>';
-			$html .= '</div>';
-		}
-
-		return $html;
+			$time_ago    = human_time_diff(strtotime($item->created_at), current_time('timestamp')) . ' ' . __('ago', 'pn-customers-manager');
+			?>
+			<div class="pn-cm-al-entry">
+				<div class="pn-cm-al-entry-icon <?php echo esc_attr($icon_class); ?>"><i class="material-icons-outlined"><?php echo esc_html($icon_name); ?></i></div>
+				<div class="pn-cm-al-entry-body">
+					<div class="pn-cm-al-entry-desc">
+						<span class="pn-cm-al-badge <?php echo esc_attr($icon_class); ?>"><?php echo esc_html($badge_label); ?></span>
+						<?php if (!empty($item->object_title)) : ?>
+							<strong><?php echo esc_html($item->object_title); ?></strong> &mdash;
+						<?php endif; ?>
+						<?php echo esc_html($item->description); ?>
+					</div>
+					<div class="pn-cm-al-entry-meta">
+						<?php echo esc_html($item->user_name); ?> &middot; <?php echo esc_html($time_ago); ?>
+					</div>
+				</div>
+			</div>
+		<?php endforeach;
+		return ob_get_clean();
 	}
 
 	/**
 	 * AJAX handler: fetch activity log entries.
 	 */
 	public static function ajax_get_logs() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in the main AJAX dispatcher (pn_customers_manager_ajax_server).
 		$search      = !empty($_POST['search']) ? sanitize_text_field(wp_unslash($_POST['search'])) : '';
 		$action_type = !empty($_POST['action_type']) ? sanitize_key($_POST['action_type']) : '';
 		$object_type = !empty($_POST['object_type']) ? sanitize_key($_POST['object_type']) : '';

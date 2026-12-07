@@ -31,23 +31,8 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
     return $pn_customers_manager_fields;
   }
 
-  /**
-   * Build a list of published organizations to populate the select.
-   */
-  private static function get_organization_options() {
-    $options = ['' => esc_html__('Select an organization', 'pn-customers-manager')];
-    $orgs = get_posts([
-      'post_type' => 'pn_cm_organization',
-      'numberposts' => -1,
-      'orderby' => 'title',
-      'order' => 'ASC',
-      'fields' => 'ids',
-    ]);
-    foreach ($orgs as $org_id) {
-      $options[$org_id] = esc_html(get_the_title($org_id));
-    }
-    return $options;
-  }
+  // Client selector data is shared with Budget class.
+  // See PN_CUSTOMERS_MANAGER_Post_Type_Budget::get_client_selector_data().
 
   /**
    * Meta fields for Invoice.
@@ -98,13 +83,24 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
         'section' => 'start',
         'label' => esc_html__('Invoice details', 'pn-customers-manager'),
       ];
+      // Client selector: organizations + individual clients with optgroup grouping.
+      // The stored value uses composite format: 'org_<id>' or 'user_<id>'.
+      // For backward compat, plain numeric IDs are migrated to 'org_<id>' format on first load.
+      $pn_cm_inv_existing_raw = ! empty( $invoice_id ) ? get_post_meta( $invoice_id, 'pn_cm_invoice_organization_id', true ) : '';
+      if ( ! empty( $pn_cm_inv_existing_raw ) && is_numeric( $pn_cm_inv_existing_raw ) ) {
+        $pn_cm_inv_existing_raw = 'org_' . $pn_cm_inv_existing_raw;
+        update_post_meta( $invoice_id, 'pn_cm_invoice_organization_id', $pn_cm_inv_existing_raw );
+      }
+      $pn_cm_inv_existing_parsed = PN_CUSTOMERS_MANAGER_Post_Type_Budget::parse_client_selector_value( $pn_cm_inv_existing_raw );
+      $pn_cm_inv_selector_data   = PN_CUSTOMERS_MANAGER_Post_Type_Budget::get_client_selector_data( $pn_cm_inv_existing_parsed['id'], $pn_cm_inv_existing_parsed['type'] );
       $pn_customers_manager_fields_meta['pn_cm_invoice_organization_id'] = [
-        'id' => 'pn_cm_invoice_organization_id',
-        'class' => 'pn-customers-manager-select pn-customers-manager-width-100-percent',
-        'input' => 'select',
-        'label' => esc_html__('Organization', 'pn-customers-manager'),
-        'options' => self::get_organization_options(),
-        'description' => '<a href="' . esc_url(admin_url('post-new.php?post_type=pn_cm_organization')) . '" target="_blank">' . esc_html__('Add new organization', 'pn-customers-manager') . '</a>',
+        'id'          => 'pn_cm_invoice_organization_id',
+        'class'       => 'pn-customers-manager-select pn-customers-manager-width-100-percent',
+        'input'       => 'select',
+        'label'       => esc_html__( 'Client', 'pn-customers-manager' ),
+        'options'     => $pn_cm_inv_selector_data['options'],
+        'optgroups'   => $pn_cm_inv_selector_data['optgroups'],
+        'description' => '<a href="' . esc_url( admin_url( 'post-new.php?post_type=pn_cm_organization' ) ) . '" target="_blank">' . esc_html__( 'Add new organization', 'pn-customers-manager' ) . '</a>',
       ];
       $pn_customers_manager_fields_meta['pn_cm_invoice_number'] = [
         'id' => 'pn_cm_invoice_number',
@@ -507,6 +503,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
           $pn_customers_manager_input = array_key_exists('input', $pn_customers_manager_field) ? $pn_customers_manager_field['input'] : '';
 
           if (array_key_exists($pn_customers_manager_field['id'], $_POST) || $pn_customers_manager_input == 'html_multi') {
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via pn_customers_manager_sanitizer.
             $pn_customers_manager_value = array_key_exists($pn_customers_manager_field['id'], $_POST) ?
               PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(
                 wp_unslash($_POST[$pn_customers_manager_field['id']]),
@@ -531,6 +528,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
                 case 'select':
                   if (array_key_exists('multiple', $pn_customers_manager_field) && $pn_customers_manager_field['multiple']) {
                     $multi_array = [];
+                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via pn_customers_manager_sanitizer in the loop.
                     foreach (wp_unslash($_POST[$pn_customers_manager_field['id']]) as $multi_value) {
                       $multi_array[] = PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(
                         $multi_value,
@@ -591,15 +589,18 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
    * Save invoice items from POST data to post meta.
    */
   private function pn_cm_invoice_save_items($invoice_id) {
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in pn_cm_invoice_save_post before calling this method.
     if (!isset($_POST['pn_cm_invoice_item_description']) || !is_array($_POST['pn_cm_invoice_item_description'])) {
       return;
     }
 
+    // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in pn_cm_invoice_save_post before calling this method.
     $descriptions = array_map('sanitize_text_field', wp_unslash($_POST['pn_cm_invoice_item_description']));
     $types        = isset($_POST['pn_cm_invoice_item_type']) ? array_map('sanitize_text_field', wp_unslash($_POST['pn_cm_invoice_item_type'])) : [];
     $quantities   = isset($_POST['pn_cm_invoice_item_quantity']) ? array_map('floatval', wp_unslash($_POST['pn_cm_invoice_item_quantity'])) : [];
     $unit_prices  = isset($_POST['pn_cm_invoice_item_unit_price']) ? array_map('floatval', wp_unslash($_POST['pn_cm_invoice_item_unit_price'])) : [];
     $item_ids     = isset($_POST['pn_cm_invoice_item_id']) ? array_map('intval', wp_unslash($_POST['pn_cm_invoice_item_id'])) : [];
+    // phpcs:enable WordPress.Security.NonceVerification.Missing
 
     $has_any_description = false;
     $new_items = [];
@@ -687,7 +688,8 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
       $exclude_post_id
     ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
-    return ! empty($wpdb->get_var($query)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+    return ! empty($wpdb->get_var($query));
   }
 
   /**
@@ -1389,8 +1391,10 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
     $invoice_number = get_post_meta( $invoice_id, 'pn_cm_invoice_number', true );
     $invoice_date   = get_post_meta( $invoice_id, 'pn_cm_invoice_date', true );
     $invoice_type   = get_post_meta( $invoice_id, 'pn_cm_invoice_type', true );
-    $org_id         = get_post_meta( $invoice_id, 'pn_cm_invoice_organization_id', true );
-    $org_name       = ! empty( $org_id ) ? get_the_title( $org_id ) : '';
+    $pn_cm_pdf_raw     = get_post_meta( $invoice_id, 'pn_cm_invoice_organization_id', true );
+    $pn_cm_pdf_parsed  = PN_CUSTOMERS_MANAGER_Post_Type_Budget::parse_client_selector_value( $pn_cm_pdf_raw );
+    $pn_cm_pdf_billing = PN_CUSTOMERS_MANAGER_Post_Type_Budget::get_billing_data( $pn_cm_pdf_parsed['type'], $pn_cm_pdf_parsed['id'] );
+    $org_name          = $pn_cm_pdf_billing['name'];
 
     if ( 'expense' === $invoice_type ) {
       $supplier_number = get_post_meta( $invoice_id, 'pn_cm_invoice_supplier_number', true );
@@ -1678,7 +1682,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
               $current_type = get_post_meta( $invoice_id, 'pn_cm_invoice_type', true );
               foreach ( $files as $file ) : ?>
               <tr data-file-id="<?php echo esc_attr( $file['id'] ); ?>">
-                <td><i class="material-icons-outlined" style="font-size:16px;vertical-align:middle;margin-right:4px;">description</i><?php echo esc_html( $file['filename'] ); ?></td>
+                <td><i class="material-icons-outlined pn-cm-icon-16 pn-cm-mr-4">description</i><?php echo esc_html( $file['filename'] ); ?></td>
                 <td><?php echo esc_html( size_format( $file['size'] ) ); ?></td>
                 <td><?php echo esc_html( $file['uploaded_at'] ); ?></td>
                 <td class="pn-customers-manager-text-align-right">
@@ -1703,7 +1707,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
       <div class="pn-customers-manager-mt-15 pn-customers-manager-text-align-right">
         <input type="file" class="pn-cm-invoice-file-input" multiple style="display:none;" />
         <a href="#" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-cm-invoice-file-upload-btn">
-          <i class="material-icons-outlined pn-customers-manager-vertical-align-middle" style="font-size:16px;">attach_file</i>
+          <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-16">attach_file</i>
           <?php esc_html_e( 'Upload files', 'pn-customers-manager' ); ?>
         </a>
       </div>
@@ -1858,9 +1862,11 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
     ] );
 
     foreach ( $inv_ids as $inv_id ) {
-      $oid = get_post_meta( $inv_id, 'pn_cm_invoice_organization_id', true );
-      if ( ! empty( $oid ) ) {
-        $oname = get_the_title( $oid );
+      $oraw    = get_post_meta( $inv_id, 'pn_cm_invoice_organization_id', true );
+      $oparsed = PN_CUSTOMERS_MANAGER_Post_Type_Budget::parse_client_selector_value( $oraw );
+      if ( ! empty( $oparsed['id'] ) ) {
+        $obilling = PN_CUSTOMERS_MANAGER_Post_Type_Budget::get_billing_data( $oparsed['type'], $oparsed['id'] );
+        $oname    = $obilling['name'];
         if ( ! empty( $oname ) ) {
           $org_names_map[ $oname ] = true;
         }
@@ -1912,7 +1918,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
             <option value="date" selected><?php esc_html_e( 'Date', 'pn-customers-manager' ); ?></option>
             <option value="total"><?php esc_html_e( 'Total', 'pn-customers-manager' ); ?></option>
             <option value="number"><?php esc_html_e( 'Number', 'pn-customers-manager' ); ?></option>
-            <option value="org"><?php esc_html_e( 'Organization', 'pn-customers-manager' ); ?></option>
+            <option value="org"><?php esc_html_e( 'Client', 'pn-customers-manager' ); ?></option>
             <option value="title"><?php esc_html_e( 'Title', 'pn-customers-manager' ); ?></option>
             <option value="status"><?php esc_html_e( 'Status', 'pn-customers-manager' ); ?></option>
           </select>
@@ -1959,7 +1965,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
             <option value="paid"><?php esc_html_e( 'Paid', 'pn-customers-manager' ); ?></option>
           </select>
 
-          <label class="pn-cm-invoice-panel-label"><?php esc_html_e( 'Organization', 'pn-customers-manager' ); ?></label>
+          <label class="pn-cm-invoice-panel-label"><?php esc_html_e( 'Client', 'pn-customers-manager' ); ?></label>
           <select id="pn-cm-invoice-filter-org" class="pn-cm-invoice-panel-select pn-customers-manager-select">
             <option value="all"><?php esc_html_e( 'All', 'pn-customers-manager' ); ?></option>
             <?php foreach ( $org_names as $oname ) : ?>
@@ -2035,7 +2041,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
           'noDescription' => esc_html__('Please enter a description.', 'pn-customers-manager'),
           'newPhase' => esc_html__('New phase', 'pn-customers-manager'),
           'aiAnalyzed' => esc_html__('AI analysis completed. Fields have been filled.', 'pn-customers-manager'),
-          'aiUploading' => esc_html__('Analyzing with AIâ€¦', 'pn-customers-manager'),
+          'aiUploading' => esc_html__('Analyzing with AI…', 'pn-customers-manager'),
           'aiUploadInvalidType' => esc_html__('Please upload a PDF, JPG, or PNG file.', 'pn-customers-manager'),
           'aiUploadTooLarge' => esc_html__('File is too large. Maximum size is 10 MB.', 'pn-customers-manager'),
           'aiUploadNoKey' => esc_html__('No AI API key configured.', 'pn-customers-manager'),
@@ -2049,7 +2055,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
           'importDropText' => esc_html__('Drag & drop a CSV file here or click to select', 'pn-customers-manager'),
           'importInvalidFile' => esc_html__('Please select a valid CSV file.', 'pn-customers-manager'),
           'invoicesImported' => esc_html__('invoices imported successfully.', 'pn-customers-manager'),
-          'bulkPdfDownloading' => esc_html__('Generating PDFsâ€¦', 'pn-customers-manager'),
+          'bulkPdfDownloading' => esc_html__('Generating PDFs…', 'pn-customers-manager'),
           'bulkPdfNoInvoices' => esc_html__('No visible invoices to download.', 'pn-customers-manager'),
         ],
       ]);
@@ -2071,7 +2077,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
             <button type="button" id="pn-cm-invoice-search-toggle" class="pn-cm-invoice-icon-btn pn-customers-manager-tooltip pn-customers-manager-cpt-search-icon" title="<?php esc_attr_e('Search', 'pn-customers-manager'); ?>">
               <i class="material-icons-outlined">search</i>
             </button>
-            <input type="text" id="pn-cm-invoice-search" class="pn-customers-manager-cpt-search pn-cm-invoice-search-input" placeholder="<?php esc_attr_e('Search invoicesâ€¦', 'pn-customers-manager'); ?>" style="display:none;" />
+            <input type="text" id="pn-cm-invoice-search" class="pn-customers-manager-cpt-search pn-cm-invoice-search-input" placeholder="<?php esc_attr_e('Search invoices…', 'pn-customers-manager'); ?>" style="display:none;" />
 
             <!-- Bulk PDF / CSV / Add (right group) -->
             <a href="#" id="pn-cm-invoice-bulk-pdf-btn" class="pn-cm-invoice-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Download all PDFs', 'pn-customers-manager'); ?>">
@@ -2135,6 +2141,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
       'numberposts' => -1,
       'post_type' => 'pn_cm_invoice',
       'post_status' => 'any',
+      // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
       'meta_key' => 'pn_cm_invoice_date',
       'orderby' => 'meta_value',
       'order' => 'DESC',
@@ -2162,7 +2169,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
                 <i class="material-icons-outlined pn-cm-invoice-sort-indicator">unfold_more</i>
               </th>
               <th class="pn-cm-invoice-list-col-org pn-cm-invoice-sortable-col" data-sort-field="org">
-                <?php esc_html_e('Organization', 'pn-customers-manager'); ?>
+                <?php esc_html_e('Client', 'pn-customers-manager'); ?>
                 <i class="material-icons-outlined pn-cm-invoice-sort-indicator">unfold_more</i>
               </th>
               <th class="pn-cm-invoice-list-col-date pn-cm-invoice-sortable-col pn-cm-invoice-col-sorted" data-sort-field="date">
@@ -2188,8 +2195,10 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
               $invoice_date = get_post_meta($invoice_id, 'pn_cm_invoice_date', true);
               $invoice_due_date = get_post_meta($invoice_id, 'pn_cm_invoice_due_date', true);
               $invoice_total = floatval(get_post_meta($invoice_id, 'pn_cm_invoice_total', true));
-              $org_id = get_post_meta($invoice_id, 'pn_cm_invoice_organization_id', true);
-              $org_name = !empty($org_id) ? get_the_title($org_id) : '';
+              $pn_cm_il_raw = get_post_meta($invoice_id, 'pn_cm_invoice_organization_id', true);
+              $pn_cm_il_parsed = PN_CUSTOMERS_MANAGER_Post_Type_Budget::parse_client_selector_value( $pn_cm_il_raw );
+              $pn_cm_il_billing = PN_CUSTOMERS_MANAGER_Post_Type_Budget::get_billing_data( $pn_cm_il_parsed['type'], $pn_cm_il_parsed['id'] );
+              $org_name = $pn_cm_il_billing['name'];
               $paid_at = get_post_meta($invoice_id, 'pn_cm_invoice_paid_at', true);
               $source_budget_id = get_post_meta($invoice_id, 'pn_cm_invoice_source_budget_id', true);
               $invoice_type = get_post_meta($invoice_id, 'pn_cm_invoice_type', true);
@@ -2221,7 +2230,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
                     <?php echo esc_html($invoice_title); ?>
                   </a>
                 </td>
-                <td class="pn-cm-invoice-list-col-org" data-label="<?php esc_attr_e('Organization', 'pn-customers-manager'); ?>">
+                <td class="pn-cm-invoice-list-col-org" data-label="<?php esc_attr_e('Client', 'pn-customers-manager'); ?>">
                   <?php echo esc_html($org_name); ?>
                 </td>
                 <td class="pn-cm-invoice-list-col-date" data-label="<?php esc_attr_e('Date', 'pn-customers-manager'); ?>">
@@ -2494,7 +2503,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
           if (!pw) return;
           errorEl.style.display = 'none';
           submitBtn.disabled = true;
-          submitBtn.textContent = 'â€¦';
+          submitBtn.textContent = '…';
 
           var formData = new FormData();
           formData.append('action', 'pn_customers_manager_ajax_nopriv');
@@ -2909,6 +2918,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
    */
   public static function render_invoice_list_readonly() {
     wp_enqueue_style( 'pn-customers-manager-invoice', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-invoice.css', [], PN_CUSTOMERS_MANAGER_VERSION );
+    // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- External Google Fonts resource; version is not applicable.
     wp_enqueue_style( 'material-icons-outlined', 'https://fonts.googleapis.com/icon?family=Material+Icons+Outlined', [], null );
     wp_enqueue_style( 'pn-customers-manager-selector', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-selector.css', [], PN_CUSTOMERS_MANAGER_VERSION );
     wp_enqueue_script( 'pn-customers-manager-selector', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-selector.js', [ 'jquery' ], PN_CUSTOMERS_MANAGER_VERSION, true );
@@ -2918,6 +2928,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
       'numberposts' => -1,
       'post_type'   => 'pn_cm_invoice',
       'post_status' => 'any',
+      // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
       'meta_key'    => 'pn_cm_invoice_date',
       'orderby'     => 'meta_value',
       'order'       => 'DESC',
@@ -2937,7 +2948,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
           <button type="button" id="pn-cm-invoice-search-toggle" class="pn-cm-invoice-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Search', 'pn-customers-manager'); ?>">
             <i class="material-icons-outlined">search</i>
           </button>
-          <input type="text" id="pn-cm-invoice-search" class="pn-cm-invoice-search-input" placeholder="<?php esc_attr_e('Search invoicesâ€¦', 'pn-customers-manager'); ?>" style="display:none;" />
+          <input type="text" id="pn-cm-invoice-search" class="pn-cm-invoice-search-input" placeholder="<?php esc_attr_e('Search invoices…', 'pn-customers-manager'); ?>" style="display:none;" />
 
           <a href="#" id="pn-cm-invoice-bulk-pdf-btn" class="pn-cm-invoice-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Download all PDFs', 'pn-customers-manager'); ?>">
             <i class="material-icons-outlined">picture_as_pdf</i>
@@ -2958,7 +2969,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
                 <th class="pn-cm-invoice-list-col-type"><?php esc_html_e('Type', 'pn-customers-manager'); ?></th>
                 <th class="pn-cm-invoice-list-col-number pn-cm-invoice-sortable-col" data-sort-field="number"><?php esc_html_e('Number', 'pn-customers-manager'); ?> <i class="material-icons-outlined pn-cm-invoice-sort-indicator">unfold_more</i></th>
                 <th class="pn-cm-invoice-list-col-title pn-cm-invoice-sortable-col" data-sort-field="title"><?php esc_html_e('Title', 'pn-customers-manager'); ?> <i class="material-icons-outlined pn-cm-invoice-sort-indicator">unfold_more</i></th>
-                <th class="pn-cm-invoice-list-col-org pn-cm-invoice-sortable-col" data-sort-field="org"><?php esc_html_e('Organization', 'pn-customers-manager'); ?> <i class="material-icons-outlined pn-cm-invoice-sort-indicator">unfold_more</i></th>
+                <th class="pn-cm-invoice-list-col-org pn-cm-invoice-sortable-col" data-sort-field="org"><?php esc_html_e('Client', 'pn-customers-manager'); ?> <i class="material-icons-outlined pn-cm-invoice-sort-indicator">unfold_more</i></th>
                 <th class="pn-cm-invoice-list-col-date pn-cm-invoice-sortable-col pn-cm-invoice-col-sorted" data-sort-field="date"><?php esc_html_e('Date', 'pn-customers-manager'); ?> <i class="material-icons-outlined pn-cm-invoice-sort-indicator">arrow_downward</i></th>
                 <th class="pn-cm-invoice-list-col-status pn-cm-invoice-sortable-col" data-sort-field="status"><?php esc_html_e('Status', 'pn-customers-manager'); ?> <i class="material-icons-outlined pn-cm-invoice-sort-indicator">unfold_more</i></th>
                 <th class="pn-cm-invoice-list-col-total pn-cm-invoice-sortable-col" data-sort-field="total"><?php esc_html_e('Total', 'pn-customers-manager'); ?> <i class="material-icons-outlined pn-cm-invoice-sort-indicator">unfold_more</i></th>
@@ -2972,8 +2983,10 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
                 $invoice_status = get_post_meta($invoice_id, 'pn_cm_invoice_status', true);
                 $invoice_date   = get_post_meta($invoice_id, 'pn_cm_invoice_date', true);
                 $invoice_total  = floatval(get_post_meta($invoice_id, 'pn_cm_invoice_total', true));
-                $org_id         = get_post_meta($invoice_id, 'pn_cm_invoice_organization_id', true);
-                $org_name       = !empty($org_id) ? get_the_title($org_id) : '';
+                $pn_cm_gl_raw     = get_post_meta($invoice_id, 'pn_cm_invoice_organization_id', true);
+                $pn_cm_gl_parsed  = PN_CUSTOMERS_MANAGER_Post_Type_Budget::parse_client_selector_value( $pn_cm_gl_raw );
+                $pn_cm_gl_billing = PN_CUSTOMERS_MANAGER_Post_Type_Budget::get_billing_data( $pn_cm_gl_parsed['type'], $pn_cm_gl_parsed['id'] );
+                $org_name         = $pn_cm_gl_billing['name'];
                 $invoice_type   = get_post_meta($invoice_id, 'pn_cm_invoice_type', true);
                 if (empty($invoice_type)) $invoice_type = 'income';
                 $invoice_token  = get_post_meta($invoice_id, 'pn_cm_invoice_token', true);
@@ -3203,7 +3216,9 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
       'post_type' => 'pn_cm_invoice',
       'numberposts' => 1,
       'post_status' => $post_statuses,
+      // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
       'meta_key' => 'pn_cm_invoice_token',
+      // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
       'meta_value' => $token,
       'fields' => 'ids',
     ]);
@@ -3388,6 +3403,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
       'post_status' => 'publish',
       'numberposts' => -1,
       'fields' => 'ids',
+      // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
       'meta_query' => [
         [
           'key' => 'pn_cm_invoice_recurring',
@@ -3545,7 +3561,9 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
                                current_time(get_option('date_format')))) . "\n\n";
 
     foreach ($renewed_invoices as $invoice) {
-      $org_name = !empty($invoice['organization_id']) ? get_the_title($invoice['organization_id']) : __('No organization', 'pn-customers-manager');
+      $pn_cm_rn_parsed  = PN_CUSTOMERS_MANAGER_Post_Type_Budget::parse_client_selector_value( $invoice['organization_id'] );
+      $pn_cm_rn_billing = PN_CUSTOMERS_MANAGER_Post_Type_Budget::get_billing_data( $pn_cm_rn_parsed['type'], $pn_cm_rn_parsed['id'] );
+      $org_name = ! empty( $pn_cm_rn_billing['name'] ) ? $pn_cm_rn_billing['name'] : __( 'No client', 'pn-customers-manager' );
       $invoice_url = admin_url('post.php?post=' . $invoice['new_id'] . '&action=edit');
 
       $message .= sprintf("- %s â†’ %s (%s)\n   %s: %s\n   %s\n\n",
@@ -3593,7 +3611,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
         <div class="pn-cm-ai-upload-subtext"><?php esc_html_e( 'PDF, JPG or PNG - max 10 MB', 'pn-customers-manager' ); ?></div>
         <div class="pn-cm-ai-upload-loader">
           <div class="pn-customers-manager-loader-circle"><div></div><div></div><div></div><div></div></div>
-          <span class="pn-cm-ai-upload-loader-text"><?php esc_html_e( 'Analyzing with AIâ€¦', 'pn-customers-manager' ); ?></span>
+          <span class="pn-cm-ai-upload-loader-text"><?php esc_html_e( 'Analyzing with AI…', 'pn-customers-manager' ); ?></span>
         </div>
         <div class="pn-cm-ai-upload-success-bar">
           <i class="material-icons-outlined">check_circle</i>
@@ -3645,7 +3663,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
     $new['pn_cm_invoice_type_col'] = esc_html__( 'Type', 'pn-customers-manager' );
     $new['pn_cm_invoice_number'] = esc_html__( 'Number', 'pn-customers-manager' );
     $new['title'] = $columns['title'];
-    $new['pn_cm_invoice_organization'] = esc_html__( 'Organization', 'pn-customers-manager' );
+    $new['pn_cm_invoice_organization'] = esc_html__( 'Client', 'pn-customers-manager' );
     $new['pn_cm_invoice_status'] = esc_html__( 'Status', 'pn-customers-manager' );
     $new['pn_cm_invoice_total'] = esc_html__( 'Total', 'pn-customers-manager' );
     $new['pn_cm_invoice_date_col'] = esc_html__( 'Date', 'pn-customers-manager' );
@@ -3672,9 +3690,11 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
         break;
 
       case 'pn_cm_invoice_organization':
-        $org_id = get_post_meta( $post_id, 'pn_cm_invoice_organization_id', true );
-        if ( ! empty( $org_id ) ) {
-          echo esc_html( get_the_title( $org_id ) );
+        $inv_col_raw    = get_post_meta( $post_id, 'pn_cm_invoice_organization_id', true );
+        $inv_col_parsed = PN_CUSTOMERS_MANAGER_Post_Type_Budget::parse_client_selector_value( $inv_col_raw );
+        if ( ! empty( $inv_col_parsed['id'] ) ) {
+          $inv_billing = PN_CUSTOMERS_MANAGER_Post_Type_Budget::get_billing_data( $inv_col_parsed['type'], $inv_col_parsed['id'] );
+          echo esc_html( $inv_billing['name'] );
         } else {
           echo '-';
         }
@@ -3755,6 +3775,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
       return;
     }
     wp_enqueue_style( 'pn-customers-manager-invoice', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-invoice.css', [], PN_CUSTOMERS_MANAGER_VERSION );
+    // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- External Google Fonts resource; version is not applicable.
     wp_enqueue_style( 'pn-customers-manager-material-icons', 'https://fonts.googleapis.com/icon?family=Material+Icons+Outlined', [], null );
   }
 

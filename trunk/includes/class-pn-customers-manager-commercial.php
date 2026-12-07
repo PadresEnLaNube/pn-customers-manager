@@ -205,11 +205,17 @@ class PN_CUSTOMERS_MANAGER_Commercial {
 			];
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in the centralized AJAX handler.
 		$first_name = !empty($_POST['pn_cm_commercial_first_name']) ? sanitize_text_field(wp_unslash($_POST['pn_cm_commercial_first_name'])) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$last_name = !empty($_POST['pn_cm_commercial_last_name']) ? sanitize_text_field(wp_unslash($_POST['pn_cm_commercial_last_name'])) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$email = !empty($_POST['pn_cm_commercial_email']) ? sanitize_email(wp_unslash($_POST['pn_cm_commercial_email'])) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$phone = !empty($_POST['pn_cm_commercial_phone']) ? sanitize_text_field(wp_unslash($_POST['pn_cm_commercial_phone'])) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$company = !empty($_POST['pn_cm_commercial_company']) ? sanitize_text_field(wp_unslash($_POST['pn_cm_commercial_company'])) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$message = !empty($_POST['pn_cm_commercial_message']) ? sanitize_textarea_field(wp_unslash($_POST['pn_cm_commercial_message'])) : '';
 
 		// Validate required fields
@@ -320,7 +326,9 @@ class PN_CUSTOMERS_MANAGER_Commercial {
 	 */
 	public static function get_pending_count() {
 		$users = get_users([
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 			'meta_key'   => 'pn_cm_commercial_status',
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 			'meta_value' => 'pending',
 			'fields'     => 'ID',
 		]);
@@ -332,6 +340,7 @@ class PN_CUSTOMERS_MANAGER_Commercial {
 	 * Render the admin page for managing commercial agents.
 	 */
 	public static function render_admin_commercial_agents() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Admin page load, filtering only.
 		$filter = !empty($_GET['status']) ? sanitize_key(wp_unslash($_GET['status'])) : 'all';
 
 		$meta_query = [];
@@ -348,6 +357,7 @@ class PN_CUSTOMERS_MANAGER_Commercial {
 		}
 
 		$agents = get_users([
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 			'meta_query' => $meta_query,
 			'orderby'    => 'meta_value',
 			'order'      => 'DESC',
@@ -355,18 +365,22 @@ class PN_CUSTOMERS_MANAGER_Commercial {
 
 		// Count by status
 		$count_all = count(get_users([
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 			'meta_query' => [['key' => 'pn_cm_commercial_status', 'compare' => 'EXISTS']],
 			'fields'     => 'ID',
 		]));
 		$count_pending = count(get_users([
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 			'meta_query' => [['key' => 'pn_cm_commercial_status', 'value' => 'pending']],
 			'fields'     => 'ID',
 		]));
 		$count_approved = count(get_users([
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 			'meta_query' => [['key' => 'pn_cm_commercial_status', 'value' => 'approved']],
 			'fields'     => 'ID',
 		]));
 		$count_rejected = count(get_users([
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 			'meta_query' => [['key' => 'pn_cm_commercial_status', 'value' => 'rejected']],
 			'fields'     => 'ID',
 		]));

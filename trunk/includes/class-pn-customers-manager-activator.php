@@ -294,6 +294,32 @@ class PN_CUSTOMERS_MANAGER_Activator {
       KEY conversation_id (conversation_id)
     ) {$charset_collate};";
 
+    $table_conversations = $wpdb->prefix . 'pn_cm_conversations';
+
+    $sql .= "\nCREATE TABLE {$table_conversations} (
+      id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+      org_id BIGINT(20) UNSIGNED DEFAULT 0,
+      user_id BIGINT(20) UNSIGNED DEFAULT 0,
+      platform VARCHAR(50) NOT NULL,
+      identifier VARCHAR(255) DEFAULT '',
+      contact_name VARCHAR(255) DEFAULT '',
+      subject VARCHAR(255) DEFAULT '',
+      notes LONGTEXT DEFAULT NULL,
+      external_id VARCHAR(255) DEFAULT '',
+      source VARCHAR(50) DEFAULT 'manual',
+      messages LONGTEXT DEFAULT NULL,
+      cached_at DATETIME DEFAULT NULL,
+      status VARCHAR(20) DEFAULT 'active',
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY  (id),
+      KEY org_id (org_id),
+      KEY user_id (user_id),
+      KEY platform (platform),
+      KEY status (status),
+      KEY external_lookup (platform, external_id(191))
+    ) {$charset_collate};";
+
     $table_activity_log = $wpdb->prefix . 'pn_cm_activity_log';
 
     $sql .= "\nCREATE TABLE {$table_activity_log} (
@@ -365,8 +391,10 @@ class PN_CUSTOMERS_MANAGER_Activator {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $wpdb->update(
           $wpdb->postmeta,
+          // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Direct update of meta_value is required here
           [ 'meta_value' => $repaired ],
-          [ 'post_id' => $row->post_id, 'meta_key' => $meta_key ], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+          // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Direct update with meta_key is required here
+          [ 'post_id' => $row->post_id, 'meta_key' => $meta_key ],
           [ '%s' ],
           [ '%d', '%s' ]
         );

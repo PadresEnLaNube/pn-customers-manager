@@ -39,18 +39,20 @@ $invoice_total           = floatval( get_post_meta( $invoice_id, 'pn_cm_invoice_
 $invoice_paid_at         = get_post_meta( $invoice_id, 'pn_cm_invoice_paid_at', true );
 $invoice_type            = get_post_meta( $invoice_id, 'pn_cm_invoice_type', true );
 
-// Organization data.
-$org_id        = get_post_meta( $invoice_id, 'pn_cm_invoice_organization_id', true );
-$org_name      = ! empty( $org_id ) ? get_the_title( $org_id ) : '';
-$org_email     = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_email', true ) : '';
-$org_phone     = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_phone', true ) : '';
-$org_address   = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_address', true ) : '';
-$org_city      = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_city', true ) : '';
-$org_postal    = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_postal_code', true ) : '';
-$org_country_code = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_country', true ) : '';
-$org_country   = PN_CUSTOMERS_MANAGER_Post_Type_Organization::pn_cm_organization_get_country_name( $org_country_code );
-$org_fiscal_id = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_fiscal_id', true ) : '';
-$org_cif       = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_cif', true ) : '';
+// Client billing data (organization or individual user).
+// The stored value uses composite format: 'org_<id>' or 'user_<id>' (backward compat: plain numeric = organization).
+$pn_cm_inv_raw     = get_post_meta( $invoice_id, 'pn_cm_invoice_organization_id', true );
+$pn_cm_inv_parsed  = PN_CUSTOMERS_MANAGER_Post_Type_Budget::parse_client_selector_value( $pn_cm_inv_raw );
+$pn_cm_inv_billing = PN_CUSTOMERS_MANAGER_Post_Type_Budget::get_billing_data( $pn_cm_inv_parsed['type'], $pn_cm_inv_parsed['id'] );
+$org_name      = $pn_cm_inv_billing['name'];
+$org_email     = $pn_cm_inv_billing['email'];
+$org_phone     = $pn_cm_inv_billing['phone'];
+$org_address   = $pn_cm_inv_billing['address'];
+$org_city      = $pn_cm_inv_billing['city'];
+$org_postal    = $pn_cm_inv_billing['postal'];
+$org_country   = $pn_cm_inv_billing['country'];
+$org_fiscal_id = $pn_cm_inv_billing['fiscal_id'];
+$org_cif       = $pn_cm_inv_billing['cif'];
 
 // Company data from settings (shared with budget).
 $company_name      = get_option( 'pn_customers_manager_budget_company_name', '' );
@@ -104,6 +106,7 @@ $format_currency = function ( $amount ) use ( $currency_symbol, $currency_positi
 
 // Enqueue styles and scripts.
 wp_enqueue_style( 'pn-customers-manager-invoice', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-invoice.css', array(), PN_CUSTOMERS_MANAGER_VERSION );
+// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- External Google Fonts resource, no version available
 wp_enqueue_style( 'material-icons', 'https://fonts.googleapis.com/icon?family=Material+Icons+Outlined', array(), null );
 wp_enqueue_script( 'pn-customers-manager-invoice', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-invoice.js', array( 'jquery' ), PN_CUSTOMERS_MANAGER_VERSION, true );
 wp_localize_script(
@@ -394,6 +397,7 @@ foreach ( $items as $item ) {
 	<!-- Material Icons: direct link as fallback (the enqueue system may strip it during cleanup) -->
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<?php // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- Inline fallback for Material Icons when enqueue is stripped during cleanup ?>
 	<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined">
 	<?php wp_head(); ?>
 </head>

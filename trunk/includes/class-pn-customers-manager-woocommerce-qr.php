@@ -142,15 +142,20 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 	 * Save product QR settings
 	 */
 	public function save_product_meta($product_id) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified by WooCommerce in its save_post hook.
 		$enabled = isset($_POST['_pn_cm_woo_qr_enabled']) ? 'yes' : 'no';
 		update_post_meta($product_id, '_pn_cm_woo_qr_enabled', $enabled);
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if (isset($_POST['_pn_cm_woo_qr_prefix'])) {
-			update_post_meta($product_id, '_pn_cm_woo_qr_prefix', sanitize_text_field($_POST['_pn_cm_woo_qr_prefix']));
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing
+			update_post_meta($product_id, '_pn_cm_woo_qr_prefix', sanitize_text_field(wp_unslash($_POST['_pn_cm_woo_qr_prefix'])));
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if (isset($_POST['_pn_cm_woo_qr_instructions'])) {
-			update_post_meta($product_id, '_pn_cm_woo_qr_instructions', wp_kses_post($_POST['_pn_cm_woo_qr_instructions']));
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing
+			update_post_meta($product_id, '_pn_cm_woo_qr_instructions', wp_kses_post(wp_unslash($_POST['_pn_cm_woo_qr_instructions'])));
 		}
 	}
 
@@ -283,6 +288,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 		$qr_products = get_posts([
 			'post_type' => 'product',
 			'posts_per_page' => -1,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 			'meta_key' => '_pn_cm_woo_qr_enabled',
 			'meta_value' => 'yes',
 			'orderby' => 'title',
@@ -615,10 +621,10 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 		";
 
 		if (!empty($prepare_values)) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $query uses $wpdb->prefix table names and placeholder-based $where_sql; values passed to prepare().
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $query uses $wpdb->prefix table names and placeholder-based $where_sql; values passed to prepare().
 			$results = $wpdb->get_results($wpdb->prepare($query, ...$prepare_values));
 		} else {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $query uses only $wpdb->prefix table names; no user input when $prepare_values is empty.
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $query uses only $wpdb->prefix table names; no user input when $prepare_values is empty.
 			$results = $wpdb->get_results($query);
 		}
 
@@ -758,10 +764,10 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 		";
 
 		if (!empty($prepare_values)) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $query uses $wpdb->prefix table names and placeholder-based $where_sql; values passed to prepare().
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $query uses $wpdb->prefix table names and placeholder-based $where_sql; values passed to prepare().
 			$result = $wpdb->get_row($wpdb->prepare($query, ...$prepare_values));
 		} else {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $query uses only $wpdb->prefix table names; no user input when $prepare_values is empty.
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $query uses only $wpdb->prefix table names; no user input when $prepare_values is empty.
 			$result = $wpdb->get_row($query);
 		}
 
@@ -778,6 +784,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 	private function get_user_qr_codes($user_id, $product_id) {
 		global $wpdb;
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$results = $wpdb->get_results($wpdb->prepare("
 			SELECT
 				oi.order_item_id,
@@ -961,6 +968,9 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 	 * Render QR Tickets metabox content
 	 */
 	public function render_order_qr_metabox($post_or_order_object) {
+		// Enqueue QR styles (moved from inline <style> block).
+		wp_enqueue_style('pn-cm-qr-admin', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-cm-qr.css', [], PN_CUSTOMERS_MANAGER_VERSION);
+
 		$order = ($post_or_order_object instanceof WP_Post)
 			? wc_get_order($post_or_order_object->ID)
 			: $post_or_order_object;
@@ -999,52 +1009,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 		}
 
 		?>
-		<style>
-			.pn-cm-qr-item {
-				margin-bottom: 20px;
-				padding: 15px;
-				background: #f8f9fa;
-				border-radius: 5px;
-			}
-			.pn-cm-qr-item h4 {
-				margin: 0 0 10px 0;
-				color: #667eea;
-				font-size: 14px;
-			}
-			.pn-cm-qr-code-display {
-				text-align: center;
-				margin: 10px 0;
-			}
-			.pn-cm-qr-code-display img {
-				max-width: 100%;
-				height: auto;
-			}
-			.pn-cm-qr-code-text {
-				text-align: center;
-				font-family: monospace;
-				font-size: 14px;
-				font-weight: bold;
-				margin: 10px 0;
-				word-break: break-all;
-			}
-			.pn-cm-qr-status {
-				text-align: center;
-				margin: 10px 0;
-			}
-			.pn-cm-qr-status.processed {
-				color: #28a745;
-				font-weight: bold;
-			}
-			.pn-cm-qr-status.pending {
-				color: #ffc107;
-				font-weight: bold;
-			}
-			.pn-cm-qr-meta {
-				font-size: 12px;
-				color: #666;
-				margin-top: 5px;
-			}
-		</style>
+		<!-- Styles moved to assets/css/pn-cm-qr.css -->
 
 		<?php foreach ($qr_items as $qr_item): ?>
 			<div class="pn-cm-qr-item">
@@ -1110,10 +1075,11 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 			wp_send_json_error(['message' => __('Permission denied', 'pn-customers-manager')]);
 		}
 
-		$qr_code = sanitize_text_field($_POST['qr_code']);
+		$qr_code = isset($_POST['qr_code']) ? sanitize_text_field(wp_unslash($_POST['qr_code'])) : '';
 
 		// Find the order item with this QR code
 		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$item_id = $wpdb->get_var($wpdb->prepare("
 			SELECT order_item_id
 			FROM {$wpdb->prefix}woocommerce_order_itemmeta
@@ -1154,10 +1120,11 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 			wp_send_json_error(['message' => __('Permission denied', 'pn-customers-manager')]);
 		}
 
-		$qr_code = sanitize_text_field($_POST['qr_code']);
+		$qr_code = isset($_POST['qr_code']) ? sanitize_text_field(wp_unslash($_POST['qr_code'])) : '';
 
 		// Find the order item with this QR code
 		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$item_id = $wpdb->get_var($wpdb->prepare("
 			SELECT order_item_id
 			FROM {$wpdb->prefix}woocommerce_order_itemmeta
@@ -1189,10 +1156,11 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 			wp_send_json_error(['message' => __('Permission denied', 'pn-customers-manager')]);
 		}
 
-		$qr_code = sanitize_text_field($_POST['qr_code']);
+		$qr_code = isset($_POST['qr_code']) ? sanitize_text_field(wp_unslash($_POST['qr_code'])) : '';
 
 		// Find the order item with this QR code
 		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$item_id = $wpdb->get_var($wpdb->prepare("
 			SELECT order_item_id
 			FROM {$wpdb->prefix}woocommerce_order_itemmeta
@@ -1226,9 +1194,9 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 		}
 
 		$product_id = isset($_POST['product_id']) && $_POST['product_id'] !== '' ? intval($_POST['product_id']) : null;
-		$status = isset($_POST['status']) ? sanitize_text_field($_POST['status']) : '';
+		$status = isset($_POST['status']) ? sanitize_text_field(wp_unslash($_POST['status'])) : '';
 		$variation_id = isset($_POST['variation_id']) && $_POST['variation_id'] !== '' ? intval($_POST['variation_id']) : null;
-		$search = isset($_POST['search']) ? sanitize_text_field($_POST['search']) : '';
+		$search = isset($_POST['search']) ? sanitize_text_field(wp_unslash($_POST['search'])) : '';
 
 		$html = $this->get_orders_html($product_id, $status, $variation_id, $search);
 
@@ -1305,7 +1273,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 			wp_send_json_error(['message' => __('Permission denied', 'pn-customers-manager')]);
 		}
 
-		$qr_codes = isset($_POST['qr_codes']) ? $_POST['qr_codes'] : [];
+		$qr_codes = isset($_POST['qr_codes']) ? array_map('sanitize_text_field', wp_unslash($_POST['qr_codes'])) : [];
 
 		if (empty($qr_codes) || !is_array($qr_codes)) {
 			wp_send_json_error(['message' => __('No QR codes provided', 'pn-customers-manager')]);
@@ -1320,6 +1288,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 			$qr_code = sanitize_text_field($qr_code);
 
 			// Find the order item with this QR code
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$item_id = $wpdb->get_var($wpdb->prepare("
 				SELECT order_item_id
 				FROM {$wpdb->prefix}woocommerce_order_itemmeta
@@ -1351,7 +1320,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 			wp_send_json_error(['message' => __('Permission denied', 'pn-customers-manager')]);
 		}
 
-		$qr_codes = isset($_POST['qr_codes']) ? $_POST['qr_codes'] : [];
+		$qr_codes = isset($_POST['qr_codes']) ? array_map('sanitize_text_field', wp_unslash($_POST['qr_codes'])) : [];
 
 		if (empty($qr_codes) || !is_array($qr_codes)) {
 			wp_send_json_error(['message' => __('No QR codes provided', 'pn-customers-manager')]);
@@ -1364,6 +1333,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 			$qr_code = sanitize_text_field($qr_code);
 
 			// Find the order item with this QR code
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$item_id = $wpdb->get_var($wpdb->prepare("
 				SELECT order_item_id
 				FROM {$wpdb->prefix}woocommerce_order_itemmeta
@@ -1395,7 +1365,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 			wp_send_json_error(['message' => __('Permission denied', 'pn-customers-manager')]);
 		}
 
-		$qr_codes = isset($_POST['qr_codes']) ? $_POST['qr_codes'] : [];
+		$qr_codes = isset($_POST['qr_codes']) ? array_map('sanitize_text_field', wp_unslash($_POST['qr_codes'])) : [];
 
 		if (empty($qr_codes) || !is_array($qr_codes)) {
 			wp_send_json_error(['message' => __('No QR codes provided', 'pn-customers-manager')]);
@@ -1408,6 +1378,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 			$qr_code = sanitize_text_field($qr_code);
 
 			// Find the order item with this QR code
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$item_id = $wpdb->get_var($wpdb->prepare("
 				SELECT order_item_id
 				FROM {$wpdb->prefix}woocommerce_order_itemmeta
@@ -1441,7 +1412,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 			wp_send_json_error(['message' => __('Permission denied', 'pn-customers-manager')]);
 		}
 
-		$qr_code = isset($_POST['qr_code']) ? sanitize_text_field($_POST['qr_code']) : '';
+		$qr_code = isset($_POST['qr_code']) ? sanitize_text_field(wp_unslash($_POST['qr_code'])) : '';
 
 		if (empty($qr_code)) {
 			wp_send_json_error(['message' => __('QR code is required', 'pn-customers-manager')]);
@@ -1459,6 +1430,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 		global $wpdb;
 
 		// Get QR data
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$item_data = $wpdb->get_row($wpdb->prepare("
 			SELECT
 				oi.order_item_id,
@@ -1759,6 +1731,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 		$qr_products = get_posts([
 			'post_type' => 'product',
 			'posts_per_page' => -1,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 			'meta_key' => '_pn_cm_woo_qr_enabled',
 			'meta_value' => 'yes',
 			'orderby' => 'title',
@@ -2101,6 +2074,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 		$qr_product_ids = get_posts([
 			'post_type' => 'product',
 			'posts_per_page' => -1,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 			'meta_key' => '_pn_cm_woo_qr_enabled',
 			'meta_value' => 'yes',
 			'fields' => 'ids',
@@ -2169,55 +2143,63 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 		}
 
 		// Build HTML
-		$html = '<div style="margin-bottom: 20px; padding: 15px; background: #e8f5e9; border-left: 4px solid #4caf50;">';
-		$html .= '<strong>' . sprintf(/* translators: %d is the number of pending orders */ __('%d pending orders found with QR products', 'pn-customers-manager'), count($pending_orders)) . '</strong>';
-		$html .= '</div>';
+		ob_start();
+		?>
+		<div style="margin-bottom: 20px; padding: 15px; background: #e8f5e9; border-left: 4px solid #4caf50;">
+			<strong><?php /* translators: %d is the number of pending orders */ printf(esc_html__('%d pending orders found with QR products', 'pn-customers-manager'), count($pending_orders)); ?></strong>
+		</div>
 
-		$html .= '<div style="margin-bottom: 15px; text-align: right;">';
-		$html .= '<button type="button" id="pn-cm-qr-select-all" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent">' . __('Select All', 'pn-customers-manager') . '</button>';
-		$html .= '<button type="button" id="pn-cm-qr-deselect-all" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent" style="margin-left: 5px;">' . __('Deselect All', 'pn-customers-manager') . '</button>';
-		$html .= '</div>';
+		<div style="margin-bottom: 15px; text-align: right;">
+			<button type="button" id="pn-cm-qr-select-all" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent"><?php esc_html_e('Select All', 'pn-customers-manager'); ?></button>
+			<button type="button" id="pn-cm-qr-deselect-all" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent" style="margin-left: 5px;"><?php esc_html_e('Deselect All', 'pn-customers-manager'); ?></button>
+		</div>
 
-		$html .= '<div style="max-height: 500px; overflow-y: auto; margin-bottom: 20px;">';
-		$html .= '<table class="pn-cm-qr-pending-orders-table" style="width: 100%; border-collapse: collapse;">';
-		$html .= '<thead>';
-		$html .= '<tr style="background: #f5f5f5; border-bottom: 2px solid #ddd;">';
-		$html .= '<th style="padding: 10px; text-align: left; width: 40px;"></th>';
-		$html .= '<th style="padding: 10px; text-align: left;">' . __('Order', 'pn-customers-manager') . '</th>';
-		$html .= '<th style="padding: 10px; text-align: left;">' . __('Customer', 'pn-customers-manager') . '</th>';
-		$html .= '<th style="padding: 10px; text-align: left;">' . __('Payment Method', 'pn-customers-manager') . '</th>';
-		$html .= '<th style="padding: 10px; text-align: left;">' . __('Products with QR', 'pn-customers-manager') . '</th>';
-		$html .= '<th style="padding: 10px; text-align: left;">' . __('Status', 'pn-customers-manager') . '</th>';
-		$html .= '<th style="padding: 10px; text-align: right;">' . __('Total', 'pn-customers-manager') . '</th>';
-		$html .= '</tr>';
-		$html .= '</thead>';
-		$html .= '<tbody>';
+		<div style="max-height: 500px; overflow-y: auto; margin-bottom: 20px;">
+			<table class="pn-cm-qr-pending-orders-table" style="width: 100%; border-collapse: collapse;">
+				<thead>
+					<tr style="background: #f5f5f5; border-bottom: 2px solid #ddd;">
+						<th style="padding: 10px; text-align: left; width: 40px;"></th>
+						<th style="padding: 10px; text-align: left;"><?php esc_html_e('Order', 'pn-customers-manager'); ?></th>
+						<th style="padding: 10px; text-align: left;"><?php esc_html_e('Customer', 'pn-customers-manager'); ?></th>
+						<th style="padding: 10px; text-align: left;"><?php esc_html_e('Payment Method', 'pn-customers-manager'); ?></th>
+						<th style="padding: 10px; text-align: left;"><?php esc_html_e('Products with QR', 'pn-customers-manager'); ?></th>
+						<th style="padding: 10px; text-align: left;"><?php esc_html_e('Status', 'pn-customers-manager'); ?></th>
+						<th style="padding: 10px; text-align: right;"><?php esc_html_e('Total', 'pn-customers-manager'); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ($pending_orders as $po): ?>
+						<tr style="border-bottom: 1px solid #eee;" class="pn-cm-qr-pending-order-row">
+							<td style="padding: 10px;"><input type="checkbox" class="pn-cm-qr-order-checkbox" value="<?php echo esc_attr($po['id']); ?>" checked></td>
+							<td style="padding: 10px;">
+								<a href="<?php echo esc_url(admin_url('post.php?post=' . $po['id'] . '&action=edit')); ?>" target="_blank"><strong>#<?php echo esc_html($po['number']); ?></strong></a><br>
+								<small><?php echo esc_html($po['date']); ?></small>
+							</td>
+							<td style="padding: 10px;">
+								<?php echo esc_html($po['customer_name']); ?><br>
+								<small><?php echo esc_html($po['customer_email']); ?></small>
+							</td>
+							<td style="padding: 10px;"><?php echo esc_html($po['payment_method'] ?: __('N/A', 'pn-customers-manager')); ?></td>
+							<td style="padding: 10px;">
+								<?php foreach ($po['products'] as $prod): ?>
+									&bull; <?php echo esc_html($prod['name']); ?> x<?php echo esc_html($prod['qty']); ?><br>
+								<?php endforeach; ?>
+							</td>
+							<td style="padding: 10px;"><span class="pn-cm-order-status-badge pn-cm-order-status-<?php echo esc_attr($po['status']); ?>"><?php echo esc_html(wc_get_order_status_name($po['status'])); ?></span></td>
+							<td style="padding: 10px; text-align: right;"><strong><?php echo wp_kses_post($po['total']); ?></strong></td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
 
-		foreach ($pending_orders as $po) {
-			$html .= '<tr style="border-bottom: 1px solid #eee;" class="pn-cm-qr-pending-order-row">';
-			$html .= '<td style="padding: 10px;"><input type="checkbox" class="pn-cm-qr-order-checkbox" value="' . esc_attr($po['id']) . '" checked></td>';
-			$html .= '<td style="padding: 10px;"><a href="' . admin_url('post.php?post=' . $po['id'] . '&action=edit') . '" target="_blank"><strong>#' . esc_html($po['number']) . '</strong></a><br><small>' . esc_html($po['date']) . '</small></td>';
-			$html .= '<td style="padding: 10px;">' . esc_html($po['customer_name']) . '<br><small>' . esc_html($po['customer_email']) . '</small></td>';
-			$html .= '<td style="padding: 10px;">' . esc_html($po['payment_method'] ?: __('N/A', 'pn-customers-manager')) . '</td>';
-			$html .= '<td style="padding: 10px;">';
-			foreach ($po['products'] as $prod) {
-				$html .= '• ' . esc_html($prod['name']) . ' x' . $prod['qty'] . '<br>';
-			}
-			$html .= '</td>';
-			$html .= '<td style="padding: 10px;"><span class="pn-cm-order-status-badge pn-cm-order-status-' . esc_attr($po['status']) . '">' . esc_html(wc_get_order_status_name($po['status'])) . '</span></td>';
-			$html .= '<td style="padding: 10px; text-align: right;"><strong>' . $po['total'] . '</strong></td>';
-			$html .= '</tr>';
-		}
-
-		$html .= '</tbody>';
-		$html .= '</table>';
-		$html .= '</div>';
-
-		$html .= '<div class="pn-customers-manager-text-align-center" style="padding-top: 20px; border-top: 2px solid #ddd;">';
-		$html .= '<button type="button" id="pn-cm-qr-complete-selected-orders" class="pn-customers-manager-btn pn-customers-manager-btn-blue">';
-		$html .= __('Complete Selected Orders', 'pn-customers-manager');
-		$html .= '</button>';
-		$html .= '</div>';
+		<div class="pn-customers-manager-text-align-center" style="padding-top: 20px; border-top: 2px solid #ddd;">
+			<button type="button" id="pn-cm-qr-complete-selected-orders" class="pn-customers-manager-btn pn-customers-manager-btn-blue">
+				<?php esc_html_e('Complete Selected Orders', 'pn-customers-manager'); ?>
+			</button>
+		</div>
+		<?php
+		$html = ob_get_clean();
 
 		wp_send_json_success([
 			'html' => $html,

@@ -21,12 +21,19 @@
   var searchTimer = null;
 
   function init() {
+    // Always bind shared event handlers (task/appointment/conversation actions)
+    // so they work in both client and organization popups.
+    bindEvents();
+
+    // Only initialize the clients dashboard if we are on the clients page.
+    if ( ! $('#pn-cm-clients-content').length ) {
+      return;
+    }
     var $pp = $('#pn-cm-clients-per-page');
     if ($pp.length) {
       currentPerPage = parseInt($pp.val(), 10) || 20;
     }
     loadClients();
-    bindEvents();
     checkDuplicates();
   }
 
@@ -378,6 +385,38 @@
       $wrapper.find('#' + $tab.attr('data-pn-customers-manager-id')).removeClass('pn-customers-manager-display-none');
     });
 
+    // ── Transform client to organization ────────────────────────────
+
+    $(document).on('click', '.pn-cm-client-to-org-btn', function () {
+      var clientId = $(this).data('client-id');
+      if (!confirm(i18n.confirmTransformToOrg || 'Transform this client into an organization? The client will be linked as a contact.')) return;
+
+      var $btn = $(this);
+      $btn.prop('disabled', true);
+
+      var formData = new FormData();
+      formData.append('action', 'pn_customers_manager_ajax');
+      formData.append('pn_customers_manager_ajax_nonce', cfg.nonce);
+      formData.append('pn_customers_manager_ajax_type', 'pn_cm_client_to_org');
+      formData.append('client_id', clientId);
+
+      fetch(cfg.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: formData })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          $btn.prop('disabled', false);
+          if (res.error_key) {
+            alert((i18n.error || 'Error') + ': ' + (res.error_content || ''));
+          } else {
+            pn_customers_manager_Popups.close('pn-cm-clients-detail-popup');
+            loadClients();
+          }
+        })
+        .catch(function () {
+          $btn.prop('disabled', false);
+          alert(i18n.errorGeneric || 'An error occurred. Please try again.');
+        });
+    });
+
     // ── Conversation thread toggle ──────────────────────────────────
 
     $(document).on('click', '.pn-cm-clients-conv-header', function (e) {
@@ -482,7 +521,7 @@
             alert((i18n.installError || 'Install failed') + ': ' + (res.error_content || ''));
             return;
           }
-          $btn.replaceWith('<button type="button" class="pn-cm-clients-btn-primary pn-cm-clients-plugin-activate" data-slug="' + slug + '"><span class="material-icons-outlined">power_settings_new</span> ' + (i18n.activate || 'Activate') + '</button>');
+          $btn.replaceWith('<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-clients-plugin-activate" data-slug="' + slug + '"><span class="material-icons-outlined">power_settings_new</span> ' + (i18n.activate || 'Activate') + '</button>');
         })
         .catch(function () {
           $btn.prop('disabled', false).html('<span class="material-icons-outlined">download</span> ' + (i18n.install || 'Install'));
@@ -527,10 +566,10 @@
     });
 
     $(document).on('click', '.pn-cm-clients-save-task', function () {
-      var $popup = $('#pn-cm-clients-detail-popup');
-      var $form = $popup.find('.pn-cm-clients-add-task-form');
-      var clientType = $popup.data('client-type');
-      var clientId = $popup.data('client-id');
+      var $wrapper = $(this).closest('[data-client-type]');
+      var $form = $wrapper.find('.pn-cm-clients-add-task-form');
+      var clientType = $wrapper.data('client-type');
+      var clientId = $wrapper.data('client-id');
 
       var title = $form.find('[name="task_title"]').val();
       if (!title) { $form.find('[name="task_title"]').focus(); return; }
@@ -560,14 +599,19 @@
           if (res.error_key) {
             alert((i18n.error || 'Error') + ': ' + (res.error_content || ''));
           } else {
-            var $list = $popup.find('.pn-cm-clients-tasks-list');
+            var $list = $wrapper.find('.pn-cm-clients-tasks-list');
             $list.find('.pn-cm-clients-tab-empty').remove();
             $list.prepend(res.task_html);
-            var $count = $popup.find('.pn-customers-manager-tab-links[data-pn-customers-manager-id="pn-cm-client-tab-tasks"] .pn-cm-clients-popup-tab-count');
+            // Update the tasks tab count badge (works for both client and org popups).
+            var $tabBtn = $form.closest('.pn-customers-manager-tab-content').closest('.pn-customers-manager-tabs-wrapper').find('.pn-customers-manager-tab-links').filter(function () {
+              var tabId = $(this).attr('data-pn-customers-manager-id') || '';
+              return tabId.indexOf('tab-tasks') !== -1;
+            });
+            var $count = $tabBtn.find('.pn-cm-clients-popup-tab-count');
             if ($count.length) {
               $count.text(parseInt($count.text() || '0') + 1);
             } else {
-              $popup.find('.pn-customers-manager-tab-links[data-pn-customers-manager-id="pn-cm-client-tab-tasks"]').append(' <span class="pn-cm-clients-popup-tab-count">1</span>');
+              $tabBtn.append(' <span class="pn-cm-clients-popup-tab-count">1</span>');
             }
             $form.find('input, textarea').val('');
             $form.removeClass('active');
@@ -586,10 +630,10 @@
     });
 
     $(document).on('click', '.pn-cm-clients-save-appt', function () {
-      var $popup = $('#pn-cm-clients-detail-popup');
-      var $form = $popup.find('.pn-cm-clients-add-appt-form');
-      var clientType = $popup.data('client-type');
-      var clientId = $popup.data('client-id');
+      var $wrapper = $(this).closest('[data-client-type]');
+      var $form = $wrapper.find('.pn-cm-clients-add-appt-form');
+      var clientType = $wrapper.data('client-type');
+      var clientId = $wrapper.data('client-id');
 
       var date = $form.find('[name="appointment_date"]').val();
       var startTime = $form.find('[name="appointment_start_time"]').val();
@@ -621,16 +665,206 @@
           if (res.error_key) {
             alert((i18n.error || 'Error') + ': ' + (res.error_content || ''));
           } else {
-            var $list = $popup.find('.pn-cm-clients-appts-list');
+            var $list = $wrapper.find('.pn-cm-clients-appts-list');
             $list.find('.pn-cm-clients-tab-empty').remove();
             $list.prepend(res.appointment_html);
-            var $count = $popup.find('.pn-customers-manager-tab-links[data-pn-customers-manager-id="pn-cm-client-tab-appointments"] .pn-cm-clients-popup-tab-count');
+            // Update the appointments tab count badge (works for both client and org popups).
+            var $tabBtn = $form.closest('.pn-customers-manager-tab-content').closest('.pn-customers-manager-tabs-wrapper').find('.pn-customers-manager-tab-links').filter(function () {
+              var tabId = $(this).attr('data-pn-customers-manager-id') || '';
+              return tabId.indexOf('tab-appointments') !== -1;
+            });
+            var $count = $tabBtn.find('.pn-cm-clients-popup-tab-count');
             if ($count.length) {
               $count.text(parseInt($count.text() || '0') + 1);
             } else {
-              $popup.find('.pn-customers-manager-tab-links[data-pn-customers-manager-id="pn-cm-client-tab-appointments"]').append(' <span class="pn-cm-clients-popup-tab-count">1</span>');
+              $tabBtn.append(' <span class="pn-cm-clients-popup-tab-count">1</span>');
             }
             $form.find('input').val('');
+            $form.removeClass('active');
+          }
+        })
+        .catch(function () {
+          $btn.prop('disabled', false);
+        });
+    });
+
+    // ── Link contact form (org popup) ─────────────────────────────────
+
+    $(document).on('click', '.pn-cm-clients-add-contact-btn', function () {
+      var $form = $(this).closest('.pn-customers-manager-tab-content').find('.pn-cm-clients-add-contact-form');
+      $form.toggleClass('active');
+      if ($form.hasClass('active')) {
+        $form.find('[name="contact_search"]').focus();
+      }
+    });
+
+    var contactSearchTimer = null;
+    $(document).on('input', '.pn-cm-clients-add-contact-form [name="contact_search"]', function () {
+      var $input = $(this);
+      var $form = $input.closest('.pn-cm-clients-add-contact-form');
+      var $results = $form.find('.pn-cm-clients-contact-search-results');
+      var query = $input.val().trim();
+
+      clearTimeout(contactSearchTimer);
+
+      if (query.length < 2) {
+        $results.empty();
+        return;
+      }
+
+      var $wrapper = $input.closest('[data-client-type]');
+      var orgId = $wrapper.data('client-id');
+
+      contactSearchTimer = setTimeout(function () {
+        var formData = new FormData();
+        formData.append('action', 'pn_customers_manager_ajax');
+        formData.append('pn_customers_manager_ajax_nonce', cfg.nonce);
+        formData.append('pn_customers_manager_ajax_type', 'pn_cm_org_search_contacts');
+        formData.append('org_id', orgId);
+        formData.append('search', query);
+
+        fetch(cfg.ajaxUrl, {
+          method: 'POST',
+          credentials: 'same-origin',
+          body: formData,
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            $results.empty();
+            if (res.error_key) return;
+            if (!res.results || !res.results.length) {
+              $results.html('<div class="pn-cm-clients-contact-search-empty">' + (i18n.noResults || 'No results found.') + '</div>');
+              return;
+            }
+            var html = '';
+            res.results.forEach(function (u) {
+              html += '<div class="pn-cm-clients-contact-search-item" data-user-id="' + u.id + '">'
+                + '<strong>' + $('<span>').text(u.name).html() + '</strong>'
+                + '<span>' + $('<span>').text(u.email).html() + '</span>'
+                + '</div>';
+            });
+            $results.html(html);
+          });
+      }, 300);
+    });
+
+    $(document).on('click', '.pn-cm-clients-contact-search-item', function () {
+      var $item = $(this);
+      var userId = $item.data('user-id');
+      var $wrapper = $item.closest('[data-client-type]');
+      var orgId = $wrapper.data('client-id');
+
+      $item.css('opacity', '0.5');
+
+      var formData = new FormData();
+      formData.append('action', 'pn_customers_manager_ajax');
+      formData.append('pn_customers_manager_ajax_nonce', cfg.nonce);
+      formData.append('pn_customers_manager_ajax_type', 'pn_cm_org_link_contact');
+      formData.append('org_id', orgId);
+      formData.append('user_id', userId);
+
+      fetch(cfg.ajaxUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        body: formData,
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res.error_key) {
+            $item.css('opacity', '1');
+            alert((i18n.error || 'Error') + ': ' + (res.error_content || ''));
+            return;
+          }
+          var $tab = $wrapper.find('#pn-cm-org-tab-contacts');
+          var $list = $tab.find('.pn-cm-org-contacts-list');
+          if (!$list.length) {
+            $tab.find('.pn-cm-org-popup-empty').remove();
+            $list = $('<div class="pn-cm-org-contacts-list"></div>');
+            $tab.prepend($list);
+          }
+          $list.append(res.contact_html);
+
+          // Update the contacts tab count badge.
+          var $tabBtn = $tab.closest('.pn-customers-manager-tabs-wrapper').find('.pn-customers-manager-tab-links').filter(function () {
+            var tabId = $(this).attr('data-pn-customers-manager-id') || '';
+            return tabId.indexOf('tab-contacts') !== -1;
+          });
+          var $count = $tabBtn.find('.pn-cm-clients-popup-tab-count');
+          if ($count.length) {
+            $count.text(parseInt($count.text() || '0') + 1);
+          } else {
+            $tabBtn.append(' <span class="pn-cm-clients-popup-tab-count">1</span>');
+          }
+
+          // Clear search and results.
+          var $form = $tab.find('.pn-cm-clients-add-contact-form');
+          $form.find('[name="contact_search"]').val('');
+          $form.find('.pn-cm-clients-contact-search-results').empty();
+        })
+        .catch(function () {
+          $item.css('opacity', '1');
+        });
+    });
+
+    // ── Start conversation form (org popup) ───────────────────────────
+
+    $(document).on('click', '.pn-cm-clients-add-conv-btn', function () {
+      var $form = $(this).closest('.pn-customers-manager-tab-content').find('.pn-cm-clients-add-conv-form');
+      $form.toggleClass('active');
+    });
+
+    $(document).on('click', '.pn-cm-clients-save-conv', function () {
+      var $wrapper = $(this).closest('[data-client-type]');
+      var $form = $wrapper.find('.pn-cm-clients-add-conv-form');
+      var orgId = $wrapper.data('client-id');
+
+      var platform = $form.find('[name="conv_platform"]').val();
+      var identifier = $form.find('[name="conv_identifier"]').val();
+      var subject = $form.find('[name="conv_subject"]').val();
+      var notes = $form.find('[name="conv_notes"]').val();
+
+      if (!platform) { return; }
+
+      var formData = new FormData();
+      formData.append('action', 'pn_customers_manager_ajax');
+      formData.append('pn_customers_manager_ajax_nonce', cfg.nonce);
+      formData.append('pn_customers_manager_ajax_type', 'pn_cm_org_add_conversation');
+      formData.append('org_id', orgId);
+      formData.append('platform', platform);
+      formData.append('identifier', identifier);
+      formData.append('subject', subject);
+      formData.append('notes', notes);
+
+      var $btn = $(this);
+      $btn.prop('disabled', true);
+
+      fetch(cfg.ajaxUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        body: formData,
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          $btn.prop('disabled', false);
+          if (res.error_key) {
+            alert((i18n.error || 'Error') + ': ' + (res.error_content || ''));
+          } else {
+            var $tab = $wrapper.find('#pn-cm-org-tab-conversations');
+            $tab.find('.pn-cm-clients-tab-empty').remove();
+            $tab.find('.pn-cm-clients-add-conv-btn').before(res.conversation_html);
+
+            // Update the conversations tab count badge.
+            var $tabBtn = $tab.closest('.pn-customers-manager-tabs-wrapper').find('.pn-customers-manager-tab-links').filter(function () {
+              var tabId = $(this).attr('data-pn-customers-manager-id') || '';
+              return tabId.indexOf('tab-conversations') !== -1;
+            });
+            var $count = $tabBtn.find('.pn-cm-clients-popup-tab-count');
+            if ($count.length) {
+              $count.text(parseInt($count.text() || '0') + 1);
+            } else {
+              $tabBtn.append(' <span class="pn-cm-clients-popup-tab-count">1</span>');
+            }
+            $form.find('input, textarea').val('');
             $form.removeClass('active');
           }
         })
@@ -1011,6 +1245,49 @@
 
   $(document).on('click', '#pn-cm-dup-merge-all', function () {
     mergeDuplicates('all', $(this));
+  });
+
+  // ── Conversation connectors: Refresh button ──
+  $(document).on('click', '.pn-cm-conv-refresh-btn', function () {
+    var $btn     = $(this);
+    var $wrapper = $btn.closest('[data-client-type]');
+    var clientType = $wrapper.data('client-type');
+    var clientId   = $wrapper.data('client-id');
+    var $icon    = $btn.find('.material-icons-outlined');
+    var $tab     = $btn.closest('.pn-customers-manager-tab-content');
+
+    $icon.addClass('pn-cm-spin');
+    $btn.prop('disabled', true);
+
+    var fd = new FormData();
+    fd.append('action', 'pn_customers_manager_ajax');
+    fd.append('pn_customers_manager_ajax_nonce', cfg.nonce);
+    fd.append('pn_customers_manager_ajax_type', 'pn_cm_refresh_conversations');
+    fd.append('client_type', clientType);
+    fd.append('client_id', clientId);
+
+    fetch(cfg.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: fd })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        $icon.removeClass('pn-cm-spin');
+        $btn.prop('disabled', false);
+        if (res.error_key) return;
+        if (res.html) {
+          // Replace conversation items but keep the channels bar, add button, and form.
+          $tab.find('.pn-cm-clients-conv-item').remove();
+          $tab.find('.pn-cm-clients-tab-empty').remove();
+          var $channels = $tab.find('.pn-cm-clients-conv-channels');
+          if ($channels.length) {
+            $channels.after(res.html);
+          } else {
+            $tab.prepend(res.html);
+          }
+        }
+      })
+      .catch(function () {
+        $icon.removeClass('pn-cm-spin');
+        $btn.prop('disabled', false);
+      });
   });
 
   if (document.readyState === 'loading') {

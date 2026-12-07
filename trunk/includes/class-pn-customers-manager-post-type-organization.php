@@ -92,6 +92,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
     ];
 
     if (!empty($organization_id)) {
+      // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
       $funnel_args['meta_query'] = [
         'relation' => 'OR',
         [
@@ -1111,10 +1112,11 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
           $pn_customers_manager_input = array_key_exists('input', $pn_customers_manager_field) ? $pn_customers_manager_field['input'] : '';
 
           if (array_key_exists($pn_customers_manager_field['id'], $_POST) || $pn_customers_manager_input == 'html_multi') {
-            $pn_customers_manager_value = array_key_exists($pn_customers_manager_field['id'], $_POST) ? 
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via pn_customers_manager_sanitizer.
+            $pn_customers_manager_value = array_key_exists($pn_customers_manager_field['id'], $_POST) ?
               PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(
                 wp_unslash($_POST[$pn_customers_manager_field['id']]),
-                $pn_customers_manager_field['input'], 
+                $pn_customers_manager_field['input'],
                 !empty($pn_customers_manager_field['type']) ? $pn_customers_manager_field['type'] : '',
                 $pn_customers_manager_field // Pass the entire field config
               ) : '';
@@ -1138,10 +1140,11 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
                     $multi_array = [];
                     $empty = true;
 
+                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via pn_customers_manager_sanitizer in the loop.
                     foreach (wp_unslash($_POST[$pn_customers_manager_field['id']]) as $multi_value) {
                       $multi_array[] = PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(
-                        $multi_value, 
-                        $pn_customers_manager_field['input'], 
+                        $multi_value,
+                        $pn_customers_manager_field['input'],
                         !empty($pn_customers_manager_field['type']) ? $pn_customers_manager_field['type'] : '',
                         $pn_customers_manager_field // Pass the entire field config
                       );
@@ -1151,7 +1154,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
                   } else {
                     update_post_meta($post_id, $pn_customers_manager_field['id'], $pn_customers_manager_value);
                   }
-                  
+
                   break;
                 case 'html_multi':
                   foreach ($pn_customers_manager_field['html_multi_fields'] as $pn_customers_manager_multi_field) {
@@ -1160,7 +1163,8 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
                       $empty = true;
 
                       // Sanitize the POST data before using it
-                      $sanitized_post_data = isset($_POST[$pn_customers_manager_multi_field['id']]) ? 
+                      // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Values are sanitized via sanitize_text_field and wp_unslash in the callback.
+                      $sanitized_post_data = isset($_POST[$pn_customers_manager_multi_field['id']]) ?
                         array_map(function($value) {
                             return sanitize_text_field(wp_unslash($value));
                         }, (array)$_POST[$pn_customers_manager_multi_field['id']]) : [];
@@ -1191,6 +1195,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
                   // Handle tags field - save as array
                   $tags_array_field_name = $pn_customers_manager_field['id'] . '_tags_array';
                   if (array_key_exists($tags_array_field_name, $_POST)) {
+                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via pn_customers_manager_sanitizer.
                     $tags_json = PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(
                       wp_unslash($_POST[$tags_array_field_name]),
                       'input',
@@ -1204,6 +1209,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
                       update_post_meta($post_id, $pn_customers_manager_field['id'], $tags_array);
                     } else {
                       // Fallback: treat as comma-separated string
+                      // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via pn_customers_manager_sanitizer.
                       $tags_string = PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(
                         wp_unslash($_POST[$pn_customers_manager_field['id']]),
                         'input',
@@ -1216,6 +1222,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
                     }
                   } else {
                     // Fallback: save the text input value as comma-separated array
+                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via pn_customers_manager_sanitizer.
                     $tags_string = PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(
                       wp_unslash($_POST[$pn_customers_manager_field['id']]),
                       'input',
@@ -1345,7 +1352,18 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
     wp_enqueue_style( 'pn-customers-manager-clients', PN_CUSTOMERS_MANAGER_URL . 'assets/css/admin/pn-customers-manager-clients.css', [], PN_CUSTOMERS_MANAGER_VERSION );
     wp_enqueue_script( 'pn-customers-manager-popups', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-popups.js', [ 'jquery' ], PN_CUSTOMERS_MANAGER_VERSION, true );
     wp_enqueue_script( 'pn-customers-manager-tooltips', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-tooltips.js', [ 'jquery' ], PN_CUSTOMERS_MANAGER_VERSION, true );
-    wp_enqueue_script( 'pn-customers-manager-organizations', PN_CUSTOMERS_MANAGER_URL . 'assets/js/admin/pn-customers-manager-organizations.js', [ 'jquery', 'pn-customers-manager-popups', 'pn-customers-manager-tooltips' ], PN_CUSTOMERS_MANAGER_VERSION, true );
+    wp_enqueue_script( 'pn-customers-manager-clients', PN_CUSTOMERS_MANAGER_URL . 'assets/js/admin/pn-customers-manager-clients.js', [ 'jquery' ], PN_CUSTOMERS_MANAGER_VERSION, true );
+    wp_localize_script( 'pn-customers-manager-clients', 'pnCmClients', [
+      'ajaxUrl' => $ajax_url,
+      'nonce'   => $nonce,
+      'i18n'    => [
+        'loading'   => __( 'Loading...', 'pn-customers-manager' ),
+        'error'     => __( 'Error', 'pn-customers-manager' ),
+        'completed' => __( 'Completed', 'pn-customers-manager' ),
+        'active'    => __( 'Active', 'pn-customers-manager' ),
+      ],
+    ] );
+    wp_enqueue_script( 'pn-customers-manager-organizations', PN_CUSTOMERS_MANAGER_URL . 'assets/js/admin/pn-customers-manager-organizations.js', [ 'jquery', 'pn-customers-manager-popups', 'pn-customers-manager-tooltips', 'pn-customers-manager-clients' ], PN_CUSTOMERS_MANAGER_VERSION, true );
     wp_localize_script( 'pn-customers-manager-organizations', 'pnCmOrgs', [
       'ajaxUrl' => $ajax_url,
       'nonce'   => $nonce,
@@ -1366,6 +1384,9 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
         'confirmDelete' => __( 'Are you sure you want to delete this organization?', 'pn-customers-manager' ),
         'orderAsc'      => __( 'Ascending', 'pn-customers-manager' ),
         'orderDesc'     => __( 'Descending', 'pn-customers-manager' ),
+        'transformToClient'       => __( 'Transform to client', 'pn-customers-manager' ),
+        'confirmTransformToClient' => __( 'Transform this organization into a client? The organization will be deleted.', 'pn-customers-manager' ),
+        'transformed'             => __( 'Transformed successfully.', 'pn-customers-manager' ),
       ],
     ] );
 
@@ -1893,7 +1914,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
     $stages = array_map( function( $s ) { return $s['name']; }, $stages_config );
     $counts = array_fill_keys( $stages, 0 );
 
-    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from $wpdb->prefix.
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $rows = $wpdb->get_results(
       "SELECT pm.meta_value AS stage, COUNT(*) AS cnt
        FROM {$wpdb->postmeta} pm
@@ -2015,6 +2036,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
         'post_type'      => 'pn_cm_organization',
         'post_status'    => [ 'publish', 'private', 'draft' ],
         'posts_per_page' => $args['per_page'],
+        // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in
         'post__not_in'   => $existing_ids,
         'meta_query'     => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
           'relation' => 'OR',
@@ -2092,6 +2114,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
    * AJAX: Get organizations list.
    */
   public static function ajax_get_organizations() {
+    // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in the main AJAX dispatcher (pn_customers_manager_ajax_server).
     $stage    = isset( $_POST['stage'] ) ? sanitize_text_field( wp_unslash( $_POST['stage'] ) ) : '';
     $search   = isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '';
     $page     = isset( $_POST['page'] ) ? absint( $_POST['page'] ) : 1;
@@ -2099,6 +2122,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
     $orderby  = isset( $_POST['orderby'] ) ? sanitize_text_field( wp_unslash( $_POST['orderby'] ) ) : 'date';
     $order    = isset( $_POST['order'] ) ? sanitize_text_field( wp_unslash( $_POST['order'] ) ) : 'DESC';
     $view     = isset( $_POST['view'] ) ? sanitize_text_field( wp_unslash( $_POST['view'] ) ) : 'grid';
+    // phpcs:enable WordPress.Security.NonceVerification.Missing
 
     if ( $per_page < 1 ) {
       $per_page = 20;
@@ -2280,60 +2304,55 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
     $from = ( ( $page - 1 ) * $per_page ) + 1;
     $to   = min( $page * $per_page, $total );
 
-    $html  = '<div class="pn-cm-clients-pagination-inner">';
-    $html .= '<span class="pn-cm-clients-pagination-info">'
-           . esc_html__( 'Showing', 'pn-customers-manager' ) . ' ' . $from . '-' . $to . ' '
-           . esc_html__( 'of', 'pn-customers-manager' ) . ' ' . $total
-           . '</span>';
-
-    $html .= '<div class="pn-cm-clients-pagination-buttons">';
-
-    // Prev.
-    $html .= '<button type="button" class="pn-cm-orgs-page-btn pn-cm-clients-page-btn" data-page="' . ( $page - 1 ) . '"'
-           . ( $page <= 1 ? ' disabled' : '' )
-           . ' title="' . esc_attr__( 'Previous', 'pn-customers-manager' ) . '">'
-           . '<span class="material-icons-outlined">chevron_left</span></button>';
-
     $start_page = max( 1, $page - 2 );
     $end_page   = min( $pages, $page + 2 );
 
-    if ( $start_page > 1 ) {
-      $html .= '<button type="button" class="pn-cm-orgs-page-btn pn-cm-clients-page-btn" data-page="1">1</button>';
-      if ( $start_page > 2 ) {
-        $html .= '<span class="pn-cm-clients-pagination-dots">&hellip;</span>';
-      }
-    }
+    ob_start();
+    ?>
+    <div class="pn-cm-clients-pagination-inner">
+      <span class="pn-cm-clients-pagination-info"><?php echo esc_html__( 'Showing', 'pn-customers-manager' ) . ' ' . esc_html( $from ) . '-' . esc_html( $to ) . ' ' . esc_html__( 'of', 'pn-customers-manager' ) . ' ' . esc_html( $total ); ?></span>
+      <div class="pn-cm-clients-pagination-buttons">
+        <button type="button" class="pn-cm-orgs-page-btn pn-cm-clients-page-btn" data-page="<?php echo esc_attr( $page - 1 ); ?>"<?php echo $page <= 1 ? ' disabled' : ''; ?> title="<?php esc_attr_e( 'Previous', 'pn-customers-manager' ); ?>">
+          <span class="material-icons-outlined">chevron_left</span>
+        </button>
 
-    for ( $i = $start_page; $i <= $end_page; $i++ ) {
-      $active = $i === $page ? ' active' : '';
-      $html  .= '<button type="button" class="pn-cm-orgs-page-btn pn-cm-clients-page-btn' . $active . '" data-page="' . $i . '">' . $i . '</button>';
-    }
+        <?php if ( $start_page > 1 ) : ?>
+          <button type="button" class="pn-cm-orgs-page-btn pn-cm-clients-page-btn" data-page="1">1</button>
+          <?php if ( $start_page > 2 ) : ?>
+            <span class="pn-cm-clients-pagination-dots">&hellip;</span>
+          <?php endif; ?>
+        <?php endif; ?>
 
-    if ( $end_page < $pages ) {
-      if ( $end_page < $pages - 1 ) {
-        $html .= '<span class="pn-cm-clients-pagination-dots">&hellip;</span>';
-      }
-      $html .= '<button type="button" class="pn-cm-orgs-page-btn pn-cm-clients-page-btn" data-page="' . $pages . '">' . $pages . '</button>';
-    }
+        <?php for ( $i = $start_page; $i <= $end_page; $i++ ) : ?>
+          <button type="button" class="pn-cm-orgs-page-btn pn-cm-clients-page-btn<?php echo $i === $page ? ' active' : ''; ?>" data-page="<?php echo esc_attr( $i ); ?>"><?php echo esc_html( $i ); ?></button>
+        <?php endfor; ?>
 
-    // Next.
-    $html .= '<button type="button" class="pn-cm-orgs-page-btn pn-cm-clients-page-btn" data-page="' . ( $page + 1 ) . '"'
-           . ( $page >= $pages ? ' disabled' : '' )
-           . ' title="' . esc_attr__( 'Next', 'pn-customers-manager' ) . '">'
-           . '<span class="material-icons-outlined">chevron_right</span></button>';
+        <?php if ( $end_page < $pages ) : ?>
+          <?php if ( $end_page < $pages - 1 ) : ?>
+            <span class="pn-cm-clients-pagination-dots">&hellip;</span>
+          <?php endif; ?>
+          <button type="button" class="pn-cm-orgs-page-btn pn-cm-clients-page-btn" data-page="<?php echo esc_attr( $pages ); ?>"><?php echo esc_html( $pages ); ?></button>
+        <?php endif; ?>
 
-    $html .= '</div></div>';
-    return $html;
+        <button type="button" class="pn-cm-orgs-page-btn pn-cm-clients-page-btn" data-page="<?php echo esc_attr( $page + 1 ); ?>"<?php echo $page >= $pages ? ' disabled' : ''; ?> title="<?php esc_attr_e( 'Next', 'pn-customers-manager' ); ?>">
+          <span class="material-icons-outlined">chevron_right</span>
+        </button>
+      </div>
+    </div>
+    <?php
+    return ob_get_clean();
   }
 
   /**
    * AJAX: Add a new organization.
    */
   public static function ajax_add_organization() {
+    // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in the main AJAX dispatcher (pn_customers_manager_ajax_server).
     $title = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
     $email = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
     $phone = isset( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
     $stage = isset( $_POST['stage'] ) ? sanitize_text_field( wp_unslash( $_POST['stage'] ) ) : '';
+    // phpcs:enable WordPress.Security.NonceVerification.Missing
 
     if ( empty( $title ) ) {
       echo wp_json_encode( [ 'error_key' => 'missing_title', 'error_content' => __( 'Organization title is required.', 'pn-customers-manager' ) ] );
@@ -2378,6 +2397,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
    * AJAX: Get organization view popup HTML.
    */
   public static function ajax_org_view() {
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in the main AJAX dispatcher (pn_customers_manager_ajax_server).
     $org_id = isset( $_POST['org_id'] ) ? absint( $_POST['org_id'] ) : 0;
     if ( empty( $org_id ) ) {
       echo wp_json_encode( [ 'error_key' => 'missing_id', 'error_content' => __( 'Missing organization ID.', 'pn-customers-manager' ) ] );
@@ -2408,10 +2428,120 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
 
     $full_address = implode( ', ', array_filter( [ $address, $postal, $city, $region, $country ] ) );
 
+    $contact_ids = self::pn_customers_manager_get_organization_contacts( $org_id );
+    $contacts_count = count( $contact_ids );
+
+    // ── Collect conversations, tasks, and appointments ──────────────
+    $conversations = [];
+    $tasks         = [];
+    $appointments  = [];
+
+    if ( class_exists( 'PN_CUSTOMERS_MANAGER_Clients' ) ) {
+      // Organization's own conversations.
+      if ( ! empty( $phone ) || ! empty( $email ) ) {
+        $conversations = PN_CUSTOMERS_MANAGER_Clients::get_client_conversations( $phone, $email );
+      }
+
+      // Organization's own tasks and appointments.
+      $tasks        = PN_CUSTOMERS_MANAGER_Clients::get_client_tasks( 'organization', $org_id );
+      $appointments = PN_CUSTOMERS_MANAGER_Clients::get_client_appointments( 'organization', $org_id, $email );
+
+      // Merge data from each linked contact.
+      $seen_conv_keys = [];
+      foreach ( $conversations as $c ) {
+        $seen_conv_keys[ $c['id'] . '_' . $c['platform'] ] = true;
+      }
+      $seen_task_ids = wp_list_pluck( $tasks, 'id' );
+      $seen_task_ids = array_flip( $seen_task_ids );
+      $seen_appt_ids = wp_list_pluck( $appointments, 'id' );
+      $seen_appt_ids = array_flip( $seen_appt_ids );
+
+      foreach ( $contact_ids as $cid ) {
+        $cu = get_user_by( 'id', $cid );
+        if ( ! $cu ) {
+          continue;
+        }
+        $c_email = $cu->user_email;
+        $c_phone = get_user_meta( $cid, 'phone', true ) ?: get_user_meta( $cid, 'billing_phone', true );
+
+        // Conversations.
+        if ( ! empty( $c_phone ) || ! empty( $c_email ) ) {
+          $c_convs = PN_CUSTOMERS_MANAGER_Clients::get_client_conversations( $c_phone, $c_email );
+          foreach ( $c_convs as $cc ) {
+            $key = $cc['id'] . '_' . $cc['platform'];
+            if ( ! isset( $seen_conv_keys[ $key ] ) ) {
+              $seen_conv_keys[ $key ] = true;
+              $conversations[]        = $cc;
+            }
+          }
+        }
+
+        // Tasks.
+        $c_tasks = PN_CUSTOMERS_MANAGER_Clients::get_client_tasks( 'user', $cid );
+        foreach ( $c_tasks as $ct ) {
+          if ( ! isset( $seen_task_ids[ $ct['id'] ] ) ) {
+            $seen_task_ids[ $ct['id'] ] = true;
+            $tasks[]                    = $ct;
+          }
+        }
+
+        // Appointments.
+        $c_appts = PN_CUSTOMERS_MANAGER_Clients::get_client_appointments( 'user', $cid, $c_email );
+        foreach ( $c_appts as $ca ) {
+          if ( ! isset( $seen_appt_ids[ $ca['id'] ] ) ) {
+            $seen_appt_ids[ $ca['id'] ] = true;
+            $appointments[]             = $ca;
+          }
+        }
+      }
+
+      // Generic conversations (phone, email, in-person, etc.).
+      $generic_convs = PN_CUSTOMERS_MANAGER_Clients::get_generic_conversations( 'organization', $org_id );
+      foreach ( $generic_convs as $gc ) {
+        $key = $gc['id'] . '_generic';
+        if ( ! isset( $seen_conv_keys[ $key ] ) ) {
+          $seen_conv_keys[ $key ] = true;
+          $conversations[]        = $gc;
+        }
+      }
+
+      // Conversations from external connectors (cached).
+      if ( class_exists( 'PN_CUSTOMERS_MANAGER_Conversation_Connectors' ) ) {
+        $connector_convs = PN_CUSTOMERS_MANAGER_Conversation_Connectors::get_cached_conversations( 'organization', $org_id );
+        foreach ( $connector_convs as $cc ) {
+          $key = $cc['id'] . '_' . $cc['platform'];
+          if ( ! isset( $seen_conv_keys[ $key ] ) ) {
+            $seen_conv_keys[ $key ] = true;
+            $conversations[]        = $cc;
+          }
+        }
+      }
+
+      // Sort conversations by updated_at DESC.
+      usort( $conversations, function( $a, $b ) {
+        return strcmp( $b['updated_at'], $a['updated_at'] );
+      } );
+    }
+
+    $has_tasks_plugin = class_exists( 'PN_TASKS_MANAGER_Appointment_Manager' );
+    $tasks_plugin_status = 'active';
+    if ( ! $has_tasks_plugin ) {
+      if ( ! function_exists( 'get_plugins' ) ) {
+        require_once ABSPATH . 'wp-admin/includes/plugin.php';
+      }
+      $installed = get_plugins();
+      $tasks_plugin_status = isset( $installed['pn-tasks-manager/pn-tasks-manager.php'] ) ? 'installed' : 'not_installed';
+    }
+
+    $conversations_count = count( $conversations );
+    $tasks_count         = count( $tasks );
+    $appointments_count  = count( $appointments );
+
     ob_start();
     ?>
+    <div data-client-type="organization" data-client-id="<?php echo esc_attr( $org_id ); ?>">
     <div class="pn-cm-clients-popup-header">
-      <div class="pn-cm-clients-popup-avatar-wrap" style="background:#6c757d;">
+      <div class="pn-cm-clients-popup-avatar-wrap pn-cm-clients-popup-avatar-wrap--org">
         <span class="pn-cm-clients-popup-avatar-initial"><?php echo esc_html( $initial ); ?></span>
       </div>
       <h2 class="pn-cm-clients-popup-name"><?php echo esc_html( $title ); ?></h2>
@@ -2419,57 +2549,237 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
         <p class="pn-cm-clients-popup-company"><?php echo esc_html( implode( ', ', array_filter( [ $city, $country ] ) ) ); ?></p>
       <?php endif; ?>
       <?php if ( ! empty( $stages_config ) && class_exists( 'PN_CUSTOMERS_MANAGER_Clients' ) ) : ?>
-        <div style="margin-top:12px;">
+        <div class="pn-cm-org-popup-stage-wrap">
           <?php echo wp_kses_post( PN_CUSTOMERS_MANAGER_Clients::render_stage_pipeline( $stage, $stages_config, 'organization', $org_id, 'large' ) ); ?>
         </div>
       <?php endif; ?>
     </div>
-    <div style="padding:20px 24px;">
-      <?php if ( ! empty( $email ) ) : ?>
-        <div class="pn-cm-clients-card-field" style="margin-bottom:10px;">
-          <span class="material-icons-outlined" style="color:#a7aaad;">email</span>
-          <a href="mailto:<?php echo esc_attr( $email ); ?>" style="color:#2271b1;text-decoration:none;"><?php echo esc_html( $email ); ?></a>
-        </div>
-      <?php endif; ?>
-      <?php if ( ! empty( $phone ) ) : ?>
-        <div class="pn-cm-clients-card-field" style="margin-bottom:10px;">
-          <span class="material-icons-outlined" style="color:#a7aaad;">phone</span>
-          <a href="tel:<?php echo esc_attr( $phone ); ?>" style="color:#2271b1;text-decoration:none;"><?php echo esc_html( $phone ); ?></a>
-        </div>
-      <?php endif; ?>
-      <?php if ( ! empty( $web ) ) : ?>
-        <div class="pn-cm-clients-card-field" style="margin-bottom:10px;">
-          <span class="material-icons-outlined" style="color:#a7aaad;">language</span>
-          <a href="<?php echo esc_url( $web ); ?>" target="_blank" rel="noopener noreferrer" style="color:#2271b1;text-decoration:none;"><?php echo esc_html( $web ); ?></a>
-        </div>
-      <?php endif; ?>
-      <?php if ( ! empty( $full_address ) ) : ?>
-        <div class="pn-cm-clients-card-field" style="margin-bottom:10px;">
-          <span class="material-icons-outlined" style="color:#a7aaad;">location_on</span>
-          <span><?php echo esc_html( $full_address ); ?></span>
-        </div>
-      <?php endif; ?>
-      <?php if ( ! empty( $nif ) ) : ?>
-        <div class="pn-cm-clients-card-field" style="margin-bottom:10px;">
-          <span class="material-icons-outlined" style="color:#a7aaad;">badge</span>
-          <span><?php echo esc_html( $nif ); ?></span>
-        </div>
-      <?php endif; ?>
-      <?php if ( ! empty( $content ) ) : ?>
-        <div style="margin-top:16px;padding-top:16px;border-top:1px solid #f0f0f1;">
-          <?php echo wp_kses_post( apply_filters( 'the_content', $content ) ); ?>
-        </div>
-      <?php endif; ?>
-      <div style="display:flex;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid #f0f0f1;">
-        <button type="button" class="pn-cm-clients-btn-primary pn-cm-clients-edit-btn" data-org-id="<?php echo esc_attr( $org_id ); ?>" style="margin-left:0;">
-          <span class="material-icons-outlined">edit</span>
-          <?php esc_html_e( 'Edit', 'pn-customers-manager' ); ?>
-        </button>
-        <button type="button" class="pn-cm-orgs-delete-btn" data-org-id="<?php echo esc_attr( $org_id ); ?>" style="background:none;border:1px solid #d63638;color:#d63638;padding:8px 16px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
-          <span class="material-icons-outlined" style="font-size:18px;">delete</span>
-          <?php esc_html_e( 'Delete', 'pn-customers-manager' ); ?>
-        </button>
+
+    <div class="pn-customers-manager-tabs-wrapper pn-cm-org-popup-tabs">
+      <div class="pn-customers-manager-tabs">
+        <button type="button" class="pn-customers-manager-tab-links active" data-pn-customers-manager-id="pn-cm-org-tab-info"><?php esc_html_e( 'Info', 'pn-customers-manager' ); ?></button>
+        <button type="button" class="pn-customers-manager-tab-links" data-pn-customers-manager-id="pn-cm-org-tab-contacts"><?php esc_html_e( 'Clients', 'pn-customers-manager' ); ?><?php if ( $contacts_count ) : ?> <span class="pn-cm-clients-popup-tab-count"><?php echo esc_html( $contacts_count ); ?></span><?php endif; ?></button>
+        <button type="button" class="pn-customers-manager-tab-links" data-pn-customers-manager-id="pn-cm-org-tab-conversations"><?php esc_html_e( 'Conversations', 'pn-customers-manager' ); ?><?php if ( $conversations_count ) : ?> <span class="pn-cm-clients-popup-tab-count"><?php echo esc_html( $conversations_count ); ?></span><?php endif; ?></button>
+        <button type="button" class="pn-customers-manager-tab-links" data-pn-customers-manager-id="pn-cm-org-tab-tasks"><?php esc_html_e( 'Tasks', 'pn-customers-manager' ); ?><?php if ( $tasks_count ) : ?> <span class="pn-cm-clients-popup-tab-count"><?php echo esc_html( $tasks_count ); ?></span><?php endif; ?></button>
+        <button type="button" class="pn-customers-manager-tab-links" data-pn-customers-manager-id="pn-cm-org-tab-appointments"><?php esc_html_e( 'Appointments', 'pn-customers-manager' ); ?><?php if ( $appointments_count ) : ?> <span class="pn-cm-clients-popup-tab-count"><?php echo esc_html( $appointments_count ); ?></span><?php endif; ?></button>
       </div>
+
+      <!-- Tab: Info -->
+      <div id="pn-cm-org-tab-info" class="pn-customers-manager-tab-content">
+        <?php if ( ! empty( $email ) ) : ?>
+          <div class="pn-cm-org-popup-field">
+            <span class="material-icons-outlined">email</span>
+            <a href="mailto:<?php echo esc_attr( $email ); ?>"><?php echo esc_html( $email ); ?></a>
+          </div>
+        <?php endif; ?>
+        <?php if ( ! empty( $phone ) ) : ?>
+          <div class="pn-cm-org-popup-field">
+            <span class="material-icons-outlined">phone</span>
+            <a href="tel:<?php echo esc_attr( $phone ); ?>"><?php echo esc_html( $phone ); ?></a>
+          </div>
+        <?php endif; ?>
+        <?php if ( ! empty( $web ) ) : ?>
+          <div class="pn-cm-org-popup-field">
+            <span class="material-icons-outlined">language</span>
+            <a href="<?php echo esc_url( $web ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $web ); ?></a>
+          </div>
+        <?php endif; ?>
+        <?php if ( ! empty( $full_address ) ) : ?>
+          <div class="pn-cm-org-popup-field">
+            <span class="material-icons-outlined">location_on</span>
+            <span><?php echo esc_html( $full_address ); ?></span>
+          </div>
+        <?php endif; ?>
+        <?php if ( ! empty( $nif ) ) : ?>
+          <div class="pn-cm-org-popup-field">
+            <span class="material-icons-outlined">badge</span>
+            <span><?php echo esc_html( $nif ); ?></span>
+          </div>
+        <?php endif; ?>
+        <?php if ( ! empty( $content ) ) : ?>
+          <div class="pn-cm-org-popup-divider">
+            <?php echo wp_kses_post( apply_filters( 'the_content', $content ) ); ?>
+          </div>
+        <?php endif; ?>
+        <div class="pn-cm-org-popup-actions">
+          <button type="button" class="pn-customers-manager-btn-icon pn-cm-clients-edit-btn pn-customers-manager-tooltip" data-org-id="<?php echo esc_attr( $org_id ); ?>" title="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>">
+            <span class="material-icons-outlined">edit</span>
+          </button>
+          <button type="button" class="pn-customers-manager-btn-icon pn-cm-org-to-client-btn pn-customers-manager-tooltip" data-org-id="<?php echo esc_attr( $org_id ); ?>" title="<?php esc_attr_e( 'Transform to client', 'pn-customers-manager' ); ?>">
+            <span class="material-icons-outlined">person_add</span>
+          </button>
+          <button type="button" class="pn-customers-manager-btn-icon pn-customers-manager-btn-danger pn-cm-orgs-delete-btn pn-customers-manager-tooltip" data-org-id="<?php echo esc_attr( $org_id ); ?>" title="<?php esc_attr_e( 'Delete', 'pn-customers-manager' ); ?>">
+            <span class="material-icons-outlined">delete</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab: Clients -->
+      <div id="pn-cm-org-tab-contacts" class="pn-customers-manager-tab-content pn-customers-manager-display-none">
+        <?php if ( empty( $contact_ids ) ) : ?>
+          <div class="pn-cm-org-popup-empty">
+            <span class="material-icons-outlined">people_outline</span>
+            <p><?php esc_html_e( 'No clients linked to this organization.', 'pn-customers-manager' ); ?></p>
+          </div>
+        <?php else : ?>
+          <div class="pn-cm-org-contacts-list">
+            <?php foreach ( $contact_ids as $contact_id ) :
+              $contact_user = get_user_by( 'id', $contact_id );
+              if ( ! $contact_user ) {
+                continue;
+              }
+              $contact_name  = self::cm_pn_format_contact_name( $contact_id );
+              $contact_email = $contact_user->user_email;
+              $contact_phone = get_user_meta( $contact_id, 'phone', true ) ?: get_user_meta( $contact_id, 'billing_phone', true );
+            ?>
+              <div class="pn-cm-org-contact-item">
+                <?php echo get_avatar( $contact_id, 40 ); ?>
+                <div class="pn-cm-org-contact-info">
+                  <div class="pn-cm-org-contact-name"><?php echo esc_html( $contact_name ); ?></div>
+                  <?php if ( ! empty( $contact_email ) ) : ?>
+                    <div class="pn-cm-org-contact-detail"><?php echo esc_html( $contact_email ); ?></div>
+                  <?php endif; ?>
+                  <?php if ( ! empty( $contact_phone ) ) : ?>
+                    <div class="pn-cm-org-contact-detail"><?php echo esc_html( $contact_phone ); ?></div>
+                  <?php endif; ?>
+                </div>
+              </div>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
+        <button type="button" class="pn-cm-clients-add-contact-btn pn-customers-manager-btn pn-customers-manager-btn-transparent"><span class="material-icons-outlined">person_add</span> <?php esc_html_e( 'Link client', 'pn-customers-manager' ); ?></button>
+        <div class="pn-cm-clients-add-contact-form pn-cm-clients-add-form">
+          <div class="pn-cm-clients-add-form-grid">
+            <div class="pn-cm-clients-add-form-field pn-cm-clients-add-form-field-full">
+              <label><?php esc_html_e( 'Search clients', 'pn-customers-manager' ); ?></label>
+              <input type="text" name="contact_search" placeholder="<?php esc_attr_e( 'Name or email…', 'pn-customers-manager' ); ?>" autocomplete="off" />
+            </div>
+          </div>
+          <div class="pn-cm-clients-contact-search-results"></div>
+        </div>
+      </div>
+
+      <!-- Tab: Conversations -->
+      <div id="pn-cm-org-tab-conversations" class="pn-customers-manager-tab-content pn-customers-manager-display-none">
+        <?php
+        $visible_connectors = class_exists( 'PN_CUSTOMERS_MANAGER_Conversation_Connectors' ) ? PN_CUSTOMERS_MANAGER_Conversation_Connectors::get_visible_connectors() : [];
+        if ( ! empty( $visible_connectors ) ) : ?>
+          <div class="pn-cm-clients-conv-channels">
+            <?php foreach ( $visible_connectors as $connector_class ) :
+              $is_connected = $connector_class::is_configured();
+            ?>
+              <span class="pn-cm-conv-channel-badge platform-<?php echo esc_attr( $connector_class::platform_slug() ); ?><?php echo $is_connected ? '' : ' pn-cm-conv-channel-badge--pending'; ?>"
+                    title="<?php echo esc_attr( $connector_class::platform_label() ); ?><?php echo $is_connected ? '' : ' (' . esc_attr__( 'not connected', 'pn-customers-manager' ) . ')'; ?>">
+                <span class="material-icons-outlined"><?php echo esc_html( $connector_class::platform_icon() ); ?></span>
+              </span>
+            <?php endforeach; ?>
+            <button type="button" class="pn-cm-conv-refresh-btn pn-customers-manager-btn-icon pn-customers-manager-tooltip"
+                    title="<?php esc_attr_e( 'Refresh conversations', 'pn-customers-manager' ); ?>">
+              <span class="material-icons-outlined">refresh</span>
+            </button>
+          </div>
+        <?php endif; ?>
+        <?php if ( empty( $conversations ) ) : ?>
+          <div class="pn-cm-clients-tab-empty"><span class="material-icons-outlined">chat_bubble_outline</span><p><?php esc_html_e( 'No conversations found.', 'pn-customers-manager' ); ?></p></div>
+        <?php else : ?>
+          <?php foreach ( $conversations as $conv ) : ?>
+            <?php echo wp_kses_post( PN_CUSTOMERS_MANAGER_Clients::render_conversation_item_html( $conv ) ); ?>
+          <?php endforeach; ?>
+        <?php endif; ?>
+        <button type="button" class="pn-cm-clients-add-conv-btn pn-customers-manager-btn pn-customers-manager-btn-transparent"><span class="material-icons-outlined">add</span> <?php esc_html_e( 'Start conversation', 'pn-customers-manager' ); ?></button>
+        <div class="pn-cm-clients-add-conv-form pn-cm-clients-add-form">
+          <div class="pn-cm-clients-add-form-grid">
+            <div class="pn-cm-clients-add-form-field">
+              <label><?php esc_html_e( 'Platform', 'pn-customers-manager' ); ?></label>
+              <select name="conv_platform">
+                <option value="phone"><?php esc_html_e( 'Phone', 'pn-customers-manager' ); ?></option>
+                <option value="email"><?php esc_html_e( 'Email', 'pn-customers-manager' ); ?></option>
+                <option value="whatsapp">WhatsApp</option>
+                <option value="instagram">Instagram</option>
+                <option value="in_person"><?php esc_html_e( 'In person', 'pn-customers-manager' ); ?></option>
+                <option value="video_call"><?php esc_html_e( 'Video call', 'pn-customers-manager' ); ?></option>
+                <option value="fax"><?php esc_html_e( 'Fax', 'pn-customers-manager' ); ?></option>
+                <option value="other"><?php esc_html_e( 'Other', 'pn-customers-manager' ); ?></option>
+              </select>
+            </div>
+            <div class="pn-cm-clients-add-form-field">
+              <label><?php esc_html_e( 'Contact', 'pn-customers-manager' ); ?></label>
+              <input type="text" name="conv_identifier" placeholder="<?php esc_attr_e( 'Phone, email, ID…', 'pn-customers-manager' ); ?>" />
+            </div>
+            <div class="pn-cm-clients-add-form-field pn-cm-clients-add-form-field-full">
+              <label><?php esc_html_e( 'Subject', 'pn-customers-manager' ); ?></label>
+              <input type="text" name="conv_subject" />
+            </div>
+            <div class="pn-cm-clients-add-form-field pn-cm-clients-add-form-field-full">
+              <label><?php esc_html_e( 'Notes', 'pn-customers-manager' ); ?></label>
+              <textarea name="conv_notes" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="pn-cm-clients-add-form-actions"><button type="button" class="pn-cm-clients-save-conv pn-customers-manager-btn pn-customers-manager-btn-transparent"><?php esc_html_e( 'Save', 'pn-customers-manager' ); ?></button></div>
+        </div>
+      </div>
+
+      <!-- Tab: Tasks -->
+      <div id="pn-cm-org-tab-tasks" class="pn-customers-manager-tab-content pn-customers-manager-display-none">
+        <?php if ( ! $has_tasks_plugin ) : ?>
+          <div class="pn-cm-clients-tab-empty">
+            <span class="material-icons-outlined">info</span>
+            <p><?php esc_html_e( 'PN Tasks Manager plugin is required for this feature.', 'pn-customers-manager' ); ?></p>
+            <?php echo wp_kses_post( PN_CUSTOMERS_MANAGER_Clients::render_plugin_action_button( $tasks_plugin_status ) ); ?>
+          </div>
+        <?php else : ?>
+          <div class="pn-cm-clients-tasks-list">
+            <?php if ( empty( $tasks ) ) : ?>
+              <div class="pn-cm-clients-tab-empty"><span class="material-icons-outlined">task_alt</span><p><?php esc_html_e( 'No tasks found.', 'pn-customers-manager' ); ?></p></div>
+            <?php else : ?>
+              <?php foreach ( $tasks as $task ) : ?>
+                <?php echo wp_kses_post( PN_CUSTOMERS_MANAGER_Clients::render_task_item_html( $task ) ); ?>
+              <?php endforeach; ?>
+            <?php endif; ?>
+          </div>
+          <button type="button" class="pn-cm-clients-add-task-btn pn-customers-manager-btn pn-customers-manager-btn-transparent"><span class="material-icons-outlined">add</span> <?php esc_html_e( 'Add task', 'pn-customers-manager' ); ?></button>
+          <div class="pn-cm-clients-add-task-form pn-cm-clients-add-form">
+            <div class="pn-cm-clients-add-form-grid">
+              <div class="pn-cm-clients-add-form-field pn-cm-clients-add-form-field-full"><label><?php esc_html_e( 'Title', 'pn-customers-manager' ); ?></label><input type="text" name="task_title" /></div>
+              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Date', 'pn-customers-manager' ); ?></label><input type="date" name="task_date" /></div>
+              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Time', 'pn-customers-manager' ); ?></label><input type="time" name="task_time" /></div>
+              <div class="pn-cm-clients-add-form-field pn-cm-clients-add-form-field-full"><label><?php esc_html_e( 'Description', 'pn-customers-manager' ); ?></label><textarea name="task_description" rows="2"></textarea></div>
+            </div>
+            <div class="pn-cm-clients-add-form-actions"><button type="button" class="pn-cm-clients-save-task pn-customers-manager-btn pn-customers-manager-btn-transparent"><?php esc_html_e( 'Save', 'pn-customers-manager' ); ?></button></div>
+          </div>
+        <?php endif; ?>
+      </div>
+
+      <!-- Tab: Appointments -->
+      <div id="pn-cm-org-tab-appointments" class="pn-customers-manager-tab-content pn-customers-manager-display-none">
+        <?php if ( ! $has_tasks_plugin ) : ?>
+          <div class="pn-cm-clients-tab-empty">
+            <span class="material-icons-outlined">info</span>
+            <p><?php esc_html_e( 'PN Tasks Manager plugin is required for this feature.', 'pn-customers-manager' ); ?></p>
+            <?php echo wp_kses_post( PN_CUSTOMERS_MANAGER_Clients::render_plugin_action_button( $tasks_plugin_status ) ); ?>
+          </div>
+        <?php else : ?>
+          <div class="pn-cm-clients-appts-list">
+            <?php if ( empty( $appointments ) ) : ?>
+              <div class="pn-cm-clients-tab-empty"><span class="material-icons-outlined">event</span><p><?php esc_html_e( 'No appointments found.', 'pn-customers-manager' ); ?></p></div>
+            <?php else : ?>
+              <?php foreach ( $appointments as $appt ) : ?>
+                <?php echo wp_kses_post( PN_CUSTOMERS_MANAGER_Clients::render_appointment_item_html( $appt ) ); ?>
+              <?php endforeach; ?>
+            <?php endif; ?>
+          </div>
+          <button type="button" class="pn-cm-clients-add-appt-btn pn-customers-manager-btn pn-customers-manager-btn-transparent"><span class="material-icons-outlined">add</span> <?php esc_html_e( 'Add appointment', 'pn-customers-manager' ); ?></button>
+          <div class="pn-cm-clients-add-appt-form pn-cm-clients-add-form">
+            <div class="pn-cm-clients-add-form-grid">
+              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Date', 'pn-customers-manager' ); ?></label><input type="date" name="appointment_date" /></div>
+              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Start time', 'pn-customers-manager' ); ?></label><input type="time" name="appointment_start_time" /></div>
+              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'End time', 'pn-customers-manager' ); ?></label><input type="time" name="appointment_end_time" /></div>
+            </div>
+            <div class="pn-cm-clients-add-form-actions"><button type="button" class="pn-cm-clients-save-appt pn-customers-manager-btn pn-customers-manager-btn-transparent"><?php esc_html_e( 'Save', 'pn-customers-manager' ); ?></button></div>
+          </div>
+        <?php endif; ?>
+      </div>
+    </div>
     </div>
     <?php
     $html = ob_get_clean();
@@ -2478,9 +2788,166 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
   }
 
   /**
+   * AJAX: Search contacts to link to an organization.
+   */
+  public static function ajax_org_search_contacts() {
+    // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in the main AJAX dispatcher (pn_customers_manager_ajax_server).
+    $org_id = isset( $_POST['org_id'] ) ? absint( $_POST['org_id'] ) : 0;
+    $search = isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '';
+    // phpcs:enable WordPress.Security.NonceVerification.Missing
+
+    if ( empty( $org_id ) || empty( $search ) ) {
+      echo wp_json_encode( [ 'error_key' => 'missing_data', 'error_content' => esc_html__( 'Missing required data.', 'pn-customers-manager' ) ] );
+      exit;
+    }
+
+    $existing = self::pn_customers_manager_get_organization_contacts( $org_id );
+    if ( ! is_array( $existing ) ) {
+      $existing = [];
+    }
+
+    $users = get_users( [
+      'search'  => '*' . $search . '*',
+      'exclude' => $existing,
+      'number'  => 10,
+      'fields'  => [ 'ID', 'user_email', 'display_name' ],
+    ] );
+
+    $results = [];
+    foreach ( $users as $u ) {
+      $results[] = [
+        'id'    => (int) $u->ID,
+        'name'  => self::cm_pn_format_contact_name( $u->ID ),
+        'email' => $u->user_email,
+      ];
+    }
+
+    echo wp_json_encode( [ 'error_key' => '', 'results' => $results ] );
+    exit;
+  }
+
+  /**
+   * AJAX: Link an existing user to an organization.
+   */
+  public static function ajax_org_link_contact() {
+    // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in the main AJAX dispatcher (pn_customers_manager_ajax_server).
+    $org_id  = isset( $_POST['org_id'] ) ? absint( $_POST['org_id'] ) : 0;
+    $user_id = isset( $_POST['user_id'] ) ? absint( $_POST['user_id'] ) : 0;
+    // phpcs:enable WordPress.Security.NonceVerification.Missing
+
+    if ( empty( $org_id ) || empty( $user_id ) ) {
+      echo wp_json_encode( [ 'error_key' => 'missing_data', 'error_content' => esc_html__( 'Missing required data.', 'pn-customers-manager' ) ] );
+      exit;
+    }
+
+    $contacts = self::pn_customers_manager_get_organization_contacts( $org_id );
+    if ( ! is_array( $contacts ) ) {
+      $contacts = [];
+    }
+
+    if ( in_array( $user_id, $contacts, true ) ) {
+      echo wp_json_encode( [ 'error_key' => 'already_linked', 'error_content' => esc_html__( 'This client is already linked.', 'pn-customers-manager' ) ] );
+      exit;
+    }
+
+    $contacts[] = $user_id;
+    update_post_meta( $org_id, 'pn_cm_organization_contacts', $contacts );
+
+    // Also set the user's organization meta.
+    update_user_meta( $user_id, 'pn_cm_organization', $org_id );
+
+    $contact_user  = get_user_by( 'id', $user_id );
+    $contact_name  = self::cm_pn_format_contact_name( $user_id );
+    $contact_email = $contact_user ? $contact_user->user_email : '';
+    $contact_phone = get_user_meta( $user_id, 'phone', true ) ?: get_user_meta( $user_id, 'billing_phone', true );
+
+    ob_start();
+    ?>
+    <div class="pn-cm-org-contact-item">
+      <?php echo get_avatar( $user_id, 40 ); ?>
+      <div class="pn-cm-org-contact-info">
+        <div class="pn-cm-org-contact-name"><?php echo esc_html( $contact_name ); ?></div>
+        <?php if ( ! empty( $contact_email ) ) : ?>
+          <div class="pn-cm-org-contact-detail"><?php echo esc_html( $contact_email ); ?></div>
+        <?php endif; ?>
+        <?php if ( ! empty( $contact_phone ) ) : ?>
+          <div class="pn-cm-org-contact-detail"><?php echo esc_html( $contact_phone ); ?></div>
+        <?php endif; ?>
+      </div>
+    </div>
+    <?php
+    $html = ob_get_clean();
+
+    echo wp_json_encode( [ 'error_key' => '', 'contact_html' => $html ] );
+    exit;
+  }
+
+  /**
+   * AJAX: Create a new conversation for an organization.
+   */
+  public static function ajax_org_add_conversation() {
+    global $wpdb;
+
+    // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in the main AJAX dispatcher (pn_customers_manager_ajax_server).
+    $org_id     = isset( $_POST['org_id'] ) ? absint( $_POST['org_id'] ) : 0;
+    $platform   = isset( $_POST['platform'] ) ? sanitize_text_field( wp_unslash( $_POST['platform'] ) ) : '';
+    $identifier = isset( $_POST['identifier'] ) ? sanitize_text_field( wp_unslash( $_POST['identifier'] ) ) : '';
+    $subject    = isset( $_POST['subject'] ) ? sanitize_text_field( wp_unslash( $_POST['subject'] ) ) : '';
+    $notes      = isset( $_POST['notes'] ) ? sanitize_textarea_field( wp_unslash( $_POST['notes'] ) ) : '';
+    // phpcs:enable WordPress.Security.NonceVerification.Missing
+
+    if ( empty( $org_id ) || empty( $platform ) ) {
+      echo wp_json_encode( [ 'error_key' => 'missing_data', 'error_content' => esc_html__( 'Missing required data.', 'pn-customers-manager' ) ] );
+      exit;
+    }
+
+    $now   = current_time( 'mysql' );
+    $table = $wpdb->prefix . 'pn_cm_conversations';
+
+    // Resolve contact name from the organization title.
+    $contact_name = get_the_title( $org_id );
+
+    $wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+      $table,
+      [
+        'org_id'       => $org_id,
+        'platform'     => $platform,
+        'identifier'   => $identifier,
+        'contact_name' => $contact_name,
+        'subject'      => $subject,
+        'notes'        => $notes,
+        'status'       => 'active',
+        'created_at'   => $now,
+        'updated_at'   => $now,
+      ],
+      [ '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ]
+    );
+
+    $conv_id = $wpdb->insert_id;
+
+    $conv = [
+      'id'            => $conv_id,
+      'platform'      => $platform,
+      'phone'         => $identifier,
+      'contact_name'  => $contact_name,
+      'subject'       => $subject,
+      'message_count' => 0,
+      'status'        => 'active',
+      'updated_at'    => $now,
+      'source'        => 'generic',
+    ];
+
+    $html = PN_CUSTOMERS_MANAGER_Clients::render_conversation_item_html( $conv );
+
+    echo wp_json_encode( [ 'error_key' => '', 'conversation_html' => $html ] );
+    exit;
+  }
+
+  /**
    * AJAX: Get organization edit form HTML.
    */
   public static function ajax_org_edit_form() {
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in the main AJAX dispatcher (pn_customers_manager_ajax_server).
     $org_id = isset( $_POST['org_id'] ) ? absint( $_POST['org_id'] ) : 0;
     if ( empty( $org_id ) ) {
       echo wp_json_encode( [ 'error_key' => 'missing_id', 'error_content' => __( 'Missing organization ID.', 'pn-customers-manager' ) ] );
@@ -2512,49 +2979,49 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
     <div class="pn-cm-orgs-edit-form-wrap" data-org-id="<?php echo esc_attr( $org_id ); ?>" style="padding:24px;">
       <h3 style="margin:0 0 20px;"><?php esc_html_e( 'Edit Organization', 'pn-customers-manager' ); ?></h3>
 
-      <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;"><?php esc_html_e( 'Title', 'pn-customers-manager' ); ?> *</label>
-      <input type="text" name="org_title" value="<?php echo esc_attr( $title ); ?>" style="width:100%;padding:8px 12px;border:1px solid #c3c4c7;border-radius:4px;font-size:14px;margin-bottom:12px;box-sizing:border-box;" />
+      <label class="pn-cm-org-form-label"><?php esc_html_e( 'Title', 'pn-customers-manager' ); ?> *</label>
+      <input type="text" name="org_title" value="<?php echo esc_attr( $title ); ?>" class="pn-cm-org-form-input" />
 
-      <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;"><?php esc_html_e( 'Email', 'pn-customers-manager' ); ?></label>
-      <input type="email" name="org_email" value="<?php echo esc_attr( $email ); ?>" style="width:100%;padding:8px 12px;border:1px solid #c3c4c7;border-radius:4px;font-size:14px;margin-bottom:12px;box-sizing:border-box;" />
+      <label class="pn-cm-org-form-label"><?php esc_html_e( 'Email', 'pn-customers-manager' ); ?></label>
+      <input type="email" name="org_email" value="<?php echo esc_attr( $email ); ?>" class="pn-cm-org-form-input" />
 
-      <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;"><?php esc_html_e( 'Phone', 'pn-customers-manager' ); ?></label>
-      <input type="tel" name="org_phone" value="<?php echo esc_attr( $phone ); ?>" style="width:100%;padding:8px 12px;border:1px solid #c3c4c7;border-radius:4px;font-size:14px;margin-bottom:12px;box-sizing:border-box;" />
+      <label class="pn-cm-org-form-label"><?php esc_html_e( 'Phone', 'pn-customers-manager' ); ?></label>
+      <input type="tel" name="org_phone" value="<?php echo esc_attr( $phone ); ?>" class="pn-cm-org-form-input" />
 
-      <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;"><?php esc_html_e( 'Website', 'pn-customers-manager' ); ?></label>
-      <input type="url" name="org_website" value="<?php echo esc_attr( $web ); ?>" style="width:100%;padding:8px 12px;border:1px solid #c3c4c7;border-radius:4px;font-size:14px;margin-bottom:12px;box-sizing:border-box;" />
+      <label class="pn-cm-org-form-label"><?php esc_html_e( 'Website', 'pn-customers-manager' ); ?></label>
+      <input type="url" name="org_website" value="<?php echo esc_attr( $web ); ?>" class="pn-cm-org-form-input" />
 
-      <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;"><?php esc_html_e( 'NIF/CIF', 'pn-customers-manager' ); ?></label>
-      <input type="text" name="org_nif" value="<?php echo esc_attr( $nif ); ?>" style="width:100%;padding:8px 12px;border:1px solid #c3c4c7;border-radius:4px;font-size:14px;margin-bottom:12px;box-sizing:border-box;" />
+      <label class="pn-cm-org-form-label"><?php esc_html_e( 'NIF/CIF', 'pn-customers-manager' ); ?></label>
+      <input type="text" name="org_nif" value="<?php echo esc_attr( $nif ); ?>" class="pn-cm-org-form-input" />
 
-      <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;"><?php esc_html_e( 'Address', 'pn-customers-manager' ); ?></label>
-      <input type="text" name="org_address" value="<?php echo esc_attr( $address ); ?>" style="width:100%;padding:8px 12px;border:1px solid #c3c4c7;border-radius:4px;font-size:14px;margin-bottom:12px;box-sizing:border-box;" />
+      <label class="pn-cm-org-form-label"><?php esc_html_e( 'Address', 'pn-customers-manager' ); ?></label>
+      <input type="text" name="org_address" value="<?php echo esc_attr( $address ); ?>" class="pn-cm-org-form-input" />
 
-      <div style="display:flex;gap:12px;">
+      <div class="pn-cm-flex-gap-12">
         <div style="flex:1;">
-          <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;"><?php esc_html_e( 'City', 'pn-customers-manager' ); ?></label>
-          <input type="text" name="org_city" value="<?php echo esc_attr( $city ); ?>" style="width:100%;padding:8px 12px;border:1px solid #c3c4c7;border-radius:4px;font-size:14px;margin-bottom:12px;box-sizing:border-box;" />
+          <label class="pn-cm-org-form-label"><?php esc_html_e( 'City', 'pn-customers-manager' ); ?></label>
+          <input type="text" name="org_city" value="<?php echo esc_attr( $city ); ?>" class="pn-cm-org-form-input" />
         </div>
         <div style="flex:1;">
-          <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;"><?php esc_html_e( 'Postal code', 'pn-customers-manager' ); ?></label>
-          <input type="text" name="org_postal_code" value="<?php echo esc_attr( $postal ); ?>" style="width:100%;padding:8px 12px;border:1px solid #c3c4c7;border-radius:4px;font-size:14px;margin-bottom:12px;box-sizing:border-box;" />
+          <label class="pn-cm-org-form-label"><?php esc_html_e( 'Postal code', 'pn-customers-manager' ); ?></label>
+          <input type="text" name="org_postal_code" value="<?php echo esc_attr( $postal ); ?>" class="pn-cm-org-form-input" />
         </div>
       </div>
 
-      <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;"><?php esc_html_e( 'Region', 'pn-customers-manager' ); ?></label>
-      <input type="text" name="org_region" value="<?php echo esc_attr( $region ); ?>" style="width:100%;padding:8px 12px;border:1px solid #c3c4c7;border-radius:4px;font-size:14px;margin-bottom:12px;box-sizing:border-box;" />
+      <label class="pn-cm-org-form-label"><?php esc_html_e( 'Region', 'pn-customers-manager' ); ?></label>
+      <input type="text" name="org_region" value="<?php echo esc_attr( $region ); ?>" class="pn-cm-org-form-input" />
 
       <?php if ( ! empty( $stages_config ) ) : ?>
-      <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;"><?php esc_html_e( 'Stage', 'pn-customers-manager' ); ?></label>
-      <select name="org_stage" style="width:100%;padding:8px 12px;border:1px solid #c3c4c7;border-radius:4px;font-size:14px;margin-bottom:12px;box-sizing:border-box;">
+      <label class="pn-cm-org-form-label"><?php esc_html_e( 'Stage', 'pn-customers-manager' ); ?></label>
+      <select name="org_stage" class="pn-cm-org-form-input">
         <?php foreach ( $stages_config as $sc ) : ?>
           <option value="<?php echo esc_attr( $sc['name'] ); ?>"<?php selected( $stage, $sc['name'] ); ?>><?php echo esc_html( $sc['name'] ); ?></option>
         <?php endforeach; ?>
       </select>
       <?php endif; ?>
 
-      <div class="pn-cm-clients-add-actions" style="margin-top:16px;">
-        <button type="button" class="pn-cm-clients-btn-primary pn-cm-orgs-edit-save"><?php esc_html_e( 'Save', 'pn-customers-manager' ); ?></button>
+      <div class="pn-cm-clients-add-actions pn-cm-mt-16">
+        <button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-orgs-edit-save"><?php esc_html_e( 'Save', 'pn-customers-manager' ); ?></button>
         <button type="button" class="pn-cm-orgs-edit-cancel" style="background:none;border:1px solid #c3c4c7;padding:8px 16px;border-radius:6px;cursor:pointer;"><?php esc_html_e( 'Cancel', 'pn-customers-manager' ); ?></button>
       </div>
     </div>
@@ -2568,6 +3035,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
    * AJAX: Save organization edits.
    */
   public static function ajax_save_organization() {
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in the main AJAX dispatcher (pn_customers_manager_ajax_server).
     $org_id = isset( $_POST['org_id'] ) ? absint( $_POST['org_id'] ) : 0;
     if ( empty( $org_id ) ) {
       echo wp_json_encode( [ 'error_key' => 'missing_id', 'error_content' => __( 'Missing organization ID.', 'pn-customers-manager' ) ] );
@@ -2580,6 +3048,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
       exit;
     }
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in the main AJAX dispatcher.
     $title = isset( $_POST['org_title'] ) ? sanitize_text_field( wp_unslash( $_POST['org_title'] ) ) : '';
     if ( ! empty( $title ) ) {
       wp_update_post( [ 'ID' => $org_id, 'post_title' => $title ] );
@@ -2598,6 +3067,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
     ];
 
     foreach ( $meta_fields as $post_key => $meta_key ) {
+      // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in the main AJAX dispatcher.
       if ( isset( $_POST[ $post_key ] ) ) {
         $value = sanitize_text_field( wp_unslash( $_POST[ $post_key ] ) );
         update_post_meta( $org_id, $meta_key, $value );
@@ -2612,6 +3082,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
    * AJAX: Delete organization.
    */
   public static function ajax_delete_organization() {
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in the main AJAX dispatcher (pn_customers_manager_ajax_server).
     $org_id = isset( $_POST['org_id'] ) ? absint( $_POST['org_id'] ) : 0;
     if ( empty( $org_id ) ) {
       echo wp_json_encode( [ 'error_key' => 'missing_id', 'error_content' => __( 'Missing organization ID.', 'pn-customers-manager' ) ] );
@@ -2625,6 +3096,121 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
     }
 
     echo wp_json_encode( [ 'error_key' => '', 'message' => __( 'Organization deleted.', 'pn-customers-manager' ) ] );
+    exit;
+  }
+
+  /**
+   * AJAX: Transform an organization into a WP user (client).
+   */
+  public static function ajax_org_to_client() {
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in the main AJAX dispatcher (pn_customers_manager_ajax_server).
+    $org_id = isset( $_POST['org_id'] ) ? absint( $_POST['org_id'] ) : 0;
+    if ( empty( $org_id ) ) {
+      echo wp_json_encode( [ 'error_key' => 'missing_id', 'error_content' => __( 'Missing organization ID.', 'pn-customers-manager' ) ] );
+      exit;
+    }
+
+    $org = get_post( $org_id );
+    if ( ! $org || $org->post_type !== 'pn_cm_organization' ) {
+      echo wp_json_encode( [ 'error_key' => 'not_found', 'error_content' => __( 'Organization not found.', 'pn-customers-manager' ) ] );
+      exit;
+    }
+
+    $title       = get_the_title( $org_id );
+    $email       = get_post_meta( $org_id, 'pn_cm_organization_email', true );
+    $phone       = get_post_meta( $org_id, 'pn_cm_organization_phone', true );
+    $website     = get_post_meta( $org_id, 'pn_cm_organization_website', true );
+    $address     = get_post_meta( $org_id, 'pn_cm_organization_address', true );
+    $city        = get_post_meta( $org_id, 'pn_cm_organization_city', true );
+    $region      = get_post_meta( $org_id, 'pn_cm_organization_region', true );
+    $postal_code = get_post_meta( $org_id, 'pn_cm_organization_postal_code', true );
+    $country     = get_post_meta( $org_id, 'pn_cm_organization_country', true );
+    $nif         = get_post_meta( $org_id, 'pn_cm_organization_nif', true );
+    $stage       = get_post_meta( $org_id, 'pn_cm_organization_client_stage', true );
+    $contact_ids = self::pn_customers_manager_get_organization_contacts( $org_id );
+    $description = $org->post_content;
+
+    // Find or create the WP user.
+    $user_id = 0;
+    if ( ! empty( $email ) ) {
+      $existing = get_user_by( 'email', $email );
+      if ( $existing ) {
+        $user_id = $existing->ID;
+      }
+    }
+
+    if ( ! $user_id ) {
+      if ( ! empty( $email ) ) {
+        $user_login = sanitize_user( current( explode( '@', $email ) ), true );
+      } else {
+        $user_login = sanitize_user( sanitize_title( $title ), true );
+      }
+
+      // Ensure unique login.
+      if ( username_exists( $user_login ) ) {
+        $suffix = 2;
+        while ( username_exists( $user_login . $suffix ) ) {
+          $suffix++;
+        }
+        $user_login = $user_login . $suffix;
+      }
+
+      $user_data = [
+        'user_login'   => $user_login,
+        'user_email'   => ! empty( $email ) ? $email : '',
+        'display_name' => $title,
+        'user_pass'    => wp_generate_password( 24 ),
+        'user_url'     => ! empty( $website ) ? $website : '',
+        'description'  => $description,
+        'role'         => 'subscriber',
+      ];
+
+      $user_id = wp_insert_user( $user_data );
+
+      if ( is_wp_error( $user_id ) ) {
+        echo wp_json_encode( [ 'error_key' => 'user_create_failed', 'error_content' => $user_id->get_error_message() ] );
+        exit;
+      }
+    }
+
+    // Copy metadata to user meta.
+    if ( ! empty( $phone ) ) {
+      update_user_meta( $user_id, 'phone', $phone );
+      update_user_meta( $user_id, 'billing_phone', $phone );
+    }
+    update_user_meta( $user_id, 'billing_company', $title );
+    if ( ! empty( $address ) ) {
+      update_user_meta( $user_id, 'billing_address_1', $address );
+    }
+    if ( ! empty( $city ) ) {
+      update_user_meta( $user_id, 'billing_city', $city );
+    }
+    if ( ! empty( $region ) ) {
+      update_user_meta( $user_id, 'billing_state', $region );
+    }
+    if ( ! empty( $postal_code ) ) {
+      update_user_meta( $user_id, 'billing_postcode', $postal_code );
+    }
+    if ( ! empty( $country ) ) {
+      update_user_meta( $user_id, 'billing_country', $country );
+    }
+    if ( ! empty( $nif ) ) {
+      update_user_meta( $user_id, 'pn_cm_client_cif', $nif );
+    }
+    if ( ! empty( $stage ) ) {
+      update_user_meta( $user_id, 'pn_cm_client_stage', $stage );
+    }
+    update_user_meta( $user_id, 'pn_cm_client_source', 'manual' );
+
+    // Store former contact references.
+    if ( ! empty( $contact_ids ) ) {
+      update_user_meta( $user_id, 'pn_cm_org_former_contacts', $contact_ids );
+    }
+
+    // Delete the organization post.
+    wp_delete_post( $org_id, true );
+
+    echo wp_json_encode( [ 'error_key' => '', 'message' => __( 'Transformed successfully.', 'pn-customers-manager' ), 'user_id' => $user_id ] );
     exit;
   }
 

@@ -238,6 +238,7 @@ body.folded .pn-customers-manager-settings-footer{
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 16px;
   margin-bottom: 24px;
+  align-items: start;
 }
 
 .pn-customers-manager-options .pn-cm-config-block,
@@ -422,3 +423,436 @@ body.folded .pn-customers-manager-settings-footer{
     grid-template-columns: 1fr;
   }
 }
+
+/* ── Utility classes (refactored from inline styles) ── */
+
+/* Material Icon sizing helpers – combine font-size + vertical-align */
+.pn-cm-icon-16{
+  font-size:16px;
+  vertical-align:middle;
+}
+.pn-cm-icon-18{
+  font-size:18px;
+  vertical-align:middle;
+}
+.pn-cm-icon-20{
+  font-size:20px;
+  vertical-align:middle;
+}
+
+/* Small margin-top helpers not covered by the global 10-step scale */
+.pn-cm-mt-4{
+  margin-top:4px;
+}
+.pn-cm-mt-5{
+  margin-top:5px;
+}
+.pn-cm-mt-8{
+  margin-top:8px;
+}
+.pn-cm-mt-16{
+  margin-top:16px;
+}
+
+/* Flex row with centered items and gap */
+.pn-cm-flex-center-gap-6{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.pn-cm-flex-center-gap-8{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.pn-cm-flex-center-gap-10{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.pn-cm-flex-center-gap-12{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+/* Flex row with gap only (no align-items) */
+.pn-cm-flex-gap-8{
+  display:flex;
+  gap:8px;
+}
+.pn-cm-flex-gap-12{
+  display:flex;
+  gap:12px;
+}
+
+/* Flex between (space-between + center) */
+.pn-cm-flex-between{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+/* Small color-picker input (stages, funnel states) */
+.pn-cm-color-picker-sm{
+  width:36px;
+  height:36px;
+  padding:2px;
+  border:1px solid #c3c4c7;
+  border-radius:4px;
+  cursor:pointer;
+}
+
+/* Icon-only remove / delete button (stages, funnel states) */
+.pn-cm-btn-icon-delete{
+  background:none;
+  border:none;
+  cursor:pointer;
+  color:#cc1016;
+  padding:4px;
+  display:flex;
+}
+
+/* Organization quick-add / edit form input */
+.pn-cm-org-form-input{
+  width:100%;
+  padding:8px 12px;
+  border:1px solid #c3c4c7;
+  border-radius:4px;
+  font-size:14px;
+  margin-bottom:12px;
+  box-sizing:border-box;
+}
+
+/* Organization form field label */
+.pn-cm-org-form-label{
+  display:block;
+  font-size:13px;
+  font-weight:500;
+  margin-bottom:4px;
+}
+
+/* Multi-field label in forms */
+.pn-cm-multi-field-label{
+  display:block;
+  font-weight:600;
+  margin-bottom:4px;
+  color:#333;
+  font-size:13px;
+}
+
+/* Description help text with no top margin */
+.pn-cm-description-mt-0{
+  margin-top:0;
+}
+.pn-cm-description-mt-4{
+  margin-top:4px;
+}
+
+/* Flex-wrap helper */
+.pn-cm-flex-wrap{
+  flex-wrap:wrap;
+}
+
+/* Margin-bottom small helpers */
+.pn-cm-mb-4{
+  margin-bottom:4px;
+}
+.pn-cm-mb-6{
+  margin-bottom:6px;
+}
+.pn-cm-mb-8{
+  margin-bottom:8px;
+}
+.pn-cm-mb-12{
+  margin-bottom:12px;
+}
+
+/* Margin-right small helpers */
+.pn-cm-mr-4{
+  margin-right:4px;
+}
+.pn-cm-mr-6{
+  margin-right:6px;
+}
+
+/* ==========================================================================
+   Styles moved from class-pn-customers-manager.php — DB update notice
+   ========================================================================== */
+.notice.pn-cm-db-notice {
+  margin: 20px 20px 20px 2px !important;
+  padding: 0 !important;
+  border: none !important;
+  border-left: none !important;
+  border-radius: 12px;
+  background: #fff !important;
+  box-shadow: 0 2px 12px rgba(0,0,0,.08);
+  overflow: hidden;
+  display: block !important;
+}
+.pn-cm-db-notice .pn-cm-db-notice-inner {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 28px;
+}
+.pn-cm-db-notice .pn-cm-db-notice-icon {
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--pn-cm-main-color, #0000aa);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.pn-cm-db-notice .pn-cm-db-notice-icon svg {
+  width: 24px;
+  height: 24px;
+  fill: #fff;
+}
+.pn-cm-db-notice .pn-cm-db-notice-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.pn-cm-db-notice .pn-cm-db-notice-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1d2327;
+  margin: 0 0 4px;
+}
+.pn-cm-db-notice .pn-cm-db-notice-desc {
+  font-size: 13px;
+  color: #646970;
+  margin: 0;
+  line-height: 1.5;
+}
+.pn-cm-db-notice .pn-cm-db-notice-desc code {
+  background: #f0f0f1;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 12px;
+}
+.pn-cm-db-notice .pn-cm-db-notice-action {
+  flex-shrink: 0;
+}
+#pn-cm-db-update-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border: none;
+  border-radius: 8px;
+  background: var(--pn-cm-main-color, #0000aa);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity .2s, transform .1s;
+  line-height: 1;
+}
+#pn-cm-db-update-btn:hover {
+  opacity: .9;
+  transform: translateY(-1px);
+}
+#pn-cm-db-update-btn:disabled {
+  opacity: .6;
+  cursor: default;
+  transform: none;
+}
+.pn-cm-db-progress-wrap {
+  display: none;
+  padding: 0 28px 24px;
+}
+.pn-cm-db-progress-track {
+  width: 100%;
+  height: 6px;
+  background: #f0f0f1;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.pn-cm-db-progress-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 3px;
+  background: var(--pn-cm-main-color, #0000aa);
+  transition: width .3s ease;
+}
+.pn-cm-db-progress-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #646970;
+}
+.pn-cm-db-notice-success {
+  display: none;
+  padding: 24px 28px;
+  text-align: center;
+}
+.pn-cm-db-notice-success svg {
+  width: 40px;
+  height: 40px;
+  fill: #00a32a;
+  margin-bottom: 8px;
+}
+.pn-cm-db-notice-success p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1d2327;
+}
+
+/* ==========================================================================
+   Styles moved from class-pn-customers-manager-csv-import.php — CSV import
+   ========================================================================== */
+.pn-cm-csv-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100100;align-items:center;justify-content:center}
+.pn-cm-csv-overlay.pn-cm-csv-open{display:flex}
+.pn-cm-csv-modal{background:#fff;border-radius:8px;width:720px;max-width:94vw;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.25);position:relative}
+.pn-cm-csv-header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid #e0e0e0}
+.pn-cm-csv-header h2{margin:0;font-size:17px}
+.pn-cm-csv-close{background:none;border:none;cursor:pointer;font-size:22px;color:#666;line-height:1;padding:4px}
+.pn-cm-csv-close:hover{color:#d63638}
+.pn-cm-csv-body{padding:24px;overflow-y:auto;flex:1}
+.pn-cm-csv-step{display:none}
+.pn-cm-csv-step.pn-cm-csv-active{display:block}
+.pn-cm-csv-file-zone{border:2px dashed #c3c4c7;border-radius:6px;padding:30px 20px;text-align:center;margin:16px 0;transition:border-color .2s,background .2s}
+.pn-cm-csv-file-zone.pn-cm-csv-dragover{border-color:#2271b1;background:#f0f6fc}
+.pn-cm-csv-file-zone input[type="file"]{display:none}
+.pn-cm-csv-file-zone label{cursor:pointer;color:#2271b1;font-weight:500}
+.pn-cm-csv-file-zone label:hover{color:#135e96;text-decoration:underline}
+.pn-cm-csv-file-name{margin-top:8px;font-size:13px;color:#50575e}
+.pn-cm-csv-preview-wrap{max-height:360px;overflow:auto;border:1px solid #e0e0e0;border-radius:4px}
+.pn-cm-csv-preview-wrap table{border-collapse:collapse;width:100%;font-size:13px}
+.pn-cm-csv-preview-wrap th{position:sticky;top:0;background:#f6f7f7;font-weight:600;text-align:left;padding:8px 10px;border-bottom:2px solid #c3c4c7;white-space:nowrap}
+.pn-cm-csv-preview-wrap td{padding:6px 10px;border-bottom:1px solid #f0f0f1;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pn-cm-csv-preview-wrap tr:hover td{background:#f9f9f9}
+.pn-cm-csv-row-count{margin:12px 0 0;font-size:13px;color:#50575e}
+.pn-cm-csv-footer{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid #e0e0e0}
+.pn-cm-csv-results-success{background:#edfaef;border:1px solid #46b450;padding:14px 18px;border-radius:4px;margin-bottom:14px;color:#1e4620}
+.pn-cm-csv-results-errors{background:#fff3f3;border:1px solid #d63638;padding:14px 18px;border-radius:4px;max-height:200px;overflow-y:auto;color:#8a1f1f;font-size:13px}
+.pn-cm-csv-results-errors ul{margin:6px 0 0 16px;padding:0}
+.pn-cm-csv-loader{display:none;text-align:center;padding:40px 0}
+.pn-cm-csv-loader.pn-cm-csv-active{display:block}
+.pn-cm-csv-spinner{display:inline-block;width:32px;height:32px;border:3px solid #e0e0e0;border-top-color:#2271b1;border-radius:50%;animation:pn-cm-csv-spin .7s linear infinite}
+@keyframes pn-cm-csv-spin{to{transform:rotate(360deg)}}
+.pn-cm-csv-template-link{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:13px}
+.pn-cm-csv-import-btn .dashicons{vertical-align:text-bottom;font-size:16px;width:16px;height:16px;margin-right:2px}
+
+/* ==========================================================================
+   Styles moved from class-pn-customers-manager-marketing.php — Genuine Offer admin
+   ========================================================================== */
+.pn-cm-marketing-genuine-offer { max-width: 1200px; margin: 0 auto; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-toggle-wrapper { background: #fff; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-toggle { display: block; padding: 20px; background: #f9f9f9; border-bottom: 1px solid #ddd; cursor: pointer; transition: background 0.3s; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-toggle:hover { background: #f0f0f0; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-toggle h2 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 20px; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-toggle-content { display: none; padding: 20px; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-toggle-content.pn-customers-manager-toggle-active { display: block; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-form-field { margin-bottom: 20px; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-label { display: block; margin-bottom: 5px; font-weight: 600; color: #333; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-input,
+.pn-cm-marketing-genuine-offer textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; font-family: inherit; box-sizing: border-box; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-input:focus,
+.pn-cm-marketing-genuine-offer textarea:focus { outline: none; border-color: var(--pn-color-main, #b84700); box-shadow: 0 0 0 2px rgba(184, 71, 0, 0.1); }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-description { margin: 5px 0 0 0; font-size: 12px; color: #666; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-btn { display: inline-flex; align-items: center; gap: 5px; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.3s; text-decoration: none; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-btn-primary { background: var(--pn-color-main, #b84700); color: white; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-btn-primary:hover { background: #964100; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-btn-secondary { background: var(--pn-color-main-blue, #2563EB); color: white; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-btn-secondary:hover { background: #1d4ed8; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-btn-transparent { background: transparent; border: 1px solid #ddd; color: #333; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-btn-transparent:hover { background: #f9f9f9; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-btn-small { padding: 5px 10px; font-size: 13px; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-form-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-message { padding: 15px; border-radius: 4px; border: 1px solid; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-message-success { background: #d4edda; border-color: #c3e6cb; color: #155724; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-message-error { background: #f8d7da; border-color: #f5c6cb; color: #721c24; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-badge { display: inline-block; background: var(--pn-color-main, #b84700); color: white; padding: 2px 8px; border-radius: 10px; font-size: 12px; margin-left: 10px; }
+.pn-cm-marketing-genuine-offer .pn-cm-page-item { background: #fff; }
+.pn-cm-marketing-genuine-offer .pn-cm-page-info strong { display: block; margin-bottom: 5px; font-size: 15px; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-text-small { font-size: 12px; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-text-muted { color: #666; }
+.pn-cm-marketing-genuine-offer .pn-cm-page-actions { display: flex; gap: 5px; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-mb-5 { margin-bottom: 5px !important; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-mb-10 { margin-bottom: 10px !important; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-mb-15 { margin-bottom: 15px !important; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-mb-20 { margin-bottom: 20px !important; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-display-flex { display: flex !important; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-gap-10 { gap: 10px !important; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-align-items-center { align-items: center !important; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-justify-content-space-between { justify-content: space-between !important; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-p-15 { padding: 15px !important; }
+.pn-cm-marketing-genuine-offer .pn-customers-manager-p-20 { padding: 20px !important; }
+.pn-cm-marketing-genuine-offer .material-icons-outlined { font-size: 20px; vertical-align: middle; }
+
+/* ==========================================================================
+   Styles moved from class-pn-customers-manager-marketing.php — Sales Presentation admin
+   ========================================================================== */
+.pn-cm-marketing-sales-presentation { max-width: 1200px; margin: 0 auto; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-toggle-wrapper { background: #fff; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-toggle { display: block; padding: 20px; background: #f9f9f9; border-bottom: 1px solid #ddd; cursor: pointer; transition: background 0.3s; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-toggle:hover { background: #f0f0f0; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-toggle h2 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 20px; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-toggle-content { display: none; padding: 20px; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-toggle-content.pn-customers-manager-toggle-active { display: block; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-form-field { margin-bottom: 20px; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-label { display: block; margin-bottom: 5px; font-weight: 600; color: #333; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-input,
+.pn-cm-marketing-sales-presentation textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; font-family: inherit; box-sizing: border-box; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-input:focus,
+.pn-cm-marketing-sales-presentation textarea:focus { outline: none; border-color: var(--pn-color-main, #b84700); box-shadow: 0 0 0 2px rgba(184, 71, 0, 0.1); }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-description { margin: 5px 0 0 0; font-size: 12px; color: #666; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-btn { display: inline-flex; align-items: center; gap: 5px; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.3s; text-decoration: none; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-btn-primary { background: var(--pn-color-main, #b84700); color: white; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-btn-primary:hover { background: #964100; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-btn-secondary { background: var(--pn-color-main-blue, #2563EB); color: white; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-btn-secondary:hover { background: #1d4ed8; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-btn-transparent { background: transparent; border: 1px solid #ddd; color: #333; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-btn-transparent:hover { background: #f9f9f9; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-btn-small { padding: 5px 10px; font-size: 13px; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-btn-danger { background: #dc3545; color: white; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-btn-danger:hover { background: #c82333; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-form-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-message { padding: 15px; border-radius: 4px; border: 1px solid; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-message-success { background: #d4edda; border-color: #c3e6cb; color: #155724; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-message-error { background: #f8d7da; border-color: #f5c6cb; color: #721c24; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-badge { display: inline-block; background: var(--pn-color-main, #b84700); color: white; padding: 2px 8px; border-radius: 10px; font-size: 12px; margin-left: 10px; }
+.pn-cm-marketing-sales-presentation .pn-cm-page-item { background: #fff; }
+.pn-cm-marketing-sales-presentation .pn-cm-page-info strong { display: block; margin-bottom: 5px; font-size: 15px; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-text-small { font-size: 12px; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-text-muted { color: #666; }
+.pn-cm-marketing-sales-presentation .pn-cm-page-actions { display: flex; gap: 5px; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-cursor-pointer { cursor: pointer; }
+.pn-cm-form-subsection { margin-bottom: 30px; border: 1px solid #e0e0e0; border-radius: 6px; overflow: hidden; }
+.pn-cm-subsection-toggle { margin: 0; padding: 15px 20px; background: #f8f9fa; cursor: pointer; transition: background 0.3s; display: flex; align-items: center; gap: 10px; font-size: 16px; border-bottom: 1px solid #e0e0e0; }
+.pn-cm-subsection-toggle:hover { background: #e9ecef; }
+.pn-cm-toggle-icon { margin-left: auto; }
+.pn-cm-subsection-content { padding: 20px; display: none; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-mb-5 { margin-bottom: 5px !important; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-mb-10 { margin-bottom: 10px !important; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-mb-15 { margin-bottom: 15px !important; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-mb-20 { margin-bottom: 20px !important; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-display-flex { display: flex !important; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-gap-10 { gap: 10px !important; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-align-items-center { align-items: center !important; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-justify-content-space-between { justify-content: space-between !important; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-p-15 { padding: 15px !important; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-width-100-percent { width: 100% !important; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-display-block { display: block !important; }
+.pn-cm-marketing-sales-presentation .pn-customers-manager-vertical-align-middle { vertical-align: middle !important; }
+.pn-cm-marketing-sales-presentation .material-icons-outlined { font-size: 20px; vertical-align: middle; }
+
+/* ==========================================================================
+   Styles moved from class-pn-customers-manager-offer-page-generator.php
+   ========================================================================== */
+.pn-cm-offer-page-generator { max-width: 1200px; }
+.pn-cm-created-pages-section { background: #fff; padding: 20px; margin: 20px 0; border: 1px solid #ccd0d4; box-shadow: 0 1px 1px rgba(0,0,0,.04); }
+.pn-cm-generator-form-section { background: #fff; padding: 20px; margin: 20px 0; border: 1px solid #ccd0d4; box-shadow: 0 1px 1px rgba(0,0,0,.04); }
+#pn-cm-generate-btn.loading .pn-cm-btn-text { display: none; }
+#pn-cm-generate-btn.loading .pn-cm-btn-spinner { display: inline-block; visibility: visible; }

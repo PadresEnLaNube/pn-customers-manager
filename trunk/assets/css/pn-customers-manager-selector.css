@@ -179,3 +179,22 @@ select.pn-customers-manager-select[required] {
 .pn-customers-manager-icon-close{
     font-size:14px!important;
 }
+
+/* Optgroup labels inside the custom selector dropdown */
+.pn-customers-manager-selector__optgroup-label {
+    padding: 6px 12px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #888;
+    border-top: 1px solid #eee;
+    margin-top: 2px;
+    user-select: none;
+    pointer-events: none;
+}
+
+.pn-customers-manager-selector__optgroup-label:first-child {
+    border-top: none;
+    margin-top: 0;
+}

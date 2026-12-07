@@ -24,6 +24,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       wp_die(esc_html__('You do not have permission to access this page.', 'pn-customers-manager'));
     }
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce not needed for reading a funnel_id from URL.
     $funnel_id = isset($_GET['funnel_id']) ? absint($_GET['funnel_id']) : 0;
     $funnel    = $funnel_id ? get_post($funnel_id) : null;
 
@@ -64,7 +65,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
           // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
           $wpdb->update(
             $wpdb->postmeta,
-            ['meta_value' => $canvas_data],
+            ['meta_value' => $canvas_data], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
             ['post_id' => $funnel_id, 'meta_key' => self::CANVAS_META_KEY], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
             ['%s'],
             ['%d', '%s']
@@ -99,6 +100,16 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
                  placeholder="<?php esc_attr_e('Filter nodes...', 'pn-customers-manager'); ?>" />
         </div>
         <div class="pn-cm-fb-topbar-right">
+          <?php
+            $pn_cm_fb_is_active = $funnel_id ? get_post_meta($funnel_id, 'pn_cm_funnel_active', true) : '';
+            if ($pn_cm_fb_is_active === '') {
+              $pn_cm_fb_is_active = '1';
+            }
+          ?>
+          <label class="pn-customers-manager-switch pn-cm-fb-toggle-active pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Enable/Disable funnel', 'pn-customers-manager'); ?>">
+            <input type="checkbox" class="pn-customers-manager-checkbox pn-customers-manager-checkbox-switch" id="pn-cm-fb-btn-toggle-active" <?php checked($pn_cm_fb_is_active, '1'); ?> <?php echo !$funnel ? 'disabled' : ''; ?>>
+            <span class="pn-customers-manager-slider pn-customers-manager-round"></span>
+          </label>
           <button type="button" id="pn-cm-fb-btn-create" class="pn-cm-fb-topbar-icon-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('New funnel', 'pn-customers-manager'); ?>">
             <span class="material-icons-outlined">add</span>
           </button>
@@ -460,7 +471,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
     <div id="pn-cm-fb-stats-popup" class="pn-cm-wa-stats-popup" style="display:none;">
       <div class="pn-cm-wa-stats-popup-header">
         <h2>
-          <span id="pn-cm-fb-stats-icon" class="material-icons-outlined" style="font-size:20px;">bar_chart</span>
+          <span id="pn-cm-fb-stats-icon" class="material-icons-outlined pn-customers-manager-font-size-20">bar_chart</span>
           <span id="pn-cm-fb-stats-title"><?php esc_html_e('Statistics', 'pn-customers-manager'); ?></span>
         </h2>
         <div class="pn-cm-wa-stats-header-actions">
@@ -516,7 +527,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
     <!-- Settings Popup (generic plugin popup) -->
     <div id="pn-cm-fb-settings-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-full-size pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true">
       <div class="pn-customers-manager-p-30">
-        <div style="display:flex;align-items:center;justify-content:space-between;" class="pn-customers-manager-mb-20">
+        <div class="pn-cm-flex-between pn-customers-manager-mb-20">
           <h3 id="pn-cm-fb-settings-popup-title" class="pn-customers-manager-mt-0 pn-customers-manager-mb-0"><?php esc_html_e('Settings', 'pn-customers-manager'); ?></h3>
           <button type="button" id="pn-cm-fb-settings-popup-close" class="pn-customers-manager-popup-close-wrapper"><i class="material-icons-outlined">close</i></button>
         </div>
@@ -587,6 +598,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       'ajaxUrl'    => $ajax_url,
       'nonce'      => $nonce,
       'funnelId'   => $funnel_id,
+      'funnelActive' => $funnel_id ? (get_post_meta($funnel_id, 'pn_cm_funnel_active', true) !== '0' ? '1' : '0') : '1',
       'canvasData' => $canvas_data,
       'adminUrl'   => admin_url('admin.php'),
       'wooActive'  => class_exists('WooCommerce'),
@@ -723,6 +735,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       exit;
     }
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified at method entry via check_ajax_referer; JSON payload parsed and validated below.
     $canvas_json = isset($_POST['canvas_data']) ? wp_unslash($_POST['canvas_data']) : '';
 
     // --- DEBUG: log incoming data ---
@@ -789,7 +802,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
       $result = $wpdb->update(
         $wpdb->postmeta,
-        ['meta_value' => $canvas_json],
+        ['meta_value' => $canvas_json], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
         ['meta_id' => $meta_id],
         ['%s'],
         ['%d']
@@ -886,6 +899,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       exit;
     }
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified at AJAX handler entry.
     $funnel_name = isset($_POST['funnel_name']) ? sanitize_text_field(wp_unslash($_POST['funnel_name'])) : '';
 
     if (empty($funnel_name)) {
@@ -932,6 +946,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       exit;
     }
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified at AJAX handler entry.
     $funnel_id = isset($_POST['funnel_id']) ? intval($_POST['funnel_id']) : 0;
 
     if (!$funnel_id) {
@@ -982,7 +997,9 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       exit;
     }
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified at AJAX handler entry.
     $funnel_id   = isset($_POST['funnel_id']) ? intval($_POST['funnel_id']) : 0;
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified at AJAX handler entry.
     $funnel_name = isset($_POST['funnel_name']) ? sanitize_text_field(wp_unslash($_POST['funnel_name'])) : '';
 
     if (!$funnel_id || empty($funnel_name)) {
@@ -1071,7 +1088,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       exit;
     }
 
-    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON payload parsed and validated below
+    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.NonceVerification.Missing -- JSON payload parsed and validated below; nonce verified at AJAX handler entry.
     $raw_json = isset($_POST['import_data']) ? wp_unslash($_POST['import_data']) : '';
 
     if (empty($raw_json)) {
@@ -1317,9 +1334,9 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'id'           => 'btn_shortcode_preview',
         'input'        => 'html',
         'html_content' => '<hr style="margin:16px 0;border:none;border-top:1px solid #eee"><h4 style="margin:0 0 8px">' . esc_html__('Shortcode', 'pn-customers-manager') . '</h4>'
-          . '<div style="display:flex;gap:8px;align-items:center">'
+          . '<div class="pn-cm-flex-center-gap-8">'
           . '<input type="text" id="pn-cm-fb-btn-shortcode" class="pn-customers-manager-input pn-customers-manager-width-80-percent" readonly style="margin-bottom:0;font-size:12px;font-family:monospace" value="" />'
-          . '<button type="button" id="pn-cm-fb-btn-shortcode-copy" class="pn-customers-manager-btn pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="" style="white-space:nowrap;padding:10px 16px;font-size:13px" title="' . esc_attr__('Copy', 'pn-customers-manager') . '"><i class="material-icons-outlined" style="font-size:18px;vertical-align:middle">content_copy</i></button>'
+          . '<button type="button" id="pn-cm-fb-btn-shortcode-copy" class="pn-customers-manager-btn pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="" style="white-space:nowrap;padding:10px 16px;font-size:13px" title="' . esc_attr__('Copy', 'pn-customers-manager') . '"><i class="material-icons-outlined pn-cm-icon-18">content_copy</i></button>'
           . '</div>',
       ];
     }
@@ -1407,7 +1424,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'html_content' => '<hr style="margin:16px 0;border:none;border-top:1px solid #eee"><h4 style="margin:0 0 8px">' . esc_html__('Form fields', 'pn-customers-manager') . '</h4>'
           . '<div id="pn-cm-fb-form-fields-editor">'
           . '<div class="pn-cm-fb-form-fields-list"></div>'
-          . '<button type="button" class="pn-cm-fb-form-add-field-btn pn-cm-fb-btn pn-cm-fb-btn-transparent"><span class="material-icons-outlined" style="font-size:18px;vertical-align:middle">add</span> ' . esc_html__('Add field', 'pn-customers-manager') . '</button>'
+          . '<button type="button" class="pn-cm-fb-form-add-field-btn pn-cm-fb-btn pn-cm-fb-btn-transparent"><span class="material-icons-outlined pn-cm-icon-18">add</span> ' . esc_html__('Add field', 'pn-customers-manager') . '</button>'
           . '</div>',
       ];
 
@@ -1416,9 +1433,9 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'id'           => 'form_shortcode_preview',
         'input'        => 'html',
         'html_content' => '<hr style="margin:16px 0;border:none;border-top:1px solid #eee"><h4 style="margin:0 0 8px">' . esc_html__('Shortcode', 'pn-customers-manager') . '</h4>'
-          . '<div style="display:flex;gap:8px;align-items:center">'
+          . '<div class="pn-cm-flex-center-gap-8">'
           . '<input type="text" id="pn-cm-fb-form-shortcode" class="pn-customers-manager-input pn-customers-manager-width-80-percent" readonly style="margin-bottom:0;font-size:12px;font-family:monospace" value="" />'
-          . '<button type="button" id="pn-cm-fb-form-shortcode-copy" class="pn-customers-manager-btn pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="" style="white-space:nowrap;padding:10px 16px;font-size:13px" title="' . esc_attr__('Copy', 'pn-customers-manager') . '"><i class="material-icons-outlined" style="font-size:18px;vertical-align:middle">content_copy</i></button>'
+          . '<button type="button" id="pn-cm-fb-form-shortcode-copy" class="pn-customers-manager-btn pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="" style="white-space:nowrap;padding:10px 16px;font-size:13px" title="' . esc_attr__('Copy', 'pn-customers-manager') . '"><i class="material-icons-outlined pn-cm-icon-18">content_copy</i></button>'
           . '</div>',
       ];
     }
@@ -1434,11 +1451,11 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'id'           => 'ghl_webhook_url_display',
         'input'        => 'html',
         'html_content' => '<div style="margin-bottom:12px"><label class="pn-customers-manager-label">' . esc_html__('Webhook URL', 'pn-customers-manager') . '</label>'
-          . '<div style="display:flex;gap:8px;align-items:center">'
+          . '<div class="pn-cm-flex-center-gap-8">'
           . '<input type="text" class="pn-customers-manager-input pn-customers-manager-width-80-percent" readonly style="margin-bottom:0;font-size:12px;font-family:monospace" value="' . esc_attr(class_exists('PN_CUSTOMERS_MANAGER_GHL') ? PN_CUSTOMERS_MANAGER_GHL::get_webhook_url() : '') . '" />'
-          . '<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="' . esc_attr(class_exists('PN_CUSTOMERS_MANAGER_GHL') ? PN_CUSTOMERS_MANAGER_GHL::get_webhook_url() : '') . '" style="white-space:nowrap;padding:10px 16px;font-size:13px" title="' . esc_attr__('Copy', 'pn-customers-manager') . '"><i class="material-icons-outlined" style="font-size:18px;vertical-align:middle">content_copy</i></button>'
+          . '<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="' . esc_attr(class_exists('PN_CUSTOMERS_MANAGER_GHL') ? PN_CUSTOMERS_MANAGER_GHL::get_webhook_url() : '') . '" style="white-space:nowrap;padding:10px 16px;font-size:13px" title="' . esc_attr__('Copy', 'pn-customers-manager') . '"><i class="material-icons-outlined pn-cm-icon-18">content_copy</i></button>'
           . '</div>'
-          . '<p class="description" style="margin-top:4px">' . esc_html__('Configure this URL as a webhook in your GHL account to receive new contacts.', 'pn-customers-manager') . '</p>'
+          . '<p class="description pn-cm-description-mt-4">' . esc_html__('Configure this URL as a webhook in your GHL account to receive new contacts.', 'pn-customers-manager') . '</p>'
           . '</div>',
       ];
       $fields[] = [
@@ -1490,11 +1507,11 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'id'           => 'zoho_webhook_url_display',
         'input'        => 'html',
         'html_content' => '<div style="margin-bottom:12px"><label class="pn-customers-manager-label">' . esc_html__('Webhook URL', 'pn-customers-manager') . '</label>'
-          . '<div style="display:flex;gap:8px;align-items:center">'
+          . '<div class="pn-cm-flex-center-gap-8">'
           . '<input type="text" class="pn-customers-manager-input pn-customers-manager-width-80-percent" readonly style="margin-bottom:0;font-size:12px;font-family:monospace" value="' . esc_attr(class_exists('PN_CUSTOMERS_MANAGER_Zoho') ? PN_CUSTOMERS_MANAGER_Zoho::get_webhook_url() : '') . '" />'
-          . '<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="' . esc_attr(class_exists('PN_CUSTOMERS_MANAGER_Zoho') ? PN_CUSTOMERS_MANAGER_Zoho::get_webhook_url() : '') . '" style="white-space:nowrap;padding:10px 16px;font-size:13px" title="' . esc_attr__('Copy', 'pn-customers-manager') . '"><i class="material-icons-outlined" style="font-size:18px;vertical-align:middle">content_copy</i></button>'
+          . '<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="' . esc_attr(class_exists('PN_CUSTOMERS_MANAGER_Zoho') ? PN_CUSTOMERS_MANAGER_Zoho::get_webhook_url() : '') . '" style="white-space:nowrap;padding:10px 16px;font-size:13px" title="' . esc_attr__('Copy', 'pn-customers-manager') . '"><i class="material-icons-outlined pn-cm-icon-18">content_copy</i></button>'
           . '</div>'
-          . '<p class="description" style="margin-top:4px">' . esc_html__('Configure this URL as a webhook in your Zoho CRM account to receive new contacts.', 'pn-customers-manager') . '</p>'
+          . '<p class="description pn-cm-description-mt-4">' . esc_html__('Configure this URL as a webhook in your Zoho CRM account to receive new contacts.', 'pn-customers-manager') . '</p>'
           . '</div>',
       ];
       $fields[] = [
@@ -1719,7 +1736,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'section' => 'pn_customers_manager_api_parent_section_start.pn_customers_manager_openai_section_start',
       ], admin_url('admin.php'));
       $wa_key_warning = '<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:6px;background:#fef3c7;color:#92400e;font-size:13px">'
-        . '<span class="material-icons-outlined" style="font-size:16px">warning</span>'
+        . '<span class="material-icons-outlined pn-customers-manager-font-size-16">warning</span>'
         . '%s - '
         . '<a href="' . esc_url($settings_url) . '" target="_blank" style="color:#92400e;font-weight:500">'
         . esc_html__('Configure in Settings', 'pn-customers-manager') . '</a></div>';
@@ -1758,7 +1775,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
         'input'         => 'html',
         'html_content'  => '<a href="' . esc_url($settings_url) . '" target="_blank" style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--pn-customers-manager-color-main,#4f46e5)">'
-          . '<span class="material-icons-outlined" style="font-size:16px">settings</span>'
+          . '<span class="material-icons-outlined pn-customers-manager-font-size-16">settings</span>'
           . esc_html__('Configure API keys in Settings', 'pn-customers-manager')
           . '</a>',
         'parent'        => 'wa_audio_transcription_enabled',
@@ -2253,7 +2270,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       ];
 
       $ig_key_warning = '<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:6px;background:#fef3c7;color:#92400e;font-size:13px">'
-        . '<span class="material-icons-outlined" style="font-size:16px">warning</span>'
+        . '<span class="material-icons-outlined pn-customers-manager-font-size-16">warning</span>'
         . '%s - '
         . '<a href="' . esc_url($settings_url) . '" target="_blank" style="color:#92400e;font-weight:500">'
         . esc_html__('Configure in Settings', 'pn-customers-manager') . '</a></div>';
@@ -2298,7 +2315,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
         'input'         => 'html',
         'html_content'  => '<a href="' . esc_url($settings_url) . '" target="_blank" style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--pn-customers-manager-color-main,#4f46e5)">'
-          . '<span class="material-icons-outlined" style="font-size:16px">settings</span>'
+          . '<span class="material-icons-outlined pn-customers-manager-font-size-16">settings</span>'
           . esc_html__('Configure API keys in Settings', 'pn-customers-manager')
           . '</a>',
         'parent'        => 'ig_audio_transcription_enabled',
@@ -2734,7 +2751,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       $fields[] = [
         'id'           => 'es_placeholders_info',
         'input'        => 'html',
-        'html_content' => '<p class="description" style="margin-top:0">'
+        'html_content' => '<p class="description pn-cm-description-mt-0">'
           . esc_html__('Available placeholders:', 'pn-customers-manager')
           . ' <code>{name}</code>, <code>{email}</code>, <code>{phone}</code></p>',
       ];
@@ -2837,7 +2854,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       $fields[] = [
         'id'           => 'es_placeholders_info',
         'input'        => 'html',
-        'html_content' => '<p class="description" style="margin-top:0">'
+        'html_content' => '<p class="description pn-cm-description-mt-0">'
           . esc_html__('Available placeholders:', 'pn-customers-manager')
           . ' <code>{name}</code>, <code>{email}</code>, <code>{phone}</code></p>',
       ];
@@ -2864,25 +2881,25 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
 
     $field_id = esc_attr($prefix . '_schedule_days');
 
-    $html = '<div class="pn-cm-schedule-grid" data-prefix="' . esc_attr($prefix) . '" style="margin-top:8px">';
-    $html .= '<input type="hidden" name="' . $field_id . '" id="' . $field_id . '" value="" />';
-
-    foreach ($days as $key => $label) {
-      $html .= '<div class="pn-cm-schedule-day-row" data-day="' . esc_attr($key) . '">';
-      $html .= '<label class="pn-cm-schedule-day-btn">';
-      $html .= '<input type="checkbox" class="pn-cm-schedule-day-toggle" data-day="' . esc_attr($key) . '" />';
-      $html .= '<span>' . esc_html($label) . '</span>';
-      $html .= '</label>';
-      $html .= '<input type="time" class="pn-cm-schedule-from" data-day="' . esc_attr($key) . '" value="09:00" />';
-      $html .= '<span class="pn-cm-schedule-separator">–</span>';
-      $html .= '<input type="time" class="pn-cm-schedule-to" data-day="' . esc_attr($key) . '" value="20:00" />';
-      $html .= '</div>';
-    }
-
-    $html .= '<p style="margin:8px 0 0;color:#666;font-size:12px">' . esc_html__('Times are in the contact\'s local timezone, inferred from their phone country code.', 'pn-customers-manager') . '</p>';
-    $html .= '</div>';
-
-    return $html;
+    ob_start();
+    ?>
+    <div class="pn-cm-schedule-grid pn-cm-mt-8" data-prefix="<?php echo esc_attr($prefix); ?>">
+      <input type="hidden" name="<?php echo esc_attr( $field_id ); ?>" id="<?php echo esc_attr( $field_id ); ?>" value="" />
+      <?php foreach ($days as $key => $label) : ?>
+        <div class="pn-cm-schedule-day-row" data-day="<?php echo esc_attr($key); ?>">
+          <label class="pn-cm-schedule-day-btn">
+            <input type="checkbox" class="pn-cm-schedule-day-toggle" data-day="<?php echo esc_attr($key); ?>" />
+            <span><?php echo esc_html($label); ?></span>
+          </label>
+          <input type="time" class="pn-cm-schedule-from" data-day="<?php echo esc_attr($key); ?>" value="09:00" />
+          <span class="pn-cm-schedule-separator">&ndash;</span>
+          <input type="time" class="pn-cm-schedule-to" data-day="<?php echo esc_attr($key); ?>" value="20:00" />
+        </div>
+      <?php endforeach; ?>
+      <p style="margin:8px 0 0;color:#666;font-size:12px"><?php echo esc_html__('Times are in the contact\'s local timezone, inferred from their phone country code.', 'pn-customers-manager'); ?></p>
+    </div>
+    <?php
+    return ob_get_clean();
   }
 
   /**
@@ -2953,6 +2970,10 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
    * @return array|null
    */
   public static function get_form_node_config($funnel_id, $node_id) {
+    if (get_post_meta($funnel_id, 'pn_cm_funnel_active', true) === '0') {
+      return null;
+    }
+
     $canvas = get_post_meta($funnel_id, self::CANVAS_META_KEY, true);
     if (empty($canvas)) return null;
 

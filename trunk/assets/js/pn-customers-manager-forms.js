@@ -799,16 +799,16 @@
       success: function (data) {
         if (data.error_key === '') {
           $wrapper.find('.pn-customers-manager-page-manager-create').replaceWith(
-            '<div class="pn-customers-manager-page-manager-info">' +
-              '<div class="pn-customers-manager-page-manager-status pn-customers-manager-mb-10">' +
-                '<i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-color-green">check</i> ' +
-                '<strong>' + data.page_title + '</strong>' +
-                '<span class="pn-customers-manager-page-manager-badge pn-customers-manager-ml-10">Linked</span>' +
+            '<div class="pn-customers-manager-page-manager-info pn-customers-manager-display-flex pn-customers-manager-align-items-center">' +
+              '<div class="pn-customers-manager-page-manager-status pn-customers-manager-display-flex pn-customers-manager-align-items-center pn-customers-manager-flex-1">' +
+                '<i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-color-green pn-customers-manager-mr-10">check</i> ' +
+                '<strong class="pn-customers-manager-mr-10">' + data.page_title + '</strong>' +
+                '<span class="pn-customers-manager-page-manager-badge">Linked</span>' +
               '</div>' +
-              '<div class="pn-customers-manager-page-manager-actions">' +
-                '<a href="' + data.page_url + '" target="_blank" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent pn-customers-manager-mr-10"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle">visibility</i> View</a>' +
-                '<a href="' + data.edit_url + '" target="_blank" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent pn-customers-manager-mr-10"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle">edit</i> Edit</a>' +
-                '<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent pn-customers-manager-page-manager-unlink-btn"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle">link_off</i> Unlink</button>' +
+              '<div class="pn-customers-manager-page-manager-actions pn-customers-manager-display-flex pn-customers-manager-gap-10">' +
+                '<a href="' + data.page_url + '" target="_blank" class="pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="View page"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle">visibility</i></a>' +
+                '<a href="' + data.edit_url + '" target="_blank" class="pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="Edit page"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle">edit</i></a>' +
+                '<a href="#" class="pn-customers-manager-page-manager-unlink-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="Unlink page"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle">link_off</i></a>' +
               '</div>' +
             '</div>'
           );
@@ -865,16 +865,16 @@
       success: function (data) {
         if (data.error_key === '') {
           $wrapper.find('.pn-customers-manager-page-manager-create').replaceWith(
-            '<div class="pn-customers-manager-page-manager-info">' +
-              '<div class="pn-customers-manager-page-manager-status pn-customers-manager-mb-10">' +
-                '<i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-color-green">check</i> ' +
-                '<strong>' + data.page_title + '</strong>' +
-                '<span class="pn-customers-manager-page-manager-badge pn-customers-manager-ml-10">Publish</span>' +
+            '<div class="pn-customers-manager-page-manager-info pn-customers-manager-display-flex pn-customers-manager-align-items-center">' +
+              '<div class="pn-customers-manager-page-manager-status pn-customers-manager-display-flex pn-customers-manager-align-items-center pn-customers-manager-flex-1">' +
+                '<i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-color-green pn-customers-manager-mr-10">check</i> ' +
+                '<strong class="pn-customers-manager-mr-10">' + data.page_title + '</strong>' +
+                '<span class="pn-customers-manager-page-manager-badge">Publish</span>' +
               '</div>' +
-              '<div class="pn-customers-manager-page-manager-actions">' +
-                '<a href="' + data.page_url + '" target="_blank" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent pn-customers-manager-mr-10"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle">visibility</i> View</a>' +
-                '<a href="' + data.edit_url + '" target="_blank" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent pn-customers-manager-mr-10"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle">edit</i> Edit</a>' +
-                '<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent pn-customers-manager-page-manager-unlink-btn"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle">link_off</i> Unlink</button>' +
+              '<div class="pn-customers-manager-page-manager-actions pn-customers-manager-display-flex pn-customers-manager-gap-10">' +
+                '<a href="' + data.page_url + '" target="_blank" class="pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="View page"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle">visibility</i></a>' +
+                '<a href="' + data.edit_url + '" target="_blank" class="pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="Edit page"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle">edit</i></a>' +
+                '<a href="#" class="pn-customers-manager-page-manager-unlink-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="Unlink page"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle">link_off</i></a>' +
               '</div>' +
             '</div>'
           );

@@ -315,7 +315,9 @@ class PN_CUSTOMERS_MANAGER_Budget_Csv {
       $status_filter = sanitize_text_field(wp_unslash($_GET['status']));
       $valid_statuses = ['draft', 'sent', 'accepted', 'rejected'];
       if (in_array($status_filter, $valid_statuses, true)) {
+        // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Meta query is required here
         $query_args['meta_key']   = 'pn_cm_budget_status';
+        // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Meta query is required here
         $query_args['meta_value'] = $status_filter;
       }
     }
@@ -362,11 +364,12 @@ class PN_CUSTOMERS_MANAGER_Budget_Csv {
           }
           $row[] = !empty($export_items) ? wp_json_encode($export_items) : '[]';
         } elseif ($key === 'pn_cm_budget_organization_id') {
-          // Resolve org ID to name
-          $org_id = get_post_meta($budget_id, $key, true);
-          if (!empty($org_id)) {
-            $org_title = get_the_title(intval($org_id));
-            $row[] = !empty($org_title) ? $org_title : $org_id;
+          // Resolve client selector value to name.
+          $pn_cm_csv_raw = get_post_meta($budget_id, $key, true);
+          if (!empty($pn_cm_csv_raw)) {
+            $pn_cm_csv_parsed = PN_CUSTOMERS_MANAGER_Post_Type_Budget::parse_client_selector_value($pn_cm_csv_raw);
+            $pn_cm_csv_billing = PN_CUSTOMERS_MANAGER_Post_Type_Budget::get_billing_data($pn_cm_csv_parsed['type'], $pn_cm_csv_parsed['id']);
+            $row[] = !empty($pn_cm_csv_billing['name']) ? $pn_cm_csv_billing['name'] : '';
           } else {
             $row[] = '';
           }
@@ -398,7 +401,7 @@ class PN_CUSTOMERS_MANAGER_Budget_Csv {
       wp_send_json_error(__('No file uploaded.', 'pn-customers-manager'));
     }
 
-    $file = $_FILES['csv_file']['tmp_name'];
+    $file = sanitize_text_field($_FILES['csv_file']['tmp_name']);
 
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $mime  = finfo_file($finfo, $file);
@@ -484,7 +487,7 @@ class PN_CUSTOMERS_MANAGER_Budget_Csv {
 
     check_ajax_referer(self::NONCE_ACTION);
 
-    $raw  = isset($_POST['rows']) ? wp_unslash($_POST['rows']) : '';
+    $raw  = isset($_POST['rows']) ? sanitize_text_field(wp_unslash($_POST['rows'])) : '';
     $rows = json_decode($raw, true);
 
     if (empty($rows) || !is_array($rows)) {
@@ -615,16 +618,24 @@ class PN_CUSTOMERS_MANAGER_Budget_Csv {
    *  HELPER: Resolve organization by name or ID
    * ─────────────────────────────────────────────── */
 
+  /**
+   * Resolve a client value from CSV to a composite selector value.
+   *
+   * Returns a composite string like 'org_123' or 'user_456', or empty string if not found.
+   *
+   * @param string $value The value from CSV (name or ID).
+   * @return string Composite selector value.
+   */
   private static function pn_customers_manager_resolve_organization($value) {
-    // If numeric, check if it's a valid org post ID
+    // If numeric, check if it's a valid org post ID.
     if (is_numeric($value)) {
       $org_id = intval($value);
       if (get_post_type($org_id) === 'pn_cm_organization') {
-        return $org_id;
+        return 'org_' . $org_id;
       }
     }
 
-    // Search by title
+    // Search organizations by title.
     $orgs = get_posts([
       'post_type'   => 'pn_cm_organization',
       'title'       => $value,
@@ -634,10 +645,24 @@ class PN_CUSTOMERS_MANAGER_Budget_Csv {
     ]);
 
     if (!empty($orgs)) {
-      return $orgs[0];
+      return 'org_' . $orgs[0];
     }
 
-    return 0;
+    // Search individual clients (WordPress users) by display name.
+    $users = get_users([
+      'search'         => $value,
+      'search_columns' => ['display_name'],
+      // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Meta query is required here
+      'meta_key'       => 'pn_cm_client_stage',
+      'meta_compare'   => 'EXISTS',
+      'number'         => 1,
+    ]);
+
+    if (!empty($users)) {
+      return 'user_' . $users[0]->ID;
+    }
+
+    return '';
   }
 
   /* ───────────────────────────────────────────────

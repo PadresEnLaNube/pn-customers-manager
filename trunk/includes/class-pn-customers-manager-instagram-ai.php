@@ -76,13 +76,19 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
    * ================================================================ */
 
   public static function handle_webhook_verify($request) {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Webhook verification from Meta does not use nonces.
     $mode      = isset($_GET['hub_mode'])         ? sanitize_text_field(wp_unslash($_GET['hub_mode']))         : '';
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     $token     = isset($_GET['hub_verify_token'])  ? sanitize_text_field(wp_unslash($_GET['hub_verify_token']))  : '';
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     $challenge = isset($_GET['hub_challenge'])     ? sanitize_text_field(wp_unslash($_GET['hub_challenge']))     : '';
 
     if (empty($mode)) {
+      // phpcs:ignore WordPress.Security.NonceVerification.Recommended
       $mode      = isset($_GET['hub.mode'])         ? sanitize_text_field(wp_unslash($_GET['hub.mode']))         : '';
+      // phpcs:ignore WordPress.Security.NonceVerification.Recommended
       $token     = isset($_GET['hub.verify_token'])  ? sanitize_text_field(wp_unslash($_GET['hub.verify_token']))  : '';
+      // phpcs:ignore WordPress.Security.NonceVerification.Recommended
       $challenge = isset($_GET['hub.challenge'])     ? sanitize_text_field(wp_unslash($_GET['hub.challenge']))     : '';
     }
 
@@ -317,6 +323,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
         // Just a greeting - welcome message already sent, so don't respond again
         global $wpdb;
         $table = $wpdb->prefix . 'pn_cm_instagram_conversations';
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $wpdb->update($table, [
           'messages'   => wp_json_encode($messages),
           'updated_at' => current_time('mysql'),
@@ -368,6 +375,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     }
 
     $require_postal = !empty($node_config['ig_require_postal_code']);
+    // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export
     self::log('process_incoming_message - require_postal=' . ($require_postal ? 'YES' : 'NO')
       . ' raw_value=' . var_export($node_config['ig_require_postal_code'] ?? null, true)
       . ' node_config_keys=' . implode(',', array_keys($node_config)));
@@ -517,6 +525,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_instagram_conversations';
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $conversation = $wpdb->get_row($wpdb->prepare(
       "SELECT * FROM {$table} WHERE ig_user_id = %s AND status = 'active' ORDER BY updated_at DESC LIMIT 1",
       $ig_user_id
@@ -524,6 +533,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
 
     if ($conversation) {
       if (!empty($contact_name) && empty($conversation->contact_name)) {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $wpdb->update($table, ['contact_name' => $contact_name], ['id' => $conversation->id]);
         $conversation->contact_name = $contact_name;
       }
@@ -550,6 +560,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
       self::log('Auto-linked conversation to funnel=' . $funnel_id . ' node=' . $node_id);
     }
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $wpdb->insert($table, [
       'ig_user_id'    => $ig_user_id,
       'contact_name'  => $contact_name,
@@ -568,6 +579,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
       return null;
     }
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     return $wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE id = %d", $id));
   }
 
@@ -575,6 +587,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_instagram_conversations';
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $wpdb->update(
       $table,
       [
@@ -589,6 +602,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_instagram_conversations';
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $wpdb->update(
       $table,
       ['status' => 'closed', 'updated_at' => current_time('mysql')],
@@ -607,6 +621,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_instagram_conversations';
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $wpdb->update(
       $table,
       [
@@ -622,6 +637,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_instagram_conversations';
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $wpdb->delete($table, ['id' => $conversation_id]);
   }
 
@@ -635,8 +651,10 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
       $where = $wpdb->prepare(' WHERE status = %s', $status);
     }
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $total = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table}{$where}");
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $rows = $wpdb->get_results(
       $wpdb->prepare(
         "SELECT * FROM {$table}{$where} ORDER BY updated_at DESC LIMIT %d OFFSET %d",
@@ -658,6 +676,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_instagram_conversations';
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     return $wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE id = %d", $id));
   }
 
@@ -665,11 +684,13 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_instagram_conversations';
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table));
     if (!$table_exists) {
       return 0;
     }
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     return (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table} WHERE status = 'active'");
   }
 
@@ -762,16 +783,16 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     <div class="pn-cm-wa-conv-actions">
       <?php if ($conv->status === 'active'): ?>
         <button type="button" class="pn-cm-wa-action-btn" data-action="close" data-conv-id="<?php echo esc_attr($conv->id); ?>">
-          <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">close</span>
+          <span class="material-icons-outlined pn-cm-icon-16">close</span>
           <?php esc_html_e('Close conversation', 'pn-customers-manager'); ?>
         </button>
       <?php endif; ?>
       <button type="button" class="pn-cm-wa-action-btn" data-action="reset" data-conv-id="<?php echo esc_attr($conv->id); ?>">
-        <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">restart_alt</span>
+        <span class="material-icons-outlined pn-cm-icon-16">restart_alt</span>
         <?php esc_html_e('Reset', 'pn-customers-manager'); ?>
       </button>
       <button type="button" class="pn-cm-wa-action-btn pn-cm-wa-btn-delete" data-action="delete" data-conv-id="<?php echo esc_attr($conv->id); ?>">
-        <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">delete</span>
+        <span class="material-icons-outlined pn-cm-icon-16">delete</span>
         <?php esc_html_e('Delete', 'pn-customers-manager'); ?>
       </button>
     </div>
@@ -881,17 +902,17 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
                 <td><?php echo esc_html(wp_date(get_option('date_format') . ' ' . get_option('time_format'), strtotime($conv->updated_at))); ?></td>
                 <td>
                   <a href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_instagram_ai&view=' . $conv->id)); ?>" class="button button-small">
-                    <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">visibility</span>
+                    <span class="material-icons-outlined pn-cm-icon-16">visibility</span>
                   </a>
                   <?php if ($conv->status === 'active'): ?>
                     <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=pn_customers_manager_instagram_ai&action=close&conv_id=' . $conv->id), 'pn_cm_ig_action')); ?>" class="button button-small">
-                      <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">close</span>
+                      <span class="material-icons-outlined pn-cm-icon-16">close</span>
                     </a>
                   <?php endif; ?>
                   <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=pn_customers_manager_instagram_ai&action=delete&conv_id=' . $conv->id), 'pn_cm_ig_action')); ?>"
                      class="button button-small pn-cm-ig-btn-delete"
                      onclick="return confirm('<?php echo esc_js(__('Delete this conversation?', 'pn-customers-manager')); ?>');">
-                    <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">delete</span>
+                    <span class="material-icons-outlined pn-cm-icon-16">delete</span>
                   </a>
                 </td>
               </tr>
@@ -1001,14 +1022,14 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
       <div class="pn-cm-ig-conv-actions">
         <?php if ($conv->status === 'active'): ?>
           <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=pn_customers_manager_instagram_ai&action=close&conv_id=' . $conv->id), 'pn_cm_ig_action')); ?>" class="button">
-            <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">close</span>
+            <span class="material-icons-outlined pn-cm-icon-16">close</span>
             <?php esc_html_e('Close conversation', 'pn-customers-manager'); ?>
           </a>
         <?php endif; ?>
         <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=pn_customers_manager_instagram_ai&action=delete&conv_id=' . $conv->id), 'pn_cm_ig_action')); ?>"
            class="button pn-cm-ig-btn-delete"
            onclick="return confirm('<?php echo esc_js(__('Delete this conversation?', 'pn-customers-manager')); ?>');">
-          <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">delete</span>
+          <span class="material-icons-outlined pn-cm-icon-16">delete</span>
           <?php esc_html_e('Delete', 'pn-customers-manager'); ?>
         </a>
       </div>
@@ -1087,6 +1108,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_instagram_conversations';
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table));
     if (!$table_exists) {
       return [
@@ -1095,6 +1117,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
       ];
     }
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $row = $wpdb->get_row($wpdb->prepare(
       "SELECT * FROM {$table} WHERE updated_at >= %s ORDER BY updated_at DESC LIMIT 1",
       $since
@@ -1130,11 +1153,13 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_instagram_conversations';
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table));
     if (!$table_exists) {
       return ['error_key' => '', 'conversations' => []];
     }
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $rows = $wpdb->get_results(
       "SELECT id, ig_user_id, contact_name, status, ai_model, created_at, updated_at, messages
        FROM {$table}
@@ -1207,14 +1232,14 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     $date_from_start = $date_from . ' 00:00:00';
     $date_to_end     = $date_to . ' 23:59:59';
 
-    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $total = (int) $wpdb->get_var( $wpdb->prepare(
       "SELECT COUNT(*) FROM {$table} WHERE created_at <= %s AND updated_at >= %s",
       $date_to_end,
       $date_from_start
     ) );
 
-    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $active = (int) $wpdb->get_var( $wpdb->prepare(
       "SELECT COUNT(*) FROM {$table} WHERE status = 'active' AND created_at <= %s AND updated_at >= %s",
       $date_to_end,
@@ -1223,14 +1248,14 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
 
     $closed = $total - $active;
 
-    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $unique_contacts = (int) $wpdb->get_var( $wpdb->prepare(
       "SELECT COUNT(DISTINCT ig_user_id) FROM {$table} WHERE created_at <= %s AND updated_at >= %s",
       $date_to_end,
       $date_from_start
     ) );
 
-    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $funnel_rows = $wpdb->get_results( $wpdb->prepare(
       "SELECT funnel_id, COUNT(*) AS cnt FROM {$table} WHERE created_at <= %s AND updated_at >= %s GROUP BY funnel_id ORDER BY cnt DESC",
       $date_to_end,
@@ -1249,7 +1274,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
       $by_funnel_values[] = (int) $row->cnt;
     }
 
-    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $conversations = $wpdb->get_results( $wpdb->prepare(
       "SELECT ig_user_id, contact_name, messages FROM {$table} WHERE created_at <= %s AND updated_at >= %s ORDER BY updated_at DESC LIMIT 1000",
       $date_to_end,

@@ -437,6 +437,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 		// Verify nonce
 		if (
 			!isset($_POST['_pn_cm_woo_checkout_fields_nonce']) ||
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Nonce value passed directly to wp_verify_nonce().
 			!wp_verify_nonce($_POST['_pn_cm_woo_checkout_fields_nonce'], 'pn_cm_checkout_fields')
 		) {
 			return;
@@ -451,7 +452,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 		update_post_meta($post_id, '_pn_cm_woo_checkout_fields_show_in_product', $show_in_product);
 
 		// Save fields
-		$fields = isset($_POST['_pn_cm_checkout_fields']) ? $_POST['_pn_cm_checkout_fields'] : [];
+		$fields = isset($_POST['_pn_cm_checkout_fields']) ? wp_unslash($_POST['_pn_cm_checkout_fields']) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Individual fields sanitized in the loop below.
 		$sanitized_fields = [];
 
 		foreach ($fields as $field) {
@@ -762,7 +763,9 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 	 */
 	public function add_cart_item_data($cart_item_data, $product_id, $variation_id)
 	{
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce validates nonce in add-to-cart flow.
 		if (isset($_POST['pn_cm_product_fields'])) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Data sanitized when saved to order meta.
 			$cart_item_data['pn_cm_product_fields'] = $_POST['pn_cm_product_fields'];
 		}
 
@@ -868,9 +871,9 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 			return;
 		}
 
-		echo '<div class="pn-cm-checkout-custom-fields">';
-
-		foreach ($products_with_fields as $product_data) {
+		?>
+		<div class="pn-cm-checkout-custom-fields">
+		<?php foreach ($products_with_fields as $product_data) :
 			$product_id = $product_data['product_id'];
 			$cart_item_key = $product_data['cart_item_key'];
 			$product = wc_get_product($product_id);
@@ -889,102 +892,101 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 			if (empty($supported_fields)) {
 				continue;
 			}
+		?>
+			<div class="pn-cm-checkout-product-fields" data-product-id="<?php echo esc_attr($product_id); ?>">
+				<h3><?php echo sprintf(/* translators: %s is the product name */ esc_html__('Additional information for: %s', 'pn-customers-manager'), esc_html($product->get_name())); ?></h3>
 
-			echo '<div class="pn-cm-checkout-product-fields" data-product-id="' . esc_attr($product_id) . '">';
-			echo '<h3>' . sprintf(/* translators: %s is the product name */ esc_html__('Additional information for: %s', 'pn-customers-manager'), esc_html($product->get_name())) . '</h3>';
-
-			foreach ($supported_fields as $field_key => $field) {
-				if (empty($field['name'])) {
-					continue;
-				}
-
-				$field_id = 'pn_cm_field_' . $product_id . '_' . $field['name'];
-				$field_name = 'pn_cm_checkout_field[' . $cart_item_key . '][' . $field['name'] . ']';
-
-				// Handle html_multi with custom rendering
-				if ($field['type'] === 'html_multi') {
-					// Get saved data from cart item if exists
-					$saved_data = [];
-					if (isset($cart_item['pn_cm_product_fields'][$field['name']])) {
-						$saved_data = $cart_item['pn_cm_product_fields'][$field['name']];
+				<?php foreach ($supported_fields as $field_key => $field) :
+					if (empty($field['name'])) {
+						continue;
 					}
-					$this->render_html_multi_field($field, $field_id, $product_id, $checkout, $saved_data);
-					continue;
-				}
 
-				$args = [
-					'type' => $field['type'],
-					'label' => $field['label'],
-					'placeholder' => $field['placeholder'],
-					'required' => $field['required'],
-					'class' => ['form-row-wide'],
-					'input_class' => ['pn-customers-manager-input'],
-					'clear' => true,
-				];
+					$field_id = 'pn_cm_field_' . $product_id . '_' . $field['name'];
+					$field_name = 'pn_cm_checkout_field[' . $cart_item_key . '][' . $field['name'] . ']';
 
-				// Add type-specific plugin classes
-				if ($field['type'] === 'select') {
-					$args['input_class'][] = 'pn-customers-manager-select';
-				} elseif ($field['type'] === 'range') {
-					$args['input_class'][] = 'pn-customers-manager-input-range';
-				}
-
-				// Add custom CSS classes
-				if (!empty($field['css_classes'])) {
-					$custom_classes = array_filter(array_map('trim', explode(' ', $field['css_classes'])));
-					foreach ($custom_classes as $custom_class) {
-						$args['input_class'][] = sanitize_html_class($custom_class);
+					// Handle html_multi with custom rendering
+					if ($field['type'] === 'html_multi') {
+						// Get saved data from cart item if exists
+						$saved_data = [];
+						if (isset($cart_item['pn_cm_product_fields'][$field['name']])) {
+							$saved_data = $cart_item['pn_cm_product_fields'][$field['name']];
+						}
+						$this->render_html_multi_field($field, $field_id, $product_id, $checkout, $saved_data);
+						continue;
 					}
-				}
 
-				// For select, radio, checkbox: add options
-				if (in_array($field['type'], ['select', 'radio', 'checkbox'])) {
-					$options = array_filter(array_map('trim', explode("\n", $field['options'])));
-					if (!empty($options)) {
-						if ($field['type'] === 'select') {
-							$args['options'] = ['' => __('Select...', 'pn-customers-manager')] + array_combine($options, $options);
-						} else {
-							$args['options'] = array_combine($options, $options);
+					$args = [
+						'type' => $field['type'],
+						'label' => $field['label'],
+						'placeholder' => $field['placeholder'],
+						'required' => $field['required'],
+						'class' => ['form-row-wide'],
+						'input_class' => ['pn-customers-manager-input'],
+						'clear' => true,
+					];
+
+					// Add type-specific plugin classes
+					if ($field['type'] === 'select') {
+						$args['input_class'][] = 'pn-customers-manager-select';
+					} elseif ($field['type'] === 'range') {
+						$args['input_class'][] = 'pn-customers-manager-input-range';
+					}
+
+					// Add custom CSS classes
+					if (!empty($field['css_classes'])) {
+						$custom_classes = array_filter(array_map('trim', explode(' ', $field['css_classes'])));
+						foreach ($custom_classes as $custom_class) {
+							$args['input_class'][] = sanitize_html_class($custom_class);
 						}
 					}
-				}
 
-				// For number/range: add min/max/step
-				if (in_array($field['type'], ['number', 'range'])) {
-					$custom_attrs = [];
-					if (!empty($field['min'])) {
-						$custom_attrs['min'] = $field['min'];
+					// For select, radio, checkbox: add options
+					if (in_array($field['type'], ['select', 'radio', 'checkbox'])) {
+						$options = array_filter(array_map('trim', explode("\n", $field['options'])));
+						if (!empty($options)) {
+							if ($field['type'] === 'select') {
+								$args['options'] = ['' => __('Select...', 'pn-customers-manager')] + array_combine($options, $options);
+							} else {
+								$args['options'] = array_combine($options, $options);
+							}
+						}
 					}
-					if (!empty($field['max'])) {
-						$custom_attrs['max'] = $field['max'];
+
+					// For number/range: add min/max/step
+					if (in_array($field['type'], ['number', 'range'])) {
+						$custom_attrs = [];
+						if (!empty($field['min'])) {
+							$custom_attrs['min'] = $field['min'];
+						}
+						if (!empty($field['max'])) {
+							$custom_attrs['max'] = $field['max'];
+						}
+						if (!empty($field['step'])) {
+							$custom_attrs['step'] = $field['step'];
+						}
+						if (!empty($custom_attrs)) {
+							$args['custom_attributes'] = $custom_attrs;
+						}
 					}
-					if (!empty($field['step'])) {
-						$custom_attrs['step'] = $field['step'];
+
+					// Description
+					if (!empty($field['description'])) {
+						$args['description'] = $field['description'];
 					}
-					if (!empty($custom_attrs)) {
-						$args['custom_attributes'] = $custom_attrs;
+
+					// Get default value from cart item if exists
+					$default_value = '';
+					if (isset($cart_item['pn_cm_product_fields'][$field['name']])) {
+						$default_value = $cart_item['pn_cm_product_fields'][$field['name']];
 					}
-				}
 
-				// Description
-				if (!empty($field['description'])) {
-					$args['description'] = $field['description'];
-				}
-
-				// Get default value from cart item if exists
-				$default_value = '';
-				if (isset($cart_item['pn_cm_product_fields'][$field['name']])) {
-					$default_value = $cart_item['pn_cm_product_fields'][$field['name']];
-				}
-
-				// Render field
-				woocommerce_form_field($field_id, $args, $checkout->get_value($field_id) ?: $default_value);
-			}
-
-			echo '</div>';
-		}
-
-		echo '</div>';
+					// Render field
+					woocommerce_form_field($field_id, $args, $checkout->get_value($field_id) ?: $default_value);
+				endforeach; ?>
+			</div>
+		<?php endforeach; ?>
+		</div>
+		<?php
 	}
 
 	/**
@@ -1155,6 +1157,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 
 				// Handle html_multi separately (comes as array)
 				if ($field['type'] === 'html_multi') {
+					// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Nonce verified by WooCommerce; data sanitized when saved.
 					$value = isset($_POST[$field_id]) ? $_POST[$field_id] : [];
 
 					// Validate required fields - at least one group should be filled
@@ -1209,7 +1212,8 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 						}
 					}
 				} else {
-					$value = isset($_POST[$field_id]) ? sanitize_text_field($_POST[$field_id]) : '';
+					// phpcs:ignore WordPress.Security.NonceVerification.Missing
+					$value = isset($_POST[$field_id]) ? sanitize_text_field(wp_unslash($_POST[$field_id])) : '';
 
 					// Validate required fields
 					if ($field['required'] && empty($value)) {
@@ -1279,6 +1283,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 
 			// Handle html_multi separately (comes as array)
 			if ($field['type'] === 'html_multi') {
+				// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Nonce verified by WooCommerce; individual sub-fields sanitized below.
 				$value = isset($_POST[$field_id]) && is_array($_POST[$field_id]) ? $_POST[$field_id] : [];
 
 				// Sanitize the multi-dimensional array
@@ -1307,7 +1312,8 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 					);
 				}
 			} else {
-				$value = isset($_POST[$field_id]) ? sanitize_text_field($_POST[$field_id]) : '';
+				// phpcs:ignore WordPress.Security.NonceVerification.Missing
+				$value = isset($_POST[$field_id]) ? sanitize_text_field(wp_unslash($_POST[$field_id])) : '';
 
 				if (!empty($value) || $field['required']) {
 					// Save to order item meta
@@ -1498,44 +1504,49 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 								}
 							}
 						} else {
-							echo '<div class="pn-cm-checkout-field-display pn-cm-html-multi-display">';
-							echo '<strong>' . esc_html($label) . ':</strong>';
-							echo '<div class="pn-cm-html-multi-groups">';
-							foreach ($value as $group_index => $group_data) {
-								echo '<div class="pn-cm-html-multi-group-display">';
-								// translators: %d is the group number
-								echo '<strong>' . sprintf(esc_html__('Group %d', 'pn-customers-manager'), intval($group_index) + 1) . ':</strong>';
-								echo '<ul>';
-								if (is_array($group_data) && !empty($config['html_multi_fields'])) {
-									foreach ($config['html_multi_fields'] as $hmf_index => $hmf) {
-										$display_value = isset($group_data[$hmf_index]) ? $group_data[$hmf_index] : '';
+							?>
+							<div class="pn-cm-checkout-field-display pn-cm-html-multi-display">
+								<strong><?php echo esc_html($label); ?>:</strong>
+								<div class="pn-cm-html-multi-groups">
+									<?php foreach ($value as $group_index => $group_data) : ?>
+										<div class="pn-cm-html-multi-group-display">
+											<?php // translators: %d is the group number ?>
+											<strong><?php echo sprintf(esc_html__('Group %d', 'pn-customers-manager'), intval($group_index) + 1); ?>:</strong>
+											<ul>
+												<?php if (is_array($group_data) && !empty($config['html_multi_fields'])) : ?>
+													<?php foreach ($config['html_multi_fields'] as $hmf_index => $hmf) :
+														$display_value = isset($group_data[$hmf_index]) ? $group_data[$hmf_index] : '';
 
-										// Format checkbox values
-										if (isset($hmf['type']) && $hmf['type'] === 'checkbox') {
-											$display_value = ($display_value == '1' || $display_value === 'yes') ? __('Yes', 'pn-customers-manager') : __('No', 'pn-customers-manager');
-										}
+														// Format checkbox values
+														if (isset($hmf['type']) && $hmf['type'] === 'checkbox') {
+															$display_value = ($display_value == '1' || $display_value === 'yes') ? __('Yes', 'pn-customers-manager') : __('No', 'pn-customers-manager');
+														}
 
-										// Only show if field has a label
-										if (!empty($hmf['label'])) {
-											echo '<li><strong>' . esc_html($hmf['label']) . ':</strong> ' . esc_html($display_value) . '</li>';
-										}
-									}
-								}
-								echo '</ul>';
-								echo '</div>';
-							}
-							echo '</div>';
-							echo '</div>';
+														// Only show if field has a label
+														if (!empty($hmf['label'])) :
+													?>
+														<li><strong><?php echo esc_html($hmf['label']); ?>:</strong> <?php echo esc_html($display_value); ?></li>
+													<?php
+														endif;
+													endforeach; ?>
+												<?php endif; ?>
+											</ul>
+										</div>
+									<?php endforeach; ?>
+								</div>
+							</div>
+							<?php
 						}
 					} else {
 						// Regular fields
 						if ($plain_text) {
 							echo "\n" . esc_html($label) . ': ' . esc_html($value);
 						} else {
-							echo '<div class="pn-cm-checkout-field-display">';
-							echo '<strong>' . esc_html($label) . ':</strong> ';
-							echo esc_html($value);
-							echo '</div>';
+							?>
+							<div class="pn-cm-checkout-field-display">
+								<strong><?php echo esc_html($label); ?>:</strong> <?php echo esc_html($value); ?>
+							</div>
+							<?php
 						}
 					}
 				}
@@ -1564,40 +1575,45 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 
 					// Handle html_multi fields (array values)
 					if ($config['type'] === 'html_multi' && is_array($value)) {
-						echo '<div class="pn-cm-checkout-field-display pn-cm-html-multi-display">';
-						echo '<strong>' . esc_html($label) . ':</strong>';
-						echo '<div class="pn-cm-html-multi-groups">';
-						foreach ($value as $group_index => $group_data) {
-							echo '<div class="pn-cm-html-multi-group-display">';
-								// translators: %d is the group number
-								echo '<strong>' . sprintf(esc_html__('Group %d', 'pn-customers-manager'), intval($group_index) + 1) . ':</strong>';
-							echo '<ul>';
-							if (is_array($group_data) && !empty($config['html_multi_fields'])) {
-								foreach ($config['html_multi_fields'] as $hmf_index => $hmf) {
-									$display_value = isset($group_data[$hmf_index]) ? $group_data[$hmf_index] : '';
+						?>
+						<div class="pn-cm-checkout-field-display pn-cm-html-multi-display">
+							<strong><?php echo esc_html($label); ?>:</strong>
+							<div class="pn-cm-html-multi-groups">
+								<?php foreach ($value as $group_index => $group_data) : ?>
+									<div class="pn-cm-html-multi-group-display">
+										<?php // translators: %d is the group number ?>
+										<strong><?php echo sprintf(esc_html__('Group %d', 'pn-customers-manager'), intval($group_index) + 1); ?>:</strong>
+										<ul>
+											<?php if (is_array($group_data) && !empty($config['html_multi_fields'])) : ?>
+												<?php foreach ($config['html_multi_fields'] as $hmf_index => $hmf) :
+													$display_value = isset($group_data[$hmf_index]) ? $group_data[$hmf_index] : '';
 
-									// Format checkbox values
-									if (isset($hmf['type']) && $hmf['type'] === 'checkbox') {
-										$display_value = ($display_value == '1' || $display_value === 'yes') ? __('Yes', 'pn-customers-manager') : __('No', 'pn-customers-manager');
-									}
+													// Format checkbox values
+													if (isset($hmf['type']) && $hmf['type'] === 'checkbox') {
+														$display_value = ($display_value == '1' || $display_value === 'yes') ? __('Yes', 'pn-customers-manager') : __('No', 'pn-customers-manager');
+													}
 
-									// Only show if field has a label
-									if (!empty($hmf['label'])) {
-										echo '<li><strong>' . esc_html($hmf['label']) . ':</strong> ' . esc_html($display_value) . '</li>';
-									}
-								}
-							}
-							echo '</ul>';
-							echo '</div>';
-						}
-						echo '</div>';
-						echo '</div>';
+													// Only show if field has a label
+													if (!empty($hmf['label'])) :
+												?>
+													<li><strong><?php echo esc_html($hmf['label']); ?>:</strong> <?php echo esc_html($display_value); ?></li>
+												<?php
+													endif;
+												endforeach; ?>
+											<?php endif; ?>
+										</ul>
+									</div>
+								<?php endforeach; ?>
+							</div>
+						</div>
+						<?php
 					} else {
 						// Regular fields
-						echo '<div class="pn-cm-checkout-field-display">';
-						echo '<strong>' . esc_html($label) . ':</strong> ';
-						echo esc_html($value);
-						echo '</div>';
+						?>
+						<div class="pn-cm-checkout-field-display">
+							<strong><?php echo esc_html($label); ?>:</strong> <?php echo esc_html($value); ?>
+						</div>
+						<?php
 					}
 				}
 			}
@@ -2022,7 +2038,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 			wp_send_json_error(['message' => __('Invalid product ID', 'pn-customers-manager')]);
 		}
 
-		$selected_columns = isset($_POST['columns']) ? $_POST['columns'] : [];
+		$selected_columns = isset($_POST['columns']) ? array_map('sanitize_text_field', wp_unslash($_POST['columns'])) : [];
 		if (empty($selected_columns)) {
 			wp_send_json_error(['message' => __('No columns selected', 'pn-customers-manager')]);
 		}

@@ -74,7 +74,34 @@
       "js_file": "assets/js/pn-customers-manager-selector.js",
       "css_file": "assets/css/pn-customers-manager-selector.css",
       "description": "Custom dropdown/multi-select replacement."
+    },
+    "buttons": {
+      "css_file": "assets/css/pn-customers-manager.css",
+      "description": "Reusable button system. NEVER use inline styles for buttons — always compose from these classes.",
+      "css_classes": {
+        ".pn-customers-manager-btn": "Base button (primary, colored background from --pn-customers-manager-color-main)",
+        ".pn-customers-manager-btn-mini": "Smaller padding variant (combine with any other btn class)",
+        ".pn-customers-manager-btn-transparent": "Transparent with colored border, fills on hover",
+        ".pn-customers-manager-btn-icon": "Icon-only button (no text, just an icon). Transparent background, subtle hover. Use with tooltip.",
+        ".pn-customers-manager-btn-danger": "Danger/destructive variant (red). Combine with -icon or -transparent."
+      },
+      "examples": {
+        "primary": "<button class=\"pn-customers-manager-btn\">Save</button>",
+        "icon_edit": "<button class=\"pn-customers-manager-btn-icon pn-customers-manager-tooltip\" title=\"Edit\"><span class=\"material-icons-outlined\">edit</span></button>",
+        "icon_delete": "<button class=\"pn-customers-manager-btn-icon pn-customers-manager-btn-danger pn-customers-manager-tooltip\" title=\"Delete\"><span class=\"material-icons-outlined\">delete</span></button>"
+      },
+      "rules": [
+        "Always combine -icon buttons with a tooltip (title or data-pn-customers-manager-tooltip) for accessibility.",
+        "Use -danger for destructive actions (delete, remove).",
+        "NEVER use inline style attributes on buttons — use CSS classes only.",
+        "NEVER use inline styles anywhere in PHP templates — all visual styling MUST go in CSS files."
+      ]
     }
   },
-  "x-pn_customers_manager-icons": {"library": "Material Icons Outlined", "usage": "<i class=\"material-icons-outlined\">icon_name</i>"}
+  "x-pn_customers_manager-icons": {"library": "Material Icons Outlined", "usage": "<span class=\"material-icons-outlined\">icon_name</span>"},
+  "x-pn_customers_manager-rules": {
+    "no_inline_styles": "NEVER use inline styles (style attribute) in PHP templates or JS-generated HTML. All visual styling MUST go in a dedicated CSS file. Use CSS classes instead.",
+    "no_inline_js": "NEVER include inline JavaScript (on* attributes) in PHP templates. All JavaScript MUST go in dedicated JS files.",
+    "no_nul_file": "NEVER create a file called 'nul' inside trunk/. It is a reserved device name on Windows and breaks git completely. Also avoid 'con', 'prn', 'aux', 'com1'-'com9', 'lpt1'-'lpt9'. If a 'nul' file is found in trunk/, delete it immediately with: rm -f trunk/nul (from Git Bash). If that fails, use the UNC escape: rm -f '\\\\?\\C:\\full\\path\\to\\trunk\\nul'."
+  }
 }

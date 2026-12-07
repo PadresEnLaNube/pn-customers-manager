@@ -594,7 +594,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 							?>
 								<textarea name="problems[]" rows="2" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-10"><?php echo esc_textarea($problem); ?></textarea>
 							<?php endforeach; ?>
-							<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-problem" style="margin-top: 5px;">
+							<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-problem pn-cm-mt-5">
 								<span class="material-icons-outlined">add</span>
 								<?php esc_html_e('Add Problem', 'pn-customers-manager'); ?>
 							</button>
@@ -643,7 +643,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 									<textarea name="process_desc[]" rows="2" placeholder="<?php esc_attr_e('Step description', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($process_descs[$index] ?? ''); ?></textarea>
 								</div>
 							<?php endforeach; ?>
-							<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-process-step" style="margin-top: 5px;">
+							<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-process-step pn-cm-mt-5">
 								<span class="material-icons-outlined">add</span>
 								<?php esc_html_e('Add Step', 'pn-customers-manager'); ?>
 							</button>
@@ -671,7 +671,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 									<textarea name="services_desc[]" rows="2" placeholder="<?php esc_attr_e('Description', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($services_descs[$index] ?? ''); ?></textarea>
 								</div>
 							<?php endforeach; ?>
-							<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-service" style="margin-top: 5px;">
+							<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-service pn-cm-mt-5">
 								<span class="material-icons-outlined">add</span>
 								<?php esc_html_e('Add Service', 'pn-customers-manager'); ?>
 							</button>
@@ -696,7 +696,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 									<input type="text" name="testimonials_author[]" placeholder="<?php esc_attr_e('Author name and company', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($testimonial_authors[$index] ?? ''); ?>">
 								</div>
 							<?php endforeach; ?>
-							<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-testimonial" style="margin-top: 5px;">
+							<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-testimonial pn-cm-mt-5">
 								<span class="material-icons-outlined">add</span>
 								<?php esc_html_e('Add Testimonial', 'pn-customers-manager'); ?>
 							</button>
@@ -951,177 +951,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 			});
 			</script>
 
-			<style>
-			.pn-cm-marketing-genuine-offer {
-				max-width: 1200px;
-				margin: 0 auto;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-toggle-wrapper {
-				background: #fff;
-				border: 1px solid #ddd;
-				border-radius: 8px;
-				overflow: hidden;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-toggle {
-				display: block;
-				padding: 20px;
-				background: #f9f9f9;
-				border-bottom: 1px solid #ddd;
-				cursor: pointer;
-				transition: background 0.3s;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-toggle:hover {
-				background: #f0f0f0;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-toggle h2 {
-				margin: 0;
-				display: flex;
-				align-items: center;
-				gap: 10px;
-				font-size: 20px;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-toggle-content {
-				display: none;
-				padding: 20px;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-toggle-content.pn-customers-manager-toggle-active {
-				display: block;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-form-field {
-				margin-bottom: 20px;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-label {
-				display: block;
-				margin-bottom: 5px;
-				font-weight: 600;
-				color: #333;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-input,
-			.pn-cm-marketing-genuine-offer textarea {
-				width: 100%;
-				padding: 10px;
-				border: 1px solid #ddd;
-				border-radius: 4px;
-				font-size: 14px;
-				font-family: inherit;
-				box-sizing: border-box;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-input:focus,
-			.pn-cm-marketing-genuine-offer textarea:focus {
-				outline: none;
-				border-color: var(--pn-color-main, #b84700);
-				box-shadow: 0 0 0 2px rgba(184, 71, 0, 0.1);
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-description {
-				margin: 5px 0 0 0;
-				font-size: 12px;
-				color: #666;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-btn {
-				display: inline-flex;
-				align-items: center;
-				gap: 5px;
-				padding: 10px 20px;
-				border: none;
-				border-radius: 4px;
-				cursor: pointer;
-				font-size: 14px;
-				font-weight: 500;
-				transition: all 0.3s;
-				text-decoration: none;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-btn-primary {
-				background: var(--pn-color-main, #b84700);
-				color: white;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-btn-primary:hover {
-				background: #964100;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-btn-secondary {
-				background: var(--pn-color-main-blue, #2563EB);
-				color: white;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-btn-secondary:hover {
-				background: #1d4ed8;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-btn-transparent {
-				background: transparent;
-				border: 1px solid #ddd;
-				color: #333;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-btn-transparent:hover {
-				background: #f9f9f9;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-btn-small {
-				padding: 5px 10px;
-				font-size: 13px;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-btn:disabled {
-				opacity: 0.6;
-				cursor: not-allowed;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-form-actions {
-				display: flex;
-				gap: 10px;
-				flex-wrap: wrap;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-message {
-				padding: 15px;
-				border-radius: 4px;
-				border: 1px solid;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-message-success {
-				background: #d4edda;
-				border-color: #c3e6cb;
-				color: #155724;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-message-error {
-				background: #f8d7da;
-				border-color: #f5c6cb;
-				color: #721c24;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-badge {
-				display: inline-block;
-				background: var(--pn-color-main, #b84700);
-				color: white;
-				padding: 2px 8px;
-				border-radius: 10px;
-				font-size: 12px;
-				margin-left: 10px;
-			}
-			.pn-cm-marketing-genuine-offer .pn-cm-page-item {
-				background: #fff;
-			}
-			.pn-cm-marketing-genuine-offer .pn-cm-page-info strong {
-				display: block;
-				margin-bottom: 5px;
-				font-size: 15px;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-text-small {
-				font-size: 12px;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-text-muted {
-				color: #666;
-			}
-			.pn-cm-marketing-genuine-offer .pn-cm-page-actions {
-				display: flex;
-				gap: 5px;
-			}
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-mb-5 { margin-bottom: 5px !important; }
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-mb-10 { margin-bottom: 10px !important; }
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-mb-15 { margin-bottom: 15px !important; }
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-mb-20 { margin-bottom: 20px !important; }
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-display-flex { display: flex !important; }
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-gap-10 { gap: 10px !important; }
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-align-items-center { align-items: center !important; }
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-justify-content-space-between { justify-content: space-between !important; }
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-p-15 { padding: 15px !important; }
-			.pn-cm-marketing-genuine-offer .pn-customers-manager-p-20 { padding: 20px !important; }
-			.pn-cm-marketing-genuine-offer .material-icons-outlined {
-				font-size: 20px;
-				vertical-align: middle;
-			}
-			</style>
+			<!-- Styles moved to assets/css/admin/pn-customers-manager-admin.css -->
 
 			<?php if (!empty($data['business_name']) || !empty($data['tagline'])) : ?>
 			<!-- Hero Section -->
@@ -1362,7 +1192,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 											<textarea name="services_desc[]" rows="2" placeholder="<?php esc_attr_e('Description', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($services_descs[$index] ?? ''); ?></textarea>
 										</div>
 									<?php endforeach; ?>
-									<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-service-sp" style="margin-top: 5px;">
+									<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-service-sp pn-cm-mt-5">
 										<span class="material-icons-outlined">add</span>
 										<?php esc_html_e('Add Service', 'pn-customers-manager'); ?>
 									</button>
@@ -1394,7 +1224,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 											<input type="text" name="testimonials_author[]" placeholder="<?php esc_attr_e('Author name and company', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($testimonial_authors[$index] ?? ''); ?>">
 										</div>
 									<?php endforeach; ?>
-									<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-testimonial-sp" style="margin-top: 5px;">
+									<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-testimonial-sp pn-cm-mt-5">
 										<span class="material-icons-outlined">add</span>
 										<?php esc_html_e('Add Testimonial', 'pn-customers-manager'); ?>
 									</button>
@@ -1626,217 +1456,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 			});
 			</script>
 
-			<style>
-			.pn-cm-marketing-sales-presentation {
-				max-width: 1200px;
-				margin: 0 auto;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-toggle-wrapper {
-				background: #fff;
-				border: 1px solid #ddd;
-				border-radius: 8px;
-				overflow: hidden;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-toggle {
-				display: block;
-				padding: 20px;
-				background: #f9f9f9;
-				border-bottom: 1px solid #ddd;
-				cursor: pointer;
-				transition: background 0.3s;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-toggle:hover {
-				background: #f0f0f0;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-toggle h2 {
-				margin: 0;
-				display: flex;
-				align-items: center;
-				gap: 10px;
-				font-size: 20px;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-toggle-content {
-				display: none;
-				padding: 20px;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-toggle-content.pn-customers-manager-toggle-active {
-				display: block;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-form-field {
-				margin-bottom: 20px;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-label {
-				display: block;
-				margin-bottom: 5px;
-				font-weight: 600;
-				color: #333;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-input,
-			.pn-cm-marketing-sales-presentation textarea {
-				width: 100%;
-				padding: 10px;
-				border: 1px solid #ddd;
-				border-radius: 4px;
-				font-size: 14px;
-				font-family: inherit;
-				box-sizing: border-box;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-input:focus,
-			.pn-cm-marketing-sales-presentation textarea:focus {
-				outline: none;
-				border-color: var(--pn-color-main, #b84700);
-				box-shadow: 0 0 0 2px rgba(184, 71, 0, 0.1);
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-description {
-				margin: 5px 0 0 0;
-				font-size: 12px;
-				color: #666;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-btn {
-				display: inline-flex;
-				align-items: center;
-				gap: 5px;
-				padding: 10px 20px;
-				border: none;
-				border-radius: 4px;
-				cursor: pointer;
-				font-size: 14px;
-				font-weight: 500;
-				transition: all 0.3s;
-				text-decoration: none;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-btn-primary {
-				background: var(--pn-color-main, #b84700);
-				color: white;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-btn-primary:hover {
-				background: #964100;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-btn-secondary {
-				background: var(--pn-color-main-blue, #2563EB);
-				color: white;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-btn-secondary:hover {
-				background: #1d4ed8;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-btn-transparent {
-				background: transparent;
-				border: 1px solid #ddd;
-				color: #333;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-btn-transparent:hover {
-				background: #f9f9f9;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-btn-small {
-				padding: 5px 10px;
-				font-size: 13px;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-btn-danger {
-				background: #dc3545;
-				color: white;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-btn-danger:hover {
-				background: #c82333;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-btn:disabled {
-				opacity: 0.6;
-				cursor: not-allowed;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-form-actions {
-				display: flex;
-				gap: 10px;
-				flex-wrap: wrap;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-message {
-				padding: 15px;
-				border-radius: 4px;
-				border: 1px solid;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-message-success {
-				background: #d4edda;
-				border-color: #c3e6cb;
-				color: #155724;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-message-error {
-				background: #f8d7da;
-				border-color: #f5c6cb;
-				color: #721c24;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-badge {
-				display: inline-block;
-				background: var(--pn-color-main, #b84700);
-				color: white;
-				padding: 2px 8px;
-				border-radius: 10px;
-				font-size: 12px;
-				margin-left: 10px;
-			}
-			.pn-cm-marketing-sales-presentation .pn-cm-page-item {
-				background: #fff;
-			}
-			.pn-cm-marketing-sales-presentation .pn-cm-page-info strong {
-				display: block;
-				margin-bottom: 5px;
-				font-size: 15px;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-text-small {
-				font-size: 12px;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-text-muted {
-				color: #666;
-			}
-			.pn-cm-marketing-sales-presentation .pn-cm-page-actions {
-				display: flex;
-				gap: 5px;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-cursor-pointer {
-				cursor: pointer;
-			}
-			.pn-cm-form-subsection {
-				margin-bottom: 30px;
-				border: 1px solid #e0e0e0;
-				border-radius: 6px;
-				overflow: hidden;
-			}
-			.pn-cm-subsection-toggle {
-				margin: 0;
-				padding: 15px 20px;
-				background: #f8f9fa;
-				cursor: pointer;
-				transition: background 0.3s;
-				display: flex;
-				align-items: center;
-				gap: 10px;
-				font-size: 16px;
-				border-bottom: 1px solid #e0e0e0;
-			}
-			.pn-cm-subsection-toggle:hover {
-				background: #e9ecef;
-			}
-			.pn-cm-toggle-icon {
-				margin-left: auto;
-			}
-			.pn-cm-subsection-content {
-				padding: 20px;
-				display: none;
-			}
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-mb-5 { margin-bottom: 5px !important; }
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-mb-10 { margin-bottom: 10px !important; }
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-mb-15 { margin-bottom: 15px !important; }
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-mb-20 { margin-bottom: 20px !important; }
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-display-flex { display: flex !important; }
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-gap-10 { gap: 10px !important; }
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-align-items-center { align-items: center !important; }
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-justify-content-space-between { justify-content: space-between !important; }
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-p-15 { padding: 15px !important; }
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-width-100-percent { width: 100% !important; }
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-display-block { display: block !important; }
-			.pn-cm-marketing-sales-presentation .pn-customers-manager-vertical-align-middle { vertical-align: middle !important; }
-			.pn-cm-marketing-sales-presentation .material-icons-outlined {
-				font-size: 20px;
-				vertical-align: middle;
-			}
-			</style>
+			<!-- Styles moved to assets/css/admin/pn-customers-manager-admin.css -->
 
 		</div>
 		<?php
@@ -1926,8 +1546,8 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 	public static function handle_frontend_save_offer_data() {
 		check_ajax_referer('pn_cm_save_offer_data', 'pn_cm_nonce');
 
-		$form_action = sanitize_text_field($_POST['form_action'] ?? 'save');
-		$page_type = sanitize_text_field($_POST['page_type'] ?? 'business_offer');
+		$form_action = sanitize_text_field( wp_unslash( $_POST['form_action'] ?? 'save' ) );
+		$page_type = sanitize_text_field( wp_unslash( $_POST['page_type'] ?? 'business_offer' ) );
 
 		// Sanitize and save all marketing data
 		$prefix = 'pn_customers_manager_marketing_';
@@ -1947,7 +1567,8 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 		];
 
 		foreach ($fields as $field => $type) {
-			$value = $_POST[$field] ?? '';
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized per type below.
+			$value = isset( $_POST[$field] ) ? wp_unslash( $_POST[$field] ) : '';
 			if ($type === 'url') {
 				update_option($prefix . $field, esc_url_raw($value));
 			} elseif ($type === 'textarea') {
@@ -1970,7 +1591,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 		];
 
 		foreach ($array_fields as $post_key => $option_key) {
-			$values = isset($_POST[$post_key]) && is_array($_POST[$post_key]) ? $_POST[$post_key] : [];
+			$values = isset($_POST[$post_key]) && is_array($_POST[$post_key]) ? wp_unslash( $_POST[$post_key] ) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via array_map below.
 			$sanitized = array_map('sanitize_textarea_field', $values);
 			update_option($prefix . $option_key, $sanitized);
 		}
@@ -1997,7 +1618,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 			$marketing_data['problems'] = is_array($problems_array) ? implode("\n", array_filter($problems_array)) : '';
 
 			// Get additional comments
-			$additional_comments = sanitize_textarea_field($_POST['additional_comments'] ?? '');
+			$additional_comments = sanitize_textarea_field( wp_unslash( $_POST['additional_comments'] ?? '' ) );
 
 			// Get colors from settings
 			$colors = [
@@ -2012,6 +1633,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 			$ai_provider = PN_CUSTOMERS_MANAGER_WhatsApp_AI::resolve_provider_for_model($ai_model);
 			$api_key     = get_option($ai_provider['key_option'], '');
 			if (empty($api_key)) {
+				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional logging
 				error_log('PN_CM_Frontend: AI API key not configured for provider ' . $ai_provider['label']);
 				wp_send_json_error([
 					'message' => sprintf(
@@ -2022,7 +1644,9 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 				]);
 			}
 
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional logging
 			error_log('PN_CM_Frontend: Starting AI generation with colors: ' . json_encode($colors));
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional logging
 			error_log('PN_CM_Frontend: Marketing data keys: ' . implode(', ', array_keys($marketing_data)));
 
 			// Generate with AI
@@ -2032,14 +1656,17 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 				$gutenberg_blocks = $generator->generate_gutenberg_with_colors($marketing_data, $additional_comments, $page_type, $colors);
 
 				if (!$gutenberg_blocks) {
+					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional logging
 					error_log('PN_CM_Frontend: generate_gutenberg_with_colors returned empty/false');
 					wp_send_json_error([
 						'message' => __('AI generation returned empty content. Check debug.log for details. The API might have returned an error or the content was filtered out.', 'pn-customers-manager'),
 					]);
 				}
 
+				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional logging
 				error_log('PN_CM_Frontend: Successfully generated content, length: ' . strlen($gutenberg_blocks));
 			} catch (Exception $e) {
+				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional logging
 				error_log('PN_CM_Frontend: Exception during generation: ' . $e->getMessage());
 				wp_send_json_error([
 					'message' => __('Exception during AI generation: ', 'pn-customers-manager') . $e->getMessage(),
@@ -2113,7 +1740,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 		check_ajax_referer('pn_cm_delete_offer_page', 'nonce');
 
 		$page_id = absint($_POST['page_id'] ?? 0);
-		$page_type = sanitize_text_field($_POST['page_type'] ?? 'business_offer');
+		$page_type = sanitize_text_field( wp_unslash( $_POST['page_type'] ?? 'business_offer' ) );
 
 		if (!$page_id) {
 			wp_send_json_error([

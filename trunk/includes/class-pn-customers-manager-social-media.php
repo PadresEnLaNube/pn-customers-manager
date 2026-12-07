@@ -583,6 +583,7 @@ class PN_CUSTOMERS_MANAGER_Social_Media
 				$args = [
 					'post_type' => 'product',
 					'posts_per_page' => intval($products_limit),
+					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Tax query is required here
 					'tax_query' => [
 						[
 							'taxonomy' => 'product_cat',

@@ -43,6 +43,7 @@ class PN_CUSTOMERS_MANAGER_Zoho {
    * Check if the current request is a Zoho OAuth callback and handle it.
    */
   public static function maybe_handle_oauth_callback() {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- OAuth callback from external service, nonce not applicable.
     if ( ! isset( $_GET['pn_cm_zoho_oauth'] ) || ! isset( $_GET['code'] ) ) {
       return;
     }
@@ -57,9 +58,11 @@ class PN_CUSTOMERS_MANAGER_Zoho {
       wp_die( esc_html__( 'You do not have permission to access this page.', 'pn-customers-manager' ) );
     }
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- OAuth callback from external service, nonce not applicable.
     $code = isset( $_GET['code'] ) ? sanitize_text_field( wp_unslash( $_GET['code'] ) ) : '';
 
     if ( empty( $code ) ) {
+      // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- OAuth callback from external service.
       $error = isset( $_GET['error'] ) ? sanitize_text_field( wp_unslash( $_GET['error'] ) ) : 'unknown';
       // translators: %s is the OAuth error code or description returned by Zoho.
       wp_die( esc_html( sprintf( __( 'Zoho OAuth error: %s', 'pn-customers-manager' ), $error ) ) );
@@ -726,6 +729,7 @@ class PN_CUSTOMERS_MANAGER_Zoho {
     }
 
     global $wpdb;
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $org_id = $wpdb->get_var( $wpdb->prepare(
       "SELECT p.ID FROM {$wpdb->posts} p
        INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
@@ -752,6 +756,7 @@ class PN_CUSTOMERS_MANAGER_Zoho {
       return false;
     }
 
+    // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
     $orgs = get_posts( [
       'post_type'      => 'pn_cm_organization',
       'posts_per_page' => 1,
@@ -767,6 +772,7 @@ class PN_CUSTOMERS_MANAGER_Zoho {
   // ── Lookup helpers ─────────────────────────────────────────────────
 
   private static function find_org_by_zoho_id( $zoho_id ) {
+    // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
     $posts = get_posts( [
       'post_type'      => 'pn_cm_organization',
       'posts_per_page' => 1,
@@ -780,6 +786,7 @@ class PN_CUSTOMERS_MANAGER_Zoho {
   }
 
   private static function find_user_by_zoho_id( $zoho_id ) {
+    // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
     $users = get_users( [
       'meta_key'   => 'pn_cm_zoho_contact_id',
       'meta_value' => $zoho_id,
@@ -803,6 +810,7 @@ class PN_CUSTOMERS_MANAGER_Zoho {
     }
 
     global $wpdb;
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $user_id = $wpdb->get_var( $wpdb->prepare(
       "SELECT u.user_id FROM {$wpdb->usermeta} u
        WHERE u.meta_key = 'phone'
@@ -816,6 +824,7 @@ class PN_CUSTOMERS_MANAGER_Zoho {
     }
 
     // Also check billing_phone.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $user_id = $wpdb->get_var( $wpdb->prepare(
       "SELECT u.user_id FROM {$wpdb->usermeta} u
        WHERE u.meta_key = 'billing_phone'
@@ -956,6 +965,10 @@ class PN_CUSTOMERS_MANAGER_Zoho {
     $nodes = [];
 
     foreach ( $funnels as $funnel_id ) {
+      if ( get_post_meta( $funnel_id, 'pn_cm_funnel_active', true ) === '0' ) {
+        continue;
+      }
+
       $canvas_json = get_post_meta( $funnel_id, 'pn_cm_funnel_canvas', true );
       if ( empty( $canvas_json ) ) {
         continue;
@@ -1476,6 +1489,7 @@ Phone: %4$s', 'pn-customers-manager' ),
         exit;
       }
 
+      // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified at AJAX handler entry.
       $page = isset( $_POST['pull_page'] ) ? absint( $_POST['pull_page'] ) : 1;
       if ( $page < 1 ) {
         $page = 1;

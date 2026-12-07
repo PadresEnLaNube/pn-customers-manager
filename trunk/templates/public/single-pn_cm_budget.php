@@ -45,18 +45,20 @@ $budget_tax_amount      = floatval( get_post_meta( $budget_id, 'pn_cm_budget_tax
 $budget_discount_amount = floatval( get_post_meta( $budget_id, 'pn_cm_budget_discount_amount', true ) );
 $budget_total           = floatval( get_post_meta( $budget_id, 'pn_cm_budget_total', true ) );
 
-// Organization data.
-$org_id        = get_post_meta( $budget_id, 'pn_cm_budget_organization_id', true );
-$org_name      = ! empty( $org_id ) ? get_the_title( $org_id ) : '';
-$org_email     = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_email', true ) : '';
-$org_phone     = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_phone', true ) : '';
-$org_address   = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_address', true ) : '';
-$org_city      = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_city', true ) : '';
-$org_postal    = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_postal_code', true ) : '';
-$org_country_code = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_country', true ) : '';
-$org_country   = PN_CUSTOMERS_MANAGER_Post_Type_Organization::pn_cm_organization_get_country_name( $org_country_code );
-$org_fiscal_id = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_fiscal_id', true ) : '';
-$org_cif       = ! empty( $org_id ) ? get_post_meta( $org_id, 'pn_cm_organization_cif', true ) : '';
+// Client billing data (organization or individual user).
+// The stored value uses composite format: 'org_<id>' or 'user_<id>' (backward compat: plain numeric = organization).
+$pn_cm_raw_client = get_post_meta( $budget_id, 'pn_cm_budget_organization_id', true );
+$pn_cm_parsed     = PN_CUSTOMERS_MANAGER_Post_Type_Budget::parse_client_selector_value( $pn_cm_raw_client );
+$pn_cm_billing    = PN_CUSTOMERS_MANAGER_Post_Type_Budget::get_billing_data( $pn_cm_parsed['type'], $pn_cm_parsed['id'] );
+$org_name      = $pn_cm_billing['name'];
+$org_email     = $pn_cm_billing['email'];
+$org_phone     = $pn_cm_billing['phone'];
+$org_address   = $pn_cm_billing['address'];
+$org_city      = $pn_cm_billing['city'];
+$org_postal    = $pn_cm_billing['postal'];
+$org_country   = $pn_cm_billing['country'];
+$org_fiscal_id = $pn_cm_billing['fiscal_id'];
+$org_cif       = $pn_cm_billing['cif'];
 
 // Company data from settings.
 $company_name      = get_option( 'pn_customers_manager_budget_company_name', '' );
@@ -120,6 +122,7 @@ $format_currency = function ( $amount ) use ( $currency_symbol, $currency_positi
 
 // Enqueue styles and scripts.
 wp_enqueue_style( 'pn-customers-manager-budget', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-budget.css', array(), PN_CUSTOMERS_MANAGER_VERSION );
+// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- External Google Fonts resource, no version available
 wp_enqueue_style( 'material-icons', 'https://fonts.googleapis.com/icon?family=Material+Icons+Outlined', array(), null );
 wp_enqueue_script( 'pn-customers-manager-budget', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-budget.js', array( 'jquery' ), PN_CUSTOMERS_MANAGER_VERSION, true );
 wp_localize_script(
@@ -162,6 +165,7 @@ if ( $is_admin ) {
 	// required by wp.media(). Override with full library before scripts are printed.
 	add_action( 'wp_enqueue_scripts', function () {
 		wp_deregister_script( 'underscore' );
+		// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter -- Underscore must load in head for wp.media compatibility
 		wp_register_script( 'underscore', PN_CUSTOMERS_MANAGER_URL . 'assets/js/vendor/underscore.min.js', array(), '1.13.7' );
 	}, 1 );
 

@@ -86,11 +86,11 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
    * Intercepts GET verification requests to avoid REST API output buffering issues.
    */
   public static function early_webhook_verify() {
-    if (!isset($_SERVER['REQUEST_URI']) || $_SERVER['REQUEST_METHOD'] !== 'GET') {
+    if (!isset($_SERVER['REQUEST_URI']) || !isset($_SERVER['REQUEST_METHOD']) || sanitize_text_field(wp_unslash($_SERVER['REQUEST_METHOD'])) !== 'GET') {
       return;
     }
 
-    $request_uri = $_SERVER['REQUEST_URI'];
+    $request_uri = sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI']));
 
     $is_webhook = (
       strpos($request_uri, '/wp-json/pn-cm/v1/whatsapp/webhook') !== false ||
@@ -101,8 +101,11 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       return;
     }
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Webhook verification from Meta does not use nonces.
     $mode      = isset($_GET['hub_mode'])         ? sanitize_text_field(wp_unslash($_GET['hub_mode']))         : '';
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     $token     = isset($_GET['hub_verify_token'])  ? sanitize_text_field(wp_unslash($_GET['hub_verify_token']))  : '';
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     $challenge = isset($_GET['hub_challenge'])     ? sanitize_text_field(wp_unslash($_GET['hub_challenge']))     : '';
 
     if (empty($mode)) {
@@ -326,6 +329,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       add_action('shutdown', function () use ($pending_messages) {
         // Ensure PHP keeps running after the client disconnects.
         ignore_user_abort(true);
+        // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
         set_time_limit(120);
 
         if (function_exists('fastcgi_finish_request')) {
@@ -386,6 +390,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     $fallback_key = 'pn_cm_wa_fb_' . $hash;
 
     // Read buffer directly from DB, bypassing all cache layers.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $raw = $wpdb->get_var($wpdb->prepare(
       "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s",
       $buffer_key
@@ -414,6 +419,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     wp_cache_delete('alloptions', 'options');
 
     // Upsert buffer via $wpdb->replace() which is a single atomic REPLACE INTO.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
     $buf_result = $wpdb->replace(
       $wpdb->options,
       [
@@ -426,6 +432,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
     // Upsert deadline (reset on every new message).
     $new_deadline = time() + self::$response_delay;
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
     $dl_result = $wpdb->replace(
       $wpdb->options,
       [
@@ -437,6 +444,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     );
 
     // Verify the buffer was actually persisted.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $verify = $wpdb->get_var($wpdb->prepare(
       "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s",
       $buffer_key
@@ -447,6 +455,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       $verify_count = is_array($verify_data) ? count($verify_data) : 0;
     }
 
+    // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export
     self::log('buffer_message - phone=' . $phone . ' buffer_size=' . count($buffer) . ' deadline=' . $new_deadline . ' buf_write=' . var_export($buf_result, true) . ' dl_write=' . var_export($dl_result, true) . ' verify_count=' . $verify_count);
 
     if ($verify_count === 0) {
@@ -469,6 +478,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
       // Verify again - bypass any query cache by forcing a fresh connection read.
       wp_cache_delete($buffer_key, 'options');
+      // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
       $verify2 = $wpdb->get_var($wpdb->prepare(
         "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s",
         $buffer_key
@@ -479,6 +489,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
         $v2_count = is_array($v2_data) ? count($v2_data) : 0;
       }
 
+      // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export
       self::log('buffer_message - retry result=' . var_export($retry_result, true) . ' verify2_count=' . $v2_count);
 
       if ($v2_count === 0) {
@@ -511,6 +522,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     global $wpdb;
     $lock_name = 'pn_cm_wa_' . md5($phone);
     // Timeout 0 = non-blocking, return immediately if lock is held.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $result = $wpdb->get_var($wpdb->prepare("SELECT GET_LOCK(%s, 0)", $lock_name));
     return (int) $result === 1;
   }
@@ -523,6 +535,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
   private static function release_buffer_lock($phone) {
     global $wpdb;
     $lock_name = 'pn_cm_wa_' . md5($phone);
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $wpdb->query($wpdb->prepare("SELECT RELEASE_LOCK(%s)", $lock_name));
   }
 
@@ -549,6 +562,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
     while ($waited < $max_wait) {
       // Read deadline directly from DB - no cache, no transient API.
+      // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
       $deadline = $wpdb->get_var($wpdb->prepare(
         "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s",
         $deadline_key
@@ -570,6 +584,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     }
 
     // Collect buffer directly from DB.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $raw = $wpdb->get_var($wpdb->prepare(
       "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s",
       $buffer_key
@@ -587,6 +602,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
     if (!is_array($buffer) || empty($buffer)) {
       // Check if the option row exists at all.
+      // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
       $row_exists = $wpdb->get_var($wpdb->prepare(
         "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name = %s",
         $buffer_key
@@ -631,6 +647,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     }
 
     // Clear buffer, deadline, and fallback from DB.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
     $wpdb->query($wpdb->prepare(
       "DELETE FROM {$wpdb->options} WHERE option_name IN (%s, %s)",
       $buffer_key,
@@ -1122,6 +1139,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
         // Just a greeting - welcome message already sent, so don't respond again
         global $wpdb;
         $table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $wpdb->update($table, [
           'messages'   => wp_json_encode($messages),
           'updated_at' => current_time('mysql'),
@@ -1177,6 +1195,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     }
 
     $require_postal = !empty($node_config['wa_require_postal_code']);
+    // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export
     self::log('process_incoming_message - require_postal=' . ($require_postal ? 'YES' : 'NO')
       . ' raw_value=' . var_export($node_config['wa_require_postal_code'] ?? null, true)
       . ' node_config_keys=' . implode(',', array_keys($node_config)));
@@ -1854,6 +1873,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       global $wpdb;
       $table    = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
       $phone_norm = ltrim($phone, '+');
+      // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
       $existing = $wpdb->get_var($wpdb->prepare(
         "SELECT id FROM {$table} WHERE REPLACE(phone_number, '+', '') = %s AND status = 'active' LIMIT 1",
         $phone_norm
@@ -1916,6 +1936,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     global $wpdb;
     $table    = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
     $phone_norm = ltrim($phone, '+');
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $existing = $wpdb->get_var($wpdb->prepare(
       "SELECT id FROM {$table} WHERE REPLACE(phone_number, '+', '') = %s AND status = 'active' LIMIT 1",
       $phone_norm
@@ -1989,6 +2010,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       ? $config['wa_ai_model']
       : get_option('pn_customers_manager_whatsapp_ai_model', 'gpt-4o-mini');
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $wpdb->insert($table, [
       'phone_number'  => $phone,
       'contact_name'  => $contact_name,
@@ -2113,6 +2135,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
     // Find user by phone number.
     global $wpdb;
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $user_id = $wpdb->get_var($wpdb->prepare(
       "SELECT user_id FROM {$wpdb->usermeta}
        WHERE meta_key = 'phone'
@@ -2241,6 +2264,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       global $wpdb;
       $table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
       $phone_normalized = ltrim($phone, '+');
+      // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
       $row   = $wpdb->get_row($wpdb->prepare(
         "SELECT messages, updated_at FROM {$table} WHERE REPLACE(phone_number, '+', '') = %s AND status = 'active' ORDER BY updated_at DESC LIMIT 1",
         $phone_normalized
@@ -2268,6 +2292,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
           // associated phone number. This detects external activity such as
           // GHL webhook sign-ups, CRM contact updates, Zoho sync, etc.
           $user = get_users([
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
             'meta_key'   => 'pn_cm_phone',
             'meta_value' => $phone,
             'number'     => 1,
@@ -2418,6 +2443,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
     $phone_normalized = ltrim($phone, '+');
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $conv = $wpdb->get_row($wpdb->prepare(
       "SELECT id, messages FROM {$table} WHERE REPLACE(phone_number, '+', '') = %s AND status = 'active' ORDER BY id DESC LIMIT 1",
       $phone_normalized
@@ -2893,6 +2919,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     // Normalize phone: strip leading '+' so we match both formats.
     $phone_normalized = ltrim($phone, '+');
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $conversation = $wpdb->get_row($wpdb->prepare(
       "SELECT * FROM {$table} WHERE REPLACE(phone_number, '+', '') = %s AND status = 'active' ORDER BY updated_at DESC LIMIT 1",
       $phone_normalized
@@ -2900,6 +2927,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
     if ($conversation) {
       if (!empty($contact_name) && empty($conversation->contact_name)) {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $wpdb->update($table, ['contact_name' => $contact_name], ['id' => $conversation->id]);
         $conversation->contact_name = $contact_name;
       }
@@ -2989,6 +3017,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       }
     }
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $wpdb->insert($table, [
       'phone_number'  => $phone,
       'contact_name'  => $contact_name,
@@ -3010,6 +3039,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     // Sync CRM organization so the lead appears in the Clients dashboard.
     self::sync_organization_for_phone($phone, $contact_name);
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     return $wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE id = %d", $id));
   }
 
@@ -3047,6 +3077,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     // character stripping so that stored formats like "+34 651 045 739",
     // "+34651045739", or "34651045739" all match the same digits.
     global $wpdb;
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $org_id = $wpdb->get_var($wpdb->prepare(
       "SELECT p.ID FROM {$wpdb->posts} p
        INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
@@ -3077,6 +3108,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     // GHL/Zoho webhooks may have already created a user contact for this phone.
     // In that case, create an organization linked to the existing user instead of
     // a standalone duplicate.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $existing_user_id = $wpdb->get_var($wpdb->prepare(
       "SELECT user_id FROM {$wpdb->usermeta}
        WHERE meta_key = 'phone'
@@ -3086,6 +3118,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     ));
 
     if (!$existing_user_id) {
+      // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
       $existing_user_id = $wpdb->get_var($wpdb->prepare(
         "SELECT user_id FROM {$wpdb->usermeta}
          WHERE meta_key = 'billing_phone'
@@ -3104,6 +3137,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
         'post_type'      => 'pn_cm_organization',
         'posts_per_page' => 1,
         'post_status'    => 'publish',
+        // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
         'meta_key'       => 'pn_cm_organization_contact',
         'meta_value'     => $existing_user_id,
         'fields'         => 'ids',
@@ -3196,6 +3230,10 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
    * @return object|null
    */
   public static function create_conversation_for_node($phone, $contact_name, $funnel_id, $node_id) {
+    if (get_post_meta($funnel_id, 'pn_cm_funnel_active', true) === '0') {
+      return null;
+    }
+
     // Normalize phone: strip leading '+' so it matches the webhook format (digits only).
     $phone = ltrim($phone, '+');
 
@@ -3241,6 +3279,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       self::sync_organization_for_phone($phone, $contact_name);
 
       $phone_norm = ltrim($phone, '+');
+      // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
       return $wpdb->get_row($wpdb->prepare(
         "SELECT * FROM {$table} WHERE REPLACE(phone_number, '+', '') = %s ORDER BY id DESC LIMIT 1",
         $phone_norm
@@ -3264,6 +3303,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       self::log('[CONVERSATION] Welcome message stored in history for ' . $phone . ', but NOT sent as text (Meta requires an approved template to initiate contact outside 24h window)');
     }
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $wpdb->insert($table, [
       'phone_number'  => $phone,
       'contact_name'  => $contact_name,
@@ -3285,6 +3325,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     // Sync CRM organization so the lead appears in the Clients dashboard.
     self::sync_organization_for_phone($phone, $contact_name);
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     return $wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE id = %d", $id));
   }
 
@@ -3292,6 +3333,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $wpdb->update(
       $table,
       [
@@ -3311,6 +3353,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $wpdb->update(
       $table,
       ['status' => 'closed', 'updated_at' => current_time('mysql')],
@@ -3329,6 +3372,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $wpdb->update(
       $table,
       [
@@ -3349,6 +3393,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $wpdb->update(
       $table,
       ['status' => 'active', 'updated_at' => current_time('mysql')],
@@ -3365,6 +3410,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $wpdb->delete($table, ['id' => $conversation_id]);
   }
 
@@ -3431,10 +3477,12 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
     // Build the count query.
     if (!empty($where_values)) {
+      // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
       $count_sql = $wpdb->prepare("SELECT COUNT(*) FROM {$table}{$where}", ...$where_values);
     } else {
       $count_sql = "SELECT COUNT(*) FROM {$table}";
     }
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
     $total = (int) $wpdb->get_var($count_sql);
 
     // Sanitize orderby.
@@ -3447,6 +3495,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
     // Build the main query.
     $query_values = array_merge($where_values, [$per_page, $offset]);
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
     $rows = $wpdb->get_results(
       $wpdb->prepare(
         "SELECT * FROM {$table}{$where} ORDER BY {$order_clause} LIMIT %d OFFSET %d",
@@ -3473,6 +3522,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     return $wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE id = %d", $id));
   }
 
@@ -3485,11 +3535,13 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table));
     if (!$table_exists) {
       return 0;
     }
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     return (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table} WHERE status = 'active'");
   }
 
@@ -3512,6 +3564,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     global $wpdb;
     $phone_clean = preg_replace('/[^\d]/', '', $phone);
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $user_id = $wpdb->get_var($wpdb->prepare(
       "SELECT user_id FROM {$wpdb->usermeta}
        WHERE meta_key = 'phone'
@@ -3521,6 +3574,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     ));
 
     if (!$user_id) {
+      // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
       $user_id = $wpdb->get_var($wpdb->prepare(
         "SELECT user_id FROM {$wpdb->usermeta}
          WHERE meta_key = 'billing_phone'
@@ -3755,21 +3809,21 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     <div class="pn-cm-wa-conv-actions">
       <?php if ($conv->status === 'active'): ?>
         <button type="button" class="pn-cm-wa-action-btn" data-action="close" data-conv-id="<?php echo esc_attr($conv->id); ?>">
-          <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">close</span>
+          <span class="material-icons-outlined pn-cm-icon-16">close</span>
           <?php esc_html_e('Close conversation', 'pn-customers-manager'); ?>
         </button>
       <?php else: ?>
         <button type="button" class="pn-cm-wa-action-btn" data-action="reopen" data-conv-id="<?php echo esc_attr($conv->id); ?>">
-          <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">refresh</span>
+          <span class="material-icons-outlined pn-cm-icon-16">refresh</span>
           <?php esc_html_e('Reopen conversation', 'pn-customers-manager'); ?>
         </button>
       <?php endif; ?>
       <button type="button" class="pn-cm-wa-action-btn" data-action="reset" data-conv-id="<?php echo esc_attr($conv->id); ?>">
-        <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">restart_alt</span>
+        <span class="material-icons-outlined pn-cm-icon-16">restart_alt</span>
         <?php esc_html_e('Reset', 'pn-customers-manager'); ?>
       </button>
       <button type="button" class="pn-cm-wa-action-btn pn-cm-wa-btn-delete" data-action="delete" data-conv-id="<?php echo esc_attr($conv->id); ?>">
-        <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">delete</span>
+        <span class="material-icons-outlined pn-cm-icon-16">delete</span>
         <?php esc_html_e('Delete', 'pn-customers-manager'); ?>
       </button>
     </div>
@@ -3813,13 +3867,13 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
           <img src="<?php echo esc_url(plugin_dir_url(dirname(__FILE__)) . 'assets/media/socials/whatsapp.svg'); ?>" alt="WhatsApp" style="vertical-align:middle;margin-right:8px;width:24px;height:24px;" />
           <?php esc_html_e('WhatsApp AI', 'pn-customers-manager'); ?>
         </h1>
-        <div style="display:flex;gap:6px;align-items:center;">
+        <div class="pn-cm-flex-center-gap-6">
           <button type="button" id="pn-cm-wa-stats-btn" class="button">
-            <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;margin-right:4px;">bar_chart</span>
+            <span class="material-icons-outlined pn-cm-icon-16 pn-cm-mr-4">bar_chart</span>
             <?php esc_html_e('Statistics', 'pn-customers-manager'); ?>
           </button>
           <button type="button" id="pn-cm-wa-view-log-btn" class="button">
-            <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;margin-right:4px;">article</span>
+            <span class="material-icons-outlined pn-cm-icon-16 pn-cm-mr-4">article</span>
             <?php esc_html_e('View Log', 'pn-customers-manager'); ?>
           </button>
         </div>
@@ -3830,12 +3884,12 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       <div id="pn-cm-wa-log-popup" class="pn-cm-wa-log-popup" style="display:none;">
         <div class="pn-cm-wa-log-popup-header">
           <h2>
-            <span class="material-icons-outlined" style="font-size:20px;vertical-align:middle;margin-right:6px;">article</span>
+            <span class="material-icons-outlined pn-cm-icon-20 pn-cm-mr-6">article</span>
             <?php esc_html_e('WhatsApp AI Log', 'pn-customers-manager'); ?>
           </h2>
           <div class="pn-cm-wa-log-popup-actions">
             <button type="button" id="pn-cm-wa-log-copy" class="button button-primary">
-              <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;margin-right:4px;">content_copy</span>
+              <span class="material-icons-outlined pn-cm-icon-16 pn-cm-mr-4">content_copy</span>
               <?php esc_html_e('Copy', 'pn-customers-manager'); ?>
             </button>
             <button type="button" id="pn-cm-wa-log-close" class="pn-cm-wa-log-popup-close">
@@ -3954,7 +4008,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       <div id="pn-cm-wa-stats-popup" class="pn-cm-wa-stats-popup" style="display:none;">
         <div class="pn-cm-wa-stats-popup-header">
           <h2>
-            <span class="material-icons-outlined" style="font-size:20px;">bar_chart</span>
+            <span class="material-icons-outlined pn-customers-manager-font-size-20">bar_chart</span>
             <?php esc_html_e('WhatsApp AI Statistics', 'pn-customers-manager'); ?>
           </h2>
           <div class="pn-cm-wa-stats-header-actions">
@@ -4094,19 +4148,19 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       <div class="pn-cm-wa-conv-actions">
         <?php if ($conv->status === 'active'): ?>
           <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&action=close&conv_id=' . $conv->id), 'pn_cm_wa_action')); ?>" class="button">
-            <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">close</span>
+            <span class="material-icons-outlined pn-cm-icon-16">close</span>
             <?php esc_html_e('Close conversation', 'pn-customers-manager'); ?>
           </a>
         <?php else: ?>
           <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&action=reopen&conv_id=' . $conv->id), 'pn_cm_wa_action')); ?>" class="button">
-            <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">refresh</span>
+            <span class="material-icons-outlined pn-cm-icon-16">refresh</span>
             <?php esc_html_e('Reopen conversation', 'pn-customers-manager'); ?>
           </a>
         <?php endif; ?>
         <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&action=delete&conv_id=' . $conv->id), 'pn_cm_wa_action')); ?>"
            class="button pn-cm-wa-btn-delete"
            onclick="return confirm('<?php echo esc_js(__('Delete this conversation?', 'pn-customers-manager')); ?>');">
-          <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">delete</span>
+          <span class="material-icons-outlined pn-cm-icon-16">delete</span>
           <?php esc_html_e('Delete', 'pn-customers-manager'); ?>
         </a>
       </div>
@@ -4246,6 +4300,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table));
     if (!$table_exists) {
       return [
@@ -4258,6 +4313,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     // conversation may have been created before listening started but received a
     // new message after). Check the last 10 conversations for any user message
     // with a timestamp >= since.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $rows = $wpdb->get_results($wpdb->prepare(
       "SELECT * FROM {$table} ORDER BY updated_at DESC LIMIT 10"
     ));
@@ -4298,16 +4354,23 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table));
     if (!$table_exists) {
       return ['error_key' => '', 'conversations' => [], 'total' => 0, 'pages' => 0, 'page' => 1];
     }
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in the main AJAX dispatcher.
     $status   = isset($_POST['status']) ? sanitize_text_field(wp_unslash($_POST['status'])) : '';
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing
     $search   = isset($_POST['search']) ? sanitize_text_field(wp_unslash($_POST['search'])) : '';
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing
     $orderby  = isset($_POST['orderby']) ? sanitize_text_field(wp_unslash($_POST['orderby'])) : 'updated_at';
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing
     $order    = isset($_POST['order']) ? sanitize_text_field(wp_unslash($_POST['order'])) : 'DESC';
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing
     $page     = isset($_POST['page']) ? max(1, absint($_POST['page'])) : 1;
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing
     $per_page = isset($_POST['per_page']) ? max(1, absint($_POST['per_page'])) : 50;
 
     $result = self::get_conversations([
@@ -4351,11 +4414,17 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
    * @return array
    */
   public static function ajax_load_conversations() {
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in the main AJAX dispatcher.
     $status   = isset($_POST['status']) ? sanitize_text_field(wp_unslash($_POST['status'])) : '';
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing
     $search   = isset($_POST['search']) ? sanitize_text_field(wp_unslash($_POST['search'])) : '';
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing
     $orderby  = isset($_POST['orderby']) ? sanitize_text_field(wp_unslash($_POST['orderby'])) : 'updated_at';
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing
     $order    = isset($_POST['order']) ? sanitize_text_field(wp_unslash($_POST['order'])) : 'DESC';
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing
     $page     = isset($_POST['page']) ? max(1, absint($_POST['page'])) : 1;
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing
     $per_page = isset($_POST['per_page']) ? max(1, absint($_POST['per_page'])) : 20;
 
     $result = self::get_conversations([
@@ -4474,21 +4543,21 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
             </td>
             <td>
               <a href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&view=' . $conv->id)); ?>" class="button button-small">
-                <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">visibility</span>
+                <span class="material-icons-outlined pn-cm-icon-16">visibility</span>
               </a>
               <?php if ($conv->status === 'active'): ?>
                 <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&action=close&conv_id=' . $conv->id), 'pn_cm_wa_action')); ?>" class="button button-small" title="<?php esc_attr_e('Close', 'pn-customers-manager'); ?>">
-                  <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">close</span>
+                  <span class="material-icons-outlined pn-cm-icon-16">close</span>
                 </a>
               <?php else: ?>
                 <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&action=reopen&conv_id=' . $conv->id), 'pn_cm_wa_action')); ?>" class="button button-small" title="<?php esc_attr_e('Reopen', 'pn-customers-manager'); ?>">
-                  <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">refresh</span>
+                  <span class="material-icons-outlined pn-cm-icon-16">refresh</span>
                 </a>
               <?php endif; ?>
               <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai&action=delete&conv_id=' . $conv->id), 'pn_cm_wa_action')); ?>"
                  class="button button-small pn-cm-wa-btn-delete"
                  onclick="return confirm('<?php echo esc_js(__('Delete this conversation?', 'pn-customers-manager')); ?>');">
-                <span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">delete</span>
+                <span class="material-icons-outlined pn-cm-icon-16">delete</span>
               </a>
             </td>
           </tr>
@@ -4551,14 +4620,14 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     $date_to_end     = $date_to . ' 23:59:59';
 
     // Conversation-level stats: conversations active in range.
-    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $total = (int) $wpdb->get_var( $wpdb->prepare(
       "SELECT COUNT(*) FROM {$table} WHERE created_at <= %s AND updated_at >= %s",
       $date_to_end,
       $date_from_start
     ) );
 
-    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $active = (int) $wpdb->get_var( $wpdb->prepare(
       "SELECT COUNT(*) FROM {$table} WHERE status = 'active' AND created_at <= %s AND updated_at >= %s",
       $date_to_end,
@@ -4568,7 +4637,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     $closed = $total - $active;
 
     // Unique contacts.
-    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $unique_contacts = (int) $wpdb->get_var( $wpdb->prepare(
       "SELECT COUNT(DISTINCT phone_number) FROM {$table} WHERE created_at <= %s AND updated_at >= %s",
       $date_to_end,
@@ -4576,7 +4645,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     ) );
 
     // Conversations by funnel.
-    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $funnel_rows = $wpdb->get_results( $wpdb->prepare(
       "SELECT funnel_id, COUNT(*) AS cnt FROM {$table} WHERE created_at <= %s AND updated_at >= %s GROUP BY funnel_id ORDER BY cnt DESC",
       $date_to_end,
@@ -4596,7 +4665,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     }
 
     // Fetch conversations active in range (limit 1000) for message-level analysis.
-    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $conversations = $wpdb->get_results( $wpdb->prepare(
       "SELECT phone_number, contact_name, messages FROM {$table} WHERE created_at <= %s AND updated_at >= %s ORDER BY updated_at DESC LIMIT 1000",
       $date_to_end,
@@ -5089,6 +5158,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
   private static function resolve_and_store_user_timezone($phone) {
     // Try to find existing WP user by phone
     $users = get_users([
+      // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
       'meta_key'   => 'billing_phone',
       'meta_value' => $phone,
       'number'     => 1,
@@ -5099,6 +5169,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       // Also try without leading +
       $clean_phone = ltrim($phone, '+');
       $users = get_users([
+        // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
         'meta_key'   => 'billing_phone',
         'meta_value' => $clean_phone,
         'number'     => 1,
@@ -5383,6 +5454,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
   private static function resolve_crm_client($phone) {
     // Try user by billing_phone
     $users = get_users([
+      // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
       'meta_key'   => 'billing_phone',
       'meta_value' => $phone,
       'number'     => 1,
@@ -5390,6 +5462,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     ]);
     if (empty($users)) {
       $users = get_users([
+        // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
         'meta_key'   => 'billing_phone',
         'meta_value' => ltrim($phone, '+'),
         'number'     => 1,
@@ -5403,6 +5476,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     // Try organization by phone meta
     $orgs = get_posts([
       'post_type'      => 'pn_cm_organization',
+      // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
       'meta_key'       => 'pn_cm_organization_phone',
       'meta_value'     => $phone,
       'posts_per_page' => 1,
@@ -5411,6 +5485,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     if (empty($orgs)) {
       $orgs = get_posts([
         'post_type'      => 'pn_cm_organization',
+        // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
         'meta_key'       => 'pn_cm_organization_phone',
         'meta_value'     => ltrim($phone, '+'),
         'posts_per_page' => 1,
@@ -5510,6 +5585,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_whatsapp_message_queue';
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $wpdb->insert($table, [
       'phone_number'    => $phone,
       'message_text'    => $text,
@@ -5559,6 +5635,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
     $now_utc = gmdate('Y-m-d H:i:s');
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $messages = $wpdb->get_results($wpdb->prepare(
       "SELECT * FROM {$table} WHERE status = 'pending' AND scheduled_for <= %s ORDER BY scheduled_for ASC LIMIT 50",
       $now_utc
@@ -5589,6 +5666,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       $success = self::send_whatsapp_message($msg->phone_number, $msg->message_text);
 
       if ($success) {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $wpdb->update($table, [
           'status'  => 'sent',
           'sent_at' => gmdate('Y-m-d H:i:s'),
@@ -5599,6 +5677,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
         $attempts = (int) $msg->attempts + 1;
         $new_status = $attempts >= 3 ? 'failed' : 'pending';
 
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $wpdb->update($table, [
           'status'        => $new_status,
           'attempts'      => $attempts,

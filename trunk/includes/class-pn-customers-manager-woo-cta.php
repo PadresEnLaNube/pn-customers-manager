@@ -224,28 +224,28 @@ class PN_CUSTOMERS_MANAGER_Woo_CTA
 
 		$classes = 'pn-cm-woo-cta pn-cm-woo-cta--' . esc_attr($style) . ' pn-cm-woo-cta--align-' . esc_attr($align);
 
-		$html = '<div class="' . $classes . '" style="' . $css_vars . '">';
+		ob_start();
+		?>
+		<div class="<?php echo $classes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- already escaped above ?>" style="<?php echo $css_vars; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- already escaped via esc_attr in sprintf above ?>">
+			<?php // Image ?>
+			<?php if ($show_image && !empty($image_url)) : ?>
+				<div class="pn-cm-woo-cta__image">
+					<img src="<?php echo esc_url($image_url); ?>" alt="<?php echo esc_attr($alt_text); ?>">
+				</div>
+			<?php endif; ?>
 
-		// Image
-		if ($show_image && !empty($image_url)) {
-			$html .= '<div class="pn-cm-woo-cta__image">';
-			$html .= '<img src="' . esc_url($image_url) . '" alt="' . esc_attr($alt_text) . '">';
-			$html .= '</div>';
-		}
-
-		// Content
-		$html .= '<div class="pn-cm-woo-cta__content">';
-		if (!empty($heading)) {
-			$html .= '<h3 class="pn-cm-woo-cta__heading">' . esc_html($heading) . '</h3>';
-		}
-		if (!empty($description)) {
-			$html .= '<p class="pn-cm-woo-cta__description">' . esc_html($description) . '</p>';
-		}
-		$html .= '<a class="pn-cm-woo-cta__button" href="' . esc_url($url) . '"' . $target_attr . '>' . esc_html($button_text) . '</a>';
-		$html .= '</div>';
-
-		$html .= '</div>';
-
-		return $html;
+			<?php // Content ?>
+			<div class="pn-cm-woo-cta__content">
+				<?php if (!empty($heading)) : ?>
+					<h3 class="pn-cm-woo-cta__heading"><?php echo esc_html($heading); ?></h3>
+				<?php endif; ?>
+				<?php if (!empty($description)) : ?>
+					<p class="pn-cm-woo-cta__description"><?php echo esc_html($description); ?></p>
+				<?php endif; ?>
+				<a class="pn-cm-woo-cta__button" href="<?php echo esc_url($url); ?>"<?php echo $target_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static safe string ?>><?php echo esc_html($button_text); ?></a>
+			</div>
+		</div>
+		<?php
+		return ob_get_clean();
 	}
 }

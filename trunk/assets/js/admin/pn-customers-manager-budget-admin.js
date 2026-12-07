@@ -2010,7 +2010,7 @@
                         $select.data('current', newStatus);
                         var $badge = $select.siblings('.pn-cm-budget-status');
                         // Update badge class and text.
-                        $badge.removeClass('pn-cm-budget-status-draft pn-cm-budget-status-sent pn-cm-budget-status-accepted pn-cm-budget-status-rejected')
+                        $badge.removeClass('pn-cm-budget-status-draft pn-cm-budget-status-sent pn-cm-budget-status-accepted pn-cm-budget-status-rejected pn-cm-budget-status-paid')
                               .addClass('pn-cm-budget-status-' + newStatus)
                               .text($select.find('option:selected').text());
                     } else {

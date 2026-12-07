@@ -135,6 +135,7 @@ class PN_CUSTOMERS_MANAGER_GHL {
     global $wpdb;
 
     // Check organizations.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $org_id = $wpdb->get_var( $wpdb->prepare(
       "SELECT post_id FROM {$wpdb->postmeta}
        WHERE meta_key = 'pn_cm_organization_phone'
@@ -150,6 +151,7 @@ class PN_CUSTOMERS_MANAGER_GHL {
     }
 
     // Check users.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $user_id = $wpdb->get_var( $wpdb->prepare(
       "SELECT user_id FROM {$wpdb->usermeta}
        WHERE meta_key = 'phone'
@@ -727,6 +729,7 @@ class PN_CUSTOMERS_MANAGER_GHL {
     }
 
     global $wpdb;
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $org_id = $wpdb->get_var( $wpdb->prepare(
       "SELECT p.ID FROM {$wpdb->posts} p
        INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
@@ -753,6 +756,7 @@ class PN_CUSTOMERS_MANAGER_GHL {
       return false;
     }
 
+    // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
     $orgs = get_posts( [
       'post_type'      => 'pn_cm_organization',
       'posts_per_page' => 1,
@@ -769,6 +773,7 @@ class PN_CUSTOMERS_MANAGER_GHL {
    * Find an organization by its stored GHL contact ID.
    */
   private static function find_org_by_ghl_id( $ghl_id ) {
+    // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
     $posts = get_posts( [
       'post_type'      => 'pn_cm_organization',
       'posts_per_page' => 1,
@@ -785,6 +790,7 @@ class PN_CUSTOMERS_MANAGER_GHL {
    * Find a WP user by their stored GHL contact ID.
    */
   private static function find_user_by_ghl_id( $ghl_id ) {
+    // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
     $users = get_users( [
       'meta_key'   => 'pn_cm_ghl_contact_id',
       'meta_value' => $ghl_id,
@@ -808,6 +814,7 @@ class PN_CUSTOMERS_MANAGER_GHL {
     }
 
     global $wpdb;
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $user_id = $wpdb->get_var( $wpdb->prepare(
       "SELECT u.user_id FROM {$wpdb->usermeta} u
        WHERE u.meta_key = 'phone'
@@ -821,6 +828,7 @@ class PN_CUSTOMERS_MANAGER_GHL {
     }
 
     // Also check billing_phone.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $user_id = $wpdb->get_var( $wpdb->prepare(
       "SELECT u.user_id FROM {$wpdb->usermeta} u
        WHERE u.meta_key = 'billing_phone'
@@ -1069,6 +1077,10 @@ class PN_CUSTOMERS_MANAGER_GHL {
     $nodes = [];
 
     foreach ( $funnels as $funnel_id ) {
+      if ( get_post_meta( $funnel_id, 'pn_cm_funnel_active', true ) === '0' ) {
+        continue;
+      }
+
       $canvas_json = get_post_meta( $funnel_id, 'pn_cm_funnel_canvas', true );
       if ( empty( $canvas_json ) ) {
         continue;
@@ -1664,6 +1676,7 @@ Phone: %4$s', 'pn-customers-manager' ),
         exit;
       }
 
+      // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified at AJAX handler entry.
       $cursor = isset( $_POST['pull_cursor'] ) ? sanitize_text_field( wp_unslash( $_POST['pull_cursor'] ) ) : '';
 
       self::log( 'Pull batch started (cursor=' . $cursor . ')' );

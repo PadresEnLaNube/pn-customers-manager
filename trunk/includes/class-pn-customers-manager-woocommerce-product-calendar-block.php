@@ -96,6 +96,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Product_Calendar_Block
 			'posts_per_page' => -1,
 			'orderby'        => 'title',
 			'order'          => 'ASC',
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Meta query is required here
 			'meta_query'     => [
 				[
 					'key'     => '_pn_cm_woo_calendar_enabled',
@@ -199,6 +200,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Product_Calendar_Block
 				'post_status'    => 'publish',
 				'posts_per_page' => -1,
 				'fields'         => 'ids',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Meta query is required here
 				'meta_query'     => [
 					[
 						'key'     => '_pn_cm_woo_calendar_enabled',

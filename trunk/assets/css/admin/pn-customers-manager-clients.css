@@ -377,8 +377,10 @@ body.admin-bar .pn-cm-clients-drawer-overlay { top: 32px; }
   color: #1d2327;
   line-height: 1.3;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
 }
 
 .pn-cm-clients-card-company {
@@ -882,6 +884,30 @@ body.admin-bar .pn-cm-clients-drawer-overlay { top: 32px; }
   background: #C13584;
 }
 
+.pn-cm-clients-conv-platform.platform-phone {
+  background: #1976D2;
+}
+
+.pn-cm-clients-conv-platform.platform-email {
+  background: #F4511E;
+}
+
+.pn-cm-clients-conv-platform.platform-in_person {
+  background: #43A047;
+}
+
+.pn-cm-clients-conv-platform.platform-video_call {
+  background: #7B1FA2;
+}
+
+.pn-cm-clients-conv-platform.platform-fax {
+  background: #546E7A;
+}
+
+.pn-cm-clients-conv-platform.platform-other {
+  background: #757575;
+}
+
 .pn-cm-clients-conv-platform .material-icons-outlined {
   font-size: 18px;
 }
@@ -1231,15 +1257,66 @@ body.admin-bar .pn-cm-clients-drawer-overlay { top: 32px; }
 }
 
 .pn-cm-clients-add-task-btn,
-.pn-cm-clients-add-appt-btn {
+.pn-cm-clients-add-appt-btn,
+.pn-cm-clients-add-contact-btn,
+.pn-cm-clients-add-conv-btn {
+  display: flex;
+  margin-left: auto;
   margin-top: 12px;
   font-size: 13px;
   padding: 6px 14px;
 }
 
 .pn-cm-clients-add-task-btn .material-icons-outlined,
-.pn-cm-clients-add-appt-btn .material-icons-outlined {
+.pn-cm-clients-add-appt-btn .material-icons-outlined,
+.pn-cm-clients-add-contact-btn .material-icons-outlined,
+.pn-cm-clients-add-conv-btn .material-icons-outlined {
   font-size: 16px;
+}
+
+.pn-cm-clients-add-form-field select {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid #c3c4c7;
+  border-radius: 4px;
+  font-size: 13px;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.pn-cm-clients-contact-search-results {
+  margin-top: 8px;
+}
+
+.pn-cm-clients-contact-search-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  margin-bottom: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background .15s;
+}
+
+.pn-cm-clients-contact-search-item:hover {
+  background: #f0f0f1;
+}
+
+.pn-cm-clients-contact-search-item strong {
+  font-weight: 500;
+}
+
+.pn-cm-clients-contact-search-item span {
+  color: #787c82;
+}
+
+.pn-cm-clients-contact-search-empty {
+  padding: 8px 10px;
+  font-size: 13px;
+  color: #787c82;
 }
 
 /* ── Pagination ── */
@@ -1733,4 +1810,173 @@ body.admin-bar .pn-cm-clients-drawer-overlay { top: 32px; }
   color: #a7aaad;
   white-space: nowrap;
   flex-shrink: 0;
+}
+
+/* ── Organization popup ── */
+.pn-cm-clients-popup-avatar-wrap--org {
+  background: #6c757d;
+}
+
+.pn-cm-org-popup-stage-wrap {
+  margin-top: 12px;
+}
+
+.pn-cm-org-popup-tabs {
+  padding: 0 24px 20px;
+}
+
+.pn-cm-org-popup-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #50575e;
+  margin-bottom: 10px;
+}
+
+.pn-cm-org-popup-field .material-icons-outlined {
+  font-size: 16px;
+  color: #a7aaad;
+  flex-shrink: 0;
+}
+
+.pn-cm-org-popup-field a {
+  color: #2271b1;
+  text-decoration: none;
+}
+
+.pn-cm-org-popup-field a:hover {
+  text-decoration: underline;
+}
+
+.pn-cm-org-popup-divider {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f1;
+}
+
+.pn-cm-org-popup-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f1;
+}
+
+.pn-cm-org-popup-empty {
+  text-align: center;
+  padding: 30px 0;
+  color: #787c82;
+}
+
+.pn-cm-org-popup-empty .material-icons-outlined {
+  font-size: 48px;
+  color: #c3c4c7;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.pn-cm-org-contacts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pn-cm-org-contact-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  background: #f9f9f9;
+  border-radius: 8px;
+}
+
+.pn-cm-org-contact-item img {
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pn-cm-org-contact-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pn-cm-org-contact-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: #1d2327;
+}
+
+.pn-cm-org-contact-detail {
+  font-size: 12px;
+  color: #787c82;
+}
+
+/* ── Popup positioning fix ── */
+#pn-cm-orgs-view-popup,
+#pn-cm-orgs-add-popup,
+#pn-cm-orgs-edit-popup,
+#pn-cm-clients-detail-popup {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 999999 !important;
+}
+
+/* ── Conversation connector platform colors ── */
+.pn-cm-clients-conv-platform.platform-gmail { background: #EA4335; }
+.pn-cm-clients-conv-platform.platform-outlook { background: #0078D4; }
+.pn-cm-clients-conv-platform.platform-telegram { background: #0088CC; }
+.pn-cm-clients-conv-platform.platform-slack { background: #4A154B; }
+
+/* ── Channel badges bar ── */
+.pn-cm-clients-conv-channels {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.pn-cm-conv-channel-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+.pn-cm-conv-channel-badge.platform-gmail { background: #EA4335; }
+.pn-cm-conv-channel-badge.platform-outlook { background: #0078D4; }
+.pn-cm-conv-channel-badge.platform-telegram { background: #0088CC; }
+.pn-cm-conv-channel-badge.platform-slack { background: #4A154B; }
+
+.pn-cm-conv-channel-badge--pending {
+  opacity: 0.4;
+}
+
+.pn-cm-conv-channel-badge .material-icons-outlined {
+  font-size: 16px;
+}
+
+.pn-cm-conv-refresh-btn {
+  margin-left: auto;
+}
+
+@keyframes pn-cm-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.pn-cm-spin {
+  animation: pn-cm-spin 1s linear infinite;
+}
+
+.pn-cm-orgs-wrap .pn-customers-manager-popup-overlay,
+.pn-cm-clients-wrap .pn-customers-manager-popup-overlay {
+  z-index: 999998 !important;
+  position: fixed !important;
+  inset: 0 !important;
 }

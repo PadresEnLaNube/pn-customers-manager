@@ -432,6 +432,7 @@ class PN_CUSTOMERS_MANAGER_Email_Campaigns {
 			'post_type'   => 'mailpn_rec',
 			'post_status' => 'any',
 			'numberposts' => -1,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Meta query required
 			'meta_query'  => [
 				[
 					'key'   => 'mailpn_rec_mail_id',
@@ -561,10 +562,14 @@ class PN_CUSTOMERS_MANAGER_Email_Campaigns {
 			];
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified by the calling AJAX handler.
 		$mail_id = isset($_POST['mail_id']) ? absint($_POST['mail_id']) : 0;
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$user_ids = isset($_POST['user_ids']) && is_array($_POST['user_ids']) ? array_map('absint', $_POST['user_ids']) : [];
 		$external_emails = [];
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if (!empty($_POST['emails'])) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing
 			$raw_emails = sanitize_textarea_field(wp_unslash($_POST['emails']));
 			$external_emails = array_filter(array_map('trim', explode("\n", $raw_emails)), function ($email) {
 				return is_email($email);
@@ -665,6 +670,7 @@ class PN_CUSTOMERS_MANAGER_Email_Campaigns {
 	 * @return array Response with progress data.
 	 */
 	public static function handle_get_progress() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified by the calling AJAX handler.
 		$mail_id = isset($_POST['mail_id']) ? absint($_POST['mail_id']) : 0;
 
 		if (empty($mail_id)) {

@@ -294,42 +294,7 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
    * ─────────────────────────────────────────────── */
 
   private static function pn_customers_manager_csv_render_css() {
-    ?>
-    <style>
-      .pn-cm-csv-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100100;align-items:center;justify-content:center}
-      .pn-cm-csv-overlay.pn-cm-csv-open{display:flex}
-      .pn-cm-csv-modal{background:#fff;border-radius:8px;width:720px;max-width:94vw;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.25);position:relative}
-      .pn-cm-csv-header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid #e0e0e0}
-      .pn-cm-csv-header h2{margin:0;font-size:17px}
-      .pn-cm-csv-close{background:none;border:none;cursor:pointer;font-size:22px;color:#666;line-height:1;padding:4px}
-      .pn-cm-csv-close:hover{color:#d63638}
-      .pn-cm-csv-body{padding:24px;overflow-y:auto;flex:1}
-      .pn-cm-csv-step{display:none}
-      .pn-cm-csv-step.pn-cm-csv-active{display:block}
-      .pn-cm-csv-file-zone{border:2px dashed #c3c4c7;border-radius:6px;padding:30px 20px;text-align:center;margin:16px 0;transition:border-color .2s,background .2s}
-      .pn-cm-csv-file-zone.pn-cm-csv-dragover{border-color:#2271b1;background:#f0f6fc}
-      .pn-cm-csv-file-zone input[type="file"]{display:none}
-      .pn-cm-csv-file-zone label{cursor:pointer;color:#2271b1;font-weight:500}
-      .pn-cm-csv-file-zone label:hover{color:#135e96;text-decoration:underline}
-      .pn-cm-csv-file-name{margin-top:8px;font-size:13px;color:#50575e}
-      .pn-cm-csv-preview-wrap{max-height:360px;overflow:auto;border:1px solid #e0e0e0;border-radius:4px}
-      .pn-cm-csv-preview-wrap table{border-collapse:collapse;width:100%;font-size:13px}
-      .pn-cm-csv-preview-wrap th{position:sticky;top:0;background:#f6f7f7;font-weight:600;text-align:left;padding:8px 10px;border-bottom:2px solid #c3c4c7;white-space:nowrap}
-      .pn-cm-csv-preview-wrap td{padding:6px 10px;border-bottom:1px solid #f0f0f1;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .pn-cm-csv-preview-wrap tr:hover td{background:#f9f9f9}
-      .pn-cm-csv-row-count{margin:12px 0 0;font-size:13px;color:#50575e}
-      .pn-cm-csv-footer{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid #e0e0e0}
-      .pn-cm-csv-results-success{background:#edfaef;border:1px solid #46b450;padding:14px 18px;border-radius:4px;margin-bottom:14px;color:#1e4620}
-      .pn-cm-csv-results-errors{background:#fff3f3;border:1px solid #d63638;padding:14px 18px;border-radius:4px;max-height:200px;overflow-y:auto;color:#8a1f1f;font-size:13px}
-      .pn-cm-csv-results-errors ul{margin:6px 0 0 16px;padding:0}
-      .pn-cm-csv-loader{display:none;text-align:center;padding:40px 0}
-      .pn-cm-csv-loader.pn-cm-csv-active{display:block}
-      .pn-cm-csv-spinner{display:inline-block;width:32px;height:32px;border:3px solid #e0e0e0;border-top-color:#2271b1;border-radius:50%;animation:pn-cm-csv-spin .7s linear infinite}
-      @keyframes pn-cm-csv-spin{to{transform:rotate(360deg)}}
-      .pn-cm-csv-template-link{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:13px}
-      .pn-cm-csv-import-btn .dashicons{vertical-align:text-bottom;font-size:16px;width:16px;height:16px;margin-right:2px}
-    </style>
-    <?php
+    // Styles moved to assets/css/admin/pn-customers-manager-admin.css
   }
 
   /* ───────────────────────────────────────────────
@@ -477,7 +442,7 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
       wp_send_json_error(__('No file uploaded.', 'pn-customers-manager'));
     }
 
-    $file = $_FILES['csv_file']['tmp_name'];
+    $file = sanitize_text_field($_FILES['csv_file']['tmp_name']);
 
     // Validate MIME
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
@@ -566,7 +531,7 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
 
     check_ajax_referer(self::NONCE_ACTION);
 
-    $raw  = isset($_POST['rows']) ? wp_unslash($_POST['rows']) : '';
+    $raw  = isset($_POST['rows']) ? sanitize_text_field(wp_unslash($_POST['rows'])) : '';
     $rows = json_decode($raw, true);
 
     if (empty($rows) || !is_array($rows)) {

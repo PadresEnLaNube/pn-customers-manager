@@ -31,7 +31,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
 
     // Single query for messages: unread + spam counts.
     $msg_table = $wpdb->prefix . 'pn_cm_contact_messages';
-    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $msg_table is safely built from $wpdb->prefix.
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
     $msg_row = $wpdb->get_row(
       "SELECT
         SUM(CASE WHEN is_read = 0 AND is_spam = 0 THEN 1 ELSE 0 END) AS unread,
@@ -41,7 +41,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
 
     // Single query for form submissions: total (excl spam) + unread counts.
     $form_table = $wpdb->prefix . 'pn_cm_funnel_form_submissions';
-    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $form_table is safely built from $wpdb->prefix.
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
     $form_row = $wpdb->get_row(
       "SELECT
         SUM(CASE WHEN is_spam = 0 THEN 1 ELSE 0 END) AS forms_count,
@@ -65,6 +65,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
   public static function get_unread_count() {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_contact_messages';
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     return (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table} WHERE is_read = 0 AND is_spam = 0");
   }
 
@@ -76,6 +77,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
   public static function get_spam_count() {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_contact_messages';
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     return (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table} WHERE is_spam = 1");
   }
 
@@ -87,6 +89,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
   public static function get_forms_count() {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_funnel_form_submissions';
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     return (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table} WHERE is_spam = 0");
   }
 
@@ -98,6 +101,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
   public static function get_forms_unread_count() {
     global $wpdb;
     $table = $wpdb->prefix . 'pn_cm_funnel_form_submissions';
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     return (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table} WHERE is_read = 0 AND is_spam = 0");
   }
 
@@ -130,21 +134,21 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
     ?>
     <div class="pn-customers-manager-messages-tabs pn-customers-manager-mb-20" id="pn-cm-contact-messages-tabs">
       <a href="<?php echo esc_url(add_query_arg('view', 'inbox', $base_url)); ?>" class="pn-customers-manager-messages-tab <?php echo $view === 'inbox' ? 'pn-customers-manager-messages-tab-active' : ''; ?>" data-view="inbox">
-        <span class="material-icons-outlined" style="font-size:18px;vertical-align:middle;">inbox</span>
+        <span class="material-icons-outlined pn-cm-icon-18">inbox</span>
         <?php esc_html_e('Bandeja de entrada', 'pn-customers-manager'); ?>
         <?php if ($unread_count > 0): ?>
           <span class="pn-customers-manager-badge"><?php echo esc_html($unread_count); ?></span>
         <?php endif; ?>
       </a>
       <a href="<?php echo esc_url(add_query_arg('view', 'spam', $base_url)); ?>" class="pn-customers-manager-messages-tab <?php echo $view === 'spam' ? 'pn-customers-manager-messages-tab-active' : ''; ?>" data-view="spam">
-        <span class="material-icons-outlined" style="font-size:18px;vertical-align:middle;">report</span>
+        <span class="material-icons-outlined pn-cm-icon-18">report</span>
         <?php esc_html_e('Spam', 'pn-customers-manager'); ?>
         <?php if ($spam_count > 0): ?>
           <span class="pn-customers-manager-badge"><?php echo esc_html($spam_count); ?></span>
         <?php endif; ?>
       </a>
       <a href="<?php echo esc_url(add_query_arg('view', 'forms', $base_url)); ?>" class="pn-customers-manager-messages-tab <?php echo $view === 'forms' ? 'pn-customers-manager-messages-tab-active' : ''; ?>" data-view="forms">
-        <span class="material-icons-outlined" style="font-size:18px;vertical-align:middle;">dynamic_form</span>
+        <span class="material-icons-outlined pn-cm-icon-18">dynamic_form</span>
         <?php esc_html_e('Formularios', 'pn-customers-manager'); ?>
         <?php if ($forms_unread_count > 0): ?>
           <span class="pn-customers-manager-badge"><?php echo esc_html($forms_unread_count); ?></span>
@@ -176,7 +180,9 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
     $paged  = max(1, intval($paged));
     $offset = ($paged - 1) * self::$per_page;
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
     $total    = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table} {$where}");
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
     $messages = $wpdb->get_results(
       $wpdb->prepare(
         "SELECT * FROM {$table} {$where} ORDER BY created_at DESC LIMIT %d OFFSET %d",
@@ -236,24 +242,24 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
               <td><?php echo esc_html(wp_date(get_option('date_format') . ' ' . get_option('time_format'), strtotime($msg->created_at))); ?></td>
               <td class="pn-customers-manager-messages-actions">
                 <a href="#" class="pn-customers-manager-msg-toggle" title="<?php esc_attr_e('Ver mensaje', 'pn-customers-manager'); ?>">
-                  <span class="material-icons-outlined" style="font-size:18px;vertical-align:middle;">expand_more</span>
+                  <span class="material-icons-outlined pn-cm-icon-18">expand_more</span>
                 </a>
                 <?php if (!$msg->is_read && empty($msg->is_spam)): ?>
                   <a href="#" class="pn-customers-manager-msg-mark-read" data-id="<?php echo esc_attr($msg->id); ?>" title="<?php esc_attr_e('Mark as read', 'pn-customers-manager'); ?>">
-                    <span class="material-icons-outlined" style="font-size:18px;vertical-align:middle;">done</span>
+                    <span class="material-icons-outlined pn-cm-icon-18">done</span>
                   </a>
                 <?php endif; ?>
                 <?php if (empty($msg->is_spam)): ?>
                   <a href="#" class="pn-customers-manager-msg-mark-spam" data-id="<?php echo esc_attr($msg->id); ?>" title="<?php esc_attr_e('Marcar como spam', 'pn-customers-manager'); ?>">
-                    <span class="material-icons-outlined" style="font-size:18px;vertical-align:middle;">report</span>
+                    <span class="material-icons-outlined pn-cm-icon-18">report</span>
                   </a>
                 <?php else: ?>
                   <a href="#" class="pn-customers-manager-msg-mark-spam" data-id="<?php echo esc_attr($msg->id); ?>" data-unmark="1" title="<?php esc_attr_e('No es spam', 'pn-customers-manager'); ?>">
-                    <span class="material-icons-outlined" style="font-size:18px;vertical-align:middle;">report_off</span>
+                    <span class="material-icons-outlined pn-cm-icon-18">report_off</span>
                   </a>
                 <?php endif; ?>
                 <a href="#" class="pn-customers-manager-msg-delete" data-id="<?php echo esc_attr($msg->id); ?>" title="<?php esc_attr_e('Eliminar', 'pn-customers-manager'); ?>">
-                  <span class="material-icons-outlined" style="font-size:18px;vertical-align:middle;">delete</span>
+                  <span class="material-icons-outlined pn-cm-icon-18">delete</span>
                 </a>
               </td>
             </tr>
@@ -307,7 +313,9 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
     $paged  = max(1, intval($paged));
     $offset = ($paged - 1) * self::$per_page;
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
     $total       = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table} {$where}");
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
     $submissions = $wpdb->get_results(
       $wpdb->prepare(
         "SELECT * FROM {$table} {$where} ORDER BY created_at DESC LIMIT %d OFFSET %d",
@@ -378,15 +386,15 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
               <td><?php echo esc_html(wp_date(get_option('date_format') . ' ' . get_option('time_format'), strtotime($sub->created_at))); ?></td>
               <td class="pn-customers-manager-messages-actions">
                 <a href="#" class="pn-customers-manager-form-toggle" title="<?php esc_attr_e('Ver detalles', 'pn-customers-manager'); ?>">
-                  <span class="material-icons-outlined" style="font-size:18px;vertical-align:middle;">expand_more</span>
+                  <span class="material-icons-outlined pn-cm-icon-18">expand_more</span>
                 </a>
                 <?php if (!$sub->is_read): ?>
                   <a href="#" class="pn-customers-manager-form-mark-read" data-id="<?php echo esc_attr($sub->id); ?>" title="<?php esc_attr_e('Mark as read', 'pn-customers-manager'); ?>">
-                    <span class="material-icons-outlined" style="font-size:18px;vertical-align:middle;">done</span>
+                    <span class="material-icons-outlined pn-cm-icon-18">done</span>
                   </a>
                 <?php endif; ?>
                 <a href="#" class="pn-customers-manager-form-delete" data-id="<?php echo esc_attr($sub->id); ?>" title="<?php esc_attr_e('Eliminar', 'pn-customers-manager'); ?>">
-                  <span class="material-icons-outlined" style="font-size:18px;vertical-align:middle;">delete</span>
+                  <span class="material-icons-outlined pn-cm-icon-18">delete</span>
                 </a>
               </td>
             </tr>
@@ -447,7 +455,9 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
       wp_die(esc_html__('You do not have permission to access this page.', 'pn-customers-manager'));
     }
 
-    $view         = self::normalize_view(isset($_GET['view']) ? $_GET['view'] : '');
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- This is a page load, not a form submission. View/paged are display parameters.
+    $view         = self::normalize_view(isset($_GET['view']) ? sanitize_text_field(wp_unslash($_GET['view'])) : '');
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     $current_page = isset($_GET['paged']) ? max(1, intval($_GET['paged'])) : 1;
     $unread_count = self::get_unread_count();
     $nonce        = wp_create_nonce('pn-customers-manager-nonce');

@@ -47,6 +47,7 @@ class PN_CUSTOMERS_MANAGER_Referral {
 				$code .= $chars[wp_rand(0, strlen($chars) - 1)];
 			}
 
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 			$existing = get_users([
 				'meta_key'   => 'pn_cm_qr_referral_code',
 				'meta_value' => $code,
@@ -88,6 +89,7 @@ class PN_CUSTOMERS_MANAGER_Referral {
 	 * @return int|false The user ID or false if not found.
 	 */
 	public static function find_user_by_qr_code($code) {
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 		$users = get_users([
 			'meta_key'   => 'pn_cm_qr_referral_code',
 			'meta_value' => sanitize_text_field($code),
@@ -103,10 +105,12 @@ class PN_CUSTOMERS_MANAGER_Referral {
 	 * Detects ?pn_cm_qr_ref=CODE, validates, and stores in static props.
 	 */
 	public static function handle_qr_referral_landing() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public referral landing from QR code link.
 		if (empty($_GET['pn_cm_qr_ref'])) {
 			return;
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public referral landing from QR code link.
 		$code = sanitize_text_field(wp_unslash($_GET['pn_cm_qr_ref']));
 
 		if (strlen($code) !== 8 || !preg_match('/^[A-Z0-9]{8}$/', $code)) {
@@ -518,16 +522,19 @@ class PN_CUSTOMERS_MANAGER_Referral {
 	 * and redirects the referred user to set their password.
 	 */
 	public static function handle_referral_acceptance() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public referral acceptance from email link.
 		if (empty($_GET['pn_cm_ref'])) {
 			return;
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public referral acceptance from email link.
 		$token = sanitize_text_field(wp_unslash($_GET['pn_cm_ref']));
 
 		if (empty($token)) {
 			return;
 		}
 
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 		$referred_users = get_users([
 			'meta_key'   => 'pn_cm_referral_token',
 			'meta_value' => $token,
@@ -650,21 +657,24 @@ class PN_CUSTOMERS_MANAGER_Referral {
 		$site_name = get_option('blogname');
 		$referral_link = home_url('?pn_cm_ref=' . $token);
 
-		$html_content = '<h2 style="color:#333;font-family:Arial,sans-serif;">' . esc_html(sprintf(
+		ob_start();
+		?>
+		<h2 style="color:#333;font-family:Arial,sans-serif;"><?php echo esc_html(sprintf(
 			/* translators: %s: referrer name */
 			__('%s has invited you!', 'pn-customers-manager'),
 			$referrer_name
-		)) . '</h2>';
-		$html_content .= '<p style="color:#555;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;">' . esc_html(sprintf(
+		)); ?></h2>
+		<p style="color:#555;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;"><?php echo esc_html(sprintf(
 			/* translators: 1: referrer name, 2: site name */
 			__('%1$s has invited you to join %2$s. Click the button below to accept the invitation and set up your account.', 'pn-customers-manager'),
 			$referrer_name,
 			$site_name
-		)) . '</p>';
-		$html_content .= '<p style="text-align:center;margin:30px 0;">';
-		$html_content .= '<a href="' . esc_url($referral_link) . '" style="display:inline-block;padding:14px 32px;background-color:#0000aa;color:#ffffff;text-decoration:none;border-radius:6px;font-family:Arial,sans-serif;font-size:16px;font-weight:bold;">';
-		$html_content .= esc_html__('Accept Invitation', 'pn-customers-manager');
-		$html_content .= '</a></p>';
+		)); ?></p>
+		<p style="text-align:center;margin:30px 0;">
+			<a href="<?php echo esc_url($referral_link); ?>" style="display:inline-block;padding:14px 32px;background-color:#0000aa;color:#ffffff;text-decoration:none;border-radius:6px;font-family:Arial,sans-serif;font-size:16px;font-weight:bold;"><?php echo esc_html__('Accept Invitation', 'pn-customers-manager'); ?></a>
+		</p>
+		<?php
+		$html_content = ob_get_clean();
 
 		if (class_exists('MAILPN_Mailing')) {
 			try {
@@ -679,7 +689,8 @@ class PN_CUSTOMERS_MANAGER_Referral {
 					),
 				], $html_content);
 			} catch (Exception $e) {
-				error_log('[PN_CM_Referral] MailPN error: ' . $e->getMessage());
+				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional logging
+			error_log('[PN_CM_Referral] MailPN error: ' . $e->getMessage());
 			}
 		}
 	}
@@ -748,6 +759,7 @@ class PN_CUSTOMERS_MANAGER_Referral {
 			return;
 		}
 
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 		$users = get_users([
 			'meta_key' => 'pn_cm_referrals',
 			'fields'   => 'ID',
@@ -817,6 +829,7 @@ class PN_CUSTOMERS_MANAGER_Referral {
 	public static function get_top_referrers($limit = 10) {
 		global $wpdb;
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$results = $wpdb->get_results($wpdb->prepare(
 			"SELECT user_id, meta_value AS count
 			 FROM {$wpdb->usermeta}

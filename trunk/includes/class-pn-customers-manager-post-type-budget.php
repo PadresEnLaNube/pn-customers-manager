@@ -32,23 +32,175 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
   }
 
   /**
-   * Build a list of published organizations to populate the select.
+   * Build grouped options (organizations + individual clients) for the client selector.
    *
+   * Returns an array with 'options' (flat, for the empty placeholder) and 'optgroups'.
+   * Values use prefixed format: 'org_<id>' for organizations, 'user_<id>' for individual clients.
+   *
+   * @param int    $selected_id   Currently selected entity ID (numeric, for backward compat).
+   * @param string $selected_type Currently selected entity type ('organization' or 'user').
+   * @return array { 'options' => [...], 'optgroups' => [...], 'selected_value' => string }
+   */
+  public static function get_client_selector_data( $selected_id = 0, $selected_type = '' ) {
+    $options = [ '' => esc_html__( 'Select a client', 'pn-customers-manager' ) ];
+
+    // Organizations.
+    $org_options = [];
+    $orgs = get_posts( [
+      'post_type'   => 'pn_cm_organization',
+      'numberposts' => -1,
+      'orderby'     => 'title',
+      'order'       => 'ASC',
+      'fields'      => 'ids',
+    ] );
+    foreach ( $orgs as $oid ) {
+      $org_options[ 'org_' . $oid ] = esc_html( get_the_title( $oid ) );
+    }
+
+    // Individual clients (WordPress users with pn_cm_client_stage).
+    $user_options = [];
+    $users = get_users( [
+      // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+      'meta_key'     => 'pn_cm_client_stage',
+      'meta_compare' => 'EXISTS',
+      'number'       => -1,
+      'orderby'      => 'display_name',
+      'order'        => 'ASC',
+    ] );
+    foreach ( $users as $user ) {
+      $first = get_user_meta( $user->ID, 'first_name', true );
+      $last  = get_user_meta( $user->ID, 'last_name', true );
+      $name  = trim( $first . ' ' . $last );
+      if ( empty( $name ) ) {
+        $name = $user->display_name;
+      }
+      $user_options[ 'user_' . $user->ID ] = esc_html( $name );
+    }
+
+    $optgroups = [];
+    if ( ! empty( $org_options ) ) {
+      $optgroups[] = [
+        'label'   => __( 'Organizations', 'pn-customers-manager' ),
+        'options' => $org_options,
+      ];
+    }
+    if ( ! empty( $user_options ) ) {
+      $optgroups[] = [
+        'label'   => __( 'Individual clients', 'pn-customers-manager' ),
+        'options' => $user_options,
+      ];
+    }
+
+    // Build the composite selected value for backward compatibility.
+    $selected_value = '';
+    if ( ! empty( $selected_id ) ) {
+      if ( $selected_type === 'user' ) {
+        $selected_value = 'user_' . $selected_id;
+      } else {
+        // Default to organization (backward compat).
+        $selected_value = 'org_' . $selected_id;
+      }
+    }
+
+    return [
+      'options'        => $options,
+      'optgroups'      => $optgroups,
+      'selected_value' => $selected_value,
+    ];
+  }
+
+  /**
+   * Parse a composite client selector value (e.g. 'org_123', 'user_456') into type and ID.
+   *
+   * @param string $value The composite value from the select field.
+   * @return array { 'type' => string, 'id' => int }
+   */
+  public static function parse_client_selector_value( $value ) {
+    if ( empty( $value ) ) {
+      return [ 'type' => '', 'id' => 0 ];
+    }
+    if ( strpos( $value, 'user_' ) === 0 ) {
+      return [ 'type' => 'user', 'id' => absint( substr( $value, 5 ) ) ];
+    }
+    if ( strpos( $value, 'org_' ) === 0 ) {
+      return [ 'type' => 'organization', 'id' => absint( substr( $value, 4 ) ) ];
+    }
+    // Backward compat: plain numeric value = organization.
+    if ( is_numeric( $value ) ) {
+      return [ 'type' => 'organization', 'id' => absint( $value ) ];
+    }
+    return [ 'type' => '', 'id' => 0 ];
+  }
+
+  /**
+   * Resolve billing data for a budget or invoice, given client type and ID.
+   *
+   * Returns a normalized array of billing fields regardless of whether the client
+   * is an organization (CPT) or an individual user (WordPress user).
+   *
+   * @param string $client_type 'organization' or 'user'.
+   * @param int    $client_id   The organization post ID or user ID.
    * @return array
    */
-  private static function get_organization_options() {
-    $options = ['' => esc_html__('Select an organization', 'pn-customers-manager')];
-    $orgs = get_posts([
-      'post_type' => 'pn_cm_organization',
-      'numberposts' => -1,
-      'orderby' => 'title',
-      'order' => 'ASC',
-      'fields' => 'ids',
-    ]);
-    foreach ($orgs as $org_id) {
-      $options[$org_id] = esc_html(get_the_title($org_id));
+  public static function get_billing_data( $client_type, $client_id ) {
+    $data = [
+      'name'       => '',
+      'email'      => '',
+      'phone'      => '',
+      'address'    => '',
+      'city'       => '',
+      'postal'     => '',
+      'country'    => '',
+      'fiscal_id'  => '',
+      'cif'        => '',
+    ];
+
+    if ( empty( $client_id ) ) {
+      return $data;
     }
-    return $options;
+
+    if ( $client_type === 'user' ) {
+      $user = get_userdata( $client_id );
+      if ( ! $user ) {
+        return $data;
+      }
+      $first = get_user_meta( $client_id, 'first_name', true );
+      $last  = get_user_meta( $client_id, 'last_name', true );
+      $name  = trim( $first . ' ' . $last );
+      if ( empty( $name ) ) {
+        $name = $user->display_name;
+      }
+      $data['name']      = $name;
+      $data['email']     = $user->user_email;
+      $data['phone']     = get_user_meta( $client_id, 'phone', true ) ?: get_user_meta( $client_id, 'billing_phone', true );
+      $data['address']   = get_user_meta( $client_id, 'billing_address_1', true );
+      $data['city']      = get_user_meta( $client_id, 'billing_city', true );
+      $data['postal']    = get_user_meta( $client_id, 'billing_postcode', true );
+      $country_code      = get_user_meta( $client_id, 'billing_country', true );
+      $data['country']   = '';
+      if ( ! empty( $country_code ) && class_exists( 'PN_CUSTOMERS_MANAGER_Post_Type_Organization' ) ) {
+        $data['country'] = PN_CUSTOMERS_MANAGER_Post_Type_Organization::pn_cm_organization_get_country_name( $country_code );
+      }
+      $data['fiscal_id'] = get_user_meta( $client_id, 'pn_cm_client_fiscal_id', true );
+      $data['cif']       = get_user_meta( $client_id, 'pn_cm_client_cif', true );
+    } else {
+      // Organization (default / backward compat).
+      $data['name']      = get_the_title( $client_id );
+      $data['email']     = get_post_meta( $client_id, 'pn_cm_organization_email', true );
+      $data['phone']     = get_post_meta( $client_id, 'pn_cm_organization_phone', true );
+      $data['address']   = get_post_meta( $client_id, 'pn_cm_organization_address', true );
+      $data['city']      = get_post_meta( $client_id, 'pn_cm_organization_city', true );
+      $data['postal']    = get_post_meta( $client_id, 'pn_cm_organization_postal_code', true );
+      $country_code      = get_post_meta( $client_id, 'pn_cm_organization_country', true );
+      $data['country']   = '';
+      if ( ! empty( $country_code ) && class_exists( 'PN_CUSTOMERS_MANAGER_Post_Type_Organization' ) ) {
+        $data['country'] = PN_CUSTOMERS_MANAGER_Post_Type_Organization::pn_cm_organization_get_country_name( $country_code );
+      }
+      $data['fiscal_id'] = get_post_meta( $client_id, 'pn_cm_organization_fiscal_id', true );
+      $data['cif']       = get_post_meta( $client_id, 'pn_cm_organization_cif', true );
+    }
+
+    return $data;
   }
 
   /**
@@ -79,13 +231,25 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
         'section' => 'start',
         'label' => esc_html__('Budget details', 'pn-customers-manager'),
       ];
+      // Client selector: organizations + individual clients with optgroup grouping.
+      // The stored value uses composite format: 'org_<id>' or 'user_<id>'.
+      // For backward compat, plain numeric IDs are migrated to 'org_<id>' format on first load.
+      $pn_cm_existing_raw = ! empty( $budget_id ) ? get_post_meta( $budget_id, 'pn_cm_budget_organization_id', true ) : '';
+      if ( ! empty( $pn_cm_existing_raw ) && is_numeric( $pn_cm_existing_raw ) ) {
+        // Migrate old numeric value to composite format.
+        $pn_cm_existing_raw = 'org_' . $pn_cm_existing_raw;
+        update_post_meta( $budget_id, 'pn_cm_budget_organization_id', $pn_cm_existing_raw );
+      }
+      $pn_cm_existing_parsed = self::parse_client_selector_value( $pn_cm_existing_raw );
+      $pn_cm_selector_data   = self::get_client_selector_data( $pn_cm_existing_parsed['id'], $pn_cm_existing_parsed['type'] );
       $pn_customers_manager_fields_meta['pn_cm_budget_organization_id'] = [
-        'id' => 'pn_cm_budget_organization_id',
-        'class' => 'pn-customers-manager-select pn-customers-manager-width-100-percent',
-        'input' => 'select',
-        'label' => esc_html__('Organization', 'pn-customers-manager'),
-        'options' => self::get_organization_options(),
-        'description' => '<a href="' . esc_url(admin_url('post-new.php?post_type=pn_cm_organization')) . '" target="_blank">' . esc_html__('Add new organization', 'pn-customers-manager') . '</a>',
+        'id'          => 'pn_cm_budget_organization_id',
+        'class'       => 'pn-customers-manager-select pn-customers-manager-width-100-percent',
+        'input'       => 'select',
+        'label'       => esc_html__( 'Client', 'pn-customers-manager' ),
+        'options'     => $pn_cm_selector_data['options'],
+        'optgroups'   => $pn_cm_selector_data['optgroups'],
+        'description' => '<a href="' . esc_url( admin_url( 'post-new.php?post_type=pn_cm_organization' ) ) . '" target="_blank">' . esc_html__( 'Add new organization', 'pn-customers-manager' ) . '</a>',
       ];
       $pn_customers_manager_fields_meta['pn_cm_budget_number'] = [
         'id' => 'pn_cm_budget_number',
@@ -397,6 +561,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
           $pn_customers_manager_input = array_key_exists('input', $pn_customers_manager_field) ? $pn_customers_manager_field['input'] : '';
 
           if (array_key_exists($pn_customers_manager_field['id'], $_POST) || $pn_customers_manager_input == 'html_multi') {
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via pn_customers_manager_sanitizer.
             $pn_customers_manager_value = array_key_exists($pn_customers_manager_field['id'], $_POST) ?
               PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(
                 wp_unslash($_POST[$pn_customers_manager_field['id']]),
@@ -423,6 +588,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
                   if (array_key_exists('multiple', $pn_customers_manager_field) && $pn_customers_manager_field['multiple']) {
                     $multi_array = [];
 
+                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via pn_customers_manager_sanitizer in the loop.
                     foreach (wp_unslash($_POST[$pn_customers_manager_field['id']]) as $multi_value) {
                       $multi_array[] = PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_sanitizer(
                         $multi_value,
@@ -463,10 +629,12 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
    * @param int $budget_id
    */
   private function pn_cm_budget_save_items( $budget_id ) {
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in pn_cm_budget_save_post before calling this method.
     if ( ! isset( $_POST['pn_cm_budget_item_description'] ) || ! is_array( $_POST['pn_cm_budget_item_description'] ) ) {
       return;
     }
 
+    // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in pn_cm_budget_save_post before calling this method.
     $descriptions = array_map( 'wp_kses_post', wp_unslash( $_POST['pn_cm_budget_item_description'] ) );
     $types        = isset( $_POST['pn_cm_budget_item_type'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['pn_cm_budget_item_type'] ) ) : [];
     $quantities   = isset( $_POST['pn_cm_budget_item_quantity'] ) ? array_map( 'floatval', wp_unslash( $_POST['pn_cm_budget_item_quantity'] ) ) : [];
@@ -475,6 +643,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
     $item_ids     = isset( $_POST['pn_cm_budget_item_id'] ) ? array_map( 'intval', wp_unslash( $_POST['pn_cm_budget_item_id'] ) ) : [];
     $is_recurring     = isset( $_POST['pn_cm_budget_item_is_recurring'] ) ? array_map( 'intval', wp_unslash( $_POST['pn_cm_budget_item_is_recurring'] ) ) : [];
     $recurring_period = isset( $_POST['pn_cm_budget_item_recurring_period'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['pn_cm_budget_item_recurring_period'] ) ) : [];
+    // phpcs:enable WordPress.Security.NonceVerification.Missing
 
     $has_any_description = false;
     $new_items           = [];
@@ -872,7 +1041,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
                         </a>
                       <?php elseif ( ! $item_alt_of ) : ?>
                         <a href="#" class="pn-cm-budget-row-add-alt pn-customers-manager-text-decoration-none" title="<?php esc_attr_e('Add alternative', 'pn-customers-manager'); ?>">
-                          <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-cursor-pointer" style="font-size:16px;">add_circle_outline</i>
+                          <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-cursor-pointer pn-customers-manager-font-size-16">add_circle_outline</i>
                         </a>
                       <?php endif; ?>
                       <a href="#" class="pn-cm-budget-row-edit pn-customers-manager-text-decoration-none" title="<?php esc_attr_e('Edit', 'pn-customers-manager'); ?>">
@@ -1374,7 +1543,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
     $new['cb'] = $columns['cb'];
     $new['pn_cm_budget_number'] = esc_html__( 'Number', 'pn-customers-manager' );
     $new['title'] = $columns['title'];
-    $new['pn_cm_budget_organization'] = esc_html__( 'Organization', 'pn-customers-manager' );
+    $new['pn_cm_budget_organization'] = esc_html__( 'Client', 'pn-customers-manager' );
     $new['pn_cm_budget_status'] = esc_html__( 'Status', 'pn-customers-manager' );
     $new['pn_cm_budget_total'] = esc_html__( 'Total', 'pn-customers-manager' );
     $new['pn_cm_budget_date_col'] = esc_html__( 'Date', 'pn-customers-manager' );
@@ -1395,9 +1564,11 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
         break;
 
       case 'pn_cm_budget_organization':
-        $org_id = get_post_meta( $post_id, 'pn_cm_budget_organization_id', true );
-        if ( ! empty( $org_id ) ) {
-          echo esc_html( get_the_title( $org_id ) );
+        $pn_cm_raw = get_post_meta( $post_id, 'pn_cm_budget_organization_id', true );
+        $pn_cm_p   = self::parse_client_selector_value( $pn_cm_raw );
+        if ( ! empty( $pn_cm_p['id'] ) ) {
+          $billing = self::get_billing_data( $pn_cm_p['type'], $pn_cm_p['id'] );
+          echo esc_html( $billing['name'] );
         } else {
           echo '-';
         }
@@ -1614,7 +1785,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
                 <option value="date" selected><?php esc_html_e('Date', 'pn-customers-manager'); ?></option>
                 <option value="total"><?php esc_html_e('Total', 'pn-customers-manager'); ?></option>
                 <option value="number"><?php esc_html_e('Number', 'pn-customers-manager'); ?></option>
-                <option value="org"><?php esc_html_e('Organization', 'pn-customers-manager'); ?></option>
+                <option value="org"><?php esc_html_e('Client', 'pn-customers-manager'); ?></option>
                 <option value="title"><?php esc_html_e('Title', 'pn-customers-manager'); ?></option>
                 <option value="status"><?php esc_html_e('Status', 'pn-customers-manager'); ?></option>
               </select>
@@ -1713,7 +1884,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
             <tr>
               <th class="pn-cm-budget-list-col-number pn-cm-budget-sortable-col" data-sort-field="number"><?php esc_html_e('Number', 'pn-customers-manager'); ?> <i class="material-icons-outlined pn-cm-budget-sort-indicator">unfold_more</i></th>
               <th class="pn-cm-budget-list-col-title pn-cm-budget-sortable-col" data-sort-field="title"><?php esc_html_e('Title', 'pn-customers-manager'); ?> <i class="material-icons-outlined pn-cm-budget-sort-indicator">unfold_more</i></th>
-              <th class="pn-cm-budget-list-col-org pn-cm-budget-sortable-col" data-sort-field="org"><?php esc_html_e('Organization', 'pn-customers-manager'); ?> <i class="material-icons-outlined pn-cm-budget-sort-indicator">unfold_more</i></th>
+              <th class="pn-cm-budget-list-col-org pn-cm-budget-sortable-col" data-sort-field="org"><?php esc_html_e('Client', 'pn-customers-manager'); ?> <i class="material-icons-outlined pn-cm-budget-sort-indicator">unfold_more</i></th>
               <th class="pn-cm-budget-list-col-date pn-cm-budget-sortable-col pn-cm-budget-col-sorted" data-sort-field="date"><?php esc_html_e('Date', 'pn-customers-manager'); ?> <i class="material-icons-outlined pn-cm-budget-sort-indicator">arrow_downward</i></th>
               <th class="pn-cm-budget-list-col-status pn-cm-budget-sortable-col" data-sort-field="status"><?php esc_html_e('Status', 'pn-customers-manager'); ?> <i class="material-icons-outlined pn-cm-budget-sort-indicator">unfold_more</i></th>
               <th class="pn-cm-budget-list-col-total pn-cm-budget-sortable-col" data-sort-field="total"><?php esc_html_e('Total', 'pn-customers-manager'); ?> <i class="material-icons-outlined pn-cm-budget-sort-indicator">unfold_more</i></th>
@@ -1728,8 +1899,10 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
               $budget_date = get_post_meta($budget_id, 'pn_cm_budget_date', true);
               $budget_valid_until = get_post_meta($budget_id, 'pn_cm_budget_valid_until', true);
               $budget_total = floatval(get_post_meta($budget_id, 'pn_cm_budget_total', true));
-              $org_id = get_post_meta($budget_id, 'pn_cm_budget_organization_id', true);
-              $org_name = !empty($org_id) ? get_the_title($org_id) : '';
+              $pn_cm_b_raw = get_post_meta($budget_id, 'pn_cm_budget_organization_id', true);
+              $pn_cm_b_parsed = self::parse_client_selector_value( $pn_cm_b_raw );
+              $pn_cm_b_billing = self::get_billing_data( $pn_cm_b_parsed['type'], $pn_cm_b_parsed['id'] );
+              $org_name = $pn_cm_b_billing['name'];
               $accepted_at = get_post_meta($budget_id, 'pn_cm_budget_accepted_at', true);
               $rejected_at = get_post_meta($budget_id, 'pn_cm_budget_rejected_at', true);
               $budget_invoice_ids = get_post_meta($budget_id, 'pn_cm_budget_invoice_ids', true);
@@ -1746,7 +1919,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
                     <?php echo esc_html($budget_title); ?>
                   </a>
                 </td>
-                <td class="pn-cm-budget-list-col-org" data-label="<?php esc_attr_e('Organization', 'pn-customers-manager'); ?>">
+                <td class="pn-cm-budget-list-col-org" data-label="<?php esc_attr_e('Client', 'pn-customers-manager'); ?>">
                   <?php echo esc_html($org_name); ?>
                 </td>
                 <td class="pn-cm-budget-list-col-date" data-label="<?php esc_attr_e('Date', 'pn-customers-manager'); ?>">
@@ -2110,7 +2283,9 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
       'post_type' => 'pn_cm_budget',
       'numberposts' => 1,
       'post_status' => $post_statuses,
+      // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
       'meta_key' => 'pn_cm_budget_token',
+      // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
       'meta_value' => $token,
       'fields' => 'ids',
     ]);
@@ -2255,7 +2430,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
       <?php foreach ($fields as $field): ?>
         <?php echo wp_kses(PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_input_wrapper_builder($field, 'post', 0), PN_CUSTOMERS_MANAGER_KSES); ?>
       <?php endforeach; ?>
-      <div class="pn-customers-manager-text-align-right pn-customers-manager-mt-15" style="display:flex;justify-content:space-between;align-items:center;">
+      <div class="pn-customers-manager-text-align-right pn-customers-manager-mt-15 pn-cm-flex-between">
         <?php if ( $can_add_alt ) : ?>
           <a href="#" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-budget-popup-add-alt"><?php echo $is_phase ? esc_html__('Create alternative phase', 'pn-customers-manager') : esc_html__('Create alternative', 'pn-customers-manager'); ?></a>
         <?php else : ?>
@@ -2879,15 +3054,17 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
         $inv_total = floatval( get_post_meta( $pid, $total_key, true ) );
 
         // Client / supplier counts.
-        $inv_org_id = get_post_meta( $pid, 'pn_cm_invoice_organization_id', true );
-        if ( ! empty( $inv_org_id ) ) {
+        $inv_org_raw   = get_post_meta( $pid, 'pn_cm_invoice_organization_id', true );
+        $inv_cli_p     = self::parse_client_selector_value( $inv_org_raw );
+        if ( ! empty( $inv_cli_p['id'] ) ) {
           if ( 'expense' === $inv_type ) {
-            $supplier_orgs[ $inv_org_id ] = true;
+            $supplier_orgs[ $inv_cli_p['id'] ] = true;
           } else {
-            $client_orgs[ $inv_org_id ] = true;
+            $client_orgs[ $inv_cli_p['id'] ] = true;
           }
-          // Per-org totals.
-          $org_label = get_the_title( $inv_org_id );
+          // Per-client totals.
+          $inv_cli_billing = self::get_billing_data( $inv_cli_p['type'], $inv_cli_p['id'] );
+          $org_label       = $inv_cli_billing['name'];
           if ( ! empty( $org_label ) ) {
             if ( ! isset( $org_totals[ $org_label ] ) ) {
               $org_totals[ $org_label ] = array( 'income' => 0, 'expense' => 0 );
@@ -3019,7 +3196,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
                 <div class="pn-customers-manager-display-table pn-customers-manager-width-100-percent">
                   <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-90-percent">
                     <label class="pn-customers-manager-cursor-pointer">
-                      <?php esc_html_e( 'Per-organization breakdown', 'pn-customers-manager' ); ?>
+                      <?php esc_html_e( 'Per-client breakdown', 'pn-customers-manager' ); ?>
                       <small style="font-weight:400;color:#999;margin-left:8px;"><?php echo esc_html( count( $org_totals ) ); ?></small>
                     </label>
                   </div>
@@ -3032,7 +3209,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
                 <table class="pn-cm-payments-table">
                   <thead>
                     <tr>
-                      <th><?php esc_html_e( 'Organization', 'pn-customers-manager' ); ?></th>
+                      <th><?php esc_html_e( 'Client', 'pn-customers-manager' ); ?></th>
                       <th><?php esc_html_e( 'Income', 'pn-customers-manager' ); ?></th>
                       <th><?php esc_html_e( 'Expenses', 'pn-customers-manager' ); ?></th>
                       <th><?php esc_html_e( 'Net', 'pn-customers-manager' ); ?></th>

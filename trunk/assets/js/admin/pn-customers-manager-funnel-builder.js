@@ -76,6 +76,7 @@
   var zoomLayer, zoomLevelEl, sidebarLeft, sidebarToggle;
   var searchInput;
   var btnExport, btnImport, importFileInput;
+  var btnToggleActive;
   var propsExportBtn, propsImportBtn, importNodeFileInput;
   var propsHeading;
 
@@ -162,6 +163,7 @@
     formSubmissionsBtn     = document.getElementById('pn-cm-fb-form-submissions-btn');
     btnExport       = document.getElementById('pn-cm-fb-btn-export');
     btnImport       = document.getElementById('pn-cm-fb-btn-import');
+    btnToggleActive = document.getElementById('pn-cm-fb-btn-toggle-active');
     importFileInput = document.getElementById('pn-cm-fb-import-file');
     propsExportBtn      = document.getElementById('pn-cm-fb-props-export');
     propsImportBtn      = document.getElementById('pn-cm-fb-props-import');
@@ -261,6 +263,7 @@
     }
 
     // Export / Import funnel buttons
+    if (btnToggleActive) btnToggleActive.addEventListener('change', toggleFunnelActive);
     if (btnExport) btnExport.addEventListener('click', exportFunnel);
     if (btnImport) btnImport.addEventListener('click', function () { if (importFileInput) importFileInput.click(); });
     if (importFileInput) importFileInput.addEventListener('change', handleImportFile);
@@ -4181,6 +4184,35 @@
     if (copyBtn) {
       copyBtn.setAttribute('data-pn-customers-manager-copy-text', shortcode);
     }
+  }
+
+  /* ======== Toggle Active ======== */
+  function toggleFunnelActive() {
+    if (!state.funnelId) return;
+
+    btnToggleActive.disabled = true;
+
+    var formData = new FormData();
+    formData.append('action', 'pn_customers_manager_ajax');
+    formData.append('pn_customers_manager_ajax_type', 'pn_cm_funnel_toggle_active');
+    formData.append('pn_cm_funnel_id', state.funnelId);
+    formData.append('pn_customers_manager_ajax_nonce', cfg.nonce);
+
+    fetch(cfg.ajaxUrl, { method: 'POST', body: formData })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        btnToggleActive.disabled = false;
+        if (res.error_key) {
+          // Revert checkbox state on error
+          btnToggleActive.checked = !btnToggleActive.checked;
+          pn_customers_manager_get_main_message(res.error_content || 'Error', 'error');
+        }
+      })
+      .catch(function () {
+        btnToggleActive.disabled = false;
+        btnToggleActive.checked = !btnToggleActive.checked;
+        pn_customers_manager_get_main_message('Error toggling funnel status.', 'error');
+      });
   }
 
   /* ======== Export / Import ======== */

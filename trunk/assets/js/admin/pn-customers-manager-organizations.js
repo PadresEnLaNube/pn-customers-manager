@@ -254,7 +254,7 @@
     });
 
     // Edit button click.
-    $(document).on('click', '.pn-cm-orgs-wrap .pn-cm-clients-edit-btn', function (e) {
+    $(document).on('click', '.pn-cm-orgs-wrap .pn-cm-clients-edit-btn, #pn-cm-orgs-view-popup .pn-cm-clients-edit-btn', function (e) {
       e.preventDefault();
       e.stopPropagation();
       var orgId = $(this).data('org-id');
@@ -326,6 +326,50 @@
             loadOrganizations();
           }
         });
+    });
+
+    // Transform organization to client.
+    $(document).on('click', '.pn-cm-org-to-client-btn', function () {
+      var orgId = $(this).data('org-id');
+      if (!confirm(i18n.confirmTransformToClient || 'Transform this organization into a client? The organization will be deleted.')) return;
+
+      var $btn = $(this);
+      $btn.prop('disabled', true);
+
+      var formData = new FormData();
+      formData.append('action', 'pn_customers_manager_ajax');
+      formData.append('pn_customers_manager_ajax_nonce', cfg.nonce);
+      formData.append('pn_customers_manager_ajax_type', 'pn_cm_org_to_client');
+      formData.append('org_id', orgId);
+
+      fetch(cfg.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: formData })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          $btn.prop('disabled', false);
+          if (res.error_key) {
+            alert((i18n.error || 'Error') + ': ' + (res.error_content || ''));
+          } else {
+            pn_customers_manager_Popups.close('pn-cm-orgs-view-popup');
+            loadOrganizations();
+          }
+        })
+        .catch(function () {
+          $btn.prop('disabled', false);
+          alert(i18n.errorGeneric || 'An error occurred. Please try again.');
+        });
+    });
+
+    // Tabs inside org view popup.
+    $(document).on('click', '#pn-cm-orgs-view-popup .pn-customers-manager-tab-links', function () {
+      var $btn = $(this);
+      var targetId = $btn.data('pn-customers-manager-id');
+      var $wrapper = $btn.closest('.pn-customers-manager-tabs-wrapper');
+
+      $wrapper.find('.pn-customers-manager-tab-links').removeClass('active');
+      $btn.addClass('active');
+
+      $wrapper.find('.pn-customers-manager-tab-content').addClass('pn-customers-manager-display-none');
+      $wrapper.find('#' + targetId).removeClass('pn-customers-manager-display-none');
     });
 
     // CSV Import trigger.
