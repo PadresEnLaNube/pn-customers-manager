@@ -89,6 +89,18 @@ class PN_CUSTOMERS_MANAGER_Forms {
 
     $pn_customers_manager_parent_block = (!empty($pn_customers_manager_input['parent']) ? 'data-pn-customers-manager-parent="' . $pn_customers_manager_input['parent'] . '"' : '') . ' ' . (!empty($pn_customers_manager_input['parent_option']) ? 'data-pn-customers-manager-parent-option="' . $pn_customers_manager_input['parent_option'] . '"' : '');
 
+    // Mask stored secrets: password option fields render empty with a
+    // placeholder instead of echoing the saved value to the browser.
+    if (isset($pn_customers_manager_input['type']) && 'password' === $pn_customers_manager_input['type']
+        && 'option' === $pn_customers_manager_type
+        && !empty($pn_customers_manager_value)
+        && empty($pn_customers_manager_input['button_text'])) {
+      $pn_customers_manager_value = '';
+      if (empty($pn_customers_manager_input['placeholder'])) {
+        $pn_customers_manager_input['placeholder'] = __('•••••••• (leave blank to keep current)', 'pn-customers-manager');
+      }
+    }
+
     switch ($pn_customers_manager_input['input']) {
       case 'input':        
         switch ($pn_customers_manager_input['type']) {
@@ -186,13 +198,13 @@ class PN_CUSTOMERS_MANAGER_Forms {
                           </option>
                         <?php endforeach; ?>
                       </select>
-                      <button type="button" class="pn-cm-var-remove" title="<?php esc_attr_e('Remove variable', 'pn-customers-manager'); ?>">
+                      <button type="button" class="pn-cm-var-remove" title="<?php esc_attr_e('Remove variable', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Remove variable', 'pn-customers-manager'); ?>">
                         <i class="material-icons-outlined">remove_circle</i>
                       </button>
-                      <button type="button" class="pn-cm-var-move-up" title="<?php esc_attr_e('Move up', 'pn-customers-manager'); ?>">
+                      <button type="button" class="pn-cm-var-move-up" title="<?php esc_attr_e('Move up', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Move up', 'pn-customers-manager'); ?>">
                         <i class="material-icons-outlined">arrow_upward</i>
                       </button>
-                      <button type="button" class="pn-cm-var-move-down" title="<?php esc_attr_e('Move down', 'pn-customers-manager'); ?>">
+                      <button type="button" class="pn-cm-var-move-down" title="<?php esc_attr_e('Move down', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Move down', 'pn-customers-manager'); ?>">
                         <i class="material-icons-outlined">arrow_downward</i>
                       </button>
                     </div>
@@ -584,13 +596,13 @@ class PN_CUSTOMERS_MANAGER_Forms {
                 </div>
 
                 <div class="pn-customers-manager-text-align-right">
-                  <a href="#" class="pn-customers-manager-html-multi-remove-btn pn-customers-manager-tooltip" title="<?php esc_html_e('Remove element', 'pn-customers-manager'); ?>"><i class="material-icons-outlined pn-customers-manager-cursor-pointer">remove</i></a>
+                  <a href="#" class="pn-customers-manager-html-multi-remove-btn pn-customers-manager-tooltip" title="<?php esc_html_e('Remove element', 'pn-customers-manager'); ?>" aria-label="<?php esc_html_e('Remove element', 'pn-customers-manager'); ?>"><i class="material-icons-outlined pn-customers-manager-cursor-pointer">remove</i></a>
                 </div>
               </div>
             <?php endif ?>
 
             <div class="pn-customers-manager-text-align-right">
-              <a href="#" class="pn-customers-manager-html-multi-add-btn pn-customers-manager-tooltip" title="<?php esc_html_e('Add element', 'pn-customers-manager'); ?>"><i class="material-icons-outlined pn-customers-manager-cursor-pointer pn-customers-manager-font-size-40">add</i></a>
+              <a href="#" class="pn-customers-manager-html-multi-add-btn pn-customers-manager-tooltip" title="<?php esc_html_e('Add element', 'pn-customers-manager'); ?>" aria-label="<?php esc_html_e('Add element', 'pn-customers-manager'); ?>"><i class="material-icons-outlined pn-customers-manager-cursor-pointer pn-customers-manager-font-size-40">add</i></a>
             </div>
           </div>
         <?php

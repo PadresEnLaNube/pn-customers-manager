@@ -204,6 +204,14 @@
   color: #dc2626;
 }
 
+/* Topbar inline loader */
+.pn-cm-fb-topbar-loader {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  margin-right: 4px;
+}
+
 /* Body: 3-column layout */
 .pn-cm-fb-body {
   display: flex;

@@ -58,13 +58,36 @@ class PN_CUSTOMERS_MANAGER_Connector_Gmail extends PN_CUSTOMERS_MANAGER_Conversa
 		$client_id    = get_option( 'pn_customers_manager_gmail_client_id', '' );
 		$redirect_uri = admin_url( 'admin.php?page=pn_customers_manager_options&pn_cm_gmail_oauth=1' );
 
+		// CSRF protection (state) + PKCE (S256), bound to the current user
+		// and validated as single-use in the callback.
+		// Reuse a still-valid state: this URL is rebuilt on every settings
+		// render/save, and regenerating would invalidate the link already
+		// shown to the user. The state is still single-use at the callback.
+		$saved_oauth = get_transient( 'pn_cm_oauth_state_gmail_' . get_current_user_id() );
+		if ( is_array( $saved_oauth ) && ! empty( $saved_oauth['state'] ) && ! empty( $saved_oauth['code_verifier'] ) ) {
+			$state         = $saved_oauth['state'];
+			$code_verifier = $saved_oauth['code_verifier'];
+		} else {
+			$state         = wp_generate_password( 32, false );
+			$code_verifier = wp_generate_password( 64, false );
+			set_transient(
+				'pn_cm_oauth_state_gmail_' . get_current_user_id(),
+				[ 'state' => $state, 'code_verifier' => $code_verifier ],
+				10 * MINUTE_IN_SECONDS
+			);
+		}
+		$code_challenge = rtrim( strtr( base64_encode( hash( 'sha256', $code_verifier, true ) ), '+/', '-_' ), '=' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- PKCE code_challenge encoding.
+
 		$params = [
-			'scope'         => 'https://www.googleapis.com/auth/gmail.readonly',
-			'client_id'     => $client_id,
-			'response_type' => 'code',
-			'access_type'   => 'offline',
-			'redirect_uri'  => $redirect_uri,
-			'prompt'        => 'consent',
+			'scope'                 => 'https://www.googleapis.com/auth/gmail.readonly',
+			'client_id'             => $client_id,
+			'response_type'         => 'code',
+			'access_type'           => 'offline',
+			'redirect_uri'          => $redirect_uri,
+			'prompt'                => 'consent',
+			'state'                 => $state,
+			'code_challenge'        => $code_challenge,
+			'code_challenge_method' => 'S256',
 		];
 
 		return self::AUTH_URL . '?' . http_build_query( $params );
@@ -88,6 +111,15 @@ class PN_CUSTOMERS_MANAGER_Connector_Gmail extends PN_CUSTOMERS_MANAGER_Conversa
 			wp_die( esc_html__( 'You do not have permission to access this page.', 'pn-customers-manager' ) );
 		}
 
+		// Validate the single-use OAuth state before exchanging the code.
+		$saved_state = get_transient( 'pn_cm_oauth_state_gmail_' . get_current_user_id() );
+		delete_transient( 'pn_cm_oauth_state_gmail_' . get_current_user_id() );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- OAuth state is the CSRF check here.
+		$provided_state = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( $_GET['state'] ) ) : '';
+		if ( ! is_array( $saved_state ) || empty( $saved_state['state'] ) || empty( $provided_state ) || ! hash_equals( (string) $saved_state['state'], $provided_state ) ) {
+			wp_die( esc_html__( 'Invalid OAuth state. Please try connecting again.', 'pn-customers-manager' ) );
+		}
+
 		$code = isset( $_GET['code'] ) ? sanitize_text_field( wp_unslash( $_GET['code'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 		if ( empty( $code ) ) {
@@ -107,6 +139,7 @@ class PN_CUSTOMERS_MANAGER_Connector_Gmail extends PN_CUSTOMERS_MANAGER_Conversa
 				'client_secret' => $client_secret,
 				'redirect_uri'  => $redirect_uri,
 				'code'          => $code,
+				'code_verifier' => isset( $saved_state['code_verifier'] ) ? $saved_state['code_verifier'] : '',
 			],
 			'timeout' => 30,
 		] );
@@ -399,6 +432,17 @@ class PN_CUSTOMERS_MANAGER_Connector_Gmail extends PN_CUSTOMERS_MANAGER_Conversa
 	 * Disconnect Gmail: remove all stored tokens.
 	 */
 	public static function disconnect() {
+		// Best-effort revocation at Google before deleting locally.
+		$revoke_token = get_option( 'pn_customers_manager_gmail_refresh_token', '' );
+		if ( empty( $revoke_token ) ) {
+			$revoke_token = get_option( 'pn_customers_manager_gmail_access_token', '' );
+		}
+		if ( ! empty( $revoke_token ) ) {
+			wp_remote_post( 'https://oauth2.googleapis.com/revoke', [
+				'body'    => [ 'token' => $revoke_token ],
+				'timeout' => 10,
+			] );
+		}
 		delete_option( 'pn_customers_manager_gmail_access_token' );
 		delete_option( 'pn_customers_manager_gmail_refresh_token' );
 		delete_option( 'pn_customers_manager_gmail_token_expires' );

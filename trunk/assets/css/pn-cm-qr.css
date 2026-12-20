@@ -46,10 +46,21 @@
   margin-bottom: 15px;
 }
 
-.pn-cm-qr-code-image img {
+.pn-cm-qr-code-image img,
+.pn-cm-qr-code canvas {
   display: block;
   max-width: 150px;
   height: auto;
+  margin: 0 auto;
+}
+
+.pn-cm-qr-detail-qr .pn-cm-qr-code canvas {
+  max-width: 100%;
+  border: 2px solid #dee2e6;
+  border-radius: 8px;
+  padding: 10px;
+  background: white;
+  box-sizing: border-box;
 }
 
 .pn-cm-qr-code-info {

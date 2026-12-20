@@ -178,6 +178,16 @@ class PN_CUSTOMERS_MANAGER_Shortcodes {
   }
 
   /**
+   * Chatbot shortcode.
+   *
+   * @param array $atts
+   * @return string
+   */
+  public function pn_customers_manager_chatbot($atts = []) {
+    return PN_CUSTOMERS_MANAGER_Chatbot::render_chatbot($atts);
+  }
+
+  /**
    * Register the Gutenberg block for the button shortcode.
    */
   public static function register_button_block() {

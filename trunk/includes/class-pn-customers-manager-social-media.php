@@ -703,7 +703,7 @@ class PN_CUSTOMERS_MANAGER_Social_Media
 								<?php if ($enable_share): ?>
 									<button type="button" class="pn-cm-social-media__share-btn"
 										onclick="pnCmOpenSharePopup(event, '<?php echo esc_js($link['url']); ?>', '<?php echo esc_js($link['label']); ?>', '<?php echo esc_js($unique_id); ?>')"
-										title="<?php esc_attr_e('Share', 'pn-customers-manager'); ?>">
+										title="<?php esc_attr_e('Share', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Share', 'pn-customers-manager'); ?>">
 										<div class="pn-cm-social-media__share-icon">
 											<?php echo wp_kses(self::get_svg_icon('share.svg', '#444444'), self::get_svg_kses_allowed()); ?>
 										</div>
@@ -751,7 +751,7 @@ class PN_CUSTOMERS_MANAGER_Social_Media
 								<?php if ($enable_share): ?>
 									<button type="button" class="pn-cm-social-media__share-btn"
 										onclick="pnCmOpenSharePopup(event, '<?php echo esc_js($link['url']); ?>', '<?php echo esc_js($link['label']); ?>', '<?php echo esc_js($unique_id); ?>')"
-										title="<?php esc_attr_e('Share', 'pn-customers-manager'); ?>">
+										title="<?php esc_attr_e('Share', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Share', 'pn-customers-manager'); ?>">
 										<div class="pn-cm-social-media__share-icon">
 											<?php echo wp_kses(self::get_svg_icon('share.svg', '#444444'), self::get_svg_kses_allowed()); ?>
 										</div>

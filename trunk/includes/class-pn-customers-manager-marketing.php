@@ -1634,7 +1634,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 			$api_key     = get_option($ai_provider['key_option'], '');
 			if (empty($api_key)) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional logging
-				error_log('PN_CM_Frontend: AI API key not configured for provider ' . $ai_provider['label']);
+				if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Frontend: AI API key not configured for provider ' . $ai_provider['label']); }
 				wp_send_json_error([
 					'message' => sprintf(
 						/* translators: %s: provider name */
@@ -1645,9 +1645,9 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 			}
 
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional logging
-			error_log('PN_CM_Frontend: Starting AI generation with colors: ' . json_encode($colors));
+			if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Frontend: Starting AI generation with colors: ' . json_encode($colors)); }
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional logging
-			error_log('PN_CM_Frontend: Marketing data keys: ' . implode(', ', array_keys($marketing_data)));
+			if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Frontend: Marketing data keys: ' . implode(', ', array_keys($marketing_data))); }
 
 			// Generate with AI
 			$generator = new PN_CUSTOMERS_MANAGER_Offer_Page_Generator();
@@ -1657,17 +1657,17 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 
 				if (!$gutenberg_blocks) {
 					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional logging
-					error_log('PN_CM_Frontend: generate_gutenberg_with_colors returned empty/false');
+					if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Frontend: generate_gutenberg_with_colors returned empty/false'); }
 					wp_send_json_error([
 						'message' => __('AI generation returned empty content. Check debug.log for details. The API might have returned an error or the content was filtered out.', 'pn-customers-manager'),
 					]);
 				}
 
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional logging
-				error_log('PN_CM_Frontend: Successfully generated content, length: ' . strlen($gutenberg_blocks));
+				if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Frontend: Successfully generated content, length: ' . strlen($gutenberg_blocks)); }
 			} catch (Exception $e) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional logging
-				error_log('PN_CM_Frontend: Exception during generation: ' . $e->getMessage());
+				if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Frontend: Exception during generation: ' . $e->getMessage()); }
 				wp_send_json_error([
 					'message' => __('Exception during AI generation: ', 'pn-customers-manager') . $e->getMessage(),
 				]);
@@ -1675,10 +1675,8 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 
 			// Create page with appropriate title
 			$page_titles = [
-				/* translators: %s: date and time of page generation (e.g. "2024-01-15 14:30") */
-				'business_offer' => __('Business Offer - %s', 'pn-customers-manager'),
-				/* translators: %s: date and time of page generation (e.g. "2024-01-15 14:30") */
-				'sales_presentation' => __('Sales Presentation - %s', 'pn-customers-manager'),
+				'business_offer' => /* translators: %s: date and time of page generation (e.g. "2024-01-15 14:30") */ __('Business Offer - %s', 'pn-customers-manager'),
+				'sales_presentation' => /* translators: %s: date and time of page generation (e.g. "2024-01-15 14:30") */ __('Sales Presentation - %s', 'pn-customers-manager'),
 			];
 			$page_title = sprintf(
 				/* translators: %s: date and time of page generation (e.g. "2024-01-15 14:30") */

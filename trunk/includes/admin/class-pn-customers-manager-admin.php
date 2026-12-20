@@ -48,6 +48,9 @@ class PN_CUSTOMERS_MANAGER_Admin {
 	 * @since    1.0.0
 	 */
 	public function pn_customers_manager_enqueue_styles() {
+		if (class_exists('PN_CUSTOMERS_MANAGER_Common') && !PN_CUSTOMERS_MANAGER_Common::pn_customers_manager_is_own_admin_screen()) {
+			return;
+		}
 		wp_enqueue_style($this->plugin_name . '-admin', PN_CUSTOMERS_MANAGER_URL . 'assets/css/admin/pn-customers-manager-admin.css', [], $this->version, 'all');
 		wp_enqueue_style($this->plugin_name . '-budget', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-budget.css', [], $this->version, 'all');
 		wp_enqueue_style($this->plugin_name . '-invoice', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-invoice.css', [], $this->version, 'all');
@@ -65,6 +68,9 @@ class PN_CUSTOMERS_MANAGER_Admin {
 	 * @since    1.0.0
 	 */
 	public function pn_customers_manager_enqueue_scripts() {
+		if (class_exists('PN_CUSTOMERS_MANAGER_Common') && !PN_CUSTOMERS_MANAGER_Common::pn_customers_manager_is_own_admin_screen()) {
+			return;
+		}
 		wp_enqueue_media();
 		wp_enqueue_script($this->plugin_name . '-admin', PN_CUSTOMERS_MANAGER_URL . 'assets/js/admin/pn-customers-manager-admin.js', ['jquery'], $this->version, false);
 
@@ -73,11 +79,11 @@ class PN_CUSTOMERS_MANAGER_Admin {
 			'ajaxUrl' => admin_url('admin-ajax.php'),
 			'nonce' => wp_create_nonce('pn-customers-manager-nonce'),
 			'budgetId' => 0,
-			'currencySymbol' => get_option('pn_customers_manager_budget_currency_symbol', '€'),
-			'currencyPosition' => get_option('pn_customers_manager_budget_currency_position', 'after'),
+			'currencySymbol' => get_option('pn_customers_manager_budget_currency_symbol', PN_CUSTOMERS_MANAGER_Post_Type_Budget::default_currency_symbol()),
+			'currencyPosition' => get_option('pn_customers_manager_budget_currency_position', PN_CUSTOMERS_MANAGER_Post_Type_Budget::default_currency_position()),
 			'defaultHourlyRate' => get_option('pn_customers_manager_budget_default_hourly_rate', '0'),
 			'i18n' => [
-				'error' => esc_html__('An error occurred.', 'pn-customers-manager'),
+				'error' => esc_html__('An error has occurred. Please try again in a few minutes.', 'pn-customers-manager'),
 				'confirmDelete' => esc_html__('Are you sure you want to delete this item?', 'pn-customers-manager'),
 				'confirmSend' => esc_html__('Are you sure you want to send this budget?', 'pn-customers-manager'),
 				'budgetSent' => esc_html__('Budget sent successfully.', 'pn-customers-manager'),
@@ -110,11 +116,11 @@ class PN_CUSTOMERS_MANAGER_Admin {
 			'ajaxUrl' => admin_url('admin-ajax.php'),
 			'nonce' => wp_create_nonce('pn-customers-manager-nonce'),
 			'invoiceId' => 0,
-			'currencySymbol' => get_option('pn_customers_manager_budget_currency_symbol', '€'),
-			'currencyPosition' => get_option('pn_customers_manager_budget_currency_position', 'after'),
+			'currencySymbol' => get_option('pn_customers_manager_budget_currency_symbol', PN_CUSTOMERS_MANAGER_Post_Type_Budget::default_currency_symbol()),
+			'currencyPosition' => get_option('pn_customers_manager_budget_currency_position', PN_CUSTOMERS_MANAGER_Post_Type_Budget::default_currency_position()),
 			'defaultHourlyRate' => get_option('pn_customers_manager_budget_default_hourly_rate', '0'),
 			'i18n' => [
-				'error' => esc_html__('An error occurred.', 'pn-customers-manager'),
+				'error' => esc_html__('An error has occurred. Please try again in a few minutes.', 'pn-customers-manager'),
 				'confirmDelete' => esc_html__('Are you sure you want to delete this item?', 'pn-customers-manager'),
 				'confirmSend' => esc_html__('Are you sure you want to send this invoice?', 'pn-customers-manager'),
 				'invoiceSent' => esc_html__('Invoice sent successfully.', 'pn-customers-manager'),
@@ -122,6 +128,7 @@ class PN_CUSTOMERS_MANAGER_Admin {
 				'invoiceDuplicated' => esc_html__('Invoice duplicated successfully.', 'pn-customers-manager'),
 				'noDescription' => esc_html__('Please enter a description.', 'pn-customers-manager'),
 				'newPhase' => esc_html__('New phase', 'pn-customers-manager'),
+				'saveInvoiceFirst' => esc_html__('Save the invoice first, then add items.', 'pn-customers-manager'),
 				'aiAnalyzed' => esc_html__('AI analysis completed. Fields have been filled.', 'pn-customers-manager'),
 				'aiUploading' => esc_html__('Analyzing with AI…', 'pn-customers-manager'),
 				'aiUploadInvalidType' => esc_html__('Please upload a PDF, JPG, or PNG file.', 'pn-customers-manager'),

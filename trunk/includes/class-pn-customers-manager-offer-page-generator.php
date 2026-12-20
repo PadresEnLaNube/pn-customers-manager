@@ -146,8 +146,7 @@ class PN_CUSTOMERS_MANAGER_Offer_Page_Generator {
 
 		?>
 		<div class="wrap pn-cm-offer-page-generator">
-			<?php // translators: %s is the page type label (e.g. "Landing Page"). ?>
-			<h1><?php echo esc_html(sprintf(__('%s Generator', 'pn-customers-manager'), $config['label'])); ?></h1>
+			<h1><?php /* translators: %s is the page type label (e.g. "Landing Page"). */ echo esc_html(sprintf(__('%s Generator', 'pn-customers-manager'), $config['label'])); ?></h1>
 			<p class="description"><?php echo esc_html($config['description']); ?></p>
 
 			<?php if (!empty($created_pages)): ?>
@@ -775,32 +774,32 @@ Los bloques deben estar en formato HTML comentado de Gutenberg: <!-- wp:block-ty
 		];
 
 		// phpcs:disable WordPress.PHP.DevelopmentFunctions.error_log_error_log
-		error_log('PN_CM_Offer_Generator: Calling OpenAI with model gpt-4o');
-		error_log('PN_CM_Offer_Generator: System prompt length: ' . strlen($this->build_system_prompt()));
-		error_log('PN_CM_Offer_Generator: User prompt length: ' . strlen($prompt));
+		if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: Calling OpenAI with model gpt-4o'); }
+		if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: System prompt length: ' . strlen($this->build_system_prompt())); }
+		if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: User prompt length: ' . strlen($prompt)); }
 		// phpcs:enable WordPress.PHP.DevelopmentFunctions.error_log_error_log
 
 		// Call OpenAI with detailed logging
 		$response = $this->call_openai_with_logging($messages, 'gpt-4o', 0.7);
 
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-		error_log('PN_CM_Offer_Generator: OpenAI returned: ' . ($response === false ? 'FALSE' : 'response length ' . strlen($response)));
+		if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: OpenAI returned: ' . ($response === false ? 'FALSE' : 'response length ' . strlen($response))); }
 
 		if ($response === false) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			error_log('PN_CM_Offer_Generator: call_openai returned false (admin)');
+			if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: call_openai returned false (admin)'); }
 			return false;
 		}
 
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-		error_log('PN_CM_Offer_Generator: OpenAI response received (admin), length: ' . strlen($response));
+		if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: OpenAI response received (admin), length: ' . strlen($response)); }
 
 		// Extract and clean the response
 		$cleaned = $this->clean_gutenberg_response($response);
 
 		if (empty($cleaned)) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			error_log('PN_CM_Offer_Generator: clean_gutenberg_response returned empty (admin)');
+			if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: clean_gutenberg_response returned empty (admin)'); }
 			// Return the original response if cleaning failed
 			return $response;
 		}
@@ -863,33 +862,33 @@ Los bloques deben estar en formato HTML comentado de Gutenberg: <!-- wp:block-ty
 		];
 
 		// phpcs:disable WordPress.PHP.DevelopmentFunctions.error_log_error_log
-		error_log('PN_CM_Offer_Generator: Calling OpenAI with model gpt-4o and custom colors');
-		error_log('PN_CM_Offer_Generator: Colors: ' . json_encode($colors));
-		error_log('PN_CM_Offer_Generator: System prompt length: ' . strlen($this->build_system_prompt_with_colors($colors)));
-		error_log('PN_CM_Offer_Generator: User prompt length: ' . strlen($prompt));
+		if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: Calling OpenAI with model gpt-4o and custom colors'); }
+		if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: Colors: ' . json_encode($colors)); }
+		if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: System prompt length: ' . strlen($this->build_system_prompt_with_colors($colors))); }
+		if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: User prompt length: ' . strlen($prompt)); }
 		// phpcs:enable WordPress.PHP.DevelopmentFunctions.error_log_error_log
 
 		// Call OpenAI with detailed logging
 		$response = $this->call_openai_with_logging($messages, 'gpt-4o', 0.7);
 
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-		error_log('PN_CM_Offer_Generator: OpenAI returned: ' . ($response === false ? 'FALSE' : 'response length ' . strlen($response)));
+		if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: OpenAI returned: ' . ($response === false ? 'FALSE' : 'response length ' . strlen($response))); }
 
 		if ($response === false) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			error_log('PN_CM_Offer_Generator: call_openai returned false');
+			if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: call_openai returned false'); }
 			return false;
 		}
 
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-		error_log('PN_CM_Offer_Generator: OpenAI response received, length: ' . strlen($response));
+		if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: OpenAI response received, length: ' . strlen($response)); }
 
 		// Extract and clean the response
 		$cleaned = $this->clean_gutenberg_response($response);
 
 		if (empty($cleaned)) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			error_log('PN_CM_Offer_Generator: clean_gutenberg_response returned empty');
+			if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: clean_gutenberg_response returned empty'); }
 			// Return the original response if cleaning failed
 			return $response;
 		}
@@ -1118,12 +1117,12 @@ IMPORTANTE:
 
 		if (empty($api_key)) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			error_log('PN_CM_Offer_Generator: API key is empty for provider ' . $provider['label']);
+			if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: API key is empty for provider ' . $provider['label']); }
 			return false;
 		}
 
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-		error_log('PN_CM_Offer_Generator: Making API call to ' . $provider['label'] . '...');
+		if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: Making API call to ' . $provider['label'] . '...'); }
 
 		$body = [
 			'model'       => $model,
@@ -1147,7 +1146,7 @@ IMPORTANTE:
 
 		if (is_wp_error($response)) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			error_log('PN_CM_Offer_Generator: WP_Error: ' . $response->get_error_message());
+			if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: WP_Error: ' . $response->get_error_message()); }
 			return false;
 		}
 
@@ -1156,27 +1155,27 @@ IMPORTANTE:
 		$body_data = json_decode($body_raw, true);
 
 		// phpcs:disable WordPress.PHP.DevelopmentFunctions.error_log_error_log
-		error_log('PN_CM_Offer_Generator: HTTP Code: ' . $http_code);
-		error_log('PN_CM_Offer_Generator: Response body length: ' . strlen($body_raw));
+		if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: HTTP Code: ' . $http_code); }
+		if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: Response body length: ' . strlen($body_raw)); }
 
 		if ($http_code !== 200) {
-			error_log('PN_CM_Offer_Generator: HTTP Error ' . $http_code);
+			if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: HTTP Error ' . $http_code); }
 			if (isset($body_data['error'])) {
-				error_log('PN_CM_Offer_Generator: Error: ' . json_encode($body_data['error']));
+				if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: Error: ' . json_encode($body_data['error'])); }
 			}
 			return false;
 		}
 
 		if (isset($body_data['choices'][0]['message']['content'])) {
 			$content = $body_data['choices'][0]['message']['content'];
-			error_log('PN_CM_Offer_Generator: Success! Content length: ' . strlen($content));
+			if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: Success! Content length: ' . strlen($content)); }
 			return $content;
 		}
 
 		if (isset($body_data['error'])) {
-			error_log('PN_CM_Offer_Generator: API Error: ' . json_encode($body_data['error']));
+			if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: API Error: ' . json_encode($body_data['error'])); }
 		} else {
-			error_log('PN_CM_Offer_Generator: Unexpected response structure: ' . substr($body_raw, 0, 500));
+			if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: Unexpected response structure: ' . substr($body_raw, 0, 500)); }
 		}
 		// phpcs:enable WordPress.PHP.DevelopmentFunctions.error_log_error_log
 
@@ -1192,7 +1191,7 @@ IMPORTANTE:
 	private function clean_gutenberg_response($response) {
 		if (empty($response)) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			error_log('PN_CM_Offer_Generator: Empty response from OpenAI');
+			if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: Empty response from OpenAI'); }
 			return false;
 		}
 
@@ -1203,12 +1202,12 @@ IMPORTANTE:
 
 		// Log the first 500 chars for debugging
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-		error_log('PN_CM_Offer_Generator: Response preview: ' . substr($response, 0, 500));
+		if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: Response preview: ' . substr($response, 0, 500)); }
 
 		// Try to find Gutenberg blocks
 		if (strpos($response, '<!-- wp:') === false) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			error_log('PN_CM_Offer_Generator: No Gutenberg blocks found in response');
+			if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: No Gutenberg blocks found in response'); }
 			// If no Gutenberg blocks found, return the response anyway
 			// It might be valid HTML that can be used
 			return $response;
@@ -1221,7 +1220,7 @@ IMPORTANTE:
 		}
 
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-		error_log('PN_CM_Offer_Generator: Successfully cleaned response, length: ' . strlen($response));
+		if (defined('WP_DEBUG') && WP_DEBUG) { error_log('PN_CM_Offer_Generator: Successfully cleaned response, length: ' . strlen($response)); }
 		return $response;
 	}
 }

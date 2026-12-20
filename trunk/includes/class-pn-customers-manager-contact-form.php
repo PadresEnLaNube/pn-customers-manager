@@ -145,12 +145,20 @@ class PN_CUSTOMERS_MANAGER_Contact_Form {
       'value' => '',
     ];
 
-    // Recipient email (hidden)
+    // Recipient email (hidden) + signature, so the public endpoint can
+    // tell a recipient chosen by the site owner in the shortcode/block
+    // from one injected by a visitor (open mail relay otherwise).
     $fields[] = [
       'id'    => 'contact_recipient_email',
       'input' => 'input',
       'type'  => 'hidden',
       'value' => $recipient_email,
+    ];
+    $fields[] = [
+      'id'    => 'contact_recipient_sig',
+      'input' => 'input',
+      'type'  => 'hidden',
+      'value' => $recipient_email !== '' ? wp_hash('pn_cm_contact_recipient|' . strtolower($recipient_email)) : '',
     ];
 
     // Nonce

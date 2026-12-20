@@ -1980,3 +1980,37 @@ body.admin-bar .pn-cm-clients-drawer-overlay { top: 32px; }
   position: fixed !important;
   inset: 0 !important;
 }
+
+.pn-cm-clients-empty .pn-cm-clients-add-trigger {
+  margin-top: 16px;
+}
+
+/* PN responsive layer 2026-12-20 (360/768/1024) */
+/* Clients list: the table had overflow:hidden and no scroll container, so
+   columns were clipped/pushed the page at 360-1024px; icon/page buttons
+   were 36px or less; drawer close/header buttons had almost no target. */
+@media (max-width: 1024px) {
+  .pn-cm-clients-list { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+  .pn-cm-clients-list .pn-cm-clients-table { overflow: visible; }
+  .pn-cm-clients-table :is(th, td) { overflow-wrap: break-word; }
+  .pn-cm-clients-table a { color: #50575e; min-height: 44px; align-items: center; }
+  .pn-cm-clients-icon-btn, .pn-cm-clients-page-btn, .pn-cm-clients-edit-btn,
+  .pn-cm-clients-view-btn, .pn-cm-clients-drawer-close, .pn-cm-clients-drawer-header-btn {
+    min-width: 44px; min-height: 44px; box-sizing: border-box;
+    display: inline-flex; align-items: center; justify-content: center; }
+  .pn-cm-clients-toolbar { flex-wrap: wrap; gap: 8px; }
+  .pn-cm-clients-tabs-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+  .pn-cm-clients-grid { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
+  .pn-cm-clients-toolbar-label { color: #50575e; }
+}
+@media (max-width: 782px) {
+  .pn-cm-clients-panel-select, .pn-cm-clients-per-page-select,
+  .pn-cm-clients-panel-input { font-size: 16px; min-height: 44px; }
+  .pn-cm-clients-drawer { top: 0; height: 100dvh; }
+  body.admin-bar .pn-cm-clients-drawer { top: 46px; height: calc(100dvh - 46px); }
+  .pn-cm-clients-empty, .pn-cm-clients-popup-loading { padding: 32px 16px; }
+}
+.pn-cm-clients-icon-btn:focus-visible, .pn-cm-clients-page-btn:focus-visible,
+.pn-cm-clients-drawer-close:focus-visible, .pn-cm-clients-drawer-header-btn:focus-visible {
+  outline: 2px solid #2271b1; outline-offset: 2px;
+}

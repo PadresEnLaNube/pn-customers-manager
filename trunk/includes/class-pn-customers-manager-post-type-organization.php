@@ -1009,7 +1009,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
       'rewrite'             => ['slug' => (!empty(get_option('pn_customers_manager_pn_cm_organization_slug')) ? get_option('pn_customers_manager_pn_cm_organization_slug') : 'pn-customers-manager'), 'with_front' => false],
       'label'               => esc_html(__('Organizations', 'pn-customers-manager')),
       'description'         => esc_html(__('Organization description', 'pn-customers-manager')),
-      'supports'            => ['title', 'editor', 'excerpt', 'author', 'thumbnail', 'comments', 'revisions', 'page-attributes', ],
+      'supports'            => ['title', 'editor', 'excerpt', 'author', 'thumbnail', 'revisions', 'page-attributes', ], // No 'comments': CRM records do not use WP comments, so no Comments column/metabox.
       'hierarchical'        => true,
       'public'              => true,
       'show_ui'             => true,
@@ -1395,21 +1395,21 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
     <div class="wrap pn-cm-clients-wrap pn-cm-orgs-wrap">
       <div class="pn-cm-clients-topbar">
         <div class="pn-cm-clients-topbar-left">
-          <button type="button" id="pn-cm-orgs-sort-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Sort', 'pn-customers-manager' ); ?>">
+          <button type="button" id="pn-cm-orgs-sort-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Sort', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Sort', 'pn-customers-manager' ); ?>">
             <span class="material-icons-outlined">sort</span>
           </button>
-          <button type="button" id="pn-cm-orgs-filter-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Filter', 'pn-customers-manager' ); ?>">
+          <button type="button" id="pn-cm-orgs-filter-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Filter', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Filter', 'pn-customers-manager' ); ?>">
             <span class="material-icons-outlined">filter_list</span>
           </button>
-          <button type="button" id="pn-cm-orgs-add" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Add organization', 'pn-customers-manager' ); ?>">
+          <button type="button" id="pn-cm-orgs-add" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Add organization', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Add organization', 'pn-customers-manager' ); ?>">
             <span class="material-icons-outlined">domain_add</span>
           </button>
           <?php if ( current_user_can( 'edit_pn_cm_organization' ) && class_exists( 'PN_CUSTOMERS_MANAGER_Csv_Import' ) ) : ?>
-            <button type="button" id="pn-cm-orgs-csv-import" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Import CSV', 'pn-customers-manager' ); ?>">
+            <button type="button" id="pn-cm-orgs-csv-import" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Import CSV', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Import CSV', 'pn-customers-manager' ); ?>">
               <span class="material-icons-outlined">upload_file</span>
             </button>
           <?php endif; ?>
-          <button type="button" id="pn-cm-orgs-csv-export" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Export CSV', 'pn-customers-manager' ); ?>">
+          <button type="button" id="pn-cm-orgs-csv-export" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Export CSV', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Export CSV', 'pn-customers-manager' ); ?>">
             <span class="material-icons-outlined">download</span>
           </button>
         </div>
@@ -1423,10 +1423,10 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
           <span class="pn-cm-clients-toolbar-label"><?php esc_html_e( 'per page', 'pn-customers-manager' ); ?></span>
 
           <div class="pn-cm-clients-view-toggle">
-            <button type="button" class="pn-cm-orgs-view-btn pn-cm-clients-view-btn active pn-customers-manager-tooltip" data-view="grid" title="<?php esc_attr_e( 'Grid view', 'pn-customers-manager' ); ?>">
+            <button type="button" class="pn-cm-orgs-view-btn pn-cm-clients-view-btn active pn-customers-manager-tooltip" data-view="grid" title="<?php esc_attr_e( 'Grid view', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Grid view', 'pn-customers-manager' ); ?>">
               <span class="material-icons-outlined">grid_view</span>
             </button>
-            <button type="button" class="pn-cm-orgs-view-btn pn-cm-clients-view-btn pn-customers-manager-tooltip" data-view="list" title="<?php esc_attr_e( 'List view', 'pn-customers-manager' ); ?>">
+            <button type="button" class="pn-cm-orgs-view-btn pn-cm-clients-view-btn pn-customers-manager-tooltip" data-view="list" title="<?php esc_attr_e( 'List view', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'List view', 'pn-customers-manager' ); ?>">
               <span class="material-icons-outlined">view_list</span>
             </button>
           </div>
@@ -1437,7 +1437,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
       <div id="pn-cm-orgs-sort-drawer" class="pn-cm-clients-drawer">
         <div class="pn-cm-clients-drawer-header">
           <span class="pn-cm-clients-drawer-title"><?php esc_html_e( 'Sort', 'pn-customers-manager' ); ?></span>
-          <button type="button" class="pn-cm-clients-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
+          <button type="button" class="pn-cm-clients-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
         </div>
         <div class="pn-cm-clients-drawer-body">
           <div class="pn-cm-clients-drawer-section">
@@ -1447,7 +1447,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
               <option value="email"><?php esc_html_e( 'Email', 'pn-customers-manager' ); ?></option>
               <option value="city"><?php esc_html_e( 'City', 'pn-customers-manager' ); ?></option>
             </select>
-            <button type="button" id="pn-cm-orgs-order-toggle" class="pn-cm-clients-order-toggle pn-customers-manager-tooltip" data-order="DESC" title="<?php esc_attr_e( 'Descending', 'pn-customers-manager' ); ?>">
+            <button type="button" id="pn-cm-orgs-order-toggle" class="pn-cm-clients-order-toggle pn-customers-manager-tooltip" data-order="DESC" title="<?php esc_attr_e( 'Descending', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Descending', 'pn-customers-manager' ); ?>">
               <span class="material-icons-outlined">arrow_downward</span>
               <span class="pn-cm-clients-order-label"><?php esc_html_e( 'Descending', 'pn-customers-manager' ); ?></span>
             </button>
@@ -1458,8 +1458,8 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
         <div class="pn-cm-clients-drawer-header">
           <span class="pn-cm-clients-drawer-title"><?php esc_html_e( 'Filter', 'pn-customers-manager' ); ?></span>
           <span class="pn-cm-clients-drawer-header-actions">
-            <button type="button" id="pn-cm-orgs-clear-filters" class="pn-cm-clients-drawer-header-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Clear all', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">clear_all</i></button>
-            <button type="button" class="pn-cm-clients-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
+            <button type="button" id="pn-cm-orgs-clear-filters" class="pn-cm-clients-drawer-header-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Clear all', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Clear all', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">clear_all</i></button>
+            <button type="button" class="pn-cm-clients-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
           </span>
         </div>
         <div class="pn-cm-clients-drawer-body">
@@ -2141,7 +2141,8 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
 
     ob_start();
     if ( empty( $result['organizations'] ) ) {
-      echo '<div class="pn-cm-clients-empty"><span class="material-icons-outlined">domain_disabled</span><p>' . esc_html__( 'No organizations found.', 'pn-customers-manager' ) . '</p></div>';
+      echo '<div class="pn-cm-clients-empty"><span class="material-icons-outlined">domain_disabled</span><p>' . esc_html__( 'No organizations found.', 'pn-customers-manager' ) . '</p>'
+        . '<button type="button" class="pn-customers-manager-btn pn-cm-orgs-add-trigger">' . esc_html__( 'Add organization', 'pn-customers-manager' ) . '</button></div>';
     } elseif ( $view === 'list' ) {
       self::render_org_list_view( $result['organizations'], $stages_config );
     } else {
@@ -2312,7 +2313,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
     <div class="pn-cm-clients-pagination-inner">
       <span class="pn-cm-clients-pagination-info"><?php echo esc_html__( 'Showing', 'pn-customers-manager' ) . ' ' . esc_html( $from ) . '-' . esc_html( $to ) . ' ' . esc_html__( 'of', 'pn-customers-manager' ) . ' ' . esc_html( $total ); ?></span>
       <div class="pn-cm-clients-pagination-buttons">
-        <button type="button" class="pn-cm-orgs-page-btn pn-cm-clients-page-btn" data-page="<?php echo esc_attr( $page - 1 ); ?>"<?php echo $page <= 1 ? ' disabled' : ''; ?> title="<?php esc_attr_e( 'Previous', 'pn-customers-manager' ); ?>">
+        <button type="button" class="pn-cm-orgs-page-btn pn-cm-clients-page-btn" data-page="<?php echo esc_attr( $page - 1 ); ?>"<?php echo $page <= 1 ? ' disabled' : ''; ?> title="<?php esc_attr_e( 'Previous', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Previous', 'pn-customers-manager' ); ?>">
           <span class="material-icons-outlined">chevron_left</span>
         </button>
 
@@ -2602,13 +2603,13 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
           </div>
         <?php endif; ?>
         <div class="pn-cm-org-popup-actions">
-          <button type="button" class="pn-customers-manager-btn-icon pn-cm-clients-edit-btn pn-customers-manager-tooltip" data-org-id="<?php echo esc_attr( $org_id ); ?>" title="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>">
+          <button type="button" class="pn-customers-manager-btn-icon pn-cm-clients-edit-btn pn-customers-manager-tooltip" data-org-id="<?php echo esc_attr( $org_id ); ?>" title="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>">
             <span class="material-icons-outlined">edit</span>
           </button>
-          <button type="button" class="pn-customers-manager-btn-icon pn-cm-org-to-client-btn pn-customers-manager-tooltip" data-org-id="<?php echo esc_attr( $org_id ); ?>" title="<?php esc_attr_e( 'Transform to client', 'pn-customers-manager' ); ?>">
+          <button type="button" class="pn-customers-manager-btn-icon pn-cm-org-to-client-btn pn-customers-manager-tooltip" data-org-id="<?php echo esc_attr( $org_id ); ?>" title="<?php esc_attr_e( 'Transform to client', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Transform to client', 'pn-customers-manager' ); ?>">
             <span class="material-icons-outlined">person_add</span>
           </button>
-          <button type="button" class="pn-customers-manager-btn-icon pn-customers-manager-btn-danger pn-cm-orgs-delete-btn pn-customers-manager-tooltip" data-org-id="<?php echo esc_attr( $org_id ); ?>" title="<?php esc_attr_e( 'Delete', 'pn-customers-manager' ); ?>">
+          <button type="button" class="pn-customers-manager-btn-icon pn-customers-manager-btn-danger pn-cm-orgs-delete-btn pn-customers-manager-tooltip" data-org-id="<?php echo esc_attr( $org_id ); ?>" title="<?php esc_attr_e( 'Delete', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Delete', 'pn-customers-manager' ); ?>">
             <span class="material-icons-outlined">delete</span>
           </button>
         </div>
@@ -2674,7 +2675,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
               </span>
             <?php endforeach; ?>
             <button type="button" class="pn-cm-conv-refresh-btn pn-customers-manager-btn-icon pn-customers-manager-tooltip"
-                    title="<?php esc_attr_e( 'Refresh conversations', 'pn-customers-manager' ); ?>">
+                    title="<?php esc_attr_e( 'Refresh conversations', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Refresh conversations', 'pn-customers-manager' ); ?>">
               <span class="material-icons-outlined">refresh</span>
             </button>
           </div>

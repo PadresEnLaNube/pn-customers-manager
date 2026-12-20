@@ -51,11 +51,7 @@ class PN_CUSTOMERS_MANAGER
 	 */
 	public function __construct()
 	{
-		if (defined('PN_CUSTOMERS_MANAGER_VERSION')) {
-			$this->pn_customers_manager_version = PN_CUSTOMERS_MANAGER_VERSION;
-		} else {
-			$this->pn_customers_manager_version = '1.2.213';
-		}
+		$this->pn_customers_manager_version = PN_CUSTOMERS_MANAGER_VERSION;
 
 		$this->pn_customers_manager_plugin_name = 'pn-customers-manager';
 
@@ -75,6 +71,7 @@ class PN_CUSTOMERS_MANAGER
 		self::pn_customers_manager_define_client_hooks();
 		self::pn_customers_manager_define_contact_form_hooks();
 		self::pn_customers_manager_define_funnel_form_hooks();
+		self::pn_customers_manager_define_chatbot_hooks();
 		self::pn_customers_manager_define_referral_hooks();
 		self::pn_customers_manager_define_commercial_hooks();
 		self::pn_customers_manager_define_email_campaigns_hooks();
@@ -91,6 +88,7 @@ class PN_CUSTOMERS_MANAGER
 		self::pn_customers_manager_define_projections_hooks();
 		self::pn_customers_manager_define_cta_hooks();
 		self::pn_customers_manager_define_recurring_invoices_hooks();
+		self::pn_customers_manager_define_invoice_reminders_hooks();
 		self::pn_customers_manager_define_activity_log_hooks();
 		self::pn_customers_manager_define_woocommerce_hooks();
 		self::pn_customers_manager_define_mockup_flow_hooks();
@@ -284,6 +282,11 @@ class PN_CUSTOMERS_MANAGER
 		 * Funnel form helper.
 		 */
 		require_once PN_CUSTOMERS_MANAGER_DIR . 'includes/class-pn-customers-manager-funnel-form.php';
+
+		/**
+		 * Chatbot helper.
+		 */
+		require_once PN_CUSTOMERS_MANAGER_DIR . 'includes/class-pn-customers-manager-chatbot.php';
 
 		/**
 		 * The class responsible for popups functionality.
@@ -549,12 +552,11 @@ class PN_CUSTOMERS_MANAGER
 			PN_CUSTOMERS_MANAGER_VERSION
 		);
 
-		// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- External Google Fonts resource, no version available
 		wp_enqueue_style(
 			'pn-cm-material-icons-outlined',
-			'https://fonts.googleapis.com/icon?family=Material+Icons+Outlined',
+			PN_CUSTOMERS_MANAGER_URL . 'assets/css/material-icons-outlined.min.css',
 			[],
-			null
+			PN_CUSTOMERS_MANAGER_VERSION
 		);
 	}
 
@@ -585,11 +587,26 @@ class PN_CUSTOMERS_MANAGER
 		$nonce = wp_create_nonce('pn-customers-manager-nonce');
 		$main_color = sanitize_hex_color(get_option('pn_customers_manager_color_main', '#0000aa'));
 		?>
-		<style>.pn-cm-db-notice { --pn-cm-main-color: <?php echo esc_attr($main_color); ?>; }</style>
+		<style>
+		/* Self-contained: this notice renders on every admin screen, where the
+		   plugin admin stylesheet is not enqueued (conditional enqueue). */
+		.pn-cm-db-notice { --pn-cm-main-color: <?php echo esc_attr($main_color); ?>; }
+		.pn-cm-db-notice .pn-cm-db-notice-inner { display:flex; align-items:center; gap:20px; padding:24px 28px; }
+		.pn-cm-db-notice .pn-cm-db-notice-icon { width:48px; min-width:48px; height:48px; border-radius:12px; background:var(--pn-cm-main-color,#0000aa); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+		.pn-cm-db-notice .pn-cm-db-notice-icon svg { width:24px; height:24px; fill:#fff; }
+		.pn-cm-db-notice .pn-cm-db-notice-body { flex:1 1 auto; min-width:0; }
+		.pn-cm-db-notice .pn-cm-db-notice-title { font-size:15px; font-weight:600; margin:0 0 4px; }
+		.pn-cm-db-notice .pn-cm-db-notice-desc { font-size:13px; color:#646970; margin:0; }
+		.pn-cm-db-notice .pn-cm-db-progress-wrap { display:none; padding:0 28px 24px; }
+		.pn-cm-db-notice .pn-cm-db-progress-track { width:100%; height:6px; background:#f0f0f1; border-radius:3px; overflow:hidden; }
+		.pn-cm-db-notice .pn-cm-db-progress-bar { height:100%; width:0%; background:var(--pn-cm-main-color,#0000aa); }
+		.pn-cm-db-notice .pn-cm-db-notice-success { display:none; padding:24px 28px; text-align:center; }
+		.pn-cm-db-notice .pn-cm-db-notice-success svg { width:40px; height:40px; fill:#00a32a; }
+		</style>
 		<div class="notice pn-cm-db-notice" id="pn-cm-db-update-notice">
 			<div class="pn-cm-db-notice-inner" id="pn-cm-db-main">
 				<div class="pn-cm-db-notice-icon">
-					<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+					<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
 				</div>
 				<div class="pn-cm-db-notice-body">
 					<p class="pn-cm-db-notice-title"><?php esc_html_e('Database update available', 'pn-customers-manager'); ?></p>
@@ -621,7 +638,7 @@ class PN_CUSTOMERS_MANAGER
 				</div>
 			</div>
 			<div class="pn-cm-db-notice-success" id="pn-cm-db-success">
-				<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+				<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
 				<p><?php esc_html_e('Database updated successfully!', 'pn-customers-manager'); ?></p>
 			</div>
 		</div>
@@ -834,6 +851,7 @@ class PN_CUSTOMERS_MANAGER
 	 */
 	public function pn_customers_manager_register_page_templates( $templates ) {
 		$templates['pn-customers-manager-no-title'] = __( 'PN Customers Manager — No Title', 'pn-customers-manager' );
+		$templates['pn-customers-manager-landing-page'] = __( 'PN Customers Manager — Landing Page', 'pn-customers-manager' );
 		return $templates;
 	}
 
@@ -845,8 +863,13 @@ class PN_CUSTOMERS_MANAGER
 	 */
 	public function pn_customers_manager_load_page_template( $template ) {
 		$page_template_slug = get_page_template_slug();
-		if ( 'pn-customers-manager-no-title' === $page_template_slug ) {
-			$plugin_template = PN_CUSTOMERS_MANAGER_DIR . 'templates/pn-customers-manager-no-title.php';
+		$plugin_templates = [
+			'pn-customers-manager-no-title'     => 'templates/pn-customers-manager-no-title.php',
+			'pn-customers-manager-landing-page'  => 'templates/pn-customers-manager-landing-page.php',
+		];
+
+		if ( isset( $plugin_templates[ $page_template_slug ] ) ) {
+			$plugin_template = PN_CUSTOMERS_MANAGER_DIR . $plugin_templates[ $page_template_slug ];
 			if ( file_exists( $plugin_template ) ) {
 				return $plugin_template;
 			}
@@ -1003,7 +1026,7 @@ class PN_CUSTOMERS_MANAGER
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('admin_menu', $plugin_settings, 'pn_customers_manager_admin_menu');
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('activated_plugin', $plugin_settings, 'pn_customers_manager_activated_plugin');
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('admin_init', $plugin_settings, 'pn_customers_manager_check_activation');
-		$this->pn_customers_manager_loader->pn_customers_manager_add_filter('plugin_action_links_crmpn/pn-customers-manager.php', $plugin_settings, 'pn_customers_manager_plugin_action_links');
+		$this->pn_customers_manager_loader->pn_customers_manager_add_filter('plugin_action_links_' . plugin_basename(PN_CUSTOMERS_MANAGER_DIR . 'pn-customers-manager.php'), $plugin_settings, 'pn_customers_manager_plugin_action_links');
 	}
 
 	/**
@@ -1051,6 +1074,7 @@ class PN_CUSTOMERS_MANAGER
 		$this->pn_customers_manager_loader->pn_customers_manager_add_shortcode('pn-customers-manager-style-guide', $plugin_shortcodes, 'pn_customers_manager_style_guide');
 		$this->pn_customers_manager_loader->pn_customers_manager_add_shortcode('pn-customers-manager-social-media', $plugin_shortcodes, 'pn_customers_manager_social_media');
 		$this->pn_customers_manager_loader->pn_customers_manager_add_shortcode('pn-customers-manager-funnel-form', $plugin_shortcodes, 'pn_customers_manager_funnel_form');
+		$this->pn_customers_manager_loader->pn_customers_manager_add_shortcode('pn-customers-manager-chatbot', $plugin_shortcodes, 'pn_customers_manager_chatbot');
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('init', 'PN_CUSTOMERS_MANAGER_Shortcodes', 'register_button_block');
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('init', 'PN_CUSTOMERS_MANAGER_Social_Media', 'register_block');
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('init', 'PN_CUSTOMERS_MANAGER_Woo_CTA', 'register_block');
@@ -1068,6 +1092,8 @@ class PN_CUSTOMERS_MANAGER
 		$client_form = new PN_CUSTOMERS_MANAGER_Client_Form(self::pn_customers_manager_get_plugin_name(), self::pn_customers_manager_get_version());
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('init', $client_form, 'register_block');
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('pn_customers_manager_form_save', $client_form, 'handle_form_save', 10, 4);
+		// One-time migration: legacy public-form stage meta to pn_cm_client_stage.
+		$this->pn_customers_manager_loader->pn_customers_manager_add_action('admin_init', $client_form, 'maybe_migrate_legacy_client_stage');
 	}
 
 
@@ -1087,6 +1113,15 @@ class PN_CUSTOMERS_MANAGER
 	{
 		$funnel_form = new PN_CUSTOMERS_MANAGER_Funnel_Form(self::pn_customers_manager_get_plugin_name(), self::pn_customers_manager_get_version());
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('init', $funnel_form, 'register_block');
+	}
+
+	/**
+	 * Register hooks related to the chatbot.
+	 */
+	private function pn_customers_manager_define_chatbot_hooks()
+	{
+		$chatbot = new PN_CUSTOMERS_MANAGER_Chatbot(self::pn_customers_manager_get_plugin_name(), self::pn_customers_manager_get_version());
+		$this->pn_customers_manager_loader->pn_customers_manager_add_action('init', $chatbot, 'register_block');
 	}
 
 	/**
@@ -1399,6 +1434,14 @@ class PN_CUSTOMERS_MANAGER
 	private function pn_customers_manager_define_recurring_invoices_hooks()
 	{
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('pn_cm_recurring_invoices_cron', 'PN_CUSTOMERS_MANAGER_Post_Type_Invoice', 'process_recurring_invoices');
+	}
+
+	/**
+	 * Register hooks for overdue invoice payment reminders.
+	 */
+	private function pn_customers_manager_define_invoice_reminders_hooks()
+	{
+		$this->pn_customers_manager_loader->pn_customers_manager_add_action('pn_cm_invoice_payment_reminders_cron', 'PN_CUSTOMERS_MANAGER_Post_Type_Invoice', 'process_overdue_reminders');
 	}
 
 	/**

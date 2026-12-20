@@ -111,9 +111,15 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
    * ================================================================ */
 
   public static function handle_webhook_message($request) {
+    // Verify the Meta signature before processing anything.
+    if (!self::verify_meta_webhook($request, 'pn_customers_manager_instagram_app_secret')) {
+      return new WP_REST_Response(['status' => 'invalid_signature'], 403);
+    }
+
     $body = $request->get_json_params();
 
-    self::log('Webhook POST received - payload: ' . wp_json_encode($body));
+    // Log only metadata, never the full payload (PII).
+    self::log('Webhook POST received - entries: ' . (isset($body['entry']) && is_array($body['entry']) ? count($body['entry']) : 0));
 
     if (empty($body['entry'])) {
       self::log('Webhook POST - no entry found');
@@ -175,16 +181,16 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
         if (!empty($mid)) {
           $transient_key = 'pn_cm_ig_msg_' . md5($mid);
           if (get_transient($transient_key)) {
-            self::log('Webhook - SKIPPING duplicate message mid=' . $mid);
+            self::log('Webhook - SKIPPING duplicate message');
             continue;
           }
           set_transient($transient_key, 1, 300);
         }
 
         if (!empty($text)) {
-          self::log('Webhook - message from: ' . $sender_id . ' text: ' . mb_substr($text, 0, 50));
+          self::log('Webhook - text message received');
         } else {
-          self::log('Webhook - audio message from: ' . $sender_id);
+          self::log('Webhook - audio message received');
         }
 
         $pending_messages[] = [
@@ -685,7 +691,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     $table = $wpdb->prefix . 'pn_cm_instagram_conversations';
 
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table));
+    $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table)));
     if (!$table_exists) {
       return 0;
     }
@@ -1109,7 +1115,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     $table = $wpdb->prefix . 'pn_cm_instagram_conversations';
 
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table));
+    $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table)));
     if (!$table_exists) {
       return [
         'error_key'     => 'no_table',
@@ -1154,7 +1160,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     $table = $wpdb->prefix . 'pn_cm_instagram_conversations';
 
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table));
+    $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table)));
     if (!$table_exists) {
       return ['error_key' => '', 'conversations' => []];
     }

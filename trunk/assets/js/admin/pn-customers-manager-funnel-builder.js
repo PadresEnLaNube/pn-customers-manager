@@ -73,6 +73,7 @@
   var propsShortcodeWrap, propsShortcodeInput, propsShortcodeCopy;
   var propsWebhookWrap, propsWebhookUrlInput, propsWebhookCopy;
   var formSubmissionsBtnWrap, formSubmissionsBtn;
+  var cbChatBtnWrap, cbChatBtn, cbStatsBtnWrap, cbStatsBtn, cbDashboardBtnWrap, cbDashboardBtn;
   var zoomLayer, zoomLevelEl, sidebarLeft, sidebarToggle;
   var searchInput;
   var btnExport, btnImport, importFileInput;
@@ -161,6 +162,12 @@
     propsWebhookCopy    = document.getElementById('pn-cm-fb-props-webhook-copy');
     formSubmissionsBtnWrap = document.getElementById('pn-cm-fb-form-submissions-btn-wrap');
     formSubmissionsBtn     = document.getElementById('pn-cm-fb-form-submissions-btn');
+    cbChatBtnWrap      = document.getElementById('pn-cm-fb-cb-chat-btn-wrap');
+    cbChatBtn          = document.getElementById('pn-cm-fb-cb-chat-btn');
+    cbStatsBtnWrap     = document.getElementById('pn-cm-fb-cb-stats-btn-wrap');
+    cbStatsBtn         = document.getElementById('pn-cm-fb-cb-stats-btn');
+    cbDashboardBtnWrap = document.getElementById('pn-cm-fb-cb-dashboard-btn-wrap');
+    cbDashboardBtn     = document.getElementById('pn-cm-fb-cb-dashboard-btn');
     btnExport       = document.getElementById('pn-cm-fb-btn-export');
     btnImport       = document.getElementById('pn-cm-fb-btn-import');
     btnToggleActive = document.getElementById('pn-cm-fb-btn-toggle-active');
@@ -184,6 +191,7 @@
     bindEvents();
     bindPopupEvents();
     bindIgPopupEvents();
+    bindCbPopupEvents();
     bindStatsEvents();
 
     if (formSubmissionsBtn) {
@@ -193,10 +201,6 @@
     }
 
     if (state.funnelId && cfg.canvasData) {
-      console.log('[INIT] Loading canvas from PHP. canvasData type:', typeof cfg.canvasData, ', length:', cfg.canvasData.length);
-      // Show a snippet to check for [] vs {} in config
-      var configSnippet = cfg.canvasData.match(/"config"\s*:\s*[\[{]/g);
-      console.log('[INIT] Config patterns found in raw JSON:', configSnippet);
       loadCanvasFromJSON(cfg.canvasData);
     } else if (state.funnelId) {
       initDefaultNodes();
@@ -711,7 +715,6 @@
     // Normalise node configs: PHP json_decode/encode roundtrip can turn
     // empty objects {} into arrays []. Convert arrays back to plain objects
     // so that string-keyed properties survive JSON.stringify.
-    console.log('[LOAD] Nodes loaded:', state.nodes.length);
     state.nodes.forEach(function (node) {
       var wasBroken = Array.isArray(node.config);
       if (!node.config || wasBroken) {
@@ -722,14 +725,6 @@
           }
         }
         node.config = obj;
-        if (wasBroken) {
-          console.warn('[LOAD] ⚠ Node "' + node.id + '" had config as Array → converted to Object');
-        }
-      }
-      var keys = Object.keys(node.config);
-      console.log('[LOAD] Node "' + node.id + '" (' + node.subtype + ') config keys(' + keys.length + '):', keys.length > 10 ? keys.slice(0, 10).join(', ') + '...' : keys.join(', '));
-      if (node.config.wa_schedule_enabled !== undefined) {
-        console.log('[LOAD]   wa_schedule_enabled =', JSON.stringify(node.config.wa_schedule_enabled), '(' + typeof node.config.wa_schedule_enabled + ')');
       }
     });
 
@@ -814,6 +809,20 @@
     canvasWrap.appendChild(div);
   }
 
+  function showTopbarLoader() {
+    var right = document.querySelector('.pn-cm-fb-topbar-right');
+    if (!right || right.querySelector('.pn-cm-fb-topbar-loader')) return;
+    var loader = document.createElement('span');
+    loader.className = 'pn-customers-manager-waiting pn-customers-manager-display-inline-block pn-cm-fb-topbar-loader';
+    loader.innerHTML = '<span class="pn-customers-manager-loader-circle-waiting"><span></span><span></span><span></span><span></span></span>';
+    right.insertBefore(loader, right.firstChild);
+  }
+
+  function hideTopbarLoader() {
+    var loader = document.querySelector('.pn-cm-fb-topbar-loader');
+    if (loader) loader.parentNode.removeChild(loader);
+  }
+
   function createNewFunnel() {
     var funnelName = prompt(i18n.newFunnelPrompt || 'Enter the name for the new funnel:');
     if (!funnelName || !funnelName.trim()) {
@@ -822,6 +831,7 @@
     funnelName = funnelName.trim();
 
     if (btnCreate) btnCreate.disabled = true;
+    showTopbarLoader();
 
     var formData = new FormData();
     formData.append('action', 'pn_customers_manager_ajax');
@@ -839,6 +849,7 @@
         if (btnCreate) btnCreate.disabled = false;
 
         if (res.error_key) {
+          hideTopbarLoader();
           pn_customers_manager_get_main_message(res.error_content || i18n.createError || 'Error creating funnel', 'error');
           return;
         }
@@ -849,6 +860,7 @@
       })
       .catch(function () {
         if (btnCreate) btnCreate.disabled = false;
+        hideTopbarLoader();
         pn_customers_manager_get_main_message(i18n.createError || 'Error creating funnel', 'error');
       });
   }
@@ -891,6 +903,9 @@
         // Update the select option text
         var opt = funnelSelect.querySelector('option[value="' + state.funnelId + '"]');
         if (opt) opt.textContent = newName;
+
+        // Update the browser tab title
+        document.title = document.title.replace(/^.*?\u2039\s*/, newName + ' \u2039 ');
 
         pn_customers_manager_get_main_message(i18n.renameSuccess || 'Funnel renamed successfully.');
       })
@@ -1008,19 +1023,8 @@
 
   function saveCanvas() {
     if (!state.funnelId) {
-      console.error('[SAVE] Aborted: no funnelId');
       return;
     }
-
-    // Debug: inspect every node config type before serialization
-    state.nodes.forEach(function (n) {
-      var t = Array.isArray(n.config) ? 'ARRAY' : (typeof n.config);
-      var keys = n.config ? Object.keys(n.config) : [];
-      console.log('[SAVE] Node "' + n.id + '" config type=' + t + ', keys(' + keys.length + '):', keys);
-      if (t === 'ARRAY') {
-        console.warn('[SAVE] ⚠ Node "' + n.id + '" config is an Array! String keys will be LOST by JSON.stringify.');
-      }
-    });
 
     var data = {
       nodes: state.nodes,
@@ -1030,17 +1034,9 @@
     };
 
     var jsonStr = JSON.stringify(data);
-    console.log('[SAVE] JSON length:', jsonStr.length);
-
-    // Quick check: does the JSON contain the wa_schedule_enabled key?
-    if (jsonStr.indexOf('wa_schedule_enabled') !== -1) {
-      var match = jsonStr.match(/"wa_schedule_enabled"\s*:\s*([^,}]+)/);
-      console.log('[SAVE] wa_schedule_enabled value in JSON:', match ? match[1] : '(not found)');
-    } else {
-      console.log('[SAVE] wa_schedule_enabled NOT present in JSON');
-    }
 
     btnSave.disabled = true;
+    showTopbarLoader();
 
     var formData = new FormData();
     formData.append('action', 'pn_customers_manager_ajax');
@@ -1049,57 +1045,36 @@
     formData.append('pn_cm_funnel_id', state.funnelId);
     formData.append('canvas_data', jsonStr);
 
-    console.log('[SAVE] Sending POST to', cfg.ajaxUrl, 'funnel_id=', state.funnelId);
-
     fetch(cfg.ajaxUrl, {
       method: 'POST',
       credentials: 'same-origin',
       body: formData,
     })
       .then(function (r) {
-        console.log('[SAVE] HTTP status:', r.status, r.statusText);
         return r.text();
       })
       .then(function (rawText) {
-        console.log('[SAVE] Raw response (' + rawText.length + ' chars):', rawText.substring(0, 500));
         var res;
         try {
           res = JSON.parse(rawText);
         } catch (e) {
-          console.error('[SAVE] Response is NOT valid JSON:', e.message);
-          console.error('[SAVE] Full response:', rawText);
           btnSave.disabled = false;
+          hideTopbarLoader();
           pn_customers_manager_get_main_message(i18n.saveError);
           return;
         }
         btnSave.disabled = false;
-        if (res.debug) {
-          console.log('[SAVE] === PHP DEBUG ===');
-          console.log('[SAVE] Input length:', res.debug.input_length, '→ Output length:', res.debug.output_length, '→ Stored length:', res.debug.stored_length);
-          console.log('[SAVE] update_post_meta result:', res.debug.update_post_meta_result, '(false=unchanged, int=new_meta_id, true=updated)');
-          console.log('[SAVE] Stored matches sent:', res.debug.stored_equals_sent);
-          if (res.debug.nodes) {
-            console.log('[SAVE] Nodes in PHP:');
-            for (var nk in res.debug.nodes) {
-              if (res.debug.nodes.hasOwnProperty(nk)) {
-                console.log('[SAVE]   ' + nk + ':', JSON.stringify(res.debug.nodes[nk]));
-              }
-            }
-          }
-          console.log('[SAVE] === END PHP DEBUG ===');
-        }
+        hideTopbarLoader();
         if (res.error_key) {
-          console.error('[SAVE] Server error:', res.error_key, res.error_content);
           pn_customers_manager_get_main_message(res.error_content || i18n.saveError);
         } else {
-          console.log('[SAVE] ✓ Saved successfully');
           state.dirty = false;
           pn_customers_manager_get_main_message(i18n.saved);
         }
       })
       .catch(function (err) {
-        console.error('[SAVE] Fetch error:', err);
         btnSave.disabled = false;
+        hideTopbarLoader();
         pn_customers_manager_get_main_message(i18n.saveError);
       });
   }
@@ -1627,7 +1602,7 @@
     }
 
     // Show/hide shortcode quick-copy
-    var isShortcodeNode = node.subtype === 'button' || node.subtype === 'form';
+    var isShortcodeNode = node.subtype === 'button' || node.subtype === 'form' || node.subtype === 'chatbot';
     if (propsShortcodeWrap) {
       propsShortcodeWrap.style.display = isShortcodeNode ? 'block' : 'none';
       if (isShortcodeNode) updatePropsShortcode(node);
@@ -1649,6 +1624,16 @@
     // Show/hide form submissions button
     if (formSubmissionsBtnWrap) {
       formSubmissionsBtnWrap.style.display = node.subtype === 'form' ? '' : 'none';
+    }
+
+    // Show/hide Chatbot buttons (conversations, stats, dashboard)
+    var isChatbotNode = node.subtype === 'chatbot';
+    if (cbChatBtnWrap) cbChatBtnWrap.style.display = isChatbotNode ? '' : 'none';
+    if (cbStatsBtnWrap) cbStatsBtnWrap.style.display = isChatbotNode ? '' : 'none';
+    if (cbDashboardBtnWrap) cbDashboardBtnWrap.style.display = isChatbotNode ? '' : 'none';
+    if (isChatbotNode && cbDashboardBtn) {
+      var dashUrls = cfg.dashboardUrls || {};
+      cbDashboardBtn.href = (dashUrls.chatbot || '') + '&funnel_id=' + cfg.funnelId + '&node_id=' + node.id;
     }
 
     // Show/hide API warning banner in properties panel
@@ -2370,6 +2355,208 @@
   var statsCurrentRange = '30d';
   var statsCurrentPlatform = 'wa'; // 'wa' or 'ig'
 
+  /* ======== Chatbot Conversations Popup ======== */
+
+  var CB_POPUP_ID = 'pn-cm-fb-cb-popup';
+  var cbPopup, cbPopupBody, cbPopupTitle, cbPopupBack, cbPopupClose;
+  var cbCurrentPage = 1;
+  var cbPerPage = 20;
+
+  function bindCbPopupEvents() {
+    cbPopup      = document.getElementById(CB_POPUP_ID);
+    cbPopupBody  = document.getElementById('pn-cm-fb-cb-popup-body');
+    cbPopupTitle = document.getElementById('pn-cm-fb-cb-popup-title');
+    cbPopupBack  = document.getElementById('pn-cm-fb-cb-popup-back');
+    cbPopupClose = document.getElementById('pn-cm-fb-cb-popup-close');
+
+    if (!cbPopup) return;
+
+    if (cbChatBtn) cbChatBtn.addEventListener('click', cbOpenPopup);
+    cbPopupClose.addEventListener('click', function () { window.pn_customers_manager_Popups.close(); });
+    if (cbPopupBack) cbPopupBack.addEventListener('click', function () { cbShowListView(); });
+  }
+
+  function cbOpenPopup() {
+    cbCurrentPage = 1;
+    window.pn_customers_manager_Popups.open(CB_POPUP_ID);
+    if (cbPopupBack) cbPopupBack.style.display = 'none';
+    cbPopupTitle.textContent = i18n.cbConversations || 'Chatbot Conversations';
+
+    // Update dashboard link with current funnel/node context.
+    var dashLink = document.getElementById('pn-cm-fb-cb-popup-dashboard-link');
+    if (dashLink) {
+      var dashUrls = cfg.dashboardUrls || {};
+      dashLink.href = (dashUrls.chatbot || '') + '&funnel_id=' + cfg.funnelId + '&node_id=' + (state.selectedNode || '');
+    }
+
+    cbLoadConversations();
+  }
+
+  function cbShowListView() {
+    if (cbPopupBack) cbPopupBack.style.display = 'none';
+    cbPopupTitle.textContent = i18n.cbConversations || 'Chatbot Conversations';
+
+    var detailView = cbPopupBody.querySelector('.pn-cm-fb-cb-detail');
+    if (detailView) detailView.remove();
+
+    var listView = cbPopupBody.querySelector('.pn-cm-fb-cb-list');
+    if (listView) listView.style.display = '';
+  }
+
+  function cbLoadConversations() {
+    cbPopupBody.innerHTML = LOADER_HTML;
+
+    var formData = new FormData();
+    formData.append('action', 'pn_customers_manager_ajax');
+    formData.append('pn_customers_manager_ajax_nonce', cfg.nonce);
+    formData.append('pn_customers_manager_ajax_type', 'pn_cm_chatbot_conversations');
+    formData.append('funnel_id', cfg.funnelId);
+    formData.append('node_id', state.selectedNode || '');
+    formData.append('page', cbCurrentPage);
+    formData.append('per_page', cbPerPage);
+
+    fetch(cfg.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: formData })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res.error_key) {
+          cbPopupBody.innerHTML = '<div class="pn-cm-wa-empty"><p>' + escapeHtml(res.error_content || i18n.loadError || 'Error') + '</p></div>';
+          return;
+        }
+        var rows = res.conversations || [];
+        if (!rows.length) {
+          cbPopupBody.innerHTML = '<div class="pn-cm-wa-empty"><p>' + escapeHtml(i18n.cbNoCon || 'No chatbot conversations yet.') + '</p></div>';
+          return;
+        }
+
+        var html = '<div class="pn-cm-fb-cb-list">';
+        html += '<table class="wp-list-table widefat fixed striped" style="margin-bottom:12px;"><thead><tr>' +
+          '<th style="width:50px;">ID</th>' +
+          '<th>' + escapeHtml(i18n.cbSession || 'Session') + '</th>' +
+          '<th>' + escapeHtml(i18n.cbSource || 'Source') + '</th>' +
+          '<th>' + escapeHtml(i18n.cbUser || 'User') + '</th>' +
+          '<th style="width:60px;">' + escapeHtml(i18n.messagesLabel || 'Messages') + '</th>' +
+          '<th style="width:80px;">' + escapeHtml(i18n.cbLastActivity || 'Last activity') + '</th>' +
+          '<th style="width:100px;"></th>' +
+          '</tr></thead><tbody>';
+
+        for (var ri = 0; ri < rows.length; ri++) {
+          var r = rows[ri];
+          var shortSid = r.session_id ? r.session_id.substring(0, 8) + '...' : '';
+          html += '<tr>' +
+            '<td>' + r.id + '</td>' +
+            '<td title="' + escapeHtml(r.session_id) + '">' + escapeHtml(shortSid) + '</td>' +
+            '<td>' + escapeHtml(r.source_title || r.source_url || '-') + '</td>' +
+            '<td>' + escapeHtml(r.user_name || (r.user_id ? '#' + r.user_id : (i18n.cbGuest || 'Guest'))) + '</td>' +
+            '<td>' + r.message_count + '</td>' +
+            '<td>' + escapeHtml(r.updated_at) + '</td>' +
+            '<td>' +
+              '<button type="button" class="button button-small pn-cm-fb-cb-view-btn" data-id="' + r.id + '" title="' + escapeHtml(i18n.cbView || 'View') + '"><span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">visibility</span></button> ' +
+              '<button type="button" class="button button-small pn-cm-fb-cb-delete-btn" data-id="' + r.id + '" title="' + escapeHtml(i18n.deleteLabel || 'Delete') + '" style="color:#d63638;"><span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">delete</span></button>' +
+            '</td></tr>';
+        }
+        html += '</tbody></table>';
+
+        // Pagination.
+        var totalPages = res.total_pages || 1;
+        if (totalPages > 1) {
+          html += '<div style="display:flex;justify-content:center;gap:8px;align-items:center;">';
+          html += '<button type="button" class="button pn-cm-fb-cb-prev"' + (cbCurrentPage <= 1 ? ' disabled' : '') + '>&laquo; ' + escapeHtml(i18n.previous || 'Previous') + '</button>';
+          html += '<span>' + cbCurrentPage + ' / ' + totalPages + '</span>';
+          html += '<button type="button" class="button pn-cm-fb-cb-next"' + (cbCurrentPage >= totalPages ? ' disabled' : '') + '>' + escapeHtml(i18n.next || 'Next') + ' &raquo;</button>';
+          html += '</div>';
+        }
+
+        html += '</div>';
+        cbPopupBody.innerHTML = html;
+
+        // Bind events.
+        cbPopupBody.querySelectorAll('.pn-cm-fb-cb-view-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () { cbLoadDetail(this.getAttribute('data-id')); });
+        });
+        cbPopupBody.querySelectorAll('.pn-cm-fb-cb-delete-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () { cbDeleteConversation(this.getAttribute('data-id')); });
+        });
+        var prevBtn = cbPopupBody.querySelector('.pn-cm-fb-cb-prev');
+        if (prevBtn) prevBtn.addEventListener('click', function () { if (cbCurrentPage > 1) { cbCurrentPage--; cbLoadConversations(); } });
+        var nextBtn = cbPopupBody.querySelector('.pn-cm-fb-cb-next');
+        if (nextBtn) nextBtn.addEventListener('click', function () { cbCurrentPage++; cbLoadConversations(); });
+      })
+      .catch(function () {
+        cbPopupBody.innerHTML = '<div class="pn-cm-wa-empty"><p>' + escapeHtml(i18n.loadError || 'Error') + '</p></div>';
+      });
+  }
+
+  function cbLoadDetail(convId) {
+    var listView = cbPopupBody.querySelector('.pn-cm-fb-cb-list');
+    if (listView) listView.style.display = 'none';
+
+    if (cbPopupBack) cbPopupBack.style.display = '';
+    cbPopupTitle.textContent = i18n.cbConversations || 'Chatbot Conversations';
+
+    var detailDiv = document.createElement('div');
+    detailDiv.className = 'pn-cm-fb-cb-detail';
+    detailDiv.innerHTML = LOADER_HTML;
+    cbPopupBody.appendChild(detailDiv);
+
+    var formData = new FormData();
+    formData.append('action', 'pn_customers_manager_ajax');
+    formData.append('pn_customers_manager_ajax_nonce', cfg.nonce);
+    formData.append('pn_customers_manager_ajax_type', 'pn_cm_chatbot_conversation_detail');
+    formData.append('conversation_id', convId);
+
+    fetch(cfg.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: formData })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res.error_key) {
+          detailDiv.innerHTML = '<p style="color:#d63638;">' + escapeHtml(res.error_content || 'Error') + '</p>';
+          return;
+        }
+        var conv = res.conversation;
+        cbPopupTitle.textContent = '#' + conv.id + ' - ' + (conv.source_title || conv.session_id.substring(0, 8));
+
+        var html = '<div style="margin-bottom:12px;font-size:13px;color:#666;">' +
+          '<strong>Session:</strong> ' + escapeHtml(conv.session_id) + '<br>' +
+          '<strong>Funnel:</strong> ' + escapeHtml(conv.funnel_title || '') + '<br>' +
+          '<strong>User:</strong> ' + escapeHtml(conv.user_name || 'Guest') + '<br>' +
+          '<strong>Source:</strong> ' + escapeHtml(conv.source_title || conv.source_url || '-') + '<br>' +
+          '<strong>Created:</strong> ' + escapeHtml(conv.created_at) + ' &mdash; <strong>Updated:</strong> ' + escapeHtml(conv.updated_at) +
+          '</div>';
+
+        html += '<div style="display:flex;flex-direction:column;gap:6px;max-height:400px;overflow-y:auto;padding:4px;">';
+        var msgs = conv.messages || [];
+        for (var mi = 0; mi < msgs.length; mi++) {
+          var m = msgs[mi];
+          var isUser = m.role === 'user';
+          html += '<div style="display:flex;justify-content:' + (isUser ? 'flex-end' : 'flex-start') + ';">' +
+            '<div style="max-width:80%;padding:8px 12px;border-radius:10px;font-size:13px;line-height:1.5;' +
+            (isUser ? 'background:#4f46e5;color:#fff;border-bottom-right-radius:2px;' : 'background:#f0f0f0;color:#333;border-bottom-left-radius:2px;') + '">' +
+            escapeHtml(m.content) +
+            (m.timestamp ? '<div style="font-size:10px;opacity:.6;margin-top:2px;">' + escapeHtml(m.timestamp) + '</div>' : '') +
+            '</div></div>';
+        }
+        html += '</div>';
+
+        detailDiv.innerHTML = html;
+      })
+      .catch(function () {
+        detailDiv.innerHTML = '<p style="color:#d63638;">' + escapeHtml(i18n.loadError || 'Error') + '</p>';
+      });
+  }
+
+  function cbDeleteConversation(convId) {
+    if (!confirm(i18n.cbConfirmDelete || 'Delete this chatbot conversation?')) return;
+
+    var formData = new FormData();
+    formData.append('action', 'pn_customers_manager_ajax');
+    formData.append('pn_customers_manager_ajax_nonce', cfg.nonce);
+    formData.append('pn_customers_manager_ajax_type', 'pn_cm_chatbot_delete_conversation');
+    formData.append('conversation_id', convId);
+
+    fetch(cfg.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: formData })
+      .then(function () { cbLoadConversations(); })
+      .catch(function () { alert(i18n.loadError || 'Error'); });
+  }
+
   function bindStatsEvents() {
     var overlay  = document.getElementById('pn-cm-fb-stats-overlay');
     var popup    = document.getElementById('pn-cm-fb-stats-popup');
@@ -2393,6 +2580,14 @@
     if (igStatsBtn) {
       igStatsBtn.addEventListener('click', function () {
         statsCurrentPlatform = 'ig';
+        openStatsPopup();
+      });
+    }
+
+    // Chatbot stats button
+    if (cbStatsBtn) {
+      cbStatsBtn.addEventListener('click', function () {
+        statsCurrentPlatform = 'cb';
         openStatsPopup();
       });
     }
@@ -2424,7 +2619,8 @@
       // Update title/icon per platform
       var titleEl = document.getElementById('pn-cm-fb-stats-title');
       if (titleEl) {
-        titleEl.textContent = (statsCurrentPlatform === 'ig' ? 'Instagram' : 'WhatsApp') + ' - ' + (i18n.statistics || 'Statistics');
+        var platformName = statsCurrentPlatform === 'ig' ? 'Instagram' : (statsCurrentPlatform === 'cb' ? 'Chatbot' : 'WhatsApp');
+        titleEl.textContent = platformName + ' - ' + (i18n.statistics || 'Statistics');
       }
 
       // Reset range to 30d
@@ -2452,7 +2648,7 @@
     function loadStats(dateFrom, dateTo) {
       body.classList.add('loading');
 
-      var ajaxType = statsCurrentPlatform === 'ig' ? 'pn_cm_ig_statistics' : 'pn_cm_wa_statistics';
+      var ajaxType = statsCurrentPlatform === 'ig' ? 'pn_cm_ig_statistics' : (statsCurrentPlatform === 'cb' ? 'pn_cm_chatbot_statistics' : 'pn_cm_wa_statistics');
 
       var formData = new FormData();
       formData.append('action', 'pn_customers_manager_ajax');
@@ -2460,6 +2656,10 @@
       formData.append('pn_customers_manager_ajax_type', ajaxType);
       formData.append('date_from', dateFrom);
       formData.append('date_to', dateTo);
+      if (statsCurrentPlatform === 'cb') {
+        formData.append('funnel_id', cfg.funnelId);
+        formData.append('node_id', state.selectedNode || '');
+      }
 
       fetch(cfg.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: formData })
         .then(function (r) { return r.json(); })
@@ -2500,7 +2700,7 @@
       ];
       var html = '';
       cards.forEach(function (card) {
-        var accent = statsCurrentPlatform === 'ig' ? '#833ab4' : '#25D366';
+        var accent = statsCurrentPlatform === 'ig' ? '#833ab4' : (statsCurrentPlatform === 'cb' ? '#4f46e5' : '#25D366');
         html += '<div class="pn-cm-wa-stats-kpi-card">' +
           '<span class="material-icons-outlined pn-cm-wa-stats-kpi-icon" style="color:' + accent + '">' + card.icon + '</span>' +
           '<div class="pn-cm-wa-stats-kpi-value">' + card.value + '</div>' +
@@ -2511,9 +2711,9 @@
     }
 
     function renderStatsCharts(data) {
-      var accent = statsCurrentPlatform === 'ig' ? '#833ab4' : '#25D366';
-      var accentBg = statsCurrentPlatform === 'ig' ? 'rgba(131, 58, 180, 0.1)' : 'rgba(37, 211, 102, 0.1)';
-      var accentBar = statsCurrentPlatform === 'ig' ? 'rgba(131, 58, 180, 0.6)' : 'rgba(37, 211, 102, 0.6)';
+      var accent = statsCurrentPlatform === 'ig' ? '#833ab4' : (statsCurrentPlatform === 'cb' ? '#4f46e5' : '#25D366');
+      var accentBg = statsCurrentPlatform === 'ig' ? 'rgba(131, 58, 180, 0.1)' : (statsCurrentPlatform === 'cb' ? 'rgba(79, 70, 229, 0.1)' : 'rgba(37, 211, 102, 0.1)');
+      var accentBar = statsCurrentPlatform === 'ig' ? 'rgba(131, 58, 180, 0.6)' : (statsCurrentPlatform === 'cb' ? 'rgba(79, 70, 229, 0.6)' : 'rgba(37, 211, 102, 0.6)');
 
       var ctxDay = document.getElementById('pn-cm-fb-chart-messages-day');
       if (ctxDay) {
@@ -2739,11 +2939,9 @@
   }
 
   function syncAllPopupFields(node, container) {
-    console.log('[SYNC] syncAllPopupFields start. config type:', Array.isArray(node.config) ? 'ARRAY' : typeof node.config);
     if (!node.config) node.config = {};
     // Safety: if config is array (from PHP roundtrip), convert to object
     if (Array.isArray(node.config)) {
-      console.warn('[SYNC] ⚠ config was Array, converting to Object');
       var obj = {};
       for (var k in node.config) {
         if (node.config.hasOwnProperty(k)) obj[k] = node.config[k];
@@ -2752,17 +2950,14 @@
     }
 
     var wrappers = container.querySelectorAll('.pn-customers-manager-html-multi-wrapper');
-    console.log('[SYNC] html_multi wrappers:', wrappers.length);
     for (var w = 0; w < wrappers.length; w++) {
       var key = getHtmlMultiKey(wrappers[w]);
       if (key) {
         node.config[key] = readHtmlMultiValues(wrappers[w]);
-        console.log('[SYNC] html_multi key "' + key + '" =', node.config[key]);
       }
     }
 
     var fields = container.querySelectorAll('input[name], select[name], textarea[name]');
-    console.log('[SYNC] Regular fields found:', fields.length);
     for (var i = 0; i < fields.length; i++) {
       var el = fields[i];
       if (el.closest && el.closest('.pn-customers-manager-html-multi-wrapper')) continue;
@@ -2772,66 +2967,46 @@
 
       if (el.type === 'checkbox') {
         node.config[cfgKey] = el.checked ? 'on' : '';
-        console.log('[SYNC] checkbox "' + cfgKey + '" checked=' + el.checked + ' → "' + node.config[cfgKey] + '"');
       } else if (el.tagName === 'SELECT' && el.multiple) {
         var out = [];
         for (var oi = 0; oi < el.options.length; oi++) {
           if (el.options[oi].selected) out.push(el.options[oi].value);
         }
         node.config[cfgKey] = out;
-        console.log('[SYNC] multi-select "' + cfgKey + '" =', out);
       } else {
         node.config[cfgKey] = el.value;
-        var preview = el.value.length > 80 ? el.value.substring(0, 80) + '...' : el.value;
-        console.log('[SYNC] field "' + cfgKey + '" (' + el.tagName + '/' + el.type + ') = "' + preview + '"');
       }
     }
 
-    var wysiwygCount = 0;
     if (typeof jQuery !== 'undefined' && jQuery.fn.trumbowyg) {
       jQuery(container).find('.pn-customers-manager-wysiwyg').each(function () {
         var $el = jQuery(this);
         var key = normaliseFieldKey($el.attr('name'));
         if (key && $el.data('trumbowyg')) {
           node.config[key] = $el.trumbowyg('html');
-          wysiwygCount++;
-          console.log('[SYNC] wysiwyg "' + key + '" length=' + node.config[key].length);
         }
       });
     }
-    console.log('[SYNC] WYSIWYG editors synced:', wysiwygCount);
 
-    console.log('[SYNC] Final config keys:', Object.keys(node.config));
-    console.log('[SYNC] Final config type:', Array.isArray(node.config) ? 'ARRAY' : typeof node.config);
     state.dirty = true;
   }
 
   function bindPopupSaveButton(popupContent) {
     var saveBtn = popupContent.querySelector('#pn-cm-fb-settings-popup-save');
     if (!saveBtn) {
-      console.warn('[POPUP-SAVE] Save button #pn-cm-fb-settings-popup-save NOT found in popup');
       return;
     }
-    console.log('[POPUP-SAVE] Save button bound');
     saveBtn.addEventListener('click', function (e) {
       e.preventDefault();
-      console.log('[POPUP-SAVE] Save button clicked. selectedNode:', state.selectedNode);
       var sel = state.selectedNode ? findNode(state.selectedNode) : null;
       if (sel) {
-        console.log('[POPUP-SAVE] Node found:', sel.id, '- config type before sync:', Array.isArray(sel.config) ? 'ARRAY' : typeof sel.config);
-        console.log('[POPUP-SAVE] Config keys before sync:', sel.config ? Object.keys(sel.config) : 'null');
         syncAllPopupFields(sel, popupContent);
-        console.log('[POPUP-SAVE] Config keys after sync:', Object.keys(sel.config));
-        console.log('[POPUP-SAVE] wa_schedule_enabled =', sel.config.wa_schedule_enabled);
         updatePropsShortcode(sel);
-      } else {
-        console.warn('[POPUP-SAVE] No selected node found!');
       }
       if (typeof window.pn_customers_manager_Popups !== 'undefined') {
         window.pn_customers_manager_Popups.close();
       }
       // Persist to server so the user doesn't lose changes
-      console.log('[POPUP-SAVE] state.dirty:', state.dirty);
       if (state.dirty) saveCanvas();
     });
   }
@@ -2937,9 +3112,6 @@
     var groups = wrapper.querySelectorAll('.pn-customers-manager-html-multi-group');
     var keys = getHtmlMultiAllKeys(wrapper);
 
-    console.log('[DEBUG syncHtmlMultiAll] Starting sync');
-    console.log('[DEBUG syncHtmlMultiAll] Groups found:', groups.length);
-    console.log('[DEBUG syncHtmlMultiAll] Keys:', keys);
 
     if (!keys.length) return;
 
@@ -2949,7 +3121,6 @@
 
     for (var g = 0; g < groups.length; g++) {
       var inputs = groups[g].querySelectorAll('input[name], select[name], textarea[name]');
-      console.log('[DEBUG syncHtmlMultiAll] Group', g, '- Inputs found:', inputs.length);
 
       var seen = {};
       for (var i = 0; i < inputs.length; i++) {
@@ -2963,11 +3134,9 @@
         if (inputs[i].type === 'checkbox') {
           value = inputs[i].checked ? 'on' : '';
           arrays[key].push(value);
-          console.log('[DEBUG syncHtmlMultiAll] Checkbox', key, '=', value, '(checked:', inputs[i].checked + ')');
         } else {
           value = inputs[i].value || '';
           arrays[key].push(value);
-          console.log('[DEBUG syncHtmlMultiAll] Field', key, '=', value, '(tagName:', inputs[i].tagName, ', type:', inputs[i].type + ')');
         }
       }
       // Fill missing keys with empty string to keep parallel arrays aligned.
@@ -2976,18 +3145,15 @@
       }
     }
 
-    console.log('[DEBUG syncHtmlMultiAll] Final arrays:', arrays);
 
     for (var ak in arrays) {
       if (arrays.hasOwnProperty(ak)) {
         config[ak] = arrays[ak];
-        console.log('[DEBUG syncHtmlMultiAll] Setting config[' + ak + '] =', arrays[ak]);
       }
     }
   }
 
   function populateSettingsFields(node, container) {
-    console.log('[POPULATE] populateSettingsFields for node "' + node.id + '". config type:', Array.isArray(node.config) ? 'ARRAY' : typeof node.config, ', keys:', node.config ? Object.keys(node.config).length : 0);
 
     // Populate html_multi wrappers first (row count must match saved array)
     var wrappers = container.querySelectorAll('.pn-customers-manager-html-multi-wrapper');
@@ -3039,7 +3205,6 @@
 
       if (el.type === 'checkbox') {
         el.checked = (val === 'on' || val === true || val === 'true');
-        console.log('[POPULATE] checkbox "' + cfgKey + '": stored=' + JSON.stringify(val) + ' (' + typeof val + ') → checked=' + el.checked);
       } else if (el.tagName === 'SELECT' && el.multiple) {
         var selectedValues = Array.isArray(val) ? val.map(String) : (val === '' || val === null || val === undefined ? [] : [String(val)]);
         for (var oi = 0; oi < el.options.length; oi++) {
@@ -3176,28 +3341,23 @@
     // Helper: sync an html_multi wrapper's values back into node.config.
     // Handles multi-field wrappers by storing each field as a parallel array.
     function syncHtmlMulti(wrapper) {
-      console.log('[DEBUG syncHtmlMulti] Triggered');
       if (!node.config) node.config = {};
       syncHtmlMultiAll(wrapper, node.config);
       state.dirty = true;
-      console.log('[DEBUG syncHtmlMulti] After sync, node.config:', node.config);
     }
 
     // Bind inputs inside html_multi wrappers (delegated so dynamically cloned rows also fire)
     var wrappers = container.querySelectorAll('.pn-customers-manager-html-multi-wrapper');
-    console.log('[DEBUG bindSettingsFieldEvents] Found', wrappers.length, 'html_multi wrappers');
 
     for (var w = 0; w < wrappers.length; w++) {
       (function (wrapper) {
         wrapper.addEventListener('input', function (e) {
           if (e.target && e.target.matches && e.target.matches('input[name], textarea[name]')) {
-            console.log('[DEBUG] Native INPUT event on', e.target.getAttribute('name'));
             syncHtmlMulti(wrapper);
           }
         });
         wrapper.addEventListener('change', function (e) {
           if (e.target && e.target.matches && e.target.matches('input[name], select[name], textarea[name]')) {
-            console.log('[DEBUG] Native CHANGE event on', e.target.getAttribute('name'), '- value:', e.target.value);
             syncHtmlMulti(wrapper);
           }
         });
@@ -3206,7 +3366,6 @@
         // The pn_customers_manager_Selector plugin triggers jQuery events, not native ones.
         if (window.jQuery) {
           jQuery(wrapper).on('change', 'select[name]', function () {
-            console.log('[DEBUG] jQuery CHANGE event on', jQuery(this).attr('name'), '- value:', jQuery(this).val());
             syncHtmlMulti(wrapper);
           });
         }
@@ -3281,14 +3440,12 @@
         function onFieldChange() {
           if (!node.config) node.config = {};
           if (Array.isArray(node.config)) {
-            console.warn('[CHANGE] ⚠ config was Array on change, converting to Object');
             var _obj = {};
             for (var _k in node.config) { if (node.config.hasOwnProperty(_k)) _obj[_k] = node.config[_k]; }
             node.config = _obj;
           }
           if (el.type === 'checkbox') {
             node.config[cfgKey] = el.checked ? 'on' : '';
-            console.log('[CHANGE] checkbox "' + cfgKey + '" → "' + node.config[cfgKey] + '"');
           } else if (el.tagName === 'SELECT' && el.multiple) {
             var out = [];
             for (var oi = 0; oi < el.options.length; oi++) {
@@ -3333,6 +3490,11 @@
     // Initial shortcode build for button nodes
     if (node.subtype === 'button') {
       updateButtonShortcode(node, container);
+    }
+
+    // Chatbot shortcode preview
+    if (node.subtype === 'chatbot') {
+      updateChatbotShortcode(node, container);
     }
 
     // Form field editor for form nodes
@@ -3679,6 +3841,8 @@
       shortcode = '[pn-customers-manager-button' + (parts.length ? ' ' + parts.join(' ') : '') + ']';
     } else if (node.subtype === 'form') {
       shortcode = '[pn-customers-manager-funnel-form funnel_id="' + state.funnelId + '" node_id="' + node.id + '"]';
+    } else if (node.subtype === 'chatbot') {
+      shortcode = '[pn-customers-manager-chatbot funnel_id="' + state.funnelId + '" node_id="' + node.id + '"]';
     }
 
     propsShortcodeInput.value = shortcode;
@@ -4186,11 +4350,36 @@
     }
   }
 
+  function updateChatbotShortcode(node, container) {
+    var shortcode = '[pn-customers-manager-chatbot funnel_id="' + state.funnelId + '" node_id="' + node.id + '"]';
+
+    // Inline shortcode preview
+    var inlineInput = container.querySelector('#pn-cm-fb-cb-shortcode');
+    if (inlineInput) {
+      inlineInput.value = shortcode;
+    }
+    var inlineCopy = container.querySelector('#pn-cm-fb-cb-shortcode-copy');
+    if (inlineCopy) {
+      inlineCopy.setAttribute('data-pn-customers-manager-copy-text', shortcode);
+    }
+
+    // Full page shortcode preview
+    var fpInput = container.querySelector('#pn-cm-fb-cb-shortcode-fp');
+    if (fpInput) {
+      fpInput.value = shortcode;
+    }
+    var fpCopy = container.querySelector('#pn-cm-fb-cb-shortcode-fp-copy');
+    if (fpCopy) {
+      fpCopy.setAttribute('data-pn-customers-manager-copy-text', shortcode);
+    }
+  }
+
   /* ======== Toggle Active ======== */
   function toggleFunnelActive() {
     if (!state.funnelId) return;
 
     btnToggleActive.disabled = true;
+    showTopbarLoader();
 
     var formData = new FormData();
     formData.append('action', 'pn_customers_manager_ajax');
@@ -4202,14 +4391,15 @@
       .then(function (r) { return r.json(); })
       .then(function (res) {
         btnToggleActive.disabled = false;
+        hideTopbarLoader();
         if (res.error_key) {
-          // Revert checkbox state on error
           btnToggleActive.checked = !btnToggleActive.checked;
           pn_customers_manager_get_main_message(res.error_content || 'Error', 'error');
         }
       })
       .catch(function () {
         btnToggleActive.disabled = false;
+        hideTopbarLoader();
         btnToggleActive.checked = !btnToggleActive.checked;
         pn_customers_manager_get_main_message('Error toggling funnel status.', 'error');
       });

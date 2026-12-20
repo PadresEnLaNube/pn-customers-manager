@@ -301,30 +301,30 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
             </div>
           <?php endif; ?>
           <!-- Sidebar toggle -->
-          <button type="button" id="pn-cm-fb-sidebar-toggle" class="pn-cm-fb-sidebar-toggle" title="<?php esc_attr_e('Toggle blocks panel', 'pn-customers-manager'); ?>">
+          <button type="button" id="pn-cm-fb-sidebar-toggle" class="pn-cm-fb-sidebar-toggle pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Toggle blocks panel', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Toggle blocks panel', 'pn-customers-manager'); ?>">
             <span class="material-icons-outlined">chevron_left</span>
           </button>
           <!-- Zoom controls -->
           <div class="pn-cm-fb-zoom-controls">
-            <button type="button" id="pn-cm-fb-multi-select" class="pn-cm-fb-zoom-btn" title="<?php esc_attr_e('Multi-select', 'pn-customers-manager'); ?>">
+            <button type="button" id="pn-cm-fb-multi-select" class="pn-cm-fb-zoom-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Multi-select', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Multi-select', 'pn-customers-manager'); ?>">
               <span class="material-icons-outlined">select_all</span>
             </button>
             <span class="pn-cm-fb-zoom-separator"></span>
-            <button type="button" id="pn-cm-fb-undo" class="pn-cm-fb-zoom-btn" title="<?php esc_attr_e('Undo', 'pn-customers-manager'); ?> (Ctrl+Z)" disabled>
+            <button type="button" id="pn-cm-fb-undo" class="pn-cm-fb-zoom-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Undo', 'pn-customers-manager'); ?> (Ctrl+Z)" aria-label="<?php esc_attr_e('Undo', 'pn-customers-manager'); ?>" disabled>
               <span class="material-icons-outlined">undo</span>
             </button>
-            <button type="button" id="pn-cm-fb-redo" class="pn-cm-fb-zoom-btn" title="<?php esc_attr_e('Redo', 'pn-customers-manager'); ?> (Ctrl+Shift+Z)" disabled>
+            <button type="button" id="pn-cm-fb-redo" class="pn-cm-fb-zoom-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Redo', 'pn-customers-manager'); ?> (Ctrl+Shift+Z)" aria-label="<?php esc_attr_e('Redo', 'pn-customers-manager'); ?>" disabled>
               <span class="material-icons-outlined">redo</span>
             </button>
             <span class="pn-cm-fb-zoom-separator"></span>
-            <button type="button" id="pn-cm-fb-zoom-out" class="pn-cm-fb-zoom-btn" title="<?php esc_attr_e('Zoom out', 'pn-customers-manager'); ?>">
+            <button type="button" id="pn-cm-fb-zoom-out" class="pn-cm-fb-zoom-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Zoom out', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Zoom out', 'pn-customers-manager'); ?>">
               <span class="material-icons-outlined">remove</span>
             </button>
             <span class="pn-cm-fb-zoom-level" id="pn-cm-fb-zoom-level">100%</span>
-            <button type="button" id="pn-cm-fb-zoom-in" class="pn-cm-fb-zoom-btn" title="<?php esc_attr_e('Zoom in', 'pn-customers-manager'); ?>">
+            <button type="button" id="pn-cm-fb-zoom-in" class="pn-cm-fb-zoom-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Zoom in', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Zoom in', 'pn-customers-manager'); ?>">
               <span class="material-icons-outlined">add</span>
             </button>
-            <button type="button" id="pn-cm-fb-zoom-reset" class="pn-cm-fb-zoom-btn" title="<?php esc_attr_e('Reset view', 'pn-customers-manager'); ?>">
+            <button type="button" id="pn-cm-fb-zoom-reset" class="pn-cm-fb-zoom-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Reset view', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Reset view', 'pn-customers-manager'); ?>">
               <span class="material-icons-outlined">center_focus_strong</span>
             </button>
           </div>
@@ -387,6 +387,21 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
                 <button type="button" id="pn-cm-fb-form-submissions-btn" class="pn-cm-fb-props-icon-btn pn-cm-fb-props-icon-btn--primary pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('View submissions', 'pn-customers-manager'); ?>">
                   <span class="material-icons-outlined">assignment</span>
                 </button>
+              </div>
+              <div id="pn-cm-fb-cb-chat-btn-wrap" style="display:none;">
+                <button type="button" id="pn-cm-fb-cb-chat-btn" class="pn-cm-fb-props-icon-btn pn-cm-fb-props-icon-btn--primary pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('View conversations', 'pn-customers-manager'); ?>">
+                  <span class="material-icons-outlined">forum</span>
+                </button>
+              </div>
+              <div id="pn-cm-fb-cb-stats-btn-wrap" style="display:none;">
+                <button type="button" id="pn-cm-fb-cb-stats-btn" class="pn-cm-fb-props-icon-btn pn-cm-fb-props-icon-btn--primary pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Statistics', 'pn-customers-manager'); ?>">
+                  <span class="material-icons-outlined">bar_chart</span>
+                </button>
+              </div>
+              <div id="pn-cm-fb-cb-dashboard-btn-wrap" style="display:none;">
+                <a id="pn-cm-fb-cb-dashboard-btn" class="pn-cm-fb-props-icon-btn pn-cm-fb-props-icon-btn--primary pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Go to dashboard', 'pn-customers-manager'); ?>" href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_chatbot')); ?>" target="_blank">
+                  <span class="material-icons-outlined">open_in_new</span>
+                </a>
               </div>
               <button type="button" id="pn-cm-fb-props-export" class="pn-cm-fb-props-icon-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Export node', 'pn-customers-manager'); ?>">
                 <span class="material-icons-outlined">file_download</span>
@@ -461,6 +476,24 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
           <button type="button" id="pn-cm-fb-ig-popup-close" class="pn-customers-manager-popup-close-wrapper"><i class="material-icons-outlined">close</i></button>
         </div>
         <div id="pn-cm-fb-ig-popup-body" class="pn-cm-fb-conv-popup-body">
+          <div class="pn-customers-manager-loader-circle-wrapper"><div class="pn-customers-manager-text-align-center"><div class="pn-customers-manager-loader-circle"><div></div><div></div><div></div><div></div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chatbot Conversations Popup -->
+    <div id="pn-cm-fb-cb-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true">
+      <div class="pn-customers-manager-p-30 pn-cm-fb-conv-popup-inner">
+        <div class="pn-cm-fb-conv-popup-header pn-customers-manager-mb-20">
+          <button type="button" id="pn-cm-fb-cb-popup-back" class="pn-cm-fb-conv-popup-back" style="display:none;"><span class="material-icons-outlined">arrow_back</span></button>
+          <span class="material-icons-outlined pn-cm-fb-conv-popup-icon">forum</span>
+          <h3 id="pn-cm-fb-cb-popup-title" class="pn-customers-manager-mt-0 pn-customers-manager-mb-0"><?php esc_html_e('Chatbot Conversations', 'pn-customers-manager'); ?></h3>
+          <a id="pn-cm-fb-cb-popup-dashboard-link" href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_chatbot')); ?>" target="_blank" class="pn-cm-fb-conv-popup-dashboard-link pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Go to dashboard', 'pn-customers-manager'); ?>">
+            <span class="material-icons-outlined">open_in_new</span>
+          </a>
+          <button type="button" id="pn-cm-fb-cb-popup-close" class="pn-customers-manager-popup-close-wrapper"><i class="material-icons-outlined">close</i></button>
+        </div>
+        <div id="pn-cm-fb-cb-popup-body" class="pn-cm-fb-conv-popup-body">
           <div class="pn-customers-manager-loader-circle-wrapper"><div class="pn-customers-manager-text-align-center"><div class="pn-customers-manager-loader-circle"><div></div><div></div><div></div><div></div></div></div></div>
         </div>
       </div>
@@ -623,6 +656,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       'dashboardUrls' => [
         'whatsapp'  => admin_url('admin.php?page=pn_customers_manager_whatsapp_ai'),
         'instagram' => admin_url('admin.php?page=pn_customers_manager_instagram_ai'),
+        'chatbot'   => admin_url('admin.php?page=pn_customers_manager_chatbot'),
       ],
       'i18n'       => [
         'saved'              => __('Funnel saved successfully.', 'pn-customers-manager'),
@@ -671,8 +705,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'formOptValue'       => __('Value', 'pn-customers-manager'),
         'formOptLabel'       => __('Label', 'pn-customers-manager'),
         'formAddOption'      => __('Add option', 'pn-customers-manager'),
-        // translators: %d is the number of selected elements to delete
-        'confirmDeleteMulti' => __('Delete %d selected elements?', 'pn-customers-manager'),
+        'confirmDeleteMulti' => /* translators: %d is the number of selected elements to delete */ __('Delete %d selected elements?', 'pn-customers-manager'),
         'properties'         => __('Properties', 'pn-customers-manager'),
         'exportError'        => __('Error exporting funnel.', 'pn-customers-manager'),
         'importError'        => __('Error importing funnel.', 'pn-customers-manager'),
@@ -700,6 +733,24 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'convByStatus'       => __('Conversations by status', 'pn-customers-manager'),
         'topContacts'        => __('Top contacts', 'pn-customers-manager'),
         'convByFunnel'       => __('Conversations by funnel', 'pn-customers-manager'),
+        'cbConversations'    => __('Chatbot Conversations', 'pn-customers-manager'),
+        'cbNoCon'            => __('No chatbot conversations yet.', 'pn-customers-manager'),
+        'cbTotalConv'        => __('Total Conversations', 'pn-customers-manager'),
+        'cbActiveConv'       => __('Active', 'pn-customers-manager'),
+        'cbTotalMsgs'        => __('Total Messages', 'pn-customers-manager'),
+        'cbAvgMsgs'          => __('Avg Msgs/Conv', 'pn-customers-manager'),
+        'cbSession'          => __('Session', 'pn-customers-manager'),
+        'cbSource'           => __('Source', 'pn-customers-manager'),
+        'cbUser'             => __('User', 'pn-customers-manager'),
+        'cbGuest'            => __('Guest', 'pn-customers-manager'),
+        'cbLastActivity'     => __('Last activity', 'pn-customers-manager'),
+        'cbView'             => __('View', 'pn-customers-manager'),
+        'cbConvPerDay'       => __('Conversations per day', 'pn-customers-manager'),
+        'cbTopSources'       => __('Top sources', 'pn-customers-manager'),
+        'cbByStatus'         => __('By status', 'pn-customers-manager'),
+        'cbConfirmDelete'    => __('Delete this chatbot conversation?', 'pn-customers-manager'),
+        'previous'           => __('Previous', 'pn-customers-manager'),
+        'next'               => __('Next', 'pn-customers-manager'),
       ],
     ]);
   }
@@ -738,39 +789,17 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
     // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified at method entry via check_ajax_referer; JSON payload parsed and validated below.
     $canvas_json = isset($_POST['canvas_data']) ? wp_unslash($_POST['canvas_data']) : '';
 
-    // --- DEBUG: log incoming data ---
-    $debug = [];
-    $debug['input_length'] = strlen($canvas_json);
-
-    // Validate JSON
+    // Validate JSON.
     $decoded = json_decode($canvas_json, true);
     if ($canvas_json !== '' && $decoded === null) {
-      $debug['json_error'] = json_last_error_msg();
       echo wp_json_encode([
         'error_key'     => 'invalid_json',
         'error_content' => esc_html__('Invalid canvas data.', 'pn-customers-manager'),
-        'debug'         => $debug,
       ]);
       exit;
     }
 
-    $debug['nodes_count'] = isset($decoded['nodes']) ? count($decoded['nodes']) : 0;
-
-    // Log each node's config state
-    if (isset($decoded['nodes'])) {
-      foreach ($decoded['nodes'] as $idx => $n) {
-        $nid = isset($n['id']) ? $n['id'] : $idx;
-        $cfg = isset($n['config']) ? $n['config'] : null;
-        $debug['nodes'][$nid] = [
-          'config_type'   => is_array($cfg) ? (empty($cfg) ? 'empty_array' : 'assoc_array') : gettype($cfg),
-          'config_keys'   => is_array($cfg) ? count($cfg) : 0,
-          'has_schedule'  => is_array($cfg) && isset($cfg['wa_schedule_enabled']) ? $cfg['wa_schedule_enabled'] : '(not set)',
-        ];
-      }
-    }
-
-    // Re-encode through wp_json_encode with UNESCAPED_UNICODE to preserve
-    // emojis and other multi-byte characters properly.
+    // Re-encode with UNESCAPED_UNICODE to preserve emojis and multi-byte chars.
     // Ensure node config objects stay as objects (not arrays) after roundtrip.
     if ($decoded !== null) {
       if (isset($decoded['nodes']) && is_array($decoded['nodes'])) {
@@ -783,8 +812,6 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       }
       $canvas_json = wp_json_encode($decoded, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
-
-    $debug['output_length'] = strlen($canvas_json);
 
     // Write directly via $wpdb to bypass the wp_slash/wp_unslash roundtrip
     // in update_post_meta which silently fails when the stored value has
@@ -820,24 +847,15 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       );
     }
 
-    $debug['wpdb_result'] = $result;
-    $debug['wpdb_last_error'] = $wpdb->last_error;
-
     // Invalidate the meta cache so subsequent reads reflect the new value.
     wp_cache_delete($funnel_id, 'post_meta');
 
-    // Verify what was actually stored.
-    $stored = get_post_meta($funnel_id, self::CANVAS_META_KEY, true);
-    $debug['stored_length'] = strlen($stored);
-    $debug['stored_equals_sent'] = ($stored === $canvas_json);
-
-    $ok = ($result !== false && $debug['stored_equals_sent']);
+    $ok = ($result !== false);
 
     echo wp_json_encode([
       'error_key'     => $ok ? '' : 'save_failed',
       'error_content' => $ok ? '' : esc_html__('Failed to save canvas data.', 'pn-customers-manager'),
       'success'       => $ok,
-      'debug'         => $debug,
     ]);
     exit;
   }
@@ -2669,6 +2687,679 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       ];
     }
 
+    // Chatbot node specific fields
+    if ($subtype === 'chatbot') {
+
+      // ── Chatbot Settings ──
+      $fields[] = [
+        'id'           => 'cb_heading',
+        'class'        => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'        => 'html',
+        'html_content' => '<hr style="margin:16px 0;border:none;border-top:1px solid #eee"><h4 style="margin:0 0 8px">' . esc_html__('Chatbot', 'pn-customers-manager') . '</h4>',
+      ];
+
+      // ── Integration ──
+      $fields[] = [
+        'id'           => 'cb_heading_integration',
+        'class'        => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'        => 'html',
+        'html_content' => '<hr style="margin:16px 0;border:none;border-top:1px solid #eee"><h4 style="margin:0 0 8px">' . esc_html__('Integration', 'pn-customers-manager') . '</h4>',
+      ];
+      $fields[] = [
+        'id'      => 'cb_display_mode',
+        'class'   => 'pn-customers-manager-select pn-customers-manager-width-100-percent',
+        'input'   => 'select',
+        'type'    => 'select',
+        'label'   => __('Display mode', 'pn-customers-manager'),
+        'description' => __('How the chatbot is loaded on the page.', 'pn-customers-manager'),
+        'parent'  => 'this',
+        'options' => [
+          'bubble'     => __('Floating bubble', 'pn-customers-manager'),
+          'inline'     => __('Inline embed (shortcode / block)', 'pn-customers-manager'),
+          'fullpage'   => __('Full page', 'pn-customers-manager'),
+        ],
+      ];
+
+      // — Floating bubble options —
+      $fields[] = [
+        'id'            => 'cb_bubble_position',
+        'class'         => 'pn-customers-manager-select pn-customers-manager-width-100-percent',
+        'input'         => 'select',
+        'type'          => 'select',
+        'label'         => __('Bubble position', 'pn-customers-manager'),
+        'options'       => [
+          'bottom-right' => __('Bottom right', 'pn-customers-manager'),
+          'bottom-left'  => __('Bottom left', 'pn-customers-manager'),
+          'top-right'    => __('Top right', 'pn-customers-manager'),
+          'top-left'     => __('Top left', 'pn-customers-manager'),
+        ],
+        'parent'        => 'cb_display_mode',
+        'parent_option' => 'bubble',
+      ];
+      $fields[] = [
+        'id'            => 'cb_bubble_icon',
+        'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'         => 'image',
+        'label'         => __('Bubble icon', 'pn-customers-manager'),
+        'description'   => __('Custom image for the floating bubble. Leave empty to use the default chat icon.', 'pn-customers-manager'),
+        'parent'        => 'cb_display_mode',
+        'parent_option' => 'bubble',
+      ];
+      $fields[] = [
+        'id'            => 'cb_bubble_size',
+        'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'         => 'input',
+        'type'          => 'number',
+        'label'         => __('Bubble size (px)', 'pn-customers-manager'),
+        'placeholder'   => '60',
+        'min'           => 40,
+        'max'           => 120,
+        'parent'        => 'cb_display_mode',
+        'parent_option' => 'bubble',
+      ];
+      $fields[] = [
+        'id'            => 'cb_bubble_color',
+        'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'         => 'input',
+        'type'          => 'color',
+        'label'         => __('Bubble color', 'pn-customers-manager'),
+        'parent'        => 'cb_display_mode',
+        'parent_option' => 'bubble',
+      ];
+      $fields[] = [
+        'id'            => 'cb_popup_width',
+        'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'         => 'input',
+        'type'          => 'number',
+        'label'         => __('Popup width (px)', 'pn-customers-manager'),
+        'placeholder'   => '400',
+        'min'           => 300,
+        'max'           => 800,
+        'parent'        => 'cb_display_mode',
+        'parent_option' => 'bubble',
+      ];
+      $fields[] = [
+        'id'            => 'cb_popup_height',
+        'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'         => 'input',
+        'type'          => 'number',
+        'label'         => __('Popup height (px)', 'pn-customers-manager'),
+        'placeholder'   => '600',
+        'min'           => 300,
+        'max'           => 900,
+        'parent'        => 'cb_display_mode',
+        'parent_option' => 'bubble',
+      ];
+      $fields[] = [
+        'id'            => 'cb_auto_open',
+        'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'         => 'input',
+        'type'          => 'checkbox',
+        'label'         => __('Auto-open on page load', 'pn-customers-manager'),
+        'description'   => __('Automatically open the chat popup after a delay.', 'pn-customers-manager'),
+        'parent'        => 'cb_display_mode',
+        'parent_option' => 'bubble',
+      ];
+      $fields[] = [
+        'id'            => 'cb_auto_open_delay',
+        'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'         => 'input',
+        'type'          => 'number',
+        'label'         => __('Auto-open delay (seconds)', 'pn-customers-manager'),
+        'placeholder'   => '3',
+        'min'           => 0,
+        'max'           => 60,
+        'parent'        => 'cb_auto_open',
+        'parent_option' => 'on',
+      ];
+
+      // — Inline embed options —
+      $fields[] = [
+        'id'            => 'cb_inline_height',
+        'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'         => 'input',
+        'type'          => 'number',
+        'label'         => __('Chat height (px)', 'pn-customers-manager'),
+        'placeholder'   => '500',
+        'min'           => 200,
+        'max'           => 1200,
+        'parent'        => 'cb_display_mode',
+        'parent_option' => 'inline',
+      ];
+      $fields[] = [
+        'id'            => 'cb_inline_shortcode_preview',
+        'input'         => 'html',
+        'html_content'  => '<div style="margin:4px 0 8px">'
+          . '<label style="display:block;font-weight:500;font-size:13px;margin-bottom:6px">' . esc_html__('Shortcode', 'pn-customers-manager') . '</label>'
+          . '<div class="pn-cm-flex-center-gap-8">'
+          . '<input type="text" id="pn-cm-fb-cb-shortcode" class="pn-customers-manager-input pn-customers-manager-width-80-percent" readonly style="margin-bottom:0;font-size:12px;font-family:monospace" value="" />'
+          . '<button type="button" id="pn-cm-fb-cb-shortcode-copy" class="pn-customers-manager-btn pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="" style="white-space:nowrap;padding:10px 16px;font-size:13px" title="' . esc_attr__('Copy', 'pn-customers-manager') . '"><i class="material-icons-outlined pn-cm-icon-18">content_copy</i></button>'
+          . '</div>'
+          . '<p style="margin:8px 0 0;font-size:12px;color:#64748b"><strong>' . esc_html__('Gutenberg block:', 'pn-customers-manager') . '</strong> '
+          . esc_html__('Search for "Chatbot" or "pn-customers-manager" in the block inserter.', 'pn-customers-manager') . '</p>'
+          . '</div>',
+        'parent'        => 'cb_display_mode',
+        'parent_option' => 'inline',
+      ];
+
+      // — Full page options —
+      $fields[] = [
+        'id'            => 'cb_fullpage_bg',
+        'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'         => 'input',
+        'type'          => 'color',
+        'label'         => __('Background color', 'pn-customers-manager'),
+        'parent'        => 'cb_display_mode',
+        'parent_option' => 'fullpage',
+      ];
+      $fields[] = [
+        'id'            => 'cb_fullpage_shortcode_preview',
+        'input'         => 'html',
+        'html_content'  => '<div style="margin:4px 0 8px">'
+          . '<label style="display:block;font-weight:500;font-size:13px;margin-bottom:6px">' . esc_html__('Shortcode', 'pn-customers-manager') . '</label>'
+          . '<div class="pn-cm-flex-center-gap-8">'
+          . '<input type="text" id="pn-cm-fb-cb-shortcode-fp" class="pn-customers-manager-input pn-customers-manager-width-80-percent" readonly style="margin-bottom:0;font-size:12px;font-family:monospace" value="" />'
+          . '<button type="button" id="pn-cm-fb-cb-shortcode-fp-copy" class="pn-customers-manager-btn pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="" style="white-space:nowrap;padding:10px 16px;font-size:13px" title="' . esc_attr__('Copy', 'pn-customers-manager') . '"><i class="material-icons-outlined pn-cm-icon-18">content_copy</i></button>'
+          . '</div>'
+          . '<p style="margin:8px 0 0;font-size:12px;color:#64748b"><strong>' . esc_html__('Gutenberg block:', 'pn-customers-manager') . '</strong> '
+          . esc_html__('Search for "Chatbot" or "pn-customers-manager" in the block inserter.', 'pn-customers-manager') . '</p>'
+          . '</div>',
+        'parent'        => 'cb_display_mode',
+        'parent_option' => 'fullpage',
+      ];
+
+      // — Common appearance (all modes) —
+      $fields[] = [
+        'id'           => 'cb_heading_appearance',
+        'class'        => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'        => 'html',
+        'html_content' => '<hr style="margin:16px 0;border:none;border-top:1px solid #eee"><h4 style="margin:0 0 8px">' . esc_html__('Appearance', 'pn-customers-manager') . '</h4>',
+      ];
+      $fields[] = [
+        'id'          => 'cb_header_image',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'image',
+        'label'       => __('Header avatar / logo', 'pn-customers-manager'),
+        'description' => __('Image shown in the chat header next to the title.', 'pn-customers-manager'),
+      ];
+      $fields[] = [
+        'id'          => 'cb_chat_icon',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'image',
+        'label'       => __('AI message icon', 'pn-customers-manager'),
+        'description' => __('Small icon shown next to each AI response.', 'pn-customers-manager'),
+      ];
+      $fields[] = [
+        'id'          => 'cb_header_title',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'input',
+        'type'        => 'text',
+        'label'       => __('Header title', 'pn-customers-manager'),
+        'placeholder' => esc_attr(get_bloginfo('name')),
+      ];
+      $fields[] = [
+        'id'          => 'cb_header_subtitle',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'input',
+        'type'        => 'text',
+        'label'       => __('Header subtitle', 'pn-customers-manager'),
+        'placeholder' => esc_attr__('Online', 'pn-customers-manager'),
+      ];
+      $fields[] = [
+        'id'          => 'cb_primary_color',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'input',
+        'type'        => 'color',
+        'label'       => __('Primary color', 'pn-customers-manager'),
+        'description' => __('Used for the header background, send button, and user message bubbles.', 'pn-customers-manager'),
+      ];
+      $fields[] = [
+        'id'          => 'cb_input_placeholder',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'input',
+        'type'        => 'text',
+        'label'       => __('Input placeholder', 'pn-customers-manager'),
+        'placeholder' => esc_attr__('Type a message...', 'pn-customers-manager'),
+      ];
+
+      // ── Identity & Behavior ──
+      $fields[] = [
+        'id'          => 'cb_welcome_message',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'textarea',
+        'label'       => __('Welcome message', 'pn-customers-manager'),
+        'placeholder' => esc_attr__('Message shown to the user on first interaction...', 'pn-customers-manager'),
+      ];
+      $fields[] = [
+        'id'          => 'cb_error_fallback_message',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'textarea',
+        'label'       => __('Error fallback message', 'pn-customers-manager'),
+        'description' => __('Message shown when the AI model cannot respond (API error, timeout, invalid key, etc.). Leave empty to use the default message.', 'pn-customers-manager'),
+        'placeholder' => esc_attr__('Sorry, I cannot respond right now. Please try again later.', 'pn-customers-manager'),
+      ];
+      $fields[] = [
+        'id'          => 'cb_system_prompt',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'textarea',
+        'label'       => __('System prompt', 'pn-customers-manager'),
+        'placeholder' => esc_attr__('Override the global prompt for this node...', 'pn-customers-manager'),
+      ];
+      $fields[] = [
+        'id'          => 'cb_assistant_personality',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'textarea',
+        'label'       => __('Assistant personality', 'pn-customers-manager'),
+        'placeholder' => esc_attr__('Override the global personality for this node...', 'pn-customers-manager'),
+        'description' => __('Tone, emotional style, language register, and personality traits.', 'pn-customers-manager'),
+      ];
+
+      // ── Knowledge Base / RAG ──
+      $fields[] = [
+        'id'           => 'cb_heading_knowledge',
+        'class'        => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'        => 'html',
+        'html_content' => '<hr style="margin:16px 0;border:none;border-top:1px solid #eee"><h4 style="margin:0 0 8px">' . esc_html__('Knowledge base', 'pn-customers-manager') . '</h4>',
+      ];
+      $fields[] = [
+        'id'          => 'cb_company_info',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'editor',
+        'label'       => __('Company information', 'pn-customers-manager'),
+        'description' => __('Name, description, address, contact details, etc.', 'pn-customers-manager'),
+      ];
+      $fields[] = [
+        'id'          => 'cb_knowledge_base',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'editor',
+        'label'       => __('Knowledge base', 'pn-customers-manager'),
+        'placeholder' => esc_attr__('Content the AI will use to respond: business info, hours, policies, prices, etc.', 'pn-customers-manager'),
+        'description' => __('Additional information the AI will use as reference to respond (business info, policies, prices, FAQ, etc.).', 'pn-customers-manager'),
+      ];
+      $fields[] = [
+        'id'          => 'cb_web_search',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'input',
+        'type'        => 'checkbox',
+        'label'       => __('Enable web search', 'pn-customers-manager'),
+        'description' => __('Allows the AI to search the internet for additional information when it cannot answer from the knowledge base alone.', 'pn-customers-manager'),
+      ];
+
+      // ── Include automatic content ──
+      $fields[] = [
+        'id'           => 'cb_heading_auto_content',
+        'class'        => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'        => 'html',
+        'html_content' => '<hr style="margin:16px 0;border:none;border-top:1px solid #eee"><h4 style="margin:0 0 8px">' . esc_html__('Include automatic content', 'pn-customers-manager') . '</h4>',
+      ];
+      $fields[] = [
+        'id'          => 'cb_include_posts',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'input',
+        'type'        => 'checkbox',
+        'label'       => __('Blog posts', 'pn-customers-manager'),
+        'description' => __('Includes titles and excerpts of published posts.', 'pn-customers-manager'),
+      ];
+      $fields[] = [
+        'id'          => 'cb_include_pages',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'input',
+        'type'        => 'checkbox',
+        'label'       => __('Website pages', 'pn-customers-manager'),
+        'description' => __('Includes titles and excerpts of published pages.', 'pn-customers-manager'),
+      ];
+
+      if (class_exists('WooCommerce')) {
+        $fields[] = [
+          'id'          => 'cb_include_woo',
+          'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+          'input'       => 'input',
+          'type'        => 'checkbox',
+          'label'       => __('WooCommerce products', 'pn-customers-manager'),
+          'description' => __('Includes product name, price and purchase link.', 'pn-customers-manager'),
+          'parent'      => 'this',
+        ];
+        $fields[] = [
+          'id'            => 'cb_include_woo_variations',
+          'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+          'input'         => 'input',
+          'type'          => 'checkbox',
+          'label'         => __('Include product variations', 'pn-customers-manager'),
+          'description'   => __('Adds all variations with their attributes, prices and direct purchase links. Warning: this can significantly increase AI API call costs.', 'pn-customers-manager'),
+          'parent'        => 'cb_include_woo',
+          'parent_option' => 'on',
+        ];
+        $fields[] = [
+          'id'            => 'cb_include_woo_categories',
+          'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+          'input'         => 'input',
+          'type'          => 'checkbox',
+          'label'         => __('Include product categories', 'pn-customers-manager'),
+          'description'   => __('Adds product categories so the AI can classify and reason about product types.', 'pn-customers-manager'),
+          'parent'        => 'cb_include_woo',
+          'parent_option' => 'on',
+        ];
+        $fields[] = [
+          'id'            => 'cb_include_woo_images',
+          'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+          'input'         => 'input',
+          'type'          => 'checkbox',
+          'label'         => __('Send product images', 'pn-customers-manager'),
+          'description'   => __('When a customer asks about a product, send its images.', 'pn-customers-manager'),
+          'parent'        => 'cb_include_woo',
+          'parent_option' => 'on',
+        ];
+      }
+
+      // ── Conversation settings ──
+      $fields[] = [
+        'id'           => 'cb_heading_conversation',
+        'class'        => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'        => 'html',
+        'html_content' => '<hr style="margin:16px 0;border:none;border-top:1px solid #eee"><h4 style="margin:0 0 8px">' . esc_html__('Conversation settings', 'pn-customers-manager') . '</h4>',
+      ];
+      $fields[] = [
+        'id'          => 'cb_enable_memory',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'input',
+        'type'        => 'checkbox',
+        'label'       => __('Enable contextual memory', 'pn-customers-manager'),
+        'description' => __('Keep conversation history so the AI can reference previous messages.', 'pn-customers-manager'),
+        'parent'      => 'this',
+      ];
+      $fields[] = [
+        'id'            => 'cb_memory_window',
+        'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'         => 'input',
+        'type'          => 'number',
+        'label'         => __('History window size', 'pn-customers-manager'),
+        'description'   => __('Number of previous messages to include as context.', 'pn-customers-manager'),
+        'min'           => 1,
+        'max'           => 50,
+        'placeholder'   => '10',
+        'parent'        => 'cb_enable_memory',
+        'parent_option' => 'on',
+      ];
+      $fields[] = [
+        'id'          => 'cb_enable_limits',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'input',
+        'type'        => 'checkbox',
+        'label'       => __('Enable interaction limits', 'pn-customers-manager'),
+        'description' => __('Limit the number of messages a user can send per session.', 'pn-customers-manager'),
+        'parent'      => 'this',
+      ];
+      $fields[] = [
+        'id'            => 'cb_max_messages',
+        'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'         => 'input',
+        'type'          => 'number',
+        'label'         => __('Max messages per session', 'pn-customers-manager'),
+        'min'           => 1,
+        'max'           => 100,
+        'placeholder'   => '30',
+        'parent'        => 'cb_enable_limits',
+        'parent_option' => 'on',
+      ];
+      $fields[] = [
+        'id'            => 'cb_limit_reached_message',
+        'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'         => 'textarea',
+        'label'         => __('Limit reached message', 'pn-customers-manager'),
+        'placeholder'   => esc_attr__('You have reached the maximum number of messages for this session.', 'pn-customers-manager'),
+        'parent'        => 'cb_enable_limits',
+        'parent_option' => 'on',
+      ];
+
+      // ── Access restrictions ──
+      $fields[] = [
+        'id'           => 'cb_heading_access',
+        'class'        => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'        => 'html',
+        'html_content' => '<hr style="margin:16px 0;border:none;border-top:1px solid #eee"><h4 style="margin:0 0 8px">' . esc_html__('Access restrictions', 'pn-customers-manager') . '</h4>'
+          . '<p style="margin:0 0 8px;font-size:12px;color:#64748b"><span class="material-icons-outlined" style="font-size:14px;vertical-align:text-bottom">admin_panel_settings</span> '
+          . esc_html__('Administrators always have access regardless of the selected restriction.', 'pn-customers-manager') . '</p>',
+      ];
+      $cb_access_options = [
+        'everyone'  => __('Everyone (no restrictions)', 'pn-customers-manager'),
+        'logged_in' => __('Logged-in users only', 'pn-customers-manager'),
+        'roles'     => __('Specific roles', 'pn-customers-manager'),
+        'users'     => __('Specific users', 'pn-customers-manager'),
+      ];
+      if (class_exists('WooCommerce')) {
+        $cb_access_options['woo_customers'] = __('WooCommerce customers (any purchase)', 'pn-customers-manager');
+        $cb_access_options['woo_product']   = __('Buyers of specific products', 'pn-customers-manager');
+        $cb_access_options['woo_category']  = __('Buyers of specific product categories', 'pn-customers-manager');
+      }
+      $fields[] = [
+        'id'          => 'cb_access_mode',
+        'class'       => 'pn-customers-manager-select pn-customers-manager-width-100-percent',
+        'input'       => 'select',
+        'type'        => 'select',
+        'label'       => __('Who can use the chatbot', 'pn-customers-manager'),
+        'description' => __('Controls who can interact with the chatbot. The chat widget will be hidden for users who do not meet the criteria.', 'pn-customers-manager'),
+        'parent'      => 'this',
+        'options'     => $cb_access_options,
+      ];
+
+      // — Logged-in: denied message —
+      $fields[] = [
+        'id'            => 'cb_access_denied_logged_in',
+        'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'         => 'textarea',
+        'label'         => __('Access denied message', 'pn-customers-manager'),
+        'placeholder'   => esc_attr__('Please log in to use the chatbot.', 'pn-customers-manager'),
+        'description'   => __('Message shown to guests. Leave empty to hide the chatbot completely.', 'pn-customers-manager'),
+        'parent'        => 'cb_access_mode',
+        'parent_option' => 'logged_in',
+      ];
+
+      // — Specific roles —
+      $cb_role_options = [];
+      foreach (wp_roles()->roles as $role_slug => $role_data) {
+        $cb_role_options[$role_slug] = translate_user_role($role_data['name']);
+      }
+      $fields[] = [
+        'id'            => 'cb_access_roles',
+        'class'         => 'pn-customers-manager-select pn-customers-manager-width-100-percent',
+        'input'         => 'select',
+        'multiple'      => true,
+        'label'         => __('Allowed roles', 'pn-customers-manager'),
+        'description'   => __('Only users with one of these roles will have access.', 'pn-customers-manager'),
+        'options'       => $cb_role_options,
+        'parent'        => 'cb_access_mode',
+        'parent_option' => 'roles',
+      ];
+      $fields[] = [
+        'id'            => 'cb_access_denied_roles',
+        'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'         => 'textarea',
+        'label'         => __('Access denied message', 'pn-customers-manager'),
+        'placeholder'   => esc_attr__('This chatbot is not available for your account.', 'pn-customers-manager'),
+        'description'   => __('Message shown to users without the required role. Leave empty to hide the chatbot completely.', 'pn-customers-manager'),
+        'parent'        => 'cb_access_mode',
+        'parent_option' => 'roles',
+      ];
+
+      // — Specific users —
+      $cb_user_options = [];
+      $cb_all_users = get_users([
+        'fields'  => ['ID', 'display_name', 'user_email'],
+        'orderby' => 'display_name',
+        'order'   => 'ASC',
+      ]);
+      foreach ($cb_all_users as $cb_user) {
+        $cb_user_options[$cb_user->ID] = $cb_user->display_name . ' (' . $cb_user->user_email . ')';
+      }
+      $fields[] = [
+        'id'            => 'cb_access_users',
+        'class'         => 'pn-customers-manager-select pn-customers-manager-width-100-percent',
+        'input'         => 'select',
+        'multiple'      => true,
+        'label'         => __('Allowed users', 'pn-customers-manager'),
+        'description'   => __('Only these specific users will have access.', 'pn-customers-manager'),
+        'options'       => $cb_user_options,
+        'parent'        => 'cb_access_mode',
+        'parent_option' => 'users',
+      ];
+      $fields[] = [
+        'id'            => 'cb_access_denied_users',
+        'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'         => 'textarea',
+        'label'         => __('Access denied message', 'pn-customers-manager'),
+        'placeholder'   => esc_attr__('This chatbot is not available for your account.', 'pn-customers-manager'),
+        'description'   => __('Message shown to users not in the allowed list. Leave empty to hide the chatbot completely.', 'pn-customers-manager'),
+        'parent'        => 'cb_access_mode',
+        'parent_option' => 'users',
+      ];
+
+      // — WooCommerce restrictions —
+      if (class_exists('WooCommerce')) {
+        // Any purchase
+        $fields[] = [
+          'id'            => 'cb_access_denied_woo_customers',
+          'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+          'input'         => 'textarea',
+          'label'         => __('Access denied message', 'pn-customers-manager'),
+          'placeholder'   => esc_attr__('This chatbot is available to customers who have made a purchase.', 'pn-customers-manager'),
+          'description'   => __('Message shown to users without any completed order. Leave empty to hide the chatbot completely.', 'pn-customers-manager'),
+          'parent'        => 'cb_access_mode',
+          'parent_option' => 'woo_customers',
+        ];
+
+        // Specific products
+        $cb_product_options = [];
+        $cb_products = get_posts([
+          'post_type'   => 'product',
+          'numberposts' => -1,
+          'post_status' => 'publish',
+          'orderby'     => 'title',
+          'order'       => 'ASC',
+        ]);
+        foreach ($cb_products as $cb_prod) {
+          $cb_product_options[$cb_prod->ID] = $cb_prod->post_title;
+        }
+        $fields[] = [
+          'id'            => 'cb_access_woo_products',
+          'class'         => 'pn-customers-manager-select pn-customers-manager-width-100-percent',
+          'input'         => 'select',
+          'multiple'      => true,
+          'label'         => __('Required products', 'pn-customers-manager'),
+          'description'   => __('User must have purchased at least one of these products.', 'pn-customers-manager'),
+          'options'       => $cb_product_options,
+          'parent'        => 'cb_access_mode',
+          'parent_option' => 'woo_product',
+        ];
+        $fields[] = [
+          'id'            => 'cb_access_denied_woo_product',
+          'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+          'input'         => 'textarea',
+          'label'         => __('Access denied message', 'pn-customers-manager'),
+          'placeholder'   => esc_attr__('This chatbot is available to buyers of specific products.', 'pn-customers-manager'),
+          'description'   => __('Message shown to users who have not purchased the required product. Leave empty to hide the chatbot completely.', 'pn-customers-manager'),
+          'parent'        => 'cb_access_mode',
+          'parent_option' => 'woo_product',
+        ];
+
+        // Specific product categories
+        $cb_cat_options = [];
+        $cb_woo_cats = get_terms([
+          'taxonomy'   => 'product_cat',
+          'hide_empty' => false,
+          'orderby'    => 'name',
+          'order'      => 'ASC',
+        ]);
+        if (!is_wp_error($cb_woo_cats)) {
+          foreach ($cb_woo_cats as $cb_cat) {
+            $cb_cat_options[$cb_cat->term_id] = $cb_cat->name . ' (' . $cb_cat->count . ')';
+          }
+        }
+        $fields[] = [
+          'id'            => 'cb_access_woo_categories',
+          'class'         => 'pn-customers-manager-select pn-customers-manager-width-100-percent',
+          'input'         => 'select',
+          'multiple'      => true,
+          'label'         => __('Required product categories', 'pn-customers-manager'),
+          'description'   => __('User must have purchased at least one product from these categories.', 'pn-customers-manager'),
+          'options'       => $cb_cat_options,
+          'parent'        => 'cb_access_mode',
+          'parent_option' => 'woo_category',
+        ];
+        $fields[] = [
+          'id'            => 'cb_access_denied_woo_category',
+          'class'         => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+          'input'         => 'textarea',
+          'label'         => __('Access denied message', 'pn-customers-manager'),
+          'placeholder'   => esc_attr__('This chatbot is available to buyers of specific product categories.', 'pn-customers-manager'),
+          'description'   => __('Message shown to users who have not purchased from the required categories. Leave empty to hide the chatbot completely.', 'pn-customers-manager'),
+          'parent'        => 'cb_access_mode',
+          'parent_option' => 'woo_category',
+        ];
+      }
+
+      // ── Interface ──
+      $fields[] = [
+        'id'           => 'cb_heading_interface',
+        'class'        => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'        => 'html',
+        'html_content' => '<hr style="margin:16px 0;border:none;border-top:1px solid #eee"><h4 style="margin:0 0 8px">' . esc_html__('Interface', 'pn-customers-manager') . '</h4>',
+      ];
+      $fields[] = [
+        'id'          => 'cb_thinking_states',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'textarea',
+        'label'       => __('Thinking messages', 'pn-customers-manager'),
+        'placeholder' => esc_attr__("Thinking...\nSearching...\nAnalyzing...", 'pn-customers-manager'),
+        'description' => __('Rotating messages shown while the AI is processing. One per line.', 'pn-customers-manager'),
+      ];
+      $fields[] = [
+        'id'          => 'cb_enable_file_attachments',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'input',
+        'type'        => 'checkbox',
+        'label'       => __('Allow file uploads', 'pn-customers-manager'),
+        'description' => __('Allow users to upload files during the conversation.', 'pn-customers-manager'),
+      ];
+
+      // ── Model configuration ──
+      $fields[] = [
+        'id'           => 'cb_heading_model',
+        'class'        => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'        => 'html',
+        'html_content' => '<hr style="margin:16px 0;border:none;border-top:1px solid #eee"><h4 style="margin:0 0 8px">' . esc_html__('Model configuration', 'pn-customers-manager') . '</h4>',
+      ];
+      $fields[] = [
+        'id'      => 'cb_ai_model',
+        'class'   => 'pn-customers-manager-select pn-customers-manager-width-100-percent',
+        'input'   => 'select',
+        'type'    => 'select',
+        'label'   => __('AI Model', 'pn-customers-manager'),
+        'options' => PN_CUSTOMERS_MANAGER_WhatsApp_AI::get_all_model_options(true),
+      ];
+      $fields[] = [
+        'id'          => 'cb_temperature',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'input',
+        'type'        => 'number',
+        'label'       => __('Temperature', 'pn-customers-manager'),
+        'min'         => 0,
+        'max'         => 2,
+        'step'        => 0.1,
+        'placeholder' => '0.7',
+      ];
+      $fields[] = [
+        'id'          => 'cb_max_tokens',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'input',
+        'type'        => 'number',
+        'label'       => __('Max response tokens', 'pn-customers-manager'),
+        'min'         => 100,
+        'max'         => 16000,
+        'step'        => 100,
+        'placeholder' => '1000',
+      ];
+    }
+
     // Send Email (communication node) specific fields
     if ($subtype === 'send_email') {
       $fields[] = [
@@ -2987,5 +3678,78 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
     }
 
     return null;
+  }
+
+  /**
+   * Load a chatbot node's config from canvas JSON.
+   *
+   * @param int    $funnel_id
+   * @param string $node_id
+   * @return array|null
+   */
+  public static function get_chatbot_node_config($funnel_id, $node_id) {
+    if (get_post_meta($funnel_id, 'pn_cm_funnel_active', true) === '0') {
+      return null;
+    }
+
+    $canvas = get_post_meta($funnel_id, self::CANVAS_META_KEY, true);
+    if (empty($canvas)) return null;
+
+    $data = json_decode($canvas, true);
+    if (empty($data) || empty($data['nodes'])) return null;
+
+    foreach ($data['nodes'] as $node) {
+      if (isset($node['id']) && (string) $node['id'] === (string) $node_id && isset($node['subtype']) && $node['subtype'] === 'chatbot') {
+        return isset($node['config']) ? $node['config'] : [];
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * Get all funnels that contain chatbot nodes (for Gutenberg block).
+   *
+   * @return array
+   */
+  public static function get_funnels_with_chatbots() {
+    $funnels = get_posts([
+      'post_type'      => 'pn_cm_funnel',
+      'posts_per_page' => -1,
+      'post_status'    => 'publish',
+      'orderby'        => 'title',
+      'order'          => 'ASC',
+    ]);
+
+    $result = [];
+
+    foreach ($funnels as $funnel) {
+      $canvas = get_post_meta($funnel->ID, self::CANVAS_META_KEY, true);
+      if (empty($canvas)) continue;
+
+      $data = json_decode($canvas, true);
+      if (empty($data) || empty($data['nodes'])) continue;
+
+      $chatbot_nodes = [];
+      foreach ($data['nodes'] as $node) {
+        if (isset($node['subtype']) && $node['subtype'] === 'chatbot') {
+          $config = isset($node['config']) ? $node['config'] : [];
+          $chatbot_nodes[] = [
+            'nodeId' => isset($node['id']) ? $node['id'] : '',
+            'label'  => isset($config['cb_header_title']) && $config['cb_header_title'] !== '' ? $config['cb_header_title'] : (isset($node['label']) ? $node['label'] : __('Chatbot', 'pn-customers-manager')),
+          ];
+        }
+      }
+
+      if (!empty($chatbot_nodes)) {
+        $result[] = [
+          'funnelId'     => $funnel->ID,
+          'funnelTitle'  => $funnel->post_title,
+          'chatbotNodes' => $chatbot_nodes,
+        ];
+      }
+    }
+
+    return $result;
   }
 }

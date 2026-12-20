@@ -187,7 +187,7 @@
     });
 
     // Add organization button.
-    $(document).on('click', '#pn-cm-orgs-add', function () {
+    $(document).on('click', '#pn-cm-orgs-add, .pn-cm-orgs-add-trigger', function () {
       openAddOrgPopup();
     });
 

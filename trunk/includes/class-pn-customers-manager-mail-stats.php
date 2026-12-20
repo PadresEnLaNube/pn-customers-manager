@@ -130,7 +130,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 		$table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table));
+		$table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table)));
 		if (!$table_exists) {
 			return ['count' => 0, 'html' => '<p class="pn-cm-ms-empty">' . esc_html__('No data for this period.', 'pn-customers-manager') . '</p>'];
 		}
@@ -163,7 +163,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 		$table = $wpdb->prefix . 'pn_cm_contact_messages';
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table));
+		$table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table)));
 		if (!$table_exists) {
 			return ['count' => 0, 'html' => '<p class="pn-cm-ms-empty">' . esc_html__('No data for this period.', 'pn-customers-manager') . '</p>'];
 		}
@@ -342,7 +342,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 						</td>
 						<td class="pn-cm-ms-actions">
 							<?php if ($edit_url !== '#'): ?>
-								<a href="<?php echo esc_url($edit_url); ?>" target="_blank" title="<?php esc_attr_e('Edit', 'pn-customers-manager'); ?>">
+								<a href="<?php echo esc_url($edit_url); ?>" target="_blank" title="<?php esc_attr_e('Edit', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Edit', 'pn-customers-manager'); ?>">
 									<i class="material-icons-outlined">edit</i>
 								</a>
 							<?php endif; ?>
@@ -803,16 +803,11 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 
 		// Widget title templates for JS period-change
 		$widget_labels = [
-			/* translators: %s: selected time period label (e.g. "Last 30 days", "This year") */
-			'organizations' => __('Organizations (%s)', 'pn-customers-manager'),
-			/* translators: %s: selected time period label (e.g. "Last 30 days", "This year") */
-			'budgets'       => __('Budgets (%s)', 'pn-customers-manager'),
-			/* translators: %s: selected time period label (e.g. "Last 30 days", "This year") */
-			'invoices'      => __('Invoices (%s)', 'pn-customers-manager'),
-			/* translators: %s: selected time period label (e.g. "Last 30 days", "This year") */
-			'conversations' => __('WhatsApp Conversations (%s)', 'pn-customers-manager'),
-			/* translators: %s: selected time period label (e.g. "Last 30 days", "This year") */
-			'messages'      => __('Contact Messages (%s)', 'pn-customers-manager'),
+			'organizations' => /* translators: %s: selected time period label (e.g. "Last 30 days", "This year") */ __('Organizations (%s)', 'pn-customers-manager'),
+			'budgets'       => /* translators: %s: selected time period label (e.g. "Last 30 days", "This year") */ __('Budgets (%s)', 'pn-customers-manager'),
+			'invoices'      => /* translators: %s: selected time period label (e.g. "Last 30 days", "This year") */ __('Invoices (%s)', 'pn-customers-manager'),
+			'conversations' => /* translators: %s: selected time period label (e.g. "Last 30 days", "This year") */ __('WhatsApp Conversations (%s)', 'pn-customers-manager'),
+			'messages'      => /* translators: %s: selected time period label (e.g. "Last 30 days", "This year") */ __('Contact Messages (%s)', 'pn-customers-manager'),
 		];
 
 		wp_localize_script('pn-cm-mail-stats', 'pnCmMailStats', [

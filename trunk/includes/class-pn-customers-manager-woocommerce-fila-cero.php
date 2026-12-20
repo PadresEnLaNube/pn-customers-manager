@@ -321,9 +321,9 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 					var id = btn.getAttribute('data-id');
 					var fd = new FormData();
 					fd.append('action', 'pn_customers_manager_ajax');
-					fd.append('sub_action', 'pn_cm_woo_fila_cero_delete');
+					fd.append('pn_customers_manager_ajax_type', 'pn_cm_woo_fila_cero_delete');
 					fd.append('entry_id', id);
-					fd.append('security', '<?php echo esc_attr(wp_create_nonce('pn_customers_manager_ajax')); ?>');
+					fd.append('pn_customers_manager_ajax_nonce', '<?php echo esc_attr(wp_create_nonce('pn-customers-manager-nonce')); ?>');
 					fetch('<?php echo esc_url(admin_url('admin-ajax.php')); ?>', {method:'POST', body: fd})
 						.then(function(r){ return r.json(); })
 						.then(function(d){
@@ -524,6 +524,12 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 	 * ──────────────────────────────────────────── */
 
 	public static function ajax_delete_entry() {
+		// Nonce required both via the central AJAX dispatcher and via the
+		// direct wp_ajax_ action (which previously skipped it: admin CSRF).
+		$pn_cm_fc_nonce = isset($_POST['pn_customers_manager_ajax_nonce']) ? sanitize_text_field(wp_unslash($_POST['pn_customers_manager_ajax_nonce'])) : '';
+		if (!wp_verify_nonce($pn_cm_fc_nonce, 'pn-customers-manager-nonce')) {
+			wp_send_json_error(['message' => __('Security check failed.', 'pn-customers-manager')], 403);
+		}
 		if (!current_user_can('manage_options')) {
 			wp_send_json_error(['message' => __('Unauthorized', 'pn-customers-manager')]);
 		}

@@ -157,6 +157,65 @@ class PN_CUSTOMERS_MANAGER_Client_Form {
   }
 
   /**
+   * Normalize a submitted client stage to a configured stage name.
+   *
+   * Mirrors the admin "add client" flow
+   * (PN_CUSTOMERS_MANAGER_Clients::ajax_add_client()): only configured
+   * stages are counted/filtered by the clients dashboard, so an empty
+   * or unknown stage falls back to the default stage. The result is
+   * never empty, because an empty pn_cm_client_stage would keep the
+   * user out of the clients list.
+   *
+   * @param string $stage Submitted stage name.
+   * @return string Valid stage name.
+   */
+  private static function normalize_stage($stage) {
+    $stage = sanitize_text_field((string) $stage);
+    if (class_exists('PN_CUSTOMERS_MANAGER_Clients')) {
+      if (empty($stage) || !in_array($stage, PN_CUSTOMERS_MANAGER_Clients::get_stages(), true)) {
+        $stage = PN_CUSTOMERS_MANAGER_Clients::get_default_stage();
+      }
+    } elseif (empty($stage)) {
+      $stage = 'New';
+    }
+    return !empty($stage) ? $stage : 'New';
+  }
+
+  /**
+   * One-time migration of legacy client stage meta (admin_init).
+   *
+   * The public client form used to store the stage only in the
+   * 'pn_customers_manager_client_stage' user meta, while the clients
+   * dashboard lists users by 'pn_cm_client_stage', so those clients
+   * never appeared. Copy the legacy value (normalized, default stage
+   * when empty/unknown) to 'pn_cm_client_stage' for every user that
+   * has the legacy meta and no current stage yet. Runs once, guarded
+   * by the 'pn_cm_client_stage_migrated' option, and only when an
+   * administrator loads wp-admin. The legacy meta is left untouched.
+   */
+  public function maybe_migrate_legacy_client_stage() {
+    if (get_option('pn_cm_client_stage_migrated') === '1') {
+      return;
+    }
+    if (!current_user_can('manage_options')) {
+      return;
+    }
+    $user_ids = get_users([
+      'fields'   => 'ids',
+      // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- One-time migration, guarded by the option above.
+      'meta_key' => 'pn_customers_manager_client_stage',
+    ]);
+    foreach ((array) $user_ids as $user_id) {
+      if ('' !== (string) get_user_meta($user_id, 'pn_cm_client_stage', true)) {
+        continue;
+      }
+      $legacy_stage = get_user_meta($user_id, 'pn_customers_manager_client_stage', true);
+      update_user_meta($user_id, 'pn_cm_client_stage', self::normalize_stage($legacy_stage));
+    }
+    update_option('pn_cm_client_stage_migrated', '1', false);
+  }
+
+  /**
    * Hook into pn_customers_manager_form_save to persist client data.
    *
    * @param int         $element_id   Element identifier (unused for this form).
@@ -179,7 +238,7 @@ class PN_CUSTOMERS_MANAGER_Client_Form {
     $phone      = sanitize_text_field($key_value['pn_customers_manager_client_phone'] ?? '');
     $company    = sanitize_text_field($key_value['pn_customers_manager_client_company'] ?? '');
     $job_title  = sanitize_text_field($key_value['pn_customers_manager_client_job_title'] ?? '');
-    $stage      = sanitize_text_field($key_value['pn_customers_manager_client_stage'] ?? '');
+    $stage      = self::normalize_stage($key_value['pn_customers_manager_client_stage'] ?? '');
     $lead_src   = sanitize_text_field($key_value['pn_customers_manager_client_lead_source'] ?? '');
     $notes      = sanitize_textarea_field($key_value['pn_customers_manager_client_notes'] ?? '');
     $industry   = sanitize_text_field($key_value['pn_customers_manager_client_industry'] ?? '');
@@ -269,7 +328,11 @@ class PN_CUSTOMERS_MANAGER_Client_Form {
       'pn_customers_manager_client_phone'        => $phone,
       'pn_customers_manager_client_company'      => $company,
       'pn_customers_manager_client_job_title'    => $job_title,
+      // Legacy key kept for backwards compatibility; nothing in the
+      // plugin reads it any more. 'pn_cm_client_stage' below is the
+      // meta the clients dashboard lists and filters by.
       'pn_customers_manager_client_stage'        => $stage,
+      'pn_cm_client_stage'                       => $stage,
       'pn_customers_manager_client_lead_source'  => $lead_src,
       'pn_customers_manager_client_notes'        => $notes,
       'pn_customers_manager_client_industry'     => $industry,

@@ -27,6 +27,16 @@ class PN_CUSTOMERS_MANAGER_Zoho {
     $client_id    = get_option( 'pn_customers_manager_zoho_client_id', '' );
     $redirect_uri = admin_url( 'admin.php?page=pn_customers_manager_options&pn_cm_zoho_oauth=1' );
 
+    // CSRF protection (state), bound to the current user and validated
+    // as single-use in the callback.
+    // Reuse a still-valid state (see Gmail connector): rebuilding this
+    // URL on every settings render must not invalidate the shown link.
+    $state = get_transient( 'pn_cm_oauth_state_zoho_' . get_current_user_id() );
+    if ( ! $state ) {
+      $state = wp_generate_password( 32, false );
+      set_transient( 'pn_cm_oauth_state_zoho_' . get_current_user_id(), $state, 10 * MINUTE_IN_SECONDS );
+    }
+
     $params = [
       'scope'         => 'ZohoCRM.modules.ALL,ZohoCRM.settings.ALL',
       'client_id'     => $client_id,
@@ -34,6 +44,7 @@ class PN_CUSTOMERS_MANAGER_Zoho {
       'access_type'   => 'offline',
       'redirect_uri'  => $redirect_uri,
       'prompt'        => 'consent',
+      'state'         => $state,
     ];
 
     return self::ACCOUNTS_URL . '/oauth/v2/auth?' . http_build_query( $params );
@@ -56,6 +67,15 @@ class PN_CUSTOMERS_MANAGER_Zoho {
   public static function handle_oauth_callback() {
     if ( ! current_user_can( 'manage_options' ) ) {
       wp_die( esc_html__( 'You do not have permission to access this page.', 'pn-customers-manager' ) );
+    }
+
+    // Validate the single-use OAuth state before exchanging the code.
+    $saved_state = get_transient( 'pn_cm_oauth_state_zoho_' . get_current_user_id() );
+    delete_transient( 'pn_cm_oauth_state_zoho_' . get_current_user_id() );
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- OAuth state is the CSRF check here.
+    $provided_state = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( $_GET['state'] ) ) : '';
+    if ( ! $saved_state || empty( $provided_state ) || ! hash_equals( (string) $saved_state, $provided_state ) ) {
+      wp_die( esc_html__( 'Invalid OAuth state. Please try connecting again.', 'pn-customers-manager' ) );
     }
 
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- OAuth callback from external service, nonce not applicable.
@@ -273,6 +293,14 @@ class PN_CUSTOMERS_MANAGER_Zoho {
    * Disconnect Zoho (remove tokens).
    */
   public static function disconnect() {
+    // Best-effort revocation at Zoho before deleting locally.
+    $revoke_token = get_option( 'pn_customers_manager_zoho_refresh_token', '' );
+    if ( ! empty( $revoke_token ) ) {
+      wp_remote_post( self::ACCOUNTS_URL . '/oauth/v2/token/revoke', [
+        'body'    => [ 'token' => $revoke_token ],
+        'timeout' => 10,
+      ] );
+    }
     delete_option( 'pn_customers_manager_zoho_access_token' );
     delete_option( 'pn_customers_manager_zoho_refresh_token' );
     delete_option( 'pn_customers_manager_zoho_api_domain' );
@@ -534,6 +562,7 @@ class PN_CUSTOMERS_MANAGER_Zoho {
       'orgs_updated'     => 0,
       'contacts_created' => 0,
       'contacts_updated' => 0,
+      'skipped'          => 0,
       'errors'           => 0,
     ];
 
@@ -559,7 +588,9 @@ class PN_CUSTOMERS_MANAGER_Zoho {
         $summary['last_error'] = $processed->get_error_message();
       } else {
         $summary[ $processed ]++;
-        self::set_client_meta_after_save( $zoho_contact, 'zoho', $processed );
+        if ( 'skipped' !== $processed ) {
+          self::set_client_meta_after_save( $zoho_contact, 'zoho', $processed );
+        }
       }
     }
 
@@ -577,6 +608,7 @@ class PN_CUSTOMERS_MANAGER_Zoho {
       'orgs_updated'     => 0,
       'contacts_created' => 0,
       'contacts_updated' => 0,
+      'skipped'          => 0,
       'errors'           => 0,
     ];
 
@@ -584,7 +616,7 @@ class PN_CUSTOMERS_MANAGER_Zoho {
 
     do {
       $page_result = self::pull_contacts_page( $page );
-      foreach ( [ 'orgs_created', 'orgs_updated', 'contacts_created', 'contacts_updated', 'errors' ] as $key ) {
+      foreach ( [ 'orgs_created', 'orgs_updated', 'contacts_created', 'contacts_updated', 'skipped', 'errors' ] as $key ) {
         $summary[ $key ] += $page_result['summary'][ $key ];
       }
       if ( ! empty( $page_result['summary']['last_error'] ) ) {
@@ -624,17 +656,40 @@ class PN_CUSTOMERS_MANAGER_Zoho {
       return new WP_Error( 'zoho_no_id', 'Contact has no ID.' );
     }
 
+    // Extract external updated timestamp for fast skip comparison.
+    $external_updated = isset( $zoho_contact['Modified_Time'] ) ? $zoho_contact['Modified_Time'] : '';
+
     // Check existing organization.
     $existing_org = self::find_org_by_zoho_id( $zoho_id );
     if ( $existing_org ) {
+      // Fast skip: compare external updated timestamp with stored value.
+      if ( ! empty( $external_updated ) ) {
+        $stored = get_post_meta( $existing_org, 'pn_cm_import_external_updated', true );
+        if ( $stored === $external_updated ) {
+          return 'skipped';
+        }
+      }
       self::map_zoho_to_org( $zoho_contact, $existing_org );
+      if ( ! empty( $external_updated ) ) {
+        update_post_meta( $existing_org, 'pn_cm_import_external_updated', $external_updated );
+      }
       return 'orgs_updated';
     }
 
     // Check existing user.
     $existing_user = self::find_user_by_zoho_id( $zoho_id );
     if ( $existing_user ) {
+      // Fast skip: compare external updated timestamp with stored value.
+      if ( ! empty( $external_updated ) ) {
+        $stored = get_user_meta( $existing_user, 'pn_cm_import_external_updated', true );
+        if ( $stored === $external_updated ) {
+          return 'skipped';
+        }
+      }
       self::map_zoho_to_user( $zoho_contact, $existing_user );
+      if ( ! empty( $external_updated ) ) {
+        update_user_meta( $existing_user, 'pn_cm_import_external_updated', $external_updated );
+      }
       return 'contacts_updated';
     }
 
@@ -695,6 +750,9 @@ class PN_CUSTOMERS_MANAGER_Zoho {
       }
 
       self::map_zoho_to_org( $zoho_contact, $org_id );
+      if ( ! empty( $external_updated ) ) {
+        update_post_meta( $org_id, 'pn_cm_import_external_updated', $external_updated );
+      }
       return 'orgs_created';
     } else {
       $email      = isset( $zoho_contact['Email'] ) ? sanitize_email( $zoho_contact['Email'] ) : '';
@@ -712,6 +770,9 @@ class PN_CUSTOMERS_MANAGER_Zoho {
       }
 
       self::map_zoho_to_user( $zoho_contact, $user_id );
+      if ( ! empty( $external_updated ) ) {
+        update_user_meta( $user_id, 'pn_cm_import_external_updated', $external_updated );
+      }
       return 'contacts_created';
     }
   }
@@ -853,16 +914,18 @@ class PN_CUSTOMERS_MANAGER_Zoho {
    * Handle incoming Zoho webhook requests.
    */
   public static function handle_webhook( $request ) {
-    // Validate webhook secret token if configured.
+    // Fail closed: a webhook secret is required. Without one configured
+    // the endpoint must not accept unauthenticated contact/funnel data.
     $secret = get_option( 'pn_customers_manager_zoho_webhook_secret', '' );
-    if ( ! empty( $secret ) ) {
-      $token = $request->get_header( 'X-Webhook-Secret' );
-      if ( empty( $token ) ) {
-        $token = $request->get_param( 'token' );
-      }
-      if ( ! hash_equals( $secret, (string) $token ) ) {
-        return new WP_REST_Response( [ 'error' => 'Unauthorized' ], 401 );
-      }
+    if ( empty( $secret ) ) {
+      return new WP_REST_Response( [ 'error' => 'Webhook secret not configured' ], 503 );
+    }
+    $token = $request->get_header( 'X-Webhook-Secret' );
+    if ( empty( $token ) ) {
+      $token = $request->get_param( 'token' );
+    }
+    if ( ! hash_equals( $secret, (string) $token ) ) {
+      return new WP_REST_Response( [ 'error' => 'Unauthorized' ], 401 );
     }
 
     // Process any overdue scheduled WhatsApp templates on every incoming webhook.
@@ -1607,5 +1670,186 @@ Phone: %4$s', 'pn-customers-manager' ),
       'states'    => $states,
       'pipelines' => $pipelines,
     ] );
+  }
+
+  // ── Import Wizard ───────────────────────────────────────────────────
+
+  /**
+   * Fetch summary counts for the import wizard.
+   *
+   * @return array { contacts_total: int, deals_total: int }
+   */
+  public static function import_summary() {
+    $contacts_total = 0;
+    $deals_total    = 0;
+
+    // Contacts count (Zoho returns info.count).
+    $result = self::api_request( 'GET', '/crm/v2/Contacts?page=1&per_page=1' );
+    if ( ! is_wp_error( $result ) && isset( $result['info']['count'] ) ) {
+      $contacts_total = intval( $result['info']['count'] );
+    } elseif ( ! is_wp_error( $result ) && ! empty( $result['data'] ) ) {
+      // Estimate: if more_records is true, there are at least 200+.
+      $contacts_total = isset( $result['info']['more_records'] ) && $result['info']['more_records'] ? 200 : count( $result['data'] );
+    }
+
+    // Deals count.
+    $deals_result = self::api_request( 'GET', '/crm/v2/Deals?page=1&per_page=1' );
+    if ( ! is_wp_error( $deals_result ) && isset( $deals_result['info']['count'] ) ) {
+      $deals_total = intval( $deals_result['info']['count'] );
+    } elseif ( ! is_wp_error( $deals_result ) && ! empty( $deals_result['data'] ) ) {
+      $deals_total = isset( $deals_result['info']['more_records'] ) && $deals_result['info']['more_records'] ? 200 : count( $deals_result['data'] );
+    }
+
+    return [
+      'contacts_total' => $contacts_total,
+      'deals_total'    => $deals_total,
+    ];
+  }
+
+  /**
+   * Import a batch of deals from Zoho CRM.
+   *
+   * @param int   $page          Page number (1-based).
+   * @param int   $per_page      Items per page.
+   * @param array $stage_mapping External stage name => local state ID.
+   * @return array { summary, page, has_more }
+   */
+  public static function import_deals_page( $page = 1, $per_page = 10, $stage_mapping = [] ) {
+    $summary = [
+      'deals_created' => 0,
+      'deals_updated' => 0,
+      'deals_skipped' => 0,
+      'errors'        => 0,
+    ];
+
+    $result = self::api_request( 'GET', '/crm/v2/Deals?page=' . $page . '&per_page=' . $per_page );
+    if ( is_wp_error( $result ) ) {
+      $summary['errors']++;
+      return [ 'summary' => $summary, 'page' => $page, 'has_more' => false ];
+    }
+
+    $deals = isset( $result['data'] ) ? $result['data'] : [];
+    if ( empty( $deals ) ) {
+      return [ 'summary' => $summary, 'page' => $page, 'has_more' => false ];
+    }
+
+    foreach ( $deals as $deal ) {
+      // Find linked contact.
+      $contact_name = isset( $deal['Contact_Name'] ) ? $deal['Contact_Name'] : null;
+      $contact_id   = '';
+      if ( is_array( $contact_name ) && ! empty( $contact_name['id'] ) ) {
+        $contact_id = (string) $contact_name['id'];
+      } elseif ( ! empty( $deal['contact_id'] ) ) {
+        $contact_id = (string) $deal['contact_id'];
+      }
+
+      if ( empty( $contact_id ) ) {
+        $summary['deals_skipped']++;
+        continue;
+      }
+
+      // Find local org by Zoho ID.
+      $org_id = self::find_org_by_zoho_id( $contact_id );
+      if ( ! $org_id ) {
+        $summary['deals_skipped']++;
+        continue;
+      }
+
+      $deal_id  = isset( $deal['id'] ) ? sanitize_text_field( (string) $deal['id'] ) : '';
+      $existing = get_post_meta( $org_id, 'pn_cm_organization_zoho_deal_id', true );
+
+      if ( ! empty( $deal_id ) ) {
+        update_post_meta( $org_id, 'pn_cm_organization_zoho_deal_id', $deal_id );
+      }
+
+      // Store deal name and amount.
+      if ( ! empty( $deal['Deal_Name'] ) ) {
+        update_post_meta( $org_id, 'pn_cm_opportunity_name', sanitize_text_field( $deal['Deal_Name'] ) );
+      }
+      if ( isset( $deal['Amount'] ) ) {
+        update_post_meta( $org_id, 'pn_cm_opportunity_value', floatval( $deal['Amount'] ) );
+      }
+      if ( ! empty( $deal['Stage'] ) ) {
+        update_post_meta( $org_id, 'pn_cm_opportunity_status', sanitize_text_field( $deal['Stage'] ) );
+      }
+      if ( ! empty( $deal['Closing_Date'] ) ) {
+        update_post_meta( $org_id, 'pn_cm_opportunity_closing_date', sanitize_text_field( $deal['Closing_Date'] ) );
+      }
+      if ( ! empty( $deal['Probability'] ) ) {
+        update_post_meta( $org_id, 'pn_cm_opportunity_probability', floatval( $deal['Probability'] ) );
+      }
+
+      // Apply stage mapping.
+      $stage_name = isset( $deal['Stage'] ) ? $deal['Stage'] : '';
+      if ( ! empty( $stage_name ) && ! empty( $stage_mapping[ $stage_name ] ) ) {
+        update_post_meta( $org_id, 'pn_cm_organization_funnel_status', sanitize_text_field( $stage_mapping[ $stage_name ] ) );
+      }
+
+      if ( ! empty( $existing ) ) {
+        $summary['deals_updated']++;
+      } else {
+        $summary['deals_created']++;
+      }
+    }
+
+    $has_more = isset( $result['info']['more_records'] ) && $result['info']['more_records'];
+
+    return [ 'summary' => $summary, 'page' => $page, 'has_more' => $has_more ];
+  }
+
+  /**
+   * Get import history counts for Zoho.
+   *
+   * @return array { orgs_count, contacts_count, deals_count, last_import }
+   */
+  public static function import_history() {
+    global $wpdb;
+
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+    $orgs_count = (int) $wpdb->get_var(
+      "SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key = 'pn_cm_organization_zoho_id' AND meta_value != ''"
+    );
+
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+    $contacts_count = (int) $wpdb->get_var(
+      "SELECT COUNT(DISTINCT user_id) FROM {$wpdb->usermeta} WHERE meta_key = 'pn_cm_zoho_contact_id' AND meta_value != ''"
+    );
+
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+    $deals_count = (int) $wpdb->get_var(
+      "SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key = 'pn_cm_organization_zoho_deal_id' AND meta_value != ''"
+    );
+
+    return [
+      'orgs_count'     => $orgs_count,
+      'contacts_count' => $contacts_count,
+      'deals_count'    => $deals_count,
+      'last_import'    => '',
+    ];
+  }
+
+  /**
+   * Get external deal stages for the import mapping UI.
+   *
+   * @return array Flat list of { id, name } stages.
+   */
+  public static function import_get_external_stages() {
+    $pipelines = self::get_deal_stages();
+    if ( is_wp_error( $pipelines ) ) {
+      return [];
+    }
+    $stages = [];
+    foreach ( $pipelines as $pipeline ) {
+      $prefix = ! empty( $pipeline['name'] ) && $pipeline['name'] !== 'Deals' ? $pipeline['name'] . ' – ' : '';
+      if ( ! empty( $pipeline['stages'] ) ) {
+        foreach ( $pipeline['stages'] as $stage ) {
+          $stages[] = [
+            'id'   => $stage['name'],
+            'name' => $prefix . $stage['name'],
+          ];
+        }
+      }
+    }
+    return $stages;
   }
 }

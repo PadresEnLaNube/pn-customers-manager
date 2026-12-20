@@ -246,6 +246,8 @@ class PN_CUSTOMERS_MANAGER_Clients {
         'source'  => $source,
         'date'    => $user->user_registered,
         'avatar'  => get_avatar_url( $user->ID, [ 'size' => 80 ] ),
+        // Phase 2 lead score (0 until first recalculation).
+        'score'   => class_exists( 'PN_CUSTOMERS_MANAGER_Phase2' ) ? PN_CUSTOMERS_MANAGER_Phase2::get_score( $user->ID ) : 0,
         'country' => $country,
       ];
     }
@@ -399,20 +401,20 @@ class PN_CUSTOMERS_MANAGER_Clients {
     <div class="wrap pn-cm-clients-wrap">
       <div class="pn-cm-clients-topbar">
         <div class="pn-cm-clients-topbar-left">
-          <button type="button" id="pn-cm-clients-sort-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Sort', 'pn-customers-manager' ); ?>">
+          <button type="button" id="pn-cm-clients-sort-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Sort', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Sort', 'pn-customers-manager' ); ?>">
             <span class="material-icons-outlined">sort</span>
           </button>
-          <button type="button" id="pn-cm-clients-filter-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Filter', 'pn-customers-manager' ); ?>">
+          <button type="button" id="pn-cm-clients-filter-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Filter', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Filter', 'pn-customers-manager' ); ?>">
             <span class="material-icons-outlined">filter_list</span>
           </button>
-          <button type="button" id="pn-cm-clients-add" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Add client', 'pn-customers-manager' ); ?>">
+          <button type="button" id="pn-cm-clients-add" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Add client', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Add client', 'pn-customers-manager' ); ?>">
             <span class="material-icons-outlined">person_add</span>
           </button>
-          <button type="button" id="pn-cm-clients-dup-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Duplicates', 'pn-customers-manager' ); ?>" style="display:none;">
+          <button type="button" id="pn-cm-clients-dup-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Duplicates', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Duplicates', 'pn-customers-manager' ); ?>" style="display:none;">
             <span class="material-icons-outlined">people</span>
             <span class="pn-cm-dup-badge" id="pn-cm-dup-badge">0</span>
           </button>
-          <button type="button" id="pn-cm-clients-csv-export" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Export CSV', 'pn-customers-manager' ); ?>">
+          <button type="button" id="pn-cm-clients-csv-export" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Export CSV', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Export CSV', 'pn-customers-manager' ); ?>">
             <span class="material-icons-outlined">download</span>
           </button>
         </div>
@@ -426,10 +428,10 @@ class PN_CUSTOMERS_MANAGER_Clients {
           <span class="pn-cm-clients-toolbar-label"><?php esc_html_e( 'per page', 'pn-customers-manager' ); ?></span>
 
           <div class="pn-cm-clients-view-toggle">
-            <button type="button" class="pn-cm-clients-view-btn active pn-customers-manager-tooltip" data-view="grid" title="<?php esc_attr_e( 'Grid view', 'pn-customers-manager' ); ?>">
+            <button type="button" class="pn-cm-clients-view-btn active pn-customers-manager-tooltip" data-view="grid" title="<?php esc_attr_e( 'Grid view', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Grid view', 'pn-customers-manager' ); ?>">
               <span class="material-icons-outlined">grid_view</span>
             </button>
-            <button type="button" class="pn-cm-clients-view-btn pn-customers-manager-tooltip" data-view="list" title="<?php esc_attr_e( 'List view', 'pn-customers-manager' ); ?>">
+            <button type="button" class="pn-cm-clients-view-btn pn-customers-manager-tooltip" data-view="list" title="<?php esc_attr_e( 'List view', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'List view', 'pn-customers-manager' ); ?>">
               <span class="material-icons-outlined">view_list</span>
             </button>
           </div>
@@ -440,7 +442,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
       <div id="pn-cm-clients-sort-drawer" class="pn-cm-clients-drawer">
         <div class="pn-cm-clients-drawer-header">
           <span class="pn-cm-clients-drawer-title"><?php esc_html_e( 'Sort', 'pn-customers-manager' ); ?></span>
-          <button type="button" class="pn-cm-clients-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
+          <button type="button" class="pn-cm-clients-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
         </div>
         <div class="pn-cm-clients-drawer-body">
           <div class="pn-cm-clients-drawer-section">
@@ -451,7 +453,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
               <option value="company"><?php esc_html_e( 'Company', 'pn-customers-manager' ); ?></option>
               <option value="source"><?php esc_html_e( 'Source', 'pn-customers-manager' ); ?></option>
             </select>
-            <button type="button" id="pn-cm-clients-order-toggle" class="pn-cm-clients-order-toggle pn-customers-manager-tooltip" data-order="DESC" title="<?php esc_attr_e( 'Descending', 'pn-customers-manager' ); ?>">
+            <button type="button" id="pn-cm-clients-order-toggle" class="pn-cm-clients-order-toggle pn-customers-manager-tooltip" data-order="DESC" title="<?php esc_attr_e( 'Descending', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Descending', 'pn-customers-manager' ); ?>">
               <span class="material-icons-outlined">arrow_downward</span>
               <span class="pn-cm-clients-order-label"><?php esc_html_e( 'Descending', 'pn-customers-manager' ); ?></span>
             </button>
@@ -462,8 +464,8 @@ class PN_CUSTOMERS_MANAGER_Clients {
         <div class="pn-cm-clients-drawer-header">
           <span class="pn-cm-clients-drawer-title"><?php esc_html_e( 'Filter', 'pn-customers-manager' ); ?></span>
           <span class="pn-cm-clients-drawer-header-actions">
-            <button type="button" id="pn-cm-clients-clear-filters" class="pn-cm-clients-drawer-header-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Clear all', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">clear_all</i></button>
-            <button type="button" class="pn-cm-clients-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
+            <button type="button" id="pn-cm-clients-clear-filters" class="pn-cm-clients-drawer-header-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Clear all', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Clear all', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">clear_all</i></button>
+            <button type="button" class="pn-cm-clients-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
           </span>
         </div>
         <div class="pn-cm-clients-drawer-body">
@@ -473,8 +475,8 @@ class PN_CUSTOMERS_MANAGER_Clients {
             <select id="pn-cm-clients-source-filter" class="pn-cm-clients-panel-select">
               <option value=""><?php esc_html_e( 'All sources', 'pn-customers-manager' ); ?></option>
               <option value="manual"><?php esc_html_e( 'Manual', 'pn-customers-manager' ); ?></option>
-              <option value="ghl">GHL</option>
-              <option value="zoho">Zoho</option>
+              <option value="ghl">GoHighLevel (GHL)</option>
+              <option value="zoho">Zoho CRM</option>
             </select>
           </div>
         </div>
@@ -569,7 +571,14 @@ class PN_CUSTOMERS_MANAGER_Clients {
 
     ob_start();
     if ( empty( $result['clients'] ) ) {
-      echo '<div class="pn-cm-clients-empty"><span class="material-icons-outlined">person_off</span><p>' . esc_html__( 'No clients found.', 'pn-customers-manager' ) . '</p></div>';
+      if ( '' === $stage && '' === $source && '' === $search ) {
+        echo '<div class="pn-cm-clients-empty"><span class="material-icons-outlined">person_add</span>'
+          . '<p>' . esc_html__( 'No customers yet. Add your first customer to start building your pipeline.', 'pn-customers-manager' ) . '</p>'
+          . '<button type="button" class="pn-customers-manager-btn pn-cm-clients-add-trigger">' . esc_html__( 'Add your first customer', 'pn-customers-manager' ) . '</button></div>';
+      } else {
+        echo '<div class="pn-cm-clients-empty"><span class="material-icons-outlined">person_off</span><p>' . esc_html__( 'No customers match your current filters.', 'pn-customers-manager' ) . '</p>'
+          . '<button type="button" class="pn-customers-manager-btn pn-cm-clients-clear-filters-trigger">' . esc_html__( 'Clear all', 'pn-customers-manager' ) . '</button></div>';
+      }
     } elseif ( $view === 'list' ) {
       self::render_list_view( $result['clients'], $stages, $show_flags, $stages_config );
     } else {
@@ -651,6 +660,15 @@ class PN_CUSTOMERS_MANAGER_Clients {
 
   /**
    * AJAX: Add a client manually.
+   *
+   * The clients dashboard lists WordPress users that carry the
+   * pn_cm_client_stage user meta (see get_clients()), so adding a client
+   * always creates (or links) such a user. The "create WordPress user"
+   * checkbox only decides whether the supplied username/password are
+   * used; without it a username is derived from the email address and a
+   * random password is generated. When a company is given, an
+   * organization is also created (or reused) and the client is
+   * registered as its contact.
    */
   public static function ajax_add_client() {
     // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in the centralized AJAX handler.
@@ -672,13 +690,18 @@ class PN_CUSTOMERS_MANAGER_Clients {
     // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Password must not be sanitized or unslashed.
     $password       = isset( $_POST['password'] ) ? $_POST['password'] : '';
 
-    // Validation.
+    // Validation. Every failure returns an error_key/error_content pair
+    // so the modal can show it and stay open.
     if ( empty( $first_name ) ) {
       echo wp_json_encode( [ 'error_key' => 'missing_first_name', 'error_content' => __( 'First name is required.', 'pn-customers-manager' ) ] );
       exit;
     }
     if ( empty( $email ) ) {
       echo wp_json_encode( [ 'error_key' => 'missing_email', 'error_content' => __( 'Email is required.', 'pn-customers-manager' ) ] );
+      exit;
+    }
+    if ( ! is_email( $email ) ) {
+      echo wp_json_encode( [ 'error_key' => 'invalid_email', 'error_content' => __( 'Please enter a valid email address.', 'pn-customers-manager' ) ] );
       exit;
     }
     if ( $create_wp_user && empty( $username ) ) {
@@ -690,90 +713,212 @@ class PN_CUSTOMERS_MANAGER_Clients {
       exit;
     }
 
-    // Check if email already exists.
-    if ( email_exists( $email ) && $create_wp_user ) {
-      echo wp_json_encode( [ 'error_key' => 'email_exists', 'error_content' => __( 'A user with this email already exists.', 'pn-customers-manager' ) ] );
-      exit;
-    }
-
-    // Check if username already exists.
-    if ( $create_wp_user && username_exists( $username ) ) {
-      echo wp_json_encode( [ 'error_key' => 'username_exists', 'error_content' => __( 'Username already exists. Please choose a different one.', 'pn-customers-manager' ) ] );
-      exit;
-    }
-
-    if ( empty( $stage ) ) {
+    // Only configured stages are counted/filtered by the dashboard, so
+    // fall back to the default stage for anything else.
+    if ( empty( $stage ) || ! in_array( $stage, self::get_stages(), true ) ) {
       $stage = self::get_default_stage();
     }
 
-    $user_id        = 0;
-    $wp_user_created = false;
+    $full_name   = trim( $first_name . ' ' . $last_name );
+    $client_role = get_role( 'pn_customers_manager_role_client' )
+      ? 'pn_customers_manager_role_client'
+      : get_option( 'default_role', 'subscriber' );
 
-    // Create WordPress user if requested.
-    if ( $create_wp_user ) {
-      $user_id = wp_create_user( $username, $password, $email );
-      if ( is_wp_error( $user_id ) ) {
-        echo wp_json_encode( [ 'error_key' => 'wp_user_create_failed', 'error_content' => $user_id->get_error_message() ] );
+    $user_id         = 0;
+    $wp_user_created = false;
+    $existing_user   = false;
+    $existing_id     = email_exists( $email );
+
+    if ( $existing_id ) {
+      // Link the existing account as a client instead of failing: this
+      // covers users created manually (e.g. with the Client - PN role)
+      // or by an earlier attempt, which never got the stage meta and
+      // therefore never showed up in the dashboard. The supplied
+      // password is never applied to an existing account.
+      $existing_obj = get_userdata( $existing_id );
+      if ( ! $existing_obj
+        || ( user_can( $existing_obj, 'manage_options' ) && ! current_user_can( 'manage_options' ) ) ) {
+        echo wp_json_encode( [ 'error_key' => 'email_exists', 'error_content' => __( 'A user with this email already exists and cannot be added as a client.', 'pn-customers-manager' ) ] );
         exit;
       }
-      // Update user meta.
-      wp_update_user( [
-        'ID'         => $user_id,
-        'first_name' => $first_name,
-        'last_name'  => $last_name,
+      if ( $create_wp_user && $username !== $existing_obj->user_login ) {
+        echo wp_json_encode( [ 'error_key' => 'email_exists', 'error_content' => __( 'A user with this email already exists. Uncheck "Create WordPress user account" to add that user as a client.', 'pn-customers-manager' ) ] );
+        exit;
+      }
+
+      $user_id       = (int) $existing_id;
+      $existing_user = true;
+
+      // Fill in missing name fields without overwriting the profile.
+      $user_update = [ 'ID' => $user_id ];
+      if ( ! get_user_meta( $user_id, 'first_name', true ) ) {
+        $user_update['first_name'] = $first_name;
+      }
+      if ( ! get_user_meta( $user_id, 'last_name', true ) && ! empty( $last_name ) ) {
+        $user_update['last_name'] = $last_name;
+      }
+      if ( count( $user_update ) > 1 ) {
+        $updated = wp_update_user( $user_update );
+        if ( is_wp_error( $updated ) ) {
+          echo wp_json_encode( [ 'error_key' => 'wp_user_update_failed', 'error_content' => $updated->get_error_message() ] );
+          exit;
+        }
+      }
+
+      if ( ! user_can( $existing_obj, 'manage_options' )
+        && ! in_array( $client_role, (array) $existing_obj->roles, true ) ) {
+        $existing_obj->add_role( $client_role );
+      }
+    } else {
+      if ( $create_wp_user && username_exists( $username ) ) {
+        echo wp_json_encode( [ 'error_key' => 'username_exists', 'error_content' => __( 'Username already exists. Please choose a different one.', 'pn-customers-manager' ) ] );
+        exit;
+      }
+
+      if ( ! $create_wp_user ) {
+        $email_parts = explode( '@', $email );
+        $username    = sanitize_user( $email_parts[0], true );
+        if ( empty( $username ) ) {
+          $username = 'client';
+        }
+        if ( username_exists( $username ) ) {
+          $suffix = 2;
+          while ( username_exists( $username . $suffix ) ) {
+            $suffix++;
+          }
+          $username = $username . $suffix;
+        }
+      }
+
+      $user_id = wp_insert_user( [
+        'user_login'   => $username,
+        'user_pass'    => $create_wp_user ? $password : wp_generate_password( 24 ),
+        'user_email'   => $email,
+        'first_name'   => $first_name,
+        'last_name'    => $last_name,
+        'display_name' => $full_name,
+        'role'         => $client_role,
       ] );
+
+      if ( is_wp_error( $user_id ) || empty( $user_id ) ) {
+        $message = is_wp_error( $user_id )
+          ? $user_id->get_error_message()
+          : __( 'The client could not be created. Please try again.', 'pn-customers-manager' );
+        echo wp_json_encode( [ 'error_key' => 'wp_user_create_failed', 'error_content' => $message ] );
+        exit;
+      }
+      $user_id         = (int) $user_id;
       $wp_user_created = true;
     }
 
-    // Build full name.
-    $full_name = trim( $first_name . ' ' . $last_name );
-    if ( empty( $full_name ) ) {
-      $full_name = $first_name;
+    // CRM meta: pn_cm_client_stage is what makes the user appear in the
+    // clients dashboard and in the stage counts.
+    update_user_meta( $user_id, 'pn_cm_client_stage', $stage );
+    if ( ! get_user_meta( $user_id, 'pn_cm_client_source', true ) ) {
+      update_user_meta( $user_id, 'pn_cm_client_source', 'manual' );
+    }
+    if ( ! empty( $phone ) ) {
+      update_user_meta( $user_id, 'phone', $phone );
+      update_user_meta( $user_id, 'billing_phone', $phone );
+    }
+    if ( ! empty( $company ) ) {
+      update_user_meta( $user_id, 'billing_company', $company );
     }
 
-    // Create organization post type.
-    $org_title = ! empty( $company ) ? $company : $full_name;
-    $org_id    = wp_insert_post( [
-      'post_type'   => 'pn_cm_organization',
-      'post_title'  => $org_title,
-      'post_status' => 'publish',
-    ] );
-
-    if ( is_wp_error( $org_id ) ) {
-      // If org creation failed and we created a WP user, delete it.
-      if ( $wp_user_created && $user_id ) {
+    if ( get_user_meta( $user_id, 'pn_cm_client_stage', true ) !== $stage ) {
+      if ( $wp_user_created ) {
         wp_delete_user( $user_id );
       }
-      echo wp_json_encode( [ 'error_key' => 'org_create_failed', 'error_content' => $org_id->get_error_message() ] );
+      echo wp_json_encode( [ 'error_key' => 'client_create_failed', 'error_content' => __( 'The client could not be saved. Please try again.', 'pn-customers-manager' ) ] );
       exit;
     }
 
-    // Store organization metadata.
-    update_post_meta( $org_id, 'pn_cm_organization_client_stage', $stage );
-    update_post_meta( $org_id, 'pn_cm_client_source', 'manual' );
-    update_post_meta( $org_id, 'pn_cm_organization_email', $email );
-    update_post_meta( $org_id, 'pn_cm_organization_phone', $phone );
-    update_post_meta( $org_id, 'pn_cm_organization_first_name', $first_name );
-    update_post_meta( $org_id, 'pn_cm_organization_last_name', $last_name );
+    // Organization: only when a company was given, reusing the linked
+    // organization (or one already registered with this email, e.g.
+    // from an earlier attempt) instead of creating duplicates.
+    $org_id = 0;
+    if ( ! empty( $company ) ) {
+      $linked_org_id = (int) get_user_meta( $user_id, 'pn_cm_organization_id', true );
+      if ( $linked_org_id && 'pn_cm_organization' === get_post_type( $linked_org_id ) ) {
+        $org_id = $linked_org_id;
+      }
 
-    // Link organization to WP user if created.
-    if ( $wp_user_created && $user_id ) {
+      if ( ! $org_id ) {
+        $existing_orgs = get_posts( [
+          'post_type'      => 'pn_cm_organization',
+          'post_status'    => [ 'publish', 'private', 'draft' ],
+          'posts_per_page' => 1,
+          'fields'         => 'ids',
+          // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+          'meta_key'       => 'pn_cm_organization_email',
+          // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+          'meta_value'     => $email,
+        ] );
+        if ( ! empty( $existing_orgs ) ) {
+          $org_id = (int) $existing_orgs[0];
+        }
+      }
+
+      if ( ! $org_id ) {
+        $org_id = wp_insert_post( [
+          'post_type'   => 'pn_cm_organization',
+          'post_title'  => $company,
+          'post_status' => 'publish',
+        ], true );
+
+        if ( is_wp_error( $org_id ) || empty( $org_id ) ) {
+          $message = is_wp_error( $org_id ) ? $org_id->get_error_message() : '';
+          echo wp_json_encode( [
+            'error_key'     => 'org_create_failed',
+            /* translators: %s: error message returned by WordPress. */
+            'error_content' => sprintf( __( 'The client was saved, but the organization could not be created. %s', 'pn-customers-manager' ), $message ),
+          ] );
+          exit;
+        }
+        $org_id = (int) $org_id;
+      }
+
+      update_post_meta( $org_id, 'pn_cm_organization_client_stage', $stage );
+      update_post_meta( $org_id, 'pn_cm_client_source', 'manual' );
+      update_post_meta( $org_id, 'pn_cm_organization_email', $email );
+      if ( ! empty( $phone ) ) {
+        update_post_meta( $org_id, 'pn_cm_organization_phone', $phone );
+      }
+      update_post_meta( $org_id, 'pn_cm_organization_first_name', $first_name );
+      update_post_meta( $org_id, 'pn_cm_organization_last_name', $last_name );
+
+      $contacts = get_post_meta( $org_id, 'pn_cm_organization_contacts', true );
+      if ( ! is_array( $contacts ) ) {
+        $contacts = [];
+      }
+      $contacts = array_map( 'intval', $contacts );
+      if ( ! in_array( $user_id, $contacts, true ) ) {
+        $contacts[] = $user_id;
+        update_post_meta( $org_id, 'pn_cm_organization_contacts', $contacts );
+      }
       update_post_meta( $org_id, 'pn_cm_organization_user_id', $user_id );
       update_user_meta( $user_id, 'pn_cm_organization_id', $org_id );
     }
 
-    // Initiate WhatsApp conversation with template if configured.
+    // Initiate WhatsApp conversation with template if configured
+    // (new clients only, so retries do not resend it).
     $wa_template_sent = false;
-    if ( ! empty( $phone ) && class_exists( 'PN_CUSTOMERS_MANAGER_WhatsApp_AI' ) ) {
+    if ( $wp_user_created && ! empty( $phone ) && class_exists( 'PN_CUSTOMERS_MANAGER_WhatsApp_AI' ) ) {
       $wa_template_sent = PN_CUSTOMERS_MANAGER_WhatsApp_AI::initiate_conversation_with_template( $phone, $full_name );
     }
+
+    self::invalidate_stage_counts_cache();
 
     echo wp_json_encode( [
       'error_key'        => '',
       'message'          => __( 'Client added successfully.', 'pn-customers-manager' ),
-      'id'               => $org_id,
+      'id'               => $user_id,
       'user_id'          => $user_id,
+      'org_id'           => $org_id,
       'wp_user_created'  => $wp_user_created,
+      'existing_user'    => $existing_user,
+      'stage'            => $stage,
+      'stage_counts'     => self::get_stage_counts(),
       'wa_template_sent' => $wa_template_sent,
     ] );
     exit;
@@ -824,6 +969,10 @@ class PN_CUSTOMERS_MANAGER_Clients {
               <span class="pn-cm-clients-card-field-text"><?php echo esc_html( $client['phone'] ); ?></span>
             </div>
           <?php endif; ?>
+          <div class="pn-cm-clients-card-field">
+            <span class="material-icons-outlined pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e( 'Lead score', 'pn-customers-manager' ); ?>">trending_up</span>
+            <span class="pn-cm-clients-card-field-text"><?php echo esc_html( $client['score'] ?? 0 ); ?></span>
+          </div>
           <?php if ( $date_str ) : ?>
             <div class="pn-cm-clients-card-date-inline">
               <span class="material-icons-outlined">calendar_today</span>
@@ -859,6 +1008,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
           <th><?php esc_html_e( 'Company', 'pn-customers-manager' ); ?></th>
           <th><?php esc_html_e( 'Stage', 'pn-customers-manager' ); ?></th>
           <th><?php esc_html_e( 'Source', 'pn-customers-manager' ); ?></th>
+          <th><?php esc_html_e( 'Lead score', 'pn-customers-manager' ); ?></th>
           <th><?php esc_html_e( 'Date', 'pn-customers-manager' ); ?></th>
           <th></th>
         </tr>
@@ -877,6 +1027,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
               <?php echo wp_kses_post( self::render_stage_pipeline( $client['stage'], $stages_config, $client['type'], $client['id'] ) ); ?>
             </td>
             <td><?php echo esc_html( $source_label ); ?></td>
+            <td><?php echo esc_html( $client['score'] ?? 0 ); ?></td>
             <td><?php echo esc_html( wp_date( get_option( 'date_format' ), strtotime( $client['date'] ) ) ); ?></td>
             <td><button type="button" class="pn-cm-clients-edit-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>" data-client-type="<?php echo esc_attr( $client['type'] ); ?>" data-client-id="<?php echo esc_attr( $client['id'] ); ?>"><span class="material-icons-outlined">edit</span></button></td>
           </tr>
@@ -1168,10 +1319,9 @@ class PN_CUSTOMERS_MANAGER_Clients {
     if ( file_exists( $flag_file ) ) {
       $html = '<img src="' . esc_url( $flag_url ) . '" alt="' . esc_attr( $code ) . '" title="' . esc_attr( $country_name ) . '" />';
     } else {
-      // Fallback to flagcdn.com if local SVG not found.
-      $html = '<img src="https://flagcdn.com/24x18/' . esc_attr( $lc ) . '.png"'
-            . ' srcset="https://flagcdn.com/48x36/' . esc_attr( $lc ) . '.png 2x"'
-            . ' alt="' . esc_attr( $code ) . '" title="' . esc_attr( $country_name ) . '" />';
+      // No local flag for this code: show the country code instead of
+      // loading an image from an external CDN (flagcdn.com).
+      $html = '<span title="' . esc_attr( $country_name ) . '">' . esc_html( $code ) . '</span>';
     }
     return '<span class="pn-cm-clients-flag">' . $html . '</span>';
   }
@@ -1421,7 +1571,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
     ob_start();
     ?>
     <div class="pn-cm-clients-task-item">
-      <button type="button" class="pn-cm-clients-task-complete-btn" data-task-id="<?php echo esc_attr( $task['id'] ); ?>" title="<?php echo esc_attr__( 'Complete', 'pn-customers-manager' ); ?>"><span class="material-icons-outlined"><?php echo esc_html( $check_icon ); ?></span></button>
+      <button type="button" class="pn-cm-clients-task-complete-btn" data-task-id="<?php echo esc_attr( $task['id'] ); ?>" title="<?php echo esc_attr__( 'Complete', 'pn-customers-manager' ); ?>" aria-label="<?php echo esc_attr__( 'Complete', 'pn-customers-manager' ); ?>"><span class="material-icons-outlined"><?php echo esc_html( $check_icon ); ?></span></button>
       <div class="pn-cm-clients-task-info">
         <div class="pn-cm-clients-task-title"><?php echo esc_html( $task['title'] ); ?></div>
         <div class="pn-cm-clients-task-detail">
@@ -1532,6 +1682,11 @@ class PN_CUSTOMERS_MANAGER_Clients {
         <span class="pn-cm-clients-popup-source-badge pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e( 'Source', 'pn-customers-manager' ); ?>">
           <span class="material-icons-outlined"><?php echo esc_html( $source_icon ); ?></span> <?php echo esc_html( $source_label ); ?>
         </span>
+        <?php if ( ( $client['type'] ?? '' ) === 'user' && class_exists( 'PN_CUSTOMERS_MANAGER_Phase2' ) ) : ?>
+        <span class="pn-cm-clients-popup-source-badge pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e( 'Lead score', 'pn-customers-manager' ); ?>">
+          <span class="material-icons-outlined">trending_up</span> <?php echo esc_html( PN_CUSTOMERS_MANAGER_Phase2::get_score( absint( $client['id'] ) ) ); ?>
+        </span>
+        <?php endif; ?>
         <span class="pn-cm-clients-popup-date-badge pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e( 'Registration date', 'pn-customers-manager' ); ?>">
           <span class="material-icons-outlined">calendar_today</span> <?php echo esc_html( ! empty( $client['date'] ) ? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $client['date'] ) ) : '' ); ?>
         </span>
@@ -1605,7 +1760,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
               </span>
             <?php endforeach; ?>
             <button type="button" class="pn-cm-conv-refresh-btn pn-customers-manager-btn-icon pn-customers-manager-tooltip"
-                    title="<?php esc_attr_e( 'Refresh conversations', 'pn-customers-manager' ); ?>">
+                    title="<?php esc_attr_e( 'Refresh conversations', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Refresh conversations', 'pn-customers-manager' ); ?>">
               <span class="material-icons-outlined">refresh</span>
             </button>
           </div>
@@ -1685,9 +1840,9 @@ class PN_CUSTOMERS_MANAGER_Clients {
     </div>
 
     <div class="pn-cm-clients-popup-footer">
-      <a href="<?php echo esc_url( $client['edit_url'] ); ?>" class="pn-customers-manager-btn-icon pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>"><span class="material-icons-outlined">edit</span></a>
+      <a href="<?php echo esc_url( $client['edit_url'] ); ?>" class="pn-customers-manager-btn-icon pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>"><span class="material-icons-outlined">edit</span></a>
       <?php if ( $client['type'] === 'user' ) : ?>
-        <button type="button" class="pn-customers-manager-btn-icon pn-cm-client-to-org-btn pn-customers-manager-tooltip" data-client-id="<?php echo esc_attr( $client['id'] ); ?>" title="<?php esc_attr_e( 'Transform to organization', 'pn-customers-manager' ); ?>">
+        <button type="button" class="pn-customers-manager-btn-icon pn-cm-client-to-org-btn pn-customers-manager-tooltip" data-client-id="<?php echo esc_attr( $client['id'] ); ?>" title="<?php esc_attr_e( 'Transform to organization', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Transform to organization', 'pn-customers-manager' ); ?>">
           <span class="material-icons-outlined">domain_add</span>
         </button>
       <?php endif; ?>
@@ -1723,7 +1878,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
       </span>
       <div class="pn-cm-clients-pagination-buttons">
         <?php // Prev. ?>
-        <button type="button" class="pn-cm-clients-page-btn" data-page="<?php echo esc_attr( $page - 1 ); ?>"<?php echo $page <= 1 ? ' disabled' : ''; ?> title="<?php echo esc_attr__( 'Previous', 'pn-customers-manager' ); ?>">
+        <button type="button" class="pn-cm-clients-page-btn" data-page="<?php echo esc_attr( $page - 1 ); ?>"<?php echo $page <= 1 ? ' disabled' : ''; ?> title="<?php echo esc_attr__( 'Previous', 'pn-customers-manager' ); ?>" aria-label="<?php echo esc_attr__( 'Previous', 'pn-customers-manager' ); ?>">
           <span class="material-icons-outlined">chevron_left</span>
         </button>
 
@@ -1964,16 +2119,17 @@ class PN_CUSTOMERS_MANAGER_Clients {
     // WhatsApp conversations.
     $wa_table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    $wa_exists = $wpdb->get_var( $wpdb->prepare( "SHOW TABLES LIKE %s", $wa_table ) );
+    $wa_exists = $wpdb->get_var( $wpdb->prepare( "SHOW TABLES LIKE %s", $wpdb->esc_like($wa_table) ) );
     if ( $wa_exists ) {
       // Match: either the stored phone contains the client digits or vice-versa.
       $like_param = '%' . $wpdb->esc_like( $phone_clean ) . '%';
-      // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.LikeWildcardsInQuery -- $wa_table is safely built from $wpdb->prefix.
+      // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $wa_table is safely built from $wpdb->prefix.
       $wa_rows = $wpdb->get_results( $wpdb->prepare(
         "SELECT id, phone_number, contact_name, messages, status, created_at, updated_at
          FROM {$wa_table}
          WHERE REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone_number, ' ', ''), '-', ''), '(', ''), ')', ''), '+', '') LIKE %s
-            OR %s LIKE CONCAT('%%', REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone_number, ' ', ''), '-', ''), '(', ''), ')', ''), '+', ''), '%%')
+            OR (REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone_number, ' ', ''), '-', ''), '(', ''), ')', ''), '+', '') <> ''
+                AND LOCATE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone_number, ' ', ''), '-', ''), '(', ''), ')', ''), '+', ''), %s) > 0)
          ORDER BY updated_at DESC LIMIT 20",
         $like_param,
         $phone_clean
@@ -1997,7 +2153,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
     // Instagram uses ig_user_id (not phone), so we can only match by name.
     $ig_table = $wpdb->prefix . 'pn_cm_instagram_conversations';
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    $ig_exists = $wpdb->get_var( $wpdb->prepare( "SHOW TABLES LIKE %s", $ig_table ) );
+    $ig_exists = $wpdb->get_var( $wpdb->prepare( "SHOW TABLES LIKE %s", $wpdb->esc_like($ig_table) ) );
     if ( $ig_exists && ! empty( $email ) ) {
       // Try matching by contact name that contains the email prefix (best effort).
       $email_prefix = explode( '@', $email )[0];
@@ -2047,7 +2203,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
 
     $table = $wpdb->prefix . 'pn_cm_conversations';
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    $table_exists = $wpdb->get_var( $wpdb->prepare( "SHOW TABLES LIKE %s", $table ) );
+    $table_exists = $wpdb->get_var( $wpdb->prepare( "SHOW TABLES LIKE %s", $wpdb->esc_like($table) ) );
     if ( ! $table_exists ) {
       return $conversations;
     }
@@ -2854,19 +3010,19 @@ class PN_CUSTOMERS_MANAGER_Clients {
 
       <div class="pn-cm-clients-topbar">
         <div class="pn-cm-clients-topbar-left">
-          <button type="button" id="pn-cm-clients-sort-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Sort', 'pn-customers-manager' ); ?>">
+          <button type="button" id="pn-cm-clients-sort-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Sort', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Sort', 'pn-customers-manager' ); ?>">
             <span class="material-icons-outlined">sort</span>
           </button>
           <?php if ( $show_search || $show_filter ) : ?>
-          <button type="button" id="pn-cm-clients-filter-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Filter', 'pn-customers-manager' ); ?>">
+          <button type="button" id="pn-cm-clients-filter-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Filter', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Filter', 'pn-customers-manager' ); ?>">
             <span class="material-icons-outlined">filter_list</span>
           </button>
           <?php endif; ?>
-          <button type="button" id="pn-cm-clients-dup-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Duplicates', 'pn-customers-manager' ); ?>" style="display:none;">
+          <button type="button" id="pn-cm-clients-dup-toggle" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Duplicates', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Duplicates', 'pn-customers-manager' ); ?>" style="display:none;">
             <span class="material-icons-outlined">people</span>
             <span class="pn-cm-dup-badge" id="pn-cm-dup-badge">0</span>
           </button>
-          <button type="button" id="pn-cm-clients-csv-export" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Export CSV', 'pn-customers-manager' ); ?>">
+          <button type="button" id="pn-cm-clients-csv-export" class="pn-cm-clients-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Export CSV', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Export CSV', 'pn-customers-manager' ); ?>">
             <span class="material-icons-outlined">download</span>
           </button>
         </div>
@@ -2880,10 +3036,10 @@ class PN_CUSTOMERS_MANAGER_Clients {
           <span class="pn-cm-clients-toolbar-label"><?php esc_html_e( 'per page', 'pn-customers-manager' ); ?></span>
 
           <div class="pn-cm-clients-view-toggle">
-            <button type="button" class="pn-cm-clients-view-btn<?php echo $view_mode !== 'list' ? ' active' : ''; ?> pn-customers-manager-tooltip" data-view="grid" title="<?php esc_attr_e( 'Grid view', 'pn-customers-manager' ); ?>">
+            <button type="button" class="pn-cm-clients-view-btn<?php echo $view_mode !== 'list' ? ' active' : ''; ?> pn-customers-manager-tooltip" data-view="grid" title="<?php esc_attr_e( 'Grid view', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Grid view', 'pn-customers-manager' ); ?>">
               <span class="material-icons-outlined">grid_view</span>
             </button>
-            <button type="button" class="pn-cm-clients-view-btn<?php echo $view_mode === 'list' ? ' active' : ''; ?> pn-customers-manager-tooltip" data-view="list" title="<?php esc_attr_e( 'List view', 'pn-customers-manager' ); ?>">
+            <button type="button" class="pn-cm-clients-view-btn<?php echo $view_mode === 'list' ? ' active' : ''; ?> pn-customers-manager-tooltip" data-view="list" title="<?php esc_attr_e( 'List view', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'List view', 'pn-customers-manager' ); ?>">
               <span class="material-icons-outlined">view_list</span>
             </button>
           </div>
@@ -2894,7 +3050,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
       <div id="pn-cm-clients-sort-drawer" class="pn-cm-clients-drawer">
         <div class="pn-cm-clients-drawer-header">
           <span class="pn-cm-clients-drawer-title"><?php esc_html_e( 'Sort', 'pn-customers-manager' ); ?></span>
-          <button type="button" class="pn-cm-clients-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
+          <button type="button" class="pn-cm-clients-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
         </div>
         <div class="pn-cm-clients-drawer-body">
           <div class="pn-cm-clients-drawer-section">
@@ -2905,7 +3061,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
               <option value="company"><?php esc_html_e( 'Company', 'pn-customers-manager' ); ?></option>
               <option value="source"><?php esc_html_e( 'Source', 'pn-customers-manager' ); ?></option>
             </select>
-            <button type="button" id="pn-cm-clients-order-toggle" class="pn-cm-clients-order-toggle pn-customers-manager-tooltip" data-order="DESC" title="<?php esc_attr_e( 'Descending', 'pn-customers-manager' ); ?>">
+            <button type="button" id="pn-cm-clients-order-toggle" class="pn-cm-clients-order-toggle pn-customers-manager-tooltip" data-order="DESC" title="<?php esc_attr_e( 'Descending', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Descending', 'pn-customers-manager' ); ?>">
               <span class="material-icons-outlined">arrow_downward</span>
               <span class="pn-cm-clients-order-label"><?php esc_html_e( 'Descending', 'pn-customers-manager' ); ?></span>
             </button>
@@ -2917,8 +3073,8 @@ class PN_CUSTOMERS_MANAGER_Clients {
         <div class="pn-cm-clients-drawer-header">
           <span class="pn-cm-clients-drawer-title"><?php esc_html_e( 'Filter', 'pn-customers-manager' ); ?></span>
           <span class="pn-cm-clients-drawer-header-actions">
-            <button type="button" id="pn-cm-clients-clear-filters" class="pn-cm-clients-drawer-header-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Clear all', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">clear_all</i></button>
-            <button type="button" class="pn-cm-clients-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
+            <button type="button" id="pn-cm-clients-clear-filters" class="pn-cm-clients-drawer-header-btn pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Clear all', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Clear all', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">clear_all</i></button>
+            <button type="button" class="pn-cm-clients-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
           </span>
         </div>
         <div class="pn-cm-clients-drawer-body">

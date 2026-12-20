@@ -93,11 +93,12 @@
      * Find the invoice ID from the nearest context.
      */
     function getInvoiceId($el) {
-        return $el.closest('[data-invoice-id]').data('invoice-id')
-            || $el.closest('.pn-customers-manager-invoice-items-editor').data('pn_cm_invoice-id')
-            || $el.closest('[data-pn_cm_invoice-id]').data('pn_cm_invoice-id')
+        var id = $el.closest('[data-invoice-id]').attr('data-invoice-id')
+            || $el.closest('.pn-customers-manager-invoice-items-editor').attr('data-pn_cm_invoice-id')
+            || $el.closest('[data-pn_cm_invoice-id]').attr('data-pn_cm_invoice-id')
             || (typeof pnCmInvoiceAdmin !== 'undefined' ? pnCmInvoiceAdmin.invoiceId : 0)
             || 0;
+        return parseInt(id, 10) || 0;
     }
 
     /**
@@ -455,6 +456,10 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
             e.preventDefault();
 
             var invoiceId = getInvoiceId($(this));
+            if (!invoiceId) {
+                alert(pnCmInvoiceAdmin.i18n.saveInvoiceFirst || 'Save the invoice first, then add items.');
+                return;
+            }
             var $popup = createPopupShell();
 
             $.post(pnCmInvoiceAdmin.ajaxUrl, {
@@ -467,7 +472,7 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
                     $popup.find('.pn-customers-manager-popup-content').html(response.html);
                     addCloseButton($popup);
                 } else {
-                    alert(pnCmInvoiceAdmin.i18n.error || 'An error occurred.');
+                    alert(response.error_content || pnCmInvoiceAdmin.i18n.error || 'An error occurred.');
                     closePopup($popup);
                 }
             }).fail(function () {
@@ -541,6 +546,10 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
             e.preventDefault();
 
             var invoiceId = getInvoiceId($(this));
+            if (!invoiceId) {
+                alert(pnCmInvoiceAdmin.i18n.saveInvoiceFirst || 'Save the invoice first, then add items.');
+                return;
+            }
             var $btn = $(this);
             $btn.addClass('pn-customers-manager-disabled');
 
@@ -565,7 +574,7 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
                         getItemsTbody().append(buildPhaseRow(response.item));
                     }
                 } else {
-                    alert(pnCmInvoiceAdmin.i18n.error || 'An error occurred.');
+                    alert(response.error_content || pnCmInvoiceAdmin.i18n.error || 'An error occurred.');
                 }
             }).fail(function () {
                 $btn.removeClass('pn-customers-manager-disabled');

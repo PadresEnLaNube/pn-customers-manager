@@ -503,6 +503,7 @@ class PN_CUSTOMERS_MANAGER_GHL {
       'orgs_updated'     => 0,
       'contacts_created' => 0,
       'contacts_updated' => 0,
+      'skipped'          => 0,
       'errors'           => 0,
     ];
 
@@ -539,7 +540,9 @@ class PN_CUSTOMERS_MANAGER_GHL {
         $summary['last_error'] = $contact_name . ': ' . $processed->get_error_message();
       } else {
         $summary[ $processed ]++;
-        self::set_client_meta_after_save( $ghl_contact, 'ghl', $processed );
+        if ( 'skipped' !== $processed ) {
+          self::set_client_meta_after_save( $ghl_contact, 'ghl', $processed );
+        }
       }
     }
 
@@ -561,6 +564,7 @@ class PN_CUSTOMERS_MANAGER_GHL {
       'orgs_updated'     => 0,
       'contacts_created' => 0,
       'contacts_updated' => 0,
+      'skipped'          => 0,
       'errors'           => 0,
     ];
 
@@ -568,7 +572,7 @@ class PN_CUSTOMERS_MANAGER_GHL {
 
     do {
       $page_result = self::pull_contacts_page( $cursor );
-      foreach ( [ 'orgs_created', 'orgs_updated', 'contacts_created', 'contacts_updated', 'errors' ] as $key ) {
+      foreach ( [ 'orgs_created', 'orgs_updated', 'contacts_created', 'contacts_updated', 'skipped', 'errors' ] as $key ) {
         $summary[ $key ] += $page_result['summary'][ $key ];
       }
       if ( ! empty( $page_result['summary']['last_error'] ) ) {
@@ -610,17 +614,40 @@ class PN_CUSTOMERS_MANAGER_GHL {
       return new WP_Error( 'ghl_no_id', 'Contact has no ID.' );
     }
 
+    // Extract external updated timestamp for fast skip comparison.
+    $external_updated = isset( $ghl_contact['dateUpdated'] ) ? $ghl_contact['dateUpdated'] : '';
+
     // Check if this GHL contact already maps to a local organization.
     $existing_org = self::find_org_by_ghl_id( $ghl_id );
     if ( $existing_org ) {
+      // Fast skip: compare external updated timestamp with stored value.
+      if ( ! empty( $external_updated ) ) {
+        $stored = get_post_meta( $existing_org, 'pn_cm_import_external_updated', true );
+        if ( $stored === $external_updated ) {
+          return 'skipped';
+        }
+      }
       self::map_ghl_to_org( $ghl_contact, $existing_org );
+      if ( ! empty( $external_updated ) ) {
+        update_post_meta( $existing_org, 'pn_cm_import_external_updated', $external_updated );
+      }
       return 'orgs_updated';
     }
 
     // Check if this GHL contact already maps to a local user.
     $existing_user = self::find_user_by_ghl_id( $ghl_id );
     if ( $existing_user ) {
+      // Fast skip: compare external updated timestamp with stored value.
+      if ( ! empty( $external_updated ) ) {
+        $stored = get_user_meta( $existing_user, 'pn_cm_import_external_updated', true );
+        if ( $stored === $external_updated ) {
+          return 'skipped';
+        }
+      }
       self::map_ghl_to_user( $ghl_contact, $existing_user );
+      if ( ! empty( $external_updated ) ) {
+        update_user_meta( $existing_user, 'pn_cm_import_external_updated', $external_updated );
+      }
       return 'contacts_updated';
     }
 
@@ -682,6 +709,9 @@ class PN_CUSTOMERS_MANAGER_GHL {
       }
 
       self::map_ghl_to_org( $ghl_contact, $org_id );
+      if ( ! empty( $external_updated ) ) {
+        update_post_meta( $org_id, 'pn_cm_import_external_updated', $external_updated );
+      }
       return 'orgs_created';
     } else {
       // Create new user contact.
@@ -712,6 +742,9 @@ class PN_CUSTOMERS_MANAGER_GHL {
       }
 
       self::map_ghl_to_user( $ghl_contact, $user_id );
+      if ( ! empty( $external_updated ) ) {
+        update_user_meta( $user_id, 'pn_cm_import_external_updated', $external_updated );
+      }
       return 'contacts_created';
     }
   }
@@ -860,16 +893,18 @@ class PN_CUSTOMERS_MANAGER_GHL {
    * @return WP_REST_Response
    */
   public static function handle_webhook( $request ) {
-    // Validate webhook secret token if configured.
+    // Fail closed: a webhook secret is required. Without one configured
+    // the endpoint must not accept unauthenticated contact/funnel data.
     $secret = get_option( 'pn_customers_manager_ghl_webhook_secret', '' );
-    if ( ! empty( $secret ) ) {
-      $token = $request->get_header( 'X-Webhook-Secret' );
-      if ( empty( $token ) ) {
-        $token = $request->get_param( 'token' );
-      }
-      if ( ! hash_equals( $secret, (string) $token ) ) {
-        return new WP_REST_Response( [ 'error' => 'Unauthorized' ], 401 );
-      }
+    if ( empty( $secret ) ) {
+      return new WP_REST_Response( [ 'error' => 'Webhook secret not configured' ], 503 );
+    }
+    $token = $request->get_header( 'X-Webhook-Secret' );
+    if ( empty( $token ) ) {
+      $token = $request->get_param( 'token' );
+    }
+    if ( ! hash_equals( $secret, (string) $token ) ) {
+      return new WP_REST_Response( [ 'error' => 'Unauthorized' ], 401 );
     }
 
     // Process any overdue scheduled WhatsApp templates on every incoming webhook.
@@ -1775,5 +1810,182 @@ Phone: %4$s', 'pn-customers-manager' ),
       'states'    => $states,
       'pipelines' => $pipelines,
     ] );
+  }
+
+  // ── Import Wizard ───────────────────────────────────────────────────
+
+  /**
+   * Fetch summary counts for the import wizard.
+   *
+   * @return array { contacts_total: int, deals_total: int }
+   */
+  public static function import_summary() {
+    $location_id = get_option( 'pn_customers_manager_ghl_location_id', '' );
+    $contacts_total = 0;
+    $deals_total    = 0;
+
+    // Contacts count.
+    $result = self::api_request( 'GET', '/contacts/?locationId=' . urlencode( $location_id ) . '&limit=1' );
+    if ( ! is_wp_error( $result ) ) {
+      $contacts_total = isset( $result['meta']['total'] ) ? intval( $result['meta']['total'] ) : ( isset( $result['total'] ) ? intval( $result['total'] ) : 0 );
+    }
+
+    // Opportunities count.
+    $opp_result = self::api_request( 'GET', '/opportunities/search?location_id=' . urlencode( $location_id ) . '&limit=1' );
+    if ( ! is_wp_error( $opp_result ) ) {
+      $deals_total = isset( $opp_result['meta']['total'] ) ? intval( $opp_result['meta']['total'] ) : 0;
+    }
+
+    return [
+      'contacts_total' => $contacts_total,
+      'deals_total'    => $deals_total,
+    ];
+  }
+
+  /**
+   * Import a batch of opportunities from GHL.
+   *
+   * @param string $cursor Pagination cursor (startAfterId).
+   * @param int    $limit  Items per page.
+   * @param array  $stage_mapping External stage ID => local state ID.
+   * @return array { summary, cursor, has_more }
+   */
+  public static function import_opportunities_page( $cursor = '', $limit = 10, $stage_mapping = [] ) {
+    $location_id = get_option( 'pn_customers_manager_ghl_location_id', '' );
+    $summary = [
+      'deals_created' => 0,
+      'deals_updated' => 0,
+      'deals_skipped' => 0,
+      'errors'        => 0,
+    ];
+
+    $url = '/opportunities/search?location_id=' . urlencode( $location_id ) . '&limit=' . $limit;
+    if ( ! empty( $cursor ) ) {
+      $url .= '&startAfterId=' . urlencode( $cursor );
+    }
+
+    $result = self::api_request( 'GET', $url );
+    if ( is_wp_error( $result ) ) {
+      $summary['errors']++;
+      return [ 'summary' => $summary, 'cursor' => '', 'has_more' => false ];
+    }
+
+    $opportunities = isset( $result['opportunities'] ) ? $result['opportunities'] : [];
+    if ( empty( $opportunities ) ) {
+      return [ 'summary' => $summary, 'cursor' => '', 'has_more' => false ];
+    }
+
+    foreach ( $opportunities as $opp ) {
+      $contact_id = isset( $opp['contact']['id'] )
+        ? $opp['contact']['id']
+        : ( isset( $opp['contactId'] ) ? $opp['contactId'] : '' );
+
+      if ( empty( $contact_id ) ) {
+        $summary['deals_skipped']++;
+        continue;
+      }
+
+      // Find local organization by GHL contact ID.
+      $org_id = self::find_org_by_ghl_id( $contact_id );
+      if ( ! $org_id ) {
+        $summary['deals_skipped']++;
+        continue;
+      }
+
+      $opp_id   = isset( $opp['id'] ) ? sanitize_text_field( $opp['id'] ) : '';
+      $existing = get_post_meta( $org_id, 'pn_cm_organization_ghl_opportunity_id', true );
+
+      if ( ! empty( $opp_id ) ) {
+        update_post_meta( $org_id, 'pn_cm_organization_ghl_opportunity_id', $opp_id );
+      }
+
+      // Store opportunity name and monetary value.
+      if ( ! empty( $opp['name'] ) ) {
+        update_post_meta( $org_id, 'pn_cm_opportunity_name', sanitize_text_field( $opp['name'] ) );
+      }
+      if ( isset( $opp['monetaryValue'] ) ) {
+        update_post_meta( $org_id, 'pn_cm_opportunity_value', floatval( $opp['monetaryValue'] ) );
+      }
+      if ( ! empty( $opp['status'] ) ) {
+        update_post_meta( $org_id, 'pn_cm_opportunity_status', sanitize_text_field( $opp['status'] ) );
+      }
+
+      // Apply stage mapping.
+      $stage_id = isset( $opp['pipelineStageId'] ) ? $opp['pipelineStageId'] : '';
+      if ( ! empty( $stage_id ) ) {
+        update_post_meta( $org_id, 'pn_cm_ghl_opportunity_stage_id', sanitize_text_field( $stage_id ) );
+        if ( ! empty( $stage_mapping[ $stage_id ] ) ) {
+          update_post_meta( $org_id, 'pn_cm_organization_funnel_status', sanitize_text_field( $stage_mapping[ $stage_id ] ) );
+        }
+      }
+
+      if ( ! empty( $existing ) ) {
+        $summary['deals_updated']++;
+      } else {
+        $summary['deals_created']++;
+      }
+    }
+
+    $last       = end( $opportunities );
+    $next_cursor = isset( $last['id'] ) ? $last['id'] : '';
+    $has_more   = count( $opportunities ) >= $limit;
+
+    return [ 'summary' => $summary, 'cursor' => $next_cursor, 'has_more' => $has_more ];
+  }
+
+  /**
+   * Get import history counts for GHL.
+   *
+   * @return array { orgs_count, contacts_count, deals_count, last_import }
+   */
+  public static function import_history() {
+    global $wpdb;
+
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+    $orgs_count = (int) $wpdb->get_var(
+      "SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key = 'pn_cm_organization_ghl_id' AND meta_value != ''"
+    );
+
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+    $contacts_count = (int) $wpdb->get_var(
+      "SELECT COUNT(DISTINCT user_id) FROM {$wpdb->usermeta} WHERE meta_key = 'pn_cm_ghl_contact_id' AND meta_value != ''"
+    );
+
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+    $deals_count = (int) $wpdb->get_var(
+      "SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key = 'pn_cm_organization_ghl_opportunity_id' AND meta_value != ''"
+    );
+
+    return [
+      'orgs_count'     => $orgs_count,
+      'contacts_count' => $contacts_count,
+      'deals_count'    => $deals_count,
+      'last_import'    => '',
+    ];
+  }
+
+  /**
+   * Get external pipeline stages for the import mapping UI.
+   *
+   * @return array Flat list of { id, name } stages.
+   */
+  public static function import_get_external_stages() {
+    $pipelines = self::get_pipeline_stages();
+    if ( is_wp_error( $pipelines ) ) {
+      return [];
+    }
+    $stages = [];
+    foreach ( $pipelines as $pipeline ) {
+      $prefix = ! empty( $pipeline['name'] ) ? $pipeline['name'] . ' – ' : '';
+      if ( ! empty( $pipeline['stages'] ) ) {
+        foreach ( $pipeline['stages'] as $stage ) {
+          $stages[] = [
+            'id'   => $stage['id'],
+            'name' => $prefix . $stage['name'],
+          ];
+        }
+      }
+    }
+    return $stages;
   }
 }

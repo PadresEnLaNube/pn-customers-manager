@@ -172,28 +172,28 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 			<div class="pn-cm-mf-body">
 				<div class="pn-cm-mf-canvas-wrap">
 					<div class="pn-cm-mf-zoom-controls">
-						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-undo pn-customers-manager-tooltip" title="<?php esc_attr_e('Undo', 'pn-customers-manager'); ?>" disabled>
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-undo pn-customers-manager-tooltip" title="<?php esc_attr_e('Undo', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Undo', 'pn-customers-manager'); ?>" disabled>
 							<i class="material-icons-outlined">undo</i>
 						</button>
-						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-redo pn-customers-manager-tooltip" title="<?php esc_attr_e('Redo', 'pn-customers-manager'); ?>" disabled>
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-redo pn-customers-manager-tooltip" title="<?php esc_attr_e('Redo', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Redo', 'pn-customers-manager'); ?>" disabled>
 							<i class="material-icons-outlined">redo</i>
 						</button>
-						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-multiselect pn-customers-manager-tooltip" title="<?php esc_attr_e('Multi-select', 'pn-customers-manager'); ?>">
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-multiselect pn-customers-manager-tooltip" title="<?php esc_attr_e('Multi-select', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Multi-select', 'pn-customers-manager'); ?>">
 							<i class="material-icons-outlined">select_all</i>
 						</button>
 						<span class="pn-cm-mf-zoom-controls-sep"></span>
-						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-out pn-customers-manager-tooltip" title="<?php esc_attr_e('Zoom out', 'pn-customers-manager'); ?>">
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-out pn-customers-manager-tooltip" title="<?php esc_attr_e('Zoom out', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Zoom out', 'pn-customers-manager'); ?>">
 							<i class="material-icons-outlined">remove</i>
 						</button>
 						<span class="pn-cm-mf-zoom-controls-level">100%</span>
-						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-in pn-customers-manager-tooltip" title="<?php esc_attr_e('Zoom in', 'pn-customers-manager'); ?>">
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-in pn-customers-manager-tooltip" title="<?php esc_attr_e('Zoom in', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Zoom in', 'pn-customers-manager'); ?>">
 							<i class="material-icons-outlined">add</i>
 						</button>
-						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-reset pn-customers-manager-tooltip" title="<?php esc_attr_e('Reset zoom', 'pn-customers-manager'); ?>">
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-reset pn-customers-manager-tooltip" title="<?php esc_attr_e('Reset zoom', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Reset zoom', 'pn-customers-manager'); ?>">
 							<i class="material-icons-outlined">restart_alt</i>
 						</button>
 						<span class="pn-cm-mf-zoom-controls-sep"></span>
-						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-fullscreen pn-customers-manager-tooltip" title="<?php esc_attr_e('Fullscreen', 'pn-customers-manager'); ?>">
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-fullscreen pn-customers-manager-tooltip" title="<?php esc_attr_e('Fullscreen', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Fullscreen', 'pn-customers-manager'); ?>">
 							<i class="material-icons-outlined">fullscreen</i>
 						</button>
 					</div>
@@ -480,28 +480,28 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 			<div class="pn-cm-mf-body">
 				<div class="pn-cm-mf-canvas-wrap">
 					<div class="pn-cm-mf-zoom-controls">
-						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-undo pn-customers-manager-tooltip" title="<?php esc_attr_e('Undo', 'pn-customers-manager'); ?>" disabled>
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-undo pn-customers-manager-tooltip" title="<?php esc_attr_e('Undo', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Undo', 'pn-customers-manager'); ?>" disabled>
 							<i class="material-icons-outlined">undo</i>
 						</button>
-						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-redo pn-customers-manager-tooltip" title="<?php esc_attr_e('Redo', 'pn-customers-manager'); ?>" disabled>
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-redo pn-customers-manager-tooltip" title="<?php esc_attr_e('Redo', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Redo', 'pn-customers-manager'); ?>" disabled>
 							<i class="material-icons-outlined">redo</i>
 						</button>
-						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-multiselect pn-customers-manager-tooltip" title="<?php esc_attr_e('Multi-select', 'pn-customers-manager'); ?>">
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-multiselect pn-customers-manager-tooltip" title="<?php esc_attr_e('Multi-select', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Multi-select', 'pn-customers-manager'); ?>">
 							<i class="material-icons-outlined">select_all</i>
 						</button>
 						<span class="pn-cm-mf-zoom-controls-sep"></span>
-						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-out pn-customers-manager-tooltip" title="<?php esc_attr_e('Zoom out', 'pn-customers-manager'); ?>">
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-out pn-customers-manager-tooltip" title="<?php esc_attr_e('Zoom out', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Zoom out', 'pn-customers-manager'); ?>">
 							<i class="material-icons-outlined">remove</i>
 						</button>
 						<span class="pn-cm-mf-zoom-controls-level">100%</span>
-						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-in pn-customers-manager-tooltip" title="<?php esc_attr_e('Zoom in', 'pn-customers-manager'); ?>">
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-in pn-customers-manager-tooltip" title="<?php esc_attr_e('Zoom in', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Zoom in', 'pn-customers-manager'); ?>">
 							<i class="material-icons-outlined">add</i>
 						</button>
-						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-reset pn-customers-manager-tooltip" title="<?php esc_attr_e('Reset zoom', 'pn-customers-manager'); ?>">
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-reset pn-customers-manager-tooltip" title="<?php esc_attr_e('Reset zoom', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Reset zoom', 'pn-customers-manager'); ?>">
 							<i class="material-icons-outlined">restart_alt</i>
 						</button>
 						<span class="pn-cm-mf-zoom-controls-sep"></span>
-						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-fullscreen pn-customers-manager-tooltip" title="<?php esc_attr_e('Fullscreen', 'pn-customers-manager'); ?>">
+						<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-fullscreen pn-customers-manager-tooltip" title="<?php esc_attr_e('Fullscreen', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Fullscreen', 'pn-customers-manager'); ?>">
 							<i class="material-icons-outlined">fullscreen</i>
 						</button>
 					</div>
@@ -538,18 +538,18 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 			</div>
 			<div class="pn-cm-mf-public-canvas-wrap">
 				<div class="pn-cm-mf-zoom-controls">
-					<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-out pn-customers-manager-tooltip" title="<?php esc_attr_e('Zoom out', 'pn-customers-manager'); ?>">
+					<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-out pn-customers-manager-tooltip" title="<?php esc_attr_e('Zoom out', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Zoom out', 'pn-customers-manager'); ?>">
 						<i class="material-icons-outlined">remove</i>
 					</button>
 					<span class="pn-cm-mf-zoom-controls-level">100%</span>
-					<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-in pn-customers-manager-tooltip" title="<?php esc_attr_e('Zoom in', 'pn-customers-manager'); ?>">
+					<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-in pn-customers-manager-tooltip" title="<?php esc_attr_e('Zoom in', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Zoom in', 'pn-customers-manager'); ?>">
 						<i class="material-icons-outlined">add</i>
 					</button>
-					<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-reset pn-customers-manager-tooltip" title="<?php esc_attr_e('Reset zoom', 'pn-customers-manager'); ?>">
+					<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-zoom-reset pn-customers-manager-tooltip" title="<?php esc_attr_e('Reset zoom', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Reset zoom', 'pn-customers-manager'); ?>">
 						<i class="material-icons-outlined">restart_alt</i>
 					</button>
 					<span class="pn-cm-mf-zoom-controls-sep"></span>
-					<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-fullscreen pn-customers-manager-tooltip" title="<?php esc_attr_e('Fullscreen', 'pn-customers-manager'); ?>">
+					<button type="button" class="pn-cm-mf-zoom-btn pn-cm-mf-btn-fullscreen pn-customers-manager-tooltip" title="<?php esc_attr_e('Fullscreen', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Fullscreen', 'pn-customers-manager'); ?>">
 						<i class="material-icons-outlined">fullscreen</i>
 					</button>
 				</div>
@@ -642,6 +642,8 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 
 		$ids = array_map('absint', $raw_ids);
 		$ids = array_filter($ids);
+		// Cap bulk enumeration through this public endpoint.
+		$ids = array_slice(array_unique($ids), 0, 100);
 
 		if (empty($ids)) {
 			echo wp_json_encode(['error_key' => '', 'urls' => new \stdClass()]);
@@ -650,6 +652,11 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 
 		$map = [];
 		foreach ($ids as $att_id) {
+			// Images only: never resolve arbitrary attachment IDs (e.g.
+			// private documents) through the public mockup endpoint.
+			if (!wp_attachment_is_image($att_id)) {
+				continue;
+			}
 			$thumbnail = wp_get_attachment_image_url($att_id, 'thumbnail');
 			$medium    = wp_get_attachment_image_url($att_id, 'medium');
 			$full      = wp_get_attachment_image_url($att_id, 'full');
@@ -693,7 +700,7 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 		}
 
 		$post = get_post($post_id);
-		if (!$post || $post->post_type !== 'pn_cm_mockup_flow') {
+		if (!$post || $post->post_type !== 'pn_cm_mockup_flow' || ($post->post_status !== 'publish' && !current_user_can('manage_options'))) {
 			wp_die(esc_html__('Mockup Flow not found.', 'pn-customers-manager'));
 		}
 
@@ -1101,7 +1108,7 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 					<input type="text" class="pn-customers-manager-cpt-search-input pn-customers-manager-input pn-customers-manager-display-none" placeholder="<?php esc_attr_e('Filter...', 'pn-customers-manager'); ?>" />
 					<i class="material-icons-outlined pn-customers-manager-cpt-search-toggle pn-customers-manager-tooltip" title="<?php esc_attr_e('Search Mockup Flows', 'pn-customers-manager'); ?>">search</i>
 
-					<a href="#" class="pn-customers-manager-popup-open-ajax pn-customers-manager-tooltip" title="<?php esc_attr_e('Add new Mockup Flow', 'pn-customers-manager'); ?>" data-pn-customers-manager-popup-id="pn-customers-manager-popup-pn_cm_mockup_flow-add" data-pn-customers-manager-ajax-type="pn_cm_mockup_flow_new">
+					<a href="#" class="pn-customers-manager-popup-open-ajax pn-customers-manager-tooltip" title="<?php esc_attr_e('Add new Mockup Flow', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Add new Mockup Flow', 'pn-customers-manager'); ?>" data-pn-customers-manager-popup-id="pn-customers-manager-popup-pn_cm_mockup_flow-add" data-pn-customers-manager-ajax-type="pn_cm_mockup_flow_new">
 						<i class="material-icons-outlined">add</i>
 					</a>
 				</div>
@@ -1159,7 +1166,7 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 									<strong><?php echo esc_html($flow_title); ?></strong>
 								</a>
 								<?php if (!empty($public_url)): ?>
-									<a href="<?php echo esc_url($public_url); ?>" target="_blank" class="pn-customers-manager-text-decoration-none pn-customers-manager-tooltip" title="<?php esc_attr_e('Open canvas', 'pn-customers-manager'); ?>">
+									<a href="<?php echo esc_url($public_url); ?>" target="_blank" class="pn-customers-manager-text-decoration-none pn-customers-manager-tooltip" title="<?php esc_attr_e('Open canvas', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Open canvas', 'pn-customers-manager'); ?>">
 										<i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-18 pn-customers-manager-ml-5" style="color:#999;">open_in_new</i>
 									</a>
 								<?php endif; ?>
@@ -1567,6 +1574,12 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 
 		if (!$mockup_flow_id || empty($mockup_id)) {
 			echo wp_json_encode(['error_key' => 'pn_cm_mf_comment_error', 'error_content' => esc_html__('Missing required fields.', 'pn-customers-manager')]);
+			exit;
+		}
+
+		$pn_cm_mf_post = get_post($mockup_flow_id);
+		if (!$pn_cm_mf_post || $pn_cm_mf_post->post_type !== 'pn_cm_mockup_flow' || ($pn_cm_mf_post->post_status !== 'publish' && !current_user_can('manage_options'))) {
+			echo wp_json_encode(['error_key' => 'pn_cm_mf_comment_error', 'error_content' => esc_html__('Mockup Flow not found.', 'pn-customers-manager')]);
 			exit;
 		}
 

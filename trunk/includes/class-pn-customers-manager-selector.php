@@ -31,6 +31,10 @@ class PN_CUSTOMERS_MANAGER_Selector {
     }
 
     public function enqueue_scripts() {
+        // Only where the CRM assets load: own admin screens / CRM pages.
+        if (class_exists('PN_CUSTOMERS_MANAGER_Common') && !PN_CUSTOMERS_MANAGER_Common::pn_customers_manager_should_enqueue()) {
+            return;
+        }
         wp_enqueue_style(
             'pn-customers-manager-selector',
             plugin_dir_url(__FILE__) . 'assets/css/pn-customers-manager-selector.css',

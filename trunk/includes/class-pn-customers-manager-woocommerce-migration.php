@@ -87,7 +87,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Migration {
 			UPDATE {$wpdb->prefix}woocommerce_order_itemmeta
 			SET meta_key = REPLACE(meta_key, '_free_camp_', '_pn_cm_woo_calendar_')
 			WHERE meta_key LIKE %s
-		", '_free_camp_%'));
+		", $wpdb->esc_like('_free_camp_') . '%'));
 
 		if ($order_meta_updated !== false) {
 			$stats['order_meta_updated'] = $order_meta_updated;

@@ -277,6 +277,19 @@
     }
   });
 
+  // First-action link on the last step: mark the tutorial as completed
+  // before navigating away, so it does not reappear on the next visit.
+  $(document).on('click', '.pn-customers-manager-tutorial-action-link', function () {
+    if (navigator.sendBeacon) {
+      var data = new FormData();
+      data.append('action', 'pn_customers_manager_ajax');
+      data.append('pn_customers_manager_ajax_type', 'pn_customers_manager_complete_tutorial');
+      data.append('pn_customers_manager_ajax_nonce', pnCustomersManagerTutorial.nonce);
+      data.append('completed', '1');
+      navigator.sendBeacon(pnCustomersManagerTutorial.ajaxUrl, data);
+    }
+  });
+
   // Finish tutorial
   $(document).on('click', '.pn-customers-manager-tutorial-finish', function (e) {
     e.preventDefault();

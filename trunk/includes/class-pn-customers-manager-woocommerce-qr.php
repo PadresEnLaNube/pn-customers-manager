@@ -358,6 +358,13 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 						<?php esc_html_e('Switch Camera', 'pn-customers-manager'); ?>
 					</button>
 				</div>
+				<div style="text-align: center; margin-top: 15px;">
+					<label for="pn-cm-qr-manual-code"><?php esc_html_e('Or enter the ticket code manually:', 'pn-customers-manager'); ?></label>
+					<input type="text" id="pn-cm-qr-manual-code" style="max-width: 220px;" />
+					<button type="button" id="pn-cm-qr-manual-submit" class="pn-customers-manager-btn pn-customers-manager-btn-mini">
+						<?php esc_html_e('Process', 'pn-customers-manager'); ?>
+					</button>
+				</div>
 				<div id="pn-cm-qr-scanner-result" style="margin-top: 20px; text-align: center;"></div>
 			</div>
 		</div>
@@ -868,9 +875,10 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 						<p style="margin: 10px 0;"><?php echo wp_kses_post($qr_item['instructions']); ?></p>
 					<?php endif; ?>
 
-					<div style="text-align: center; margin: 20px 0;">
-						<?php echo wp_kses_post($this->generate_qr_svg($qr_item['code'], 200)); ?>
-					</div>
+					<?php // No QR image in email: it would need a third-party image service. The code below is the ticket; the scannable QR is shown in My Account > Orders. ?>
+					<p style="text-align: center; color: #6c757d; margin: 20px 0 0;">
+						<?php esc_html_e('Show this code to collect your item, or open your order in My Account to display the QR code.', 'pn-customers-manager'); ?>
+					</p>
 
 					<p style="text-align: center; font-family: monospace; font-size: 16px; font-weight: bold; color: #333;">
 						<?php echo esc_html($qr_item['code']); ?>
@@ -1056,13 +1064,30 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 	}
 
 	/**
-	 * Generate QR code as SVG
+	 * Enqueue the bundled QR renderer (no third-party runtime requests).
+	 *
+	 * QR codes are generated in the browser with the vendored
+	 * qrcode-generator library (assets/js/qrcode.min.js, already shipped
+	 * for the referral QR) by assets/js/pn-cm-qr-frontend.js, which turns
+	 * every .pn-cm-qr-code placeholder into a canvas. Nothing is loaded
+	 * from, or sent to, an external QR service.
+	 */
+	private function enqueue_qr_renderer() {
+		wp_enqueue_script('pn-customers-manager-qrcode', PN_CUSTOMERS_MANAGER_URL . 'assets/js/qrcode.min.js', [], PN_CUSTOMERS_MANAGER_VERSION, true);
+		wp_enqueue_script('pn-cm-qr-frontend', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-cm-qr-frontend.js', ['jquery', 'pn-customers-manager-qrcode'], PN_CUSTOMERS_MANAGER_VERSION, true);
+	}
+
+	/**
+	 * QR placeholder rendered locally by pn-cm-qr-frontend.js.
+	 *
+	 * The code itself is the element text, so it survives wp_kses_post()
+	 * (which strips data-* attributes) and stays readable if JavaScript
+	 * is unavailable. Do not use this in email/PDF output, where JS does
+	 * not run; there the plain code is printed instead.
 	 */
 	private function generate_qr_svg($data, $size = 150) {
-		// Using a simple QR generation approach with Google Charts API fallback
-		// In production, you might want to use a PHP QR library like endroid/qr-code
-		$qr_url = 'https://api.qrserver.com/v1/create-qr-code/?size=' . $size . 'x' . $size . '&data=' . urlencode($data);
-		return '<img src="' . esc_url($qr_url) . '" alt="QR Code" style="max-width: ' . $size . 'px; height: auto;" />';
+		$size = absint($size);
+		return '<span class="pn-cm-qr-code" style="display:inline-block;width:' . $size . 'px;height:' . $size . 'px;max-width:100%;word-break:break-all;">' . esc_html($data) . '</span>';
 	}
 
 	/**
@@ -1524,9 +1549,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 
 			<div class="pn-cm-qr-detail-wrapper">
 				<div class="pn-cm-qr-detail-qr">
-					<img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=<?php echo urlencode($qr_code); ?>"
-						alt="QR Code"
-						style="max-width: 100%; height: auto; border: 2px solid #dee2e6; border-radius: 8px; padding: 10px; background: white;" />
+					<?php echo wp_kses_post($this->generate_qr_svg($qr_code, 250)); ?>
 					<div class="pn-cm-qr-code-string" style="margin-top: 15px; font-family: monospace; font-size: 14px; word-break: break-all; background: #f8f9fa; padding: 10px; border-radius: 4px;">
 						<code style="color: #667eea; font-weight: bold;"><?php echo esc_html($qr_code); ?></code>
 					</div>
@@ -1578,14 +1601,14 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 						<?php if (!$processed): ?>
 							<button class="pn-cm-qr-action-btn pn-cm-qr-process-btn"
 								data-qr-code="<?php echo esc_attr($qr_code); ?>"
-								title="<?php esc_attr_e('Process ticket', 'pn-customers-manager'); ?>"
+								title="<?php esc_attr_e('Process ticket', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Process ticket', 'pn-customers-manager'); ?>"
 								style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 2px solid #28a745; background: white; border-radius: 8px; cursor: pointer; color: #28a745; padding: 0;">
 								<i class="material-icons-outlined" style="font-size: 24px;">check_circle</i>
 							</button>
 						<?php else: ?>
 							<button class="pn-cm-qr-action-btn pn-cm-qr-pending-btn"
 								data-qr-code="<?php echo esc_attr($qr_code); ?>"
-								title="<?php esc_attr_e('Mark as pending', 'pn-customers-manager'); ?>"
+								title="<?php esc_attr_e('Mark as pending', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Mark as pending', 'pn-customers-manager'); ?>"
 								style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 2px solid #ffc107; background: white; border-radius: 8px; cursor: pointer; color: #ffc107; padding: 0;">
 								<i class="material-icons-outlined" style="font-size: 24px;">schedule</i>
 							</button>
@@ -1593,7 +1616,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 
 						<button class="pn-cm-qr-action-btn pn-cm-qr-delete-btn"
 							data-qr-code="<?php echo esc_attr($qr_code); ?>"
-							title="<?php esc_attr_e('Delete ticket', 'pn-customers-manager'); ?>"
+							title="<?php esc_attr_e('Delete ticket', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Delete ticket', 'pn-customers-manager'); ?>"
 							style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 2px solid #dc3545; background: white; border-radius: 8px; cursor: pointer; color: #dc3545; padding: 0;">
 							<i class="material-icons-outlined" style="font-size: 24px;">delete</i>
 						</button>
@@ -1673,9 +1696,8 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 			]);
 		}
 
-		// phpcs:ignore PluginCheck.CodeAnalysis.EnqueuedResourceOffloading.OffloadedContent -- QR scanner library loaded from CDN; no bundled alternative.
-		wp_enqueue_script('pn-cm-qr-scanner', 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js', [], '2.3.8', true);
-		wp_enqueue_script('pn-cm-qr-admin', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-cm-qr-admin.js', ['jquery', 'pn-cm-qr-scanner', 'pn-customers-manager', 'pn-customers-manager-popups', 'pn-customers-manager-ajax'], PN_CUSTOMERS_MANAGER_VERSION, true);
+		$this->enqueue_qr_renderer();
+		wp_enqueue_script('pn-cm-qr-admin', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-cm-qr-admin.js', ['jquery', 'pn-cm-qr-frontend', 'pn-customers-manager', 'pn-customers-manager-popups', 'pn-customers-manager-ajax'], PN_CUSTOMERS_MANAGER_VERSION, true);
 
 		// Localize script
 		wp_localize_script('pn-cm-qr-admin', 'pnCmQrData', [
@@ -1696,34 +1718,28 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 				'processing' => __('Processing...', 'pn-customers-manager'),
 				'scanSuccess' => __('QR Code scanned successfully', 'pn-customers-manager'),
 				'scanError' => __('Error accessing camera', 'pn-customers-manager'),
+				'scanUnsupported' => __('Camera scanning is not supported in this browser. Enter the ticket code manually below.', 'pn-customers-manager'),
 				'error' => __('An error occurred', 'pn-customers-manager'),
 				'confirmProcess' => __('Are you sure you want to mark this QR code as processed?', 'pn-customers-manager'),
 				'confirmPending' => __('Are you sure you want to mark this QR code as pending?', 'pn-customers-manager'),
 				'confirmDelete' => __('Are you sure you want to delete this QR code? This action cannot be undone.', 'pn-customers-manager'),
 				'selected' => __('selected', 'pn-customers-manager'),
 				'selectedPlural' => __('selected', 'pn-customers-manager'),
-				/* translators: %d is the number of selected QR codes */
-				'confirmBulkProcess' => __('Are you sure you want to mark %d QR codes as processed?', 'pn-customers-manager'),
-				/* translators: %d is the number of selected QR codes */
-				'confirmBulkPending' => __('Are you sure you want to mark %d QR codes as pending?', 'pn-customers-manager'),
-				/* translators: %d is the number of selected QR codes */
-				'confirmBulkDelete' => __('Are you sure you want to delete %d QR codes? This action cannot be undone.', 'pn-customers-manager'),
+				'confirmBulkProcess' => /* translators: %d is the number of selected QR codes */ __('Are you sure you want to mark %d QR codes as processed?', 'pn-customers-manager'),
+				'confirmBulkPending' => /* translators: %d is the number of selected QR codes */ __('Are you sure you want to mark %d QR codes as pending?', 'pn-customers-manager'),
+				'confirmBulkDelete' => /* translators: %d is the number of selected QR codes */ __('Are you sure you want to delete %d QR codes? This action cannot be undone.', 'pn-customers-manager'),
 				'completePending' => __('Complete Pending Orders', 'pn-customers-manager'),
 				'loadingOrders' => __('Loading pending orders...', 'pn-customers-manager'),
 				'noPendingOrders' => __('No pending orders found with QR products', 'pn-customers-manager'),
-				/* translators: %d is the number of pending orders found */
-				'pendingOrdersFound' => __('%d pending orders found', 'pn-customers-manager'),
+				'pendingOrdersFound' => /* translators: %d is the number of pending orders found */ __('%d pending orders found', 'pn-customers-manager'),
 				'selectAll' => __('Select All', 'pn-customers-manager'),
 				'deselectAll' => __('Deselect All', 'pn-customers-manager'),
 				'completeSelected' => __('Complete Selected Orders', 'pn-customers-manager'),
-				/* translators: %s is the order number */
-				'orderNumber' => __('Order #%s', 'pn-customers-manager'),
+				'orderNumber' => /* translators: %s is the order number */ __('Order #%s', 'pn-customers-manager'),
 				'paymentMethod' => __('Payment Method', 'pn-customers-manager'),
 				'completingOrders' => __('Completing orders...', 'pn-customers-manager'),
-				/* translators: %d is the number of orders completed */
-				'ordersCompleted' => __('%d orders completed successfully', 'pn-customers-manager'),
-				/* translators: %d is the number of orders to be completed */
-				'confirmComplete' => __('Are you sure you want to complete %d orders?', 'pn-customers-manager'),
+				'ordersCompleted' => /* translators: %d is the number of orders completed */ __('%d orders completed successfully', 'pn-customers-manager'),
+				'confirmComplete' => /* translators: %d is the number of orders to be completed */ __('Are you sure you want to complete %d orders?', 'pn-customers-manager'),
 			],
 		]);
 
@@ -1817,6 +1833,13 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 						<?php esc_html_e('Switch Camera', 'pn-customers-manager'); ?>
 					</button>
 				</div>
+				<div style="text-align: center; margin-top: 15px;">
+					<label for="pn-cm-qr-manual-code"><?php esc_html_e('Or enter the ticket code manually:', 'pn-customers-manager'); ?></label>
+					<input type="text" id="pn-cm-qr-manual-code" style="max-width: 220px;" />
+					<button type="button" id="pn-cm-qr-manual-submit" class="pn-customers-manager-btn pn-customers-manager-btn-mini">
+						<?php esc_html_e('Process', 'pn-customers-manager'); ?>
+					</button>
+				</div>
 				<div id="pn-cm-qr-scanner-result" style="margin-top: 20px; text-align: center;"></div>
 			</div>
 		</div>
@@ -1843,10 +1866,15 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 	 * Enqueue frontend scripts
 	 */
 	public function enqueue_frontend_scripts() {
-		if (!is_product()) return;
-
-		global $post;
-		if (!$post || get_post_meta($post->ID, '_pn_cm_woo_qr_enabled', true) !== 'yes') {
+		// Product pages with QR tickets, plus My Account (order details
+		// show the customer's QR tickets).
+		$is_qr_product = false;
+		if (is_product()) {
+			global $post;
+			$is_qr_product = $post && get_post_meta($post->ID, '_pn_cm_woo_qr_enabled', true) === 'yes';
+		}
+		$is_order_details = function_exists('is_wc_endpoint_url') && is_wc_endpoint_url('view-order');
+		if (!$is_qr_product && !$is_order_details) {
 			return;
 		}
 
@@ -1861,16 +1889,10 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 			PN_CUSTOMERS_MANAGER_VERSION
 		);
 
-		wp_enqueue_script(
-			'pn-cm-qr-frontend',
-			PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-cm-qr-frontend.js',
-			['jquery'],
-			PN_CUSTOMERS_MANAGER_VERSION,
-			true
-		);
+		$this->enqueue_qr_renderer();
 
-		// Only load scanner for admins
-		if (current_user_can('manage_woocommerce')) {
+		// Only load the admin panel/scanner for shop managers on product pages
+		if ($is_qr_product && current_user_can('manage_woocommerce')) {
 			// Enqueue plugin popup and AJAX scripts (dependencies)
 			// Force enqueue these scripts even if Common class skipped them (non-CRM page)
 			if (!wp_script_is('pn-customers-manager-popups', 'registered')) {
@@ -1887,19 +1909,10 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 				wp_enqueue_script('pn-customers-manager-ajax');
 			}
 
-			// phpcs:ignore PluginCheck.CodeAnalysis.EnqueuedResourceOffloading.OffloadedContent -- QR scanner library loaded from CDN; no bundled alternative.
-			wp_enqueue_script(
-				'pn-cm-qr-scanner',
-				'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js',
-				[],
-				'2.3.8',
-				true
-			);
-
 			wp_enqueue_script(
 				'pn-cm-qr-admin',
 				PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-cm-qr-admin.js',
-				['jquery', 'pn-cm-qr-scanner', 'pn-customers-manager-popups', 'pn-customers-manager-ajax'],
+				['jquery', 'pn-cm-qr-frontend', 'pn-customers-manager-popups', 'pn-customers-manager-ajax'],
 				PN_CUSTOMERS_MANAGER_VERSION,
 				true
 			);
@@ -1933,6 +1946,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 					'processing' => __('Processing...', 'pn-customers-manager'),
 					'scanSuccess' => __('QR Code scanned successfully', 'pn-customers-manager'),
 					'scanError' => __('Error accessing camera', 'pn-customers-manager'),
+					'scanUnsupported' => __('Camera scanning is not supported in this browser. Enter the ticket code manually below.', 'pn-customers-manager'),
 					'error' => __('An error occurred', 'pn-customers-manager'),
 					'confirmProcess' => __('Are you sure you want to mark this QR code as processed?', 'pn-customers-manager'),
 					'confirmPending' => __('Are you sure you want to mark this QR code as pending?', 'pn-customers-manager'),
@@ -1946,6 +1960,14 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 	 * Enqueue admin scripts
 	 */
 	public function enqueue_admin_scripts($hook) {
+		// Order edit screens (classic and HPOS) show QR tickets in a metabox.
+		$screen = function_exists('get_current_screen') ? get_current_screen() : null;
+		if ($screen && in_array($screen->id, ['shop_order', 'woocommerce_page_wc-orders'], true)) {
+			wp_enqueue_style('pn-cm-qr-admin', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-cm-qr.css', [], PN_CUSTOMERS_MANAGER_VERSION);
+			$this->enqueue_qr_renderer();
+			return;
+		}
+
 		if ('post.php' !== $hook && 'post-new.php' !== $hook) {
 			return;
 		}
@@ -1954,6 +1976,8 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 		if (!$post || $post->post_type !== 'product') {
 			return;
 		}
+
+		$this->enqueue_qr_renderer();
 
 		wp_enqueue_style(
 			'pn-cm-qr-admin',
@@ -1965,16 +1989,6 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 		// Enqueue main plugin styles for icons
 		wp_enqueue_style('pn-customers-manager', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css', [], PN_CUSTOMERS_MANAGER_VERSION);
 		wp_enqueue_style('wph-material-icons-outlined', PN_CUSTOMERS_MANAGER_URL . 'assets/css/material-icons-outlined.min.css', [], PN_CUSTOMERS_MANAGER_VERSION);
-
-		// Enqueue QR scanner library
-		// phpcs:ignore PluginCheck.CodeAnalysis.EnqueuedResourceOffloading.OffloadedContent -- QR scanner library loaded from CDN; no bundled alternative.
-		wp_enqueue_script(
-			'pn-cm-qr-scanner',
-			'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js',
-			[],
-			'2.3.8',
-			true
-		);
 
 		// Enqueue main pn-customers-manager script (required for main_message function)
 		if (!wp_script_is('pn-customers-manager', 'registered')) {
@@ -2010,7 +2024,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 		wp_enqueue_script(
 			'pn-cm-qr-admin',
 			PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-cm-qr-admin.js',
-			['jquery', 'pn-cm-qr-scanner', 'pn-customers-manager', 'pn-customers-manager-popups', 'pn-customers-manager-ajax'],
+			['jquery', 'pn-cm-qr-frontend', 'pn-customers-manager', 'pn-customers-manager-popups', 'pn-customers-manager-ajax'],
 			PN_CUSTOMERS_MANAGER_VERSION,
 			true
 		);
@@ -2044,18 +2058,16 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 				'processing' => __('Processing...', 'pn-customers-manager'),
 				'scanSuccess' => __('QR Code scanned successfully', 'pn-customers-manager'),
 				'scanError' => __('Error accessing camera', 'pn-customers-manager'),
+				'scanUnsupported' => __('Camera scanning is not supported in this browser. Enter the ticket code manually below.', 'pn-customers-manager'),
 				'error' => __('An error occurred', 'pn-customers-manager'),
 				'confirmProcess' => __('Are you sure you want to mark this QR code as processed?', 'pn-customers-manager'),
 				'confirmPending' => __('Are you sure you want to mark this QR code as pending?', 'pn-customers-manager'),
 				'confirmDelete' => __('Are you sure you want to delete this QR code? This action cannot be undone.', 'pn-customers-manager'),
 				'selected' => __('selected', 'pn-customers-manager'),
 				'selectedPlural' => __('selected', 'pn-customers-manager'),
-				/* translators: %d is the number of selected QR codes */
-				'confirmBulkProcess' => __('Are you sure you want to mark %d QR codes as processed?', 'pn-customers-manager'),
-				/* translators: %d is the number of selected QR codes */
-				'confirmBulkPending' => __('Are you sure you want to mark %d QR codes as pending?', 'pn-customers-manager'),
-				/* translators: %d is the number of selected QR codes */
-				'confirmBulkDelete' => __('Are you sure you want to delete %d QR codes? This action cannot be undone.', 'pn-customers-manager'),
+				'confirmBulkProcess' => /* translators: %d is the number of selected QR codes */ __('Are you sure you want to mark %d QR codes as processed?', 'pn-customers-manager'),
+				'confirmBulkPending' => /* translators: %d is the number of selected QR codes */ __('Are you sure you want to mark %d QR codes as pending?', 'pn-customers-manager'),
+				'confirmBulkDelete' => /* translators: %d is the number of selected QR codes */ __('Are you sure you want to delete %d QR codes? This action cannot be undone.', 'pn-customers-manager'),
 			],
 		]);
 	}

@@ -84,6 +84,7 @@
     var outlookTestBtn      = document.getElementById('pn-cm-outlook-test-btn');
     var outlookDisconnectBtn = document.getElementById('pn-cm-outlook-disconnect-btn');
     var telegramTestBtn     = document.getElementById('pn-cm-telegram-test-btn');
+    var telegramRegisterBtn = document.getElementById('pn-cm-telegram-register-webhook-btn');
     var slackTestBtn        = document.getElementById('pn-cm-slack-test-btn');
 
     if (gmailTestBtn)         gmailTestBtn.addEventListener('click', testGmail);
@@ -91,6 +92,7 @@
     if (outlookTestBtn)       outlookTestBtn.addEventListener('click', testOutlook);
     if (outlookDisconnectBtn) outlookDisconnectBtn.addEventListener('click', disconnectOutlook);
     if (telegramTestBtn)      telegramTestBtn.addEventListener('click', testTelegram);
+    if (telegramRegisterBtn)  telegramRegisterBtn.addEventListener('click', registerTelegramWebhook);
     if (slackTestBtn)         slackTestBtn.addEventListener('click', testSlack);
   }
 
@@ -904,6 +906,10 @@
 
   function testTelegram() {
     simpleTest('pn_cm_telegram_test', 'pn-cm-telegram-test-btn', 'pn-cm-telegram-test-result');
+  }
+
+  function registerTelegramWebhook() {
+    simpleTest('pn_cm_telegram_register_webhook', 'pn-cm-telegram-register-webhook-btn', 'pn-cm-telegram-register-webhook-result');
   }
 
   function testSlack() {

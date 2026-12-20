@@ -189,13 +189,20 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
    * @return WP_REST_Response
    */
   public static function handle_webhook_message($request) {
+    // Verify the Meta signature before anything else, so a forged POST
+    // cannot trigger scheduled templates, AI calls or lead creation.
+    if (!self::verify_meta_webhook($request, 'pn_customers_manager_whatsapp_app_secret')) {
+      return new WP_REST_Response(['status' => 'invalid_signature'], 403);
+    }
+
     // Process any overdue scheduled templates on every incoming webhook.
     // This ensures templates fire even when WP Cron is unreliable.
     self::process_pending_template_events();
 
     $body = $request->get_json_params();
 
-    self::log('Webhook POST received - payload: ' . wp_json_encode($body));
+    // Log only metadata, never the full payload (PII).
+    self::log('Webhook POST received - entries: ' . (isset($body['entry']) && is_array($body['entry']) ? count($body['entry']) : 0));
 
     if (empty($body['entry'])) {
       self::log('Webhook POST - no entry found');
@@ -219,9 +226,9 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
               $errors     = isset($status_entry['errors']) ? $status_entry['errors'] : [];
               $error_code = ! empty($errors[0]['code']) ? $errors[0]['code'] : '-';
               $error_msg  = ! empty($errors[0]['title']) ? $errors[0]['title'] : ( ! empty($errors[0]['message']) ? $errors[0]['message'] : 'Unknown error' );
-              self::log('[DELIVERY FAILED] phone=' . $recipient . ' error_code=' . $error_code . ' - ' . $error_msg);
+              self::log('[DELIVERY FAILED] error_code=' . $error_code . ' - ' . $error_msg);
             } else {
-              self::log('Webhook - status update received: ' . $st . ' for ' . $recipient);
+              self::log('Webhook - status update received: ' . $st);
             }
           }
         }
@@ -234,7 +241,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
         foreach ($change['value']['messages'] as $message) {
           $msg_type = isset($message['type']) ? $message['type'] : '';
-          self::log('Webhook - message type: ' . ($msg_type ?: 'unknown') . ' from: ' . ($message['from'] ?? 'unknown'));
+          self::log('Webhook - message type: ' . ($msg_type ?: 'unknown'));
 
           // Reaction messages are informational (emoji on an existing message) - skip.
           if ($msg_type === 'reaction') {
@@ -246,7 +253,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
           if (!empty($msg_id)) {
             $transient_key = 'pn_cm_wa_msg_' . md5($msg_id);
             if (get_transient($transient_key)) {
-              self::log('Webhook - SKIPPING duplicate message id=' . $msg_id);
+              self::log('Webhook - SKIPPING duplicate message');
               continue;
             }
             set_transient($transient_key, 1, 300);
@@ -3536,7 +3543,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     $table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
 
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table));
+    $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table)));
     if (!$table_exists) {
       return 0;
     }
@@ -3549,8 +3556,10 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
    * Resolve a contact avatar URL from a phone number.
    *
    * Looks up the WordPress user linked to the phone (via usermeta 'phone' or
-   * 'billing_phone') and returns their Gravatar/avatar URL. Returns empty
-   * string when no user or avatar is found.
+   * 'billing_phone') and returns their locally hosted avatar URL. Gravatar
+   * (third-party runtime request, Plugin Check OffloadedContent) is never
+   * returned: the caller falls back to the contact initial instead. Returns
+   * empty string when no user or local avatar is found.
    *
    * @param string $phone        Phone number (digits, may include country code).
    * @param string $contact_name Contact name (unused for now, reserved).
@@ -3588,7 +3597,12 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       return '';
     }
 
-    return get_avatar_url((int) $user_id, ['size' => 80]) ?: '';
+    $avatar_url = get_avatar_url((int) $user_id, ['size' => 80]) ?: '';
+    $avatar_host = $avatar_url ? (string) wp_parse_url($avatar_url, PHP_URL_HOST) : '';
+    if ('gravatar.com' === $avatar_host || '.gravatar.com' === substr($avatar_host, -13)) {
+      return '';
+    }
+    return $avatar_url;
   }
 
   /* ================================================================
@@ -3633,10 +3647,10 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     <!-- Toolbar -->
     <div class="pn-cm-wa-topbar">
       <div class="pn-cm-wa-topbar-left">
-        <button type="button" id="pn-cm-wa-sort-toggle" class="pn-cm-wa-icon-btn" title="<?php esc_attr_e('Sort', 'pn-customers-manager'); ?>">
+        <button type="button" id="pn-cm-wa-sort-toggle" class="pn-cm-wa-icon-btn" title="<?php esc_attr_e('Sort', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Sort', 'pn-customers-manager'); ?>">
           <span class="material-icons-outlined">sort</span>
         </button>
-        <button type="button" id="pn-cm-wa-filter-toggle" class="pn-cm-wa-icon-btn" title="<?php esc_attr_e('Filter', 'pn-customers-manager'); ?>">
+        <button type="button" id="pn-cm-wa-filter-toggle" class="pn-cm-wa-icon-btn" title="<?php esc_attr_e('Filter', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Filter', 'pn-customers-manager'); ?>">
           <span class="material-icons-outlined">filter_list</span>
         </button>
       </div>
@@ -3658,7 +3672,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     <div id="pn-cm-wa-sort-drawer" class="pn-cm-wa-drawer">
       <div class="pn-cm-wa-drawer-header">
         <span class="pn-cm-wa-drawer-title"><?php esc_html_e('Sort', 'pn-customers-manager'); ?></span>
-        <button type="button" class="pn-cm-wa-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e('Close', 'pn-customers-manager'); ?>"><i class="material-icons-outlined">close</i></button>
+        <button type="button" class="pn-cm-wa-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e('Close', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Close', 'pn-customers-manager'); ?>"><i class="material-icons-outlined">close</i></button>
       </div>
       <div class="pn-cm-wa-drawer-body">
         <div class="pn-cm-wa-drawer-section">
@@ -3669,7 +3683,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
             <option value="contact_name"><?php esc_html_e('Name', 'pn-customers-manager'); ?></option>
             <option value="phone_number"><?php esc_html_e('Phone', 'pn-customers-manager'); ?></option>
           </select>
-          <button type="button" id="pn-cm-wa-order-toggle" class="pn-cm-wa-order-toggle" data-order="DESC" title="<?php esc_attr_e('Descending', 'pn-customers-manager'); ?>">
+          <button type="button" id="pn-cm-wa-order-toggle" class="pn-cm-wa-order-toggle" data-order="DESC" title="<?php esc_attr_e('Descending', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Descending', 'pn-customers-manager'); ?>">
             <span class="material-icons-outlined">arrow_downward</span>
             <span class="pn-cm-wa-order-label"><?php esc_html_e('Descending', 'pn-customers-manager'); ?></span>
           </button>
@@ -3682,8 +3696,8 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       <div class="pn-cm-wa-drawer-header">
         <span class="pn-cm-wa-drawer-title"><?php esc_html_e('Filter', 'pn-customers-manager'); ?></span>
         <span class="pn-cm-wa-drawer-header-actions">
-          <button type="button" id="pn-cm-wa-clear-filters" class="pn-cm-wa-drawer-header-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Clear all', 'pn-customers-manager'); ?>"><i class="material-icons-outlined">clear_all</i></button>
-          <button type="button" class="pn-cm-wa-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e('Close', 'pn-customers-manager'); ?>"><i class="material-icons-outlined">close</i></button>
+          <button type="button" id="pn-cm-wa-clear-filters" class="pn-cm-wa-drawer-header-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Clear all', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Clear all', 'pn-customers-manager'); ?>"><i class="material-icons-outlined">clear_all</i></button>
+          <button type="button" class="pn-cm-wa-drawer-close pn-customers-manager-tooltip" title="<?php esc_attr_e('Close', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Close', 'pn-customers-manager'); ?>"><i class="material-icons-outlined">close</i></button>
         </span>
       </div>
       <div class="pn-cm-wa-drawer-body">
@@ -3905,10 +3919,10 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       <!-- Toolbar (matches Clients dashboard style) -->
       <div class="pn-cm-wa-topbar">
         <div class="pn-cm-wa-topbar-left">
-          <button type="button" id="pn-cm-wa-sort-toggle" class="pn-cm-wa-icon-btn" title="<?php esc_attr_e('Sort', 'pn-customers-manager'); ?>">
+          <button type="button" id="pn-cm-wa-sort-toggle" class="pn-cm-wa-icon-btn" title="<?php esc_attr_e('Sort', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Sort', 'pn-customers-manager'); ?>">
             <span class="material-icons-outlined">sort</span>
           </button>
-          <button type="button" id="pn-cm-wa-filter-toggle" class="pn-cm-wa-icon-btn" title="<?php esc_attr_e('Filter', 'pn-customers-manager'); ?>">
+          <button type="button" id="pn-cm-wa-filter-toggle" class="pn-cm-wa-icon-btn" title="<?php esc_attr_e('Filter', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Filter', 'pn-customers-manager'); ?>">
             <span class="material-icons-outlined">filter_list</span>
           </button>
         </div>
@@ -3941,7 +3955,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
               <option value="contact_name"><?php esc_html_e('Name', 'pn-customers-manager'); ?></option>
               <option value="phone_number"><?php esc_html_e('Phone', 'pn-customers-manager'); ?></option>
             </select>
-            <button type="button" id="pn-cm-wa-order-toggle" class="pn-cm-wa-order-toggle" data-order="DESC" title="<?php esc_attr_e('Descending', 'pn-customers-manager'); ?>">
+            <button type="button" id="pn-cm-wa-order-toggle" class="pn-cm-wa-order-toggle" data-order="DESC" title="<?php esc_attr_e('Descending', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Descending', 'pn-customers-manager'); ?>">
               <span class="material-icons-outlined">arrow_downward</span>
               <span class="pn-cm-wa-order-label"><?php esc_html_e('Descending', 'pn-customers-manager'); ?></span>
             </button>
@@ -4301,7 +4315,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     $table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
 
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table));
+    $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table)));
     if (!$table_exists) {
       return [
         'error_key'     => 'no_table',
@@ -4355,7 +4369,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     $table = $wpdb->prefix . 'pn_cm_whatsapp_conversations';
 
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table));
+    $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table)));
     if (!$table_exists) {
       return ['error_key' => '', 'conversations' => [], 'total' => 0, 'pages' => 0, 'page' => 1];
     }

@@ -77,8 +77,8 @@ if ( empty( $footer_image ) || false === $footer_image ) {
 }
 
 // Currency settings (shared with budget).
-$currency_symbol   = get_option( 'pn_customers_manager_budget_currency_symbol', '€' );
-$currency_position = get_option( 'pn_customers_manager_budget_currency_position', 'after' );
+$currency_symbol   = get_option( 'pn_customers_manager_budget_currency_symbol', PN_CUSTOMERS_MANAGER_Post_Type_Budget::default_currency_symbol() );
+$currency_position = get_option( 'pn_customers_manager_budget_currency_position', PN_CUSTOMERS_MANAGER_Post_Type_Budget::default_currency_position() );
 
 // Admin check for inline editing on public page.
 $is_admin = current_user_can( 'manage_options' );
@@ -106,8 +106,7 @@ $format_currency = function ( $amount ) use ( $currency_symbol, $currency_positi
 
 // Enqueue styles and scripts.
 wp_enqueue_style( 'pn-customers-manager-invoice', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-invoice.css', array(), PN_CUSTOMERS_MANAGER_VERSION );
-// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- External Google Fonts resource, no version available
-wp_enqueue_style( 'material-icons', 'https://fonts.googleapis.com/icon?family=Material+Icons+Outlined', array(), null );
+wp_enqueue_style( 'material-icons', PN_CUSTOMERS_MANAGER_URL . 'assets/css/material-icons-outlined.min.css', array(), PN_CUSTOMERS_MANAGER_VERSION );
 wp_enqueue_script( 'pn-customers-manager-invoice', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-invoice.js', array( 'jquery' ), PN_CUSTOMERS_MANAGER_VERSION, true );
 wp_localize_script(
 	'pn-customers-manager-invoice',
@@ -168,6 +167,7 @@ if ( $is_admin ) {
 				'invoiceDuplicated'  => __( 'Invoice duplicated.', 'pn-customers-manager' ),
 				'noDescription'      => __( 'Please enter a description.', 'pn-customers-manager' ),
 				'newPhase'           => __( 'New phase', 'pn-customers-manager' ),
+				'saveInvoiceFirst'   => __( 'Save the invoice first, then add items.', 'pn-customers-manager' ),
 				'importItemsTitle'   => __( 'Import items from CSV', 'pn-customers-manager' ),
 				'importDropText'     => __( 'Drag & drop a CSV file here or click to select', 'pn-customers-manager' ),
 				'importInvalidFile'  => __( 'Please select a valid CSV file.', 'pn-customers-manager' ),
@@ -394,11 +394,9 @@ foreach ( $items as $item ) {
 	}
 	?>
 	<script type="application/ld+json"><?php echo wp_json_encode( $pn_cm_schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ); ?></script>
-	<!-- Material Icons: direct link as fallback (the enqueue system may strip it during cleanup) -->
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<!-- Material Icons: local stylesheet as fallback (the enqueue system may strip it during cleanup) -->
 	<?php // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- Inline fallback for Material Icons when enqueue is stripped during cleanup ?>
-	<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined">
+	<link rel="stylesheet" href="<?php echo esc_url( PN_CUSTOMERS_MANAGER_URL . 'assets/css/material-icons-outlined.min.css' ); ?>">
 	<?php wp_head(); ?>
 </head>
 <body class="pn-customers-manager-invoice-public">
@@ -424,8 +422,7 @@ foreach ( $items as $item ) {
 				</div>
 			</div>
 			<div class="pn-cm-invoice-header-meta">
-				<?php /* translators: %s: invoice reference number */ ?>
-				<h1><?php echo esc_html( sprintf( __( 'Invoice %s', 'pn-customers-manager' ), $invoice_number ) ); ?></h1>
+				<h1><?php /* translators: %s: invoice reference number */ echo esc_html( sprintf( __( 'Invoice %s', 'pn-customers-manager' ), $invoice_number ) ); ?></h1>
 				<?php if ( $is_admin ) : ?>
 					<div class="pn-cm-invoice-status-wrapper">
 						<span class="pn-cm-invoice-status pn-cm-invoice-status-<?php echo esc_attr( $invoice_status ); ?>"><?php echo esc_html( $status_label ); ?></span>
@@ -523,8 +520,8 @@ foreach ( $items as $item ) {
 											<span class="pn-cm-invoice-col-desc"><?php echo esc_html( $item['description'] ); ?></span>
 											<?php if ( $is_admin ) : ?>
 												<span class="pn-cm-invoice-col-actions">
-													<a href="#" class="pn-cm-invoice-row-edit" title="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">edit</i></a>
-													<a href="#" class="pn-cm-invoice-row-delete" title="<?php esc_attr_e( 'Delete', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">delete</i></a>
+													<a href="#" class="pn-cm-invoice-row-edit" title="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">edit</i></a>
+													<a href="#" class="pn-cm-invoice-row-delete" title="<?php esc_attr_e( 'Delete', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Delete', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">delete</i></a>
 												</span>
 											<?php endif; ?>
 										</div>
@@ -556,8 +553,8 @@ foreach ( $items as $item ) {
 										<span class="pn-cm-invoice-col-phase"><?php echo esc_html( $phase_item['description'] ); ?></span>
 										<?php if ( $is_admin ) : ?>
 											<span class="pn-cm-invoice-col-actions">
-												<a href="#" class="pn-cm-invoice-row-edit" title="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">edit</i></a>
-												<a href="#" class="pn-cm-invoice-row-delete" title="<?php esc_attr_e( 'Delete', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">delete</i></a>
+												<a href="#" class="pn-cm-invoice-row-edit" title="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">edit</i></a>
+												<a href="#" class="pn-cm-invoice-row-delete" title="<?php esc_attr_e( 'Delete', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Delete', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">delete</i></a>
 											</span>
 										<?php endif; ?>
 									</div>
@@ -579,8 +576,8 @@ foreach ( $items as $item ) {
 													<span class="pn-cm-invoice-col-desc"><?php echo esc_html( $item['description'] ); ?></span>
 													<?php if ( $is_admin ) : ?>
 														<span class="pn-cm-invoice-col-actions">
-															<a href="#" class="pn-cm-invoice-row-edit" title="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">edit</i></a>
-															<a href="#" class="pn-cm-invoice-row-delete" title="<?php esc_attr_e( 'Delete', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">delete</i></a>
+															<a href="#" class="pn-cm-invoice-row-edit" title="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Edit', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">edit</i></a>
+															<a href="#" class="pn-cm-invoice-row-delete" title="<?php esc_attr_e( 'Delete', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Delete', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">delete</i></a>
 														</span>
 													<?php endif; ?>
 												</div>
@@ -636,22 +633,19 @@ foreach ( $items as $item ) {
 			</div>
 			<?php if ( $invoice_discount_rate > 0 ) : ?>
 				<div class="pn-cm-invoice-totals-row pn-cm-invoice-totals-discount">
-					<?php /* translators: %s: discount percentage (e.g. "10.00") */ ?>
-					<span><?php echo esc_html( sprintf( __( 'Discount (%s%%)', 'pn-customers-manager' ), number_format( $invoice_discount_rate, 2, ',', '.' ) ) ); ?></span>
+					<span><?php /* translators: %s: discount percentage (e.g. "10.00") */ echo esc_html( sprintf( __( 'Discount (%s%%)', 'pn-customers-manager' ), number_format( $invoice_discount_rate, 2, ',', '.' ) ) ); ?></span>
 					<span id="pn-cm-invoice-discount">-<?php echo esc_html( $format_currency( $invoice_discount_amount ) ); ?></span>
 				</div>
 			<?php endif; ?>
 			<?php if ( $invoice_tax_rate > 0 ) : ?>
 				<div class="pn-cm-invoice-totals-row">
-					<?php /* translators: %s: tax percentage (e.g. "21.00") */ ?>
-					<span><?php echo esc_html( sprintf( __( 'Tax (%s%%)', 'pn-customers-manager' ), number_format( $invoice_tax_rate, 2, ',', '.' ) ) ); ?></span>
+					<span><?php /* translators: %s: tax percentage (e.g. "21.00") */ echo esc_html( sprintf( __( 'Tax (%s%%)', 'pn-customers-manager' ), number_format( $invoice_tax_rate, 2, ',', '.' ) ) ); ?></span>
 					<span id="pn-cm-invoice-tax"><?php echo esc_html( $format_currency( $invoice_tax_amount ) ); ?></span>
 				</div>
 			<?php endif; ?>
 			<?php if ( $invoice_irpf_rate > 0 ) : ?>
 				<div class="pn-cm-invoice-totals-row pn-cm-invoice-totals-irpf">
-					<?php /* translators: %s: IRPF withholding tax percentage (e.g. "15.00") */ ?>
-					<span><?php echo esc_html( sprintf( __( 'IRPF (%s%%)', 'pn-customers-manager' ), number_format( $invoice_irpf_rate, 2, ',', '.' ) ) ); ?></span>
+					<span><?php /* translators: %s: IRPF withholding tax percentage (e.g. "15.00") */ echo esc_html( sprintf( __( 'IRPF (%s%%)', 'pn-customers-manager' ), number_format( $invoice_irpf_rate, 2, ',', '.' ) ) ); ?></span>
 					<span id="pn-cm-invoice-irpf">-<?php echo esc_html( $format_currency( $invoice_irpf_amount ) ); ?></span>
 				</div>
 			<?php endif; ?>
@@ -890,11 +884,11 @@ foreach ( $items as $item ) {
 						<span class="pn-cm-invoice-file-name"><?php echo esc_html( $file['filename'] ); ?></span>
 						<span class="pn-cm-invoice-file-size"><?php echo esc_html( size_format( $file['size'] ) ); ?></span>
 						<span class="pn-cm-invoice-file-actions">
-							<a href="#" class="pn-cm-invoice-download-file pn-cm-invoice-file-action pn-customers-manager-tooltip" data-file-id="<?php echo esc_attr( $file['id'] ); ?>" title="<?php esc_attr_e( 'Download', 'pn-customers-manager' ); ?>">
+							<a href="#" class="pn-cm-invoice-download-file pn-cm-invoice-file-action pn-customers-manager-tooltip" data-file-id="<?php echo esc_attr( $file['id'] ); ?>" title="<?php esc_attr_e( 'Download', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Download', 'pn-customers-manager' ); ?>">
 								<i class="material-icons-outlined">download</i>
 							</a>
 							<?php if ( $is_admin ) : ?>
-							<a href="#" class="pn-cm-invoice-file-delete-public pn-cm-invoice-file-action pn-cm-invoice-file-action--danger pn-customers-manager-tooltip" data-file-id="<?php echo esc_attr( $file['id'] ); ?>" title="<?php esc_attr_e( 'Delete', 'pn-customers-manager' ); ?>">
+							<a href="#" class="pn-cm-invoice-file-delete-public pn-cm-invoice-file-action pn-cm-invoice-file-action--danger pn-customers-manager-tooltip" data-file-id="<?php echo esc_attr( $file['id'] ); ?>" title="<?php esc_attr_e( 'Delete', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Delete', 'pn-customers-manager' ); ?>">
 								<i class="material-icons-outlined">delete</i>
 							</a>
 							<?php endif; ?>

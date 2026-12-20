@@ -294,10 +294,10 @@ class PN_CUSTOMERS_MANAGER_Referral {
 								<canvas id="pn-cm-bizcard-canvas" width="1012" height="654"></canvas>
 							</div>
 							<div class="pn-cm-bizcard-zoom-controls">
-								<button type="button" class="pn-cm-bizcard-zoom-btn" data-zoom="out" title="<?php esc_attr_e('Alejar', 'pn-customers-manager'); ?>">&#8722;</button>
+								<button type="button" class="pn-cm-bizcard-zoom-btn" data-zoom="out" title="<?php esc_attr_e('Alejar', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Alejar', 'pn-customers-manager'); ?>">&#8722;</button>
 								<span class="pn-cm-bizcard-zoom-level">100%</span>
-								<button type="button" class="pn-cm-bizcard-zoom-btn" data-zoom="in" title="<?php esc_attr_e('Acercar', 'pn-customers-manager'); ?>">&#43;</button>
-								<button type="button" class="pn-cm-bizcard-zoom-btn pn-cm-bizcard-zoom-reset" data-zoom="reset" title="<?php esc_attr_e('Restablecer', 'pn-customers-manager'); ?>">&#8634;</button>
+								<button type="button" class="pn-cm-bizcard-zoom-btn" data-zoom="in" title="<?php esc_attr_e('Acercar', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Acercar', 'pn-customers-manager'); ?>">&#43;</button>
+								<button type="button" class="pn-cm-bizcard-zoom-btn pn-cm-bizcard-zoom-reset" data-zoom="reset" title="<?php esc_attr_e('Restablecer', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Restablecer', 'pn-customers-manager'); ?>">&#8634;</button>
 							</div>
 						</div>
 						<div class="pn-cm-referral-bizcard-options">
@@ -690,7 +690,7 @@ class PN_CUSTOMERS_MANAGER_Referral {
 				], $html_content);
 			} catch (Exception $e) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional logging
-			error_log('[PN_CM_Referral] MailPN error: ' . $e->getMessage());
+			if (defined('WP_DEBUG') && WP_DEBUG) { error_log('[PN_CM_Referral] MailPN error: ' . $e->getMessage()); }
 			}
 		}
 	}

@@ -15,12 +15,20 @@
   function ensureMaterialIcons() {
     var id = 'pn-cm-material-icons-outlined';
 
+    // Reuse the plugin's local Material Icons stylesheet, already
+    // enqueued in the editor (no third-party font service at runtime).
+    var local = document.querySelector('link[href*="material-icons-outlined"]');
+    if (!local) {
+      return;
+    }
+    var href = local.href;
+
     // Check main document
     if (!document.getElementById(id)) {
       var link = document.createElement('link');
       link.id = id;
       link.rel = 'stylesheet';
-      link.href = 'https://fonts.googleapis.com/icon?family=Material+Icons+Outlined';
+      link.href = href;
       document.head.appendChild(link);
     }
 
@@ -33,7 +41,7 @@
           var iframeLink = iframeDoc.createElement('link');
           iframeLink.id = id;
           iframeLink.rel = 'stylesheet';
-          iframeLink.href = 'https://fonts.googleapis.com/icon?family=Material+Icons+Outlined';
+          iframeLink.href = href;
           iframeDoc.head.appendChild(iframeLink);
         }
       } catch (e) {

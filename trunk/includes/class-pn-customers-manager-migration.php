@@ -17,7 +17,7 @@ class PN_CUSTOMERS_MANAGER_Migration {
 
     // Check if table exists
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) !== $table ) {
+    if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like($table) ) ) !== $table ) {
       update_option( 'pn_cm_budget_items_migrated', '1' );
       return;
     }

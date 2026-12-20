@@ -17,6 +17,252 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class PN_CUSTOMERS_MANAGER_Ajax {
   /**
+   * Per-object capability check: the post must exist, be of the expected
+   * type, and the current user must hold the meta capability for it.
+   * Prevents passing e.g. a page or WooCommerce product ID to a CRM
+   * delete/update action.
+   */
+  private static function pn_cm_can_manage_post($post_id, $expected_type, $capability) {
+    $post = get_post($post_id);
+    return $post
+      && $expected_type === $post->post_type
+      && current_user_can($capability, $post_id);
+  }
+
+  /**
+   * Deny the current AJAX request with the dispatcher's usual JSON shape.
+   */
+  private static function pn_cm_ajax_deny() {
+    echo wp_json_encode([
+      'error_key' => 'no_permission',
+      'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager'),
+    ]);
+    exit;
+  }
+
+  /**
+   * First non-empty integer ID among the given $_POST keys.
+   * Nonce is verified by the dispatcher before this runs.
+   */
+  private static function pn_cm_posted_id($keys) {
+    foreach ($keys as $key) {
+      // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in pn_customers_manager_ajax_server().
+      if (!empty($_POST[$key])) {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in pn_customers_manager_ajax_server().
+        return absint($_POST[$key]);
+      }
+    }
+    return 0;
+  }
+
+  /**
+   * Central authorization gate for the AJAX dispatcher, run after the
+   * nonce and CRM-role checks and before the action switch.
+   *
+   * - High-impact actions (exports, mass import, campaign sending,
+   *   integration push/pull/disconnect) require manage_options or a
+   *   dedicated capability the CRM Manager role does not have by default
+   *   (pn_cm_export_crm / pn_cm_manage_integrations, grantable per role).
+   * - Actions that operate on a CRM post require the post to be of the
+   *   expected type and the user to hold the per-object meta capability
+   *   (edit_post / delete_post), which administrators and CRM Managers
+   *   already have for the plugin CPTs.
+   * - Client actions on a WordPress user may not target an administrator
+   *   account unless the current user is an administrator.
+   *
+   * Actions with no ID (creation flows, or handlers that report their own
+   * "missing ID" error) are left to their handler. The token-based
+   * invoice file download is intentionally not gated here.
+   */
+  private static function pn_cm_guard_ajax_action($ajax_type) {
+    $export_actions = [
+      'pn_cm_org_export_csv',
+      'pn_cm_client_export_csv',
+      'pn_cm_invoice_list_export_csv',
+      'pn_cm_bis_export_csv',
+      'pn_cm_invoice_list_import_csv',
+    ];
+    if (in_array($ajax_type, $export_actions, true)
+        && !current_user_can('manage_options')
+        && !current_user_can('pn_cm_export_crm')) {
+      self::pn_cm_ajax_deny();
+    }
+
+    $integration_actions = [
+      'pn_cm_ghl_push_all',
+      'pn_cm_ghl_pull_all',
+      'pn_cm_zoho_push_all',
+      'pn_cm_zoho_pull_all',
+      'pn_cm_zoho_disconnect',
+      'pn_cm_gmail_disconnect',
+      'pn_cm_outlook_disconnect',
+      'pn_cm_telegram_register_webhook',
+      'pn_cm_email_campaign_send',
+      'pn_cm_invoice_reset_counter',
+    ];
+    if (in_array($ajax_type, $integration_actions, true)
+        && !current_user_can('manage_options')
+        && !current_user_can('pn_cm_manage_integrations')) {
+      self::pn_cm_ajax_deny();
+    }
+
+    // Post-object families: action => [post type, ID keys, capability].
+    $delete = 'delete_post';
+    $edit   = 'edit_post';
+    $object_actions = [
+      // Funnels.
+      'pn_cm_funnel_view'            => ['pn_cm_funnel', ['pn_cm_funnel_id', 'funnel_id'], $edit],
+      'pn_cm_funnel_edit'            => ['pn_cm_funnel', ['pn_cm_funnel_id', 'funnel_id'], $edit],
+      'pn_cm_funnel_duplicate'       => ['pn_cm_funnel', ['pn_cm_funnel_id', 'funnel_id'], $edit],
+      'pn_cm_funnel_remove'          => ['pn_cm_funnel', ['pn_cm_funnel_id', 'funnel_id'], $delete],
+      'pn_cm_funnel_toggle_active'   => ['pn_cm_funnel', ['pn_cm_funnel_id', 'funnel_id'], $edit],
+      'pn_cm_funnel_builder_save'    => ['pn_cm_funnel', ['pn_cm_funnel_id', 'funnel_id'], $edit],
+      'pn_cm_funnel_builder_load'    => ['pn_cm_funnel', ['pn_cm_funnel_id', 'funnel_id'], $edit],
+      'pn_cm_funnel_builder_delete'  => ['pn_cm_funnel', ['pn_cm_funnel_id', 'funnel_id'], $delete],
+      'pn_cm_funnel_builder_rename'  => ['pn_cm_funnel', ['pn_cm_funnel_id', 'funnel_id'], $edit],
+      'pn_cm_funnel_builder_export'  => ['pn_cm_funnel', ['pn_cm_funnel_id', 'funnel_id'], $edit],
+      // Organizations and their contacts.
+      'pn_cm_organization_view'      => ['pn_cm_organization', ['pn_cm_organization_id', 'org_id'], $edit],
+      'pn_cm_organization_edit'      => ['pn_cm_organization', ['pn_cm_organization_id', 'org_id'], $edit],
+      'pn_cm_organization_duplicate' => ['pn_cm_organization', ['pn_cm_organization_id', 'org_id'], $edit],
+      'pn_cm_organization_remove'    => ['pn_cm_organization', ['pn_cm_organization_id', 'org_id'], $delete],
+      'pn_customers_manager_contact_new'    => ['pn_cm_organization', ['pn_cm_organization_id', 'org_id'], $edit],
+      'pn_customers_manager_contact_add'    => ['pn_cm_organization', ['pn_cm_organization_id', 'org_id'], $edit],
+      'pn_customers_manager_contact_remove' => ['pn_cm_organization', ['pn_cm_organization_id', 'org_id'], $edit],
+      'pn_cm_org_view'               => ['pn_cm_organization', ['org_id', 'pn_cm_organization_id'], $edit],
+      'pn_cm_org_edit_form'          => ['pn_cm_organization', ['org_id', 'pn_cm_organization_id'], $edit],
+      'pn_cm_org_save'               => ['pn_cm_organization', ['org_id', 'pn_cm_organization_id'], $edit],
+      'pn_cm_org_delete'             => ['pn_cm_organization', ['org_id', 'pn_cm_organization_id'], $delete],
+      'pn_cm_org_to_client'          => ['pn_cm_organization', ['org_id', 'pn_cm_organization_id'], $edit],
+      'pn_cm_org_search_contacts'    => ['pn_cm_organization', ['org_id', 'pn_cm_organization_id'], $edit],
+      'pn_cm_org_link_contact'       => ['pn_cm_organization', ['org_id', 'pn_cm_organization_id'], $edit],
+      'pn_cm_org_add_conversation'   => ['pn_cm_organization', ['org_id', 'pn_cm_organization_id'], $edit],
+      // Budgets.
+      'pn_cm_budget_view'            => ['pn_cm_budget', ['pn_cm_budget_id', 'budget_id'], $edit],
+      'pn_cm_budget_edit'            => ['pn_cm_budget', ['pn_cm_budget_id', 'budget_id'], $edit],
+      'pn_cm_budget_remove'          => ['pn_cm_budget', ['pn_cm_budget_id', 'budget_id'], $delete],
+      'pn_cm_budget_duplicate'       => ['pn_cm_budget', ['pn_cm_budget_id', 'budget_id'], $edit],
+      'pn_cm_budget_add_item'        => ['pn_cm_budget', ['budget_id', 'pn_cm_budget_id'], $edit],
+      'pn_cm_budget_add_item_form'   => ['pn_cm_budget', ['budget_id', 'pn_cm_budget_id'], $edit],
+      'pn_cm_budget_remove_item'     => ['pn_cm_budget', ['budget_id', 'pn_cm_budget_id'], $edit],
+      'pn_cm_budget_bulk_remove_items'  => ['pn_cm_budget', ['budget_id', 'pn_cm_budget_id'], $edit],
+      'pn_cm_budget_bulk_update_items'  => ['pn_cm_budget', ['budget_id', 'pn_cm_budget_id'], $edit],
+      'pn_cm_budget_toggle_alternative' => ['pn_cm_budget', ['budget_id', 'pn_cm_budget_id'], $edit],
+      'pn_cm_budget_reorder_items'   => ['pn_cm_budget', ['budget_id', 'pn_cm_budget_id'], $edit],
+      'pn_cm_budget_toggle_item'     => ['pn_cm_budget', ['budget_id', 'pn_cm_budget_id'], $edit],
+      'pn_cm_budget_toggle_phase_items' => ['pn_cm_budget', ['budget_id', 'pn_cm_budget_id'], $edit],
+      'pn_cm_budget_update_item'     => ['pn_cm_budget', ['budget_id', 'pn_cm_budget_id'], $edit],
+      'pn_cm_budget_edit_item_form'  => ['pn_cm_budget', ['budget_id', 'pn_cm_budget_id'], $edit],
+      'pn_cm_budget_update_field'    => ['pn_cm_budget', ['budget_id', 'pn_cm_budget_id'], $edit],
+      'pn_cm_budget_send'            => ['pn_cm_budget', ['budget_id', 'pn_cm_budget_id'], $edit],
+      'pn_cm_budget_generate_invoice' => ['pn_cm_budget', ['budget_id', 'pn_cm_budget_id'], $edit],
+      'pn_cm_budget_export_items'    => ['pn_cm_budget', ['budget_id', 'pn_cm_budget_id'], $edit],
+      'pn_cm_budget_import_items'    => ['pn_cm_budget', ['budget_id', 'pn_cm_budget_id'], $edit],
+      'pn_cm_budget_add_payment'     => ['pn_cm_budget', ['budget_id', 'pn_cm_budget_id'], $edit],
+      'pn_cm_budget_remove_payment'  => ['pn_cm_budget', ['budget_id', 'pn_cm_budget_id'], $edit],
+      'pn_cm_budget_toggle_payment_visibility' => ['pn_cm_budget', ['budget_id', 'pn_cm_budget_id'], $edit],
+      'pn_cm_budget_edit_payment'    => ['pn_cm_budget', ['budget_id', 'pn_cm_budget_id'], $edit],
+      // Invoices (download excluded: it is token-based for clients).
+      'pn_cm_invoice_view'           => ['pn_cm_invoice', ['pn_cm_invoice_id', 'invoice_id'], $edit],
+      'pn_cm_invoice_edit'           => ['pn_cm_invoice', ['pn_cm_invoice_id', 'invoice_id'], $edit],
+      'pn_cm_invoice_remove'         => ['pn_cm_invoice', ['pn_cm_invoice_id', 'invoice_id'], $delete],
+      'pn_cm_invoice_duplicate'      => ['pn_cm_invoice', ['pn_cm_invoice_id', 'invoice_id'], $edit],
+      'pn_cm_invoice_add_item'       => ['pn_cm_invoice', ['invoice_id', 'pn_cm_invoice_id'], $edit],
+      'pn_cm_invoice_add_item_form'  => ['pn_cm_invoice', ['invoice_id', 'pn_cm_invoice_id'], $edit],
+      'pn_cm_invoice_remove_item'    => ['pn_cm_invoice', ['invoice_id', 'pn_cm_invoice_id'], $edit],
+      'pn_cm_invoice_reorder_items'  => ['pn_cm_invoice', ['invoice_id', 'pn_cm_invoice_id'], $edit],
+      'pn_cm_invoice_update_item'    => ['pn_cm_invoice', ['invoice_id', 'pn_cm_invoice_id'], $edit],
+      'pn_cm_invoice_export_items'   => ['pn_cm_invoice', ['invoice_id', 'pn_cm_invoice_id'], $edit],
+      'pn_cm_invoice_import_items'   => ['pn_cm_invoice', ['invoice_id', 'pn_cm_invoice_id'], $edit],
+      'pn_cm_invoice_bulk_remove_items' => ['pn_cm_invoice', ['invoice_id', 'pn_cm_invoice_id'], $edit],
+      'pn_cm_invoice_edit_item_form' => ['pn_cm_invoice', ['invoice_id', 'pn_cm_invoice_id'], $edit],
+      'pn_cm_invoice_send'           => ['pn_cm_invoice', ['invoice_id', 'pn_cm_invoice_id'], $edit],
+      'pn_cm_invoice_update_status'  => ['pn_cm_invoice', ['invoice_id', 'pn_cm_invoice_id'], $edit],
+      'pn_cm_invoice_update_field'   => ['pn_cm_invoice', ['invoice_id', 'pn_cm_invoice_id'], $edit],
+      'pn_cm_invoice_upload_file'    => ['pn_cm_invoice', ['invoice_id', 'pn_cm_invoice_id'], $edit],
+      'pn_cm_invoice_delete_file'    => ['pn_cm_invoice', ['invoice_id', 'pn_cm_invoice_id'], $edit],
+      'pn_cm_invoice_ai_analyze_file'   => ['pn_cm_invoice', ['invoice_id', 'pn_cm_invoice_id'], $edit],
+      'pn_cm_invoice_ai_analyze_upload' => ['pn_cm_invoice', ['invoice_id', 'pn_cm_invoice_id'], $edit],
+      'pn_cm_invoice_add_payment'    => ['pn_cm_invoice', ['invoice_id', 'pn_cm_invoice_id'], $edit],
+      'pn_cm_invoice_remove_payment' => ['pn_cm_invoice', ['invoice_id', 'pn_cm_invoice_id'], $edit],
+      'pn_cm_invoice_toggle_payment_visibility' => ['pn_cm_invoice', ['invoice_id', 'pn_cm_invoice_id'], $edit],
+      'pn_cm_invoice_edit_payment'   => ['pn_cm_invoice', ['invoice_id', 'pn_cm_invoice_id'], $edit],
+      // Mockup flows.
+      'pn_cm_mockup_flow_save_canvas'    => ['pn_cm_mockup_flow', ['mockup_flow_id', 'pn_cm_mockup_flow_id'], $edit],
+      'pn_cm_mockup_flow_add_comment'    => ['pn_cm_mockup_flow', ['mockup_flow_id', 'pn_cm_mockup_flow_id'], $edit],
+      'pn_cm_mockup_flow_get_comments'   => ['pn_cm_mockup_flow', ['mockup_flow_id', 'pn_cm_mockup_flow_id'], $edit],
+      'pn_cm_mockup_flow_get_image_urls' => ['pn_cm_mockup_flow', ['mockup_flow_id', 'pn_cm_mockup_flow_id'], $edit],
+      'pn_cm_mockup_flow_download_all'   => ['pn_cm_mockup_flow', ['mockup_flow_id', 'pn_cm_mockup_flow_id'], $edit],
+      'pn_cm_mockup_flow_upload_image'   => ['pn_cm_mockup_flow', ['mockup_flow_id', 'pn_cm_mockup_flow_id'], $edit],
+      'pn_cm_mockup_flow_import_images'  => ['pn_cm_mockup_flow', ['mockup_flow_id', 'pn_cm_mockup_flow_id'], $edit],
+      'pn_cm_mockup_flow_resolve_comment' => ['pn_cm_mockup_flow', ['mockup_flow_id', 'pn_cm_mockup_flow_id'], $edit],
+      'pn_cm_mockup_flow_delete_comment'  => ['pn_cm_mockup_flow', ['mockup_flow_id', 'pn_cm_mockup_flow_id'], $edit],
+      'pn_cm_mockup_flow_view'           => ['pn_cm_mockup_flow', ['pn_cm_mockup_flow_id', 'mockup_flow_id'], $edit],
+      'pn_cm_mockup_flow_edit'           => ['pn_cm_mockup_flow', ['pn_cm_mockup_flow_id', 'mockup_flow_id'], $edit],
+      'pn_cm_mockup_flow_remove_confirm' => ['pn_cm_mockup_flow', ['pn_cm_mockup_flow_id', 'mockup_flow_id'], $delete],
+      'pn_cm_mockup_flow_remove'         => ['pn_cm_mockup_flow', ['pn_cm_mockup_flow_id', 'mockup_flow_id'], $delete],
+    ];
+
+    if (isset($object_actions[$ajax_type])) {
+      list($expected_type, $id_keys, $capability) = $object_actions[$ajax_type];
+      $post_id = self::pn_cm_posted_id($id_keys);
+      if ($post_id > 0 && !self::pn_cm_can_manage_post($post_id, $expected_type, $capability)) {
+        self::pn_cm_ajax_deny();
+      }
+      return;
+    }
+
+    // Bulk invoice PDF download: every selected ID must be an invoice
+    // the user may edit.
+    if ('pn_cm_invoice_bulk_pdf_download' === $ajax_type) {
+      // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in pn_customers_manager_ajax_server().
+      $invoice_ids = !empty($_POST['invoice_ids']) && is_array($_POST['invoice_ids'])
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in pn_customers_manager_ajax_server().
+        ? array_map('absint', wp_unslash($_POST['invoice_ids']))
+        : [];
+      foreach ($invoice_ids as $invoice_id) {
+        if ($invoice_id > 0 && !self::pn_cm_can_manage_post($invoice_id, 'pn_cm_invoice', 'edit_post')) {
+          self::pn_cm_ajax_deny();
+        }
+      }
+      return;
+    }
+
+    // Client (contact) actions: an organization client must be an
+    // organization post the user may edit; a user client must exist and
+    // must not be an administrator account (unless the actor is one),
+    // so a CRM Manager cannot change an admin's email or profile.
+    $client_actions = [
+      'pn_cm_client_update_stage',
+      'pn_cm_client_get_detail',
+      'pn_cm_client_get_edit_form',
+      'pn_cm_client_save',
+      'pn_cm_client_add_task',
+      'pn_cm_client_add_appointment',
+      'pn_cm_client_complete_task',
+      'pn_cm_client_get_messages',
+      'pn_cm_client_to_org',
+    ];
+    if (in_array($ajax_type, $client_actions, true)) {
+      $client_id = self::pn_cm_posted_id(['client_id']);
+      if ($client_id > 0) {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in pn_customers_manager_ajax_server().
+        $client_type = isset($_POST['client_type']) ? sanitize_text_field(wp_unslash($_POST['client_type'])) : '';
+        if ('organization' === $client_type) {
+          if (!self::pn_cm_can_manage_post($client_id, 'pn_cm_organization', 'edit_post')) {
+            self::pn_cm_ajax_deny();
+          }
+        } else {
+          $target_user = get_userdata($client_id);
+          if (!$target_user
+              || (user_can($target_user, 'manage_options') && !current_user_can('manage_options'))) {
+            self::pn_cm_ajax_deny();
+          }
+        }
+      }
+    }
+  }
+  /**
    * Load ajax functions.
    *
    * @since    1.0.0
@@ -52,6 +298,9 @@ class PN_CUSTOMERS_MANAGER_Ajax {
         ]);
         exit;
       }
+
+      // Per-object capability and high-impact action gate.
+      self::pn_cm_guard_ajax_action($pn_customers_manager_ajax_type);
 
       // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each element is sanitized individually in the callback.
       $pn_customers_manager_ajax_keys = !empty($_POST['pn_customers_manager_ajax_keys']) ? array_map(function($key) {
@@ -430,6 +679,42 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           } else {
             echo wp_json_encode(['error_key' => 'invalid_action']);
           }
+          exit;
+        // ── Chatbot conversations AJAX ──
+        case 'pn_cm_chatbot_conversations':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission']);
+            exit;
+          }
+          PN_CUSTOMERS_MANAGER_Chatbot::ajax_get_conversations();
+          exit;
+        case 'pn_cm_chatbot_conversation_detail':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission']);
+            exit;
+          }
+          PN_CUSTOMERS_MANAGER_Chatbot::ajax_get_conversation_detail();
+          exit;
+        case 'pn_cm_chatbot_statistics':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission']);
+            exit;
+          }
+          PN_CUSTOMERS_MANAGER_Chatbot::ajax_get_statistics();
+          exit;
+        case 'pn_cm_chatbot_delete_conversation':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission']);
+            exit;
+          }
+          PN_CUSTOMERS_MANAGER_Chatbot::ajax_delete_conversation();
+          exit;
+        case 'pn_cm_chatbot_export_csv':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission']);
+            exit;
+          }
+          PN_CUSTOMERS_MANAGER_Chatbot::ajax_export_conversations_csv();
           exit;
         case 'pn_cm_organization_view':
           if (!empty($pn_cm_organization_id)) {
@@ -1444,6 +1729,148 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           PN_CUSTOMERS_MANAGER_Zoho::ajax_get_deal_stages();
           exit;
 
+        // ── Import Wizard: GHL ──
+        case 'pn_cm_import_ghl_test':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
+            exit;
+          }
+          $result = PN_CUSTOMERS_MANAGER_GHL::test_connection();
+          echo wp_json_encode($result);
+          exit;
+
+        case 'pn_cm_import_ghl_summary':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission']);
+            exit;
+          }
+          $summary = PN_CUSTOMERS_MANAGER_GHL::import_summary();
+          $summary['error_key'] = '';
+          echo wp_json_encode($summary);
+          exit;
+
+        case 'pn_cm_import_ghl_stages':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission']);
+            exit;
+          }
+          $external = PN_CUSTOMERS_MANAGER_GHL::import_get_external_stages();
+          $local = PN_CUSTOMERS_MANAGER_Settings::pn_customers_manager_get_funnel_states_config();
+          $local_enabled = array_values(array_filter($local, function ($s) { return !empty($s['enabled']); }));
+          echo wp_json_encode(['error_key' => '', 'external_stages' => $external, 'local_states' => $local_enabled]);
+          exit;
+
+        case 'pn_cm_import_ghl_batch':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission']);
+            exit;
+          }
+          $import_type   = isset($_POST['import_type']) ? sanitize_text_field(wp_unslash($_POST['import_type'])) : 'contacts';
+          $batch_size    = isset($_POST['batch_size']) ? absint($_POST['batch_size']) : 20;
+          $cursor        = isset($_POST['cursor']) ? sanitize_text_field(wp_unslash($_POST['cursor'])) : '';
+          $stage_mapping = isset($_POST['stage_mapping']) ? json_decode(sanitize_text_field(wp_unslash($_POST['stage_mapping'])), true) : [];
+          if (!is_array($stage_mapping)) $stage_mapping = [];
+
+          if ($import_type === 'deals') {
+            $result = PN_CUSTOMERS_MANAGER_GHL::import_opportunities_page($cursor, $batch_size, $stage_mapping);
+            $response = array_merge($result['summary'], [
+              'error_key' => '',
+              'has_more'  => $result['has_more'],
+              'cursor'    => $result['cursor'],
+            ]);
+          } else {
+            $result = PN_CUSTOMERS_MANAGER_GHL::pull_contacts_page($cursor, $batch_size);
+            $response = array_merge($result['summary'], [
+              'error_key' => '',
+              'has_more'  => $result['has_more'],
+              'cursor'    => $result['cursor'],
+            ]);
+          }
+          echo wp_json_encode($response);
+          exit;
+
+        case 'pn_cm_import_ghl_history':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission']);
+            exit;
+          }
+          $history = PN_CUSTOMERS_MANAGER_GHL::import_history();
+          $history['error_key'] = '';
+          echo wp_json_encode($history);
+          exit;
+
+        // ── Import Wizard: Zoho ──
+        case 'pn_cm_import_zoho_test':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
+            exit;
+          }
+          $result = PN_CUSTOMERS_MANAGER_Zoho::test_connection();
+          echo wp_json_encode($result);
+          exit;
+
+        case 'pn_cm_import_zoho_summary':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission']);
+            exit;
+          }
+          $summary = PN_CUSTOMERS_MANAGER_Zoho::import_summary();
+          $summary['error_key'] = '';
+          echo wp_json_encode($summary);
+          exit;
+
+        case 'pn_cm_import_zoho_stages':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission']);
+            exit;
+          }
+          $external = PN_CUSTOMERS_MANAGER_Zoho::import_get_external_stages();
+          $local = PN_CUSTOMERS_MANAGER_Settings::pn_customers_manager_get_funnel_states_config();
+          $local_enabled = array_values(array_filter($local, function ($s) { return !empty($s['enabled']); }));
+          echo wp_json_encode(['error_key' => '', 'external_stages' => $external, 'local_states' => $local_enabled]);
+          exit;
+
+        case 'pn_cm_import_zoho_batch':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission']);
+            exit;
+          }
+          $import_type   = isset($_POST['import_type']) ? sanitize_text_field(wp_unslash($_POST['import_type'])) : 'contacts';
+          $batch_size    = isset($_POST['batch_size']) ? absint($_POST['batch_size']) : 20;
+          $offset        = isset($_POST['offset']) ? absint($_POST['offset']) : 0;
+          $stage_mapping = isset($_POST['stage_mapping']) ? json_decode(sanitize_text_field(wp_unslash($_POST['stage_mapping'])), true) : [];
+          if (!is_array($stage_mapping)) $stage_mapping = [];
+
+          $page = max(1, floor($offset / $batch_size) + 1);
+
+          if ($import_type === 'deals') {
+            $result = PN_CUSTOMERS_MANAGER_Zoho::import_deals_page($page, $batch_size, $stage_mapping);
+            $response = array_merge($result['summary'], [
+              'error_key'   => '',
+              'has_more'    => $result['has_more'],
+              'next_offset' => $offset + $batch_size,
+            ]);
+          } else {
+            $result = PN_CUSTOMERS_MANAGER_Zoho::pull_contacts_page($page, $batch_size);
+            $response = array_merge($result['summary'], [
+              'error_key'   => '',
+              'has_more'    => $result['has_more'],
+              'next_offset' => $offset + $batch_size,
+            ]);
+          }
+          echo wp_json_encode($response);
+          exit;
+
+        case 'pn_cm_import_zoho_history':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission']);
+            exit;
+          }
+          $history = PN_CUSTOMERS_MANAGER_Zoho::import_history();
+          $history['error_key'] = '';
+          echo wp_json_encode($history);
+          exit;
+
         // ── Conversation Connectors ──
         case 'pn_cm_gmail_test':
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
@@ -1481,6 +1908,13 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             exit;
           }
           PN_CUSTOMERS_MANAGER_Connector_Telegram::ajax_test();
+          exit;
+        case 'pn_cm_telegram_register_webhook':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_integrations')) {
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
+            exit;
+          }
+          PN_CUSTOMERS_MANAGER_Connector_Telegram::ajax_register_webhook();
           exit;
         case 'pn_cm_slack_test':
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
@@ -1735,6 +2169,10 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             if (!isset($config['input']) || in_array($config['input'], ['html_multi'])) continue;
             if (isset($config['type']) && in_array($config['type'], ['nonce', 'submit'])) continue;
             if (isset($config['section'])) continue;
+            // Secrets are never exported: password fields and any key that
+            // looks like a token/secret/API key stay on this site only.
+            if (isset($config['type']) && 'password' === $config['type']) continue;
+            if (preg_match('/(token|secret|api_key|password|refresh|_key$)/i', $key)) continue;
 
             $value = get_option($key, '');
             if ($value !== '') {
@@ -1766,10 +2204,19 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           $count     = 0;
 
           foreach ($import as $key => $value) {
-            if (in_array($key, $allowed)) {
-              update_option($key, sanitize_text_field($value));
-              $count++;
+            if (!in_array($key, $allowed, true) || !is_scalar($value)) {
+              continue;
             }
+            // An empty secret value means "keep the stored one", so
+            // re-importing an export (which contains no secrets) can
+            // never delete credentials already configured.
+            $is_secret = (isset($options[$key]['type']) && 'password' === $options[$key]['type'])
+              || preg_match('/(token|secret|api_key|password|refresh|_key$)/i', $key);
+            if ($is_secret && '' === (string) $value) {
+              continue;
+            }
+            update_option($key, sanitize_text_field($value));
+            $count++;
           }
 
           echo wp_json_encode(['error_key' => '', 'count' => $count]);
@@ -1783,7 +2230,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           }
 
           $slug = isset($_POST['slug']) ? sanitize_text_field(wp_unslash($_POST['slug'])) : '';
-          $allowed_slugs = ['mailpn', 'userspn', 'pn-tasks-manager', 'pn-cookies-manager'];
+          $allowed_slugs = ['mailpn', 'userspn', 'pn-tasks-manager', 'pn-cookies-manager', 'pn-learning-manager'];
 
           if (!in_array($slug, $allowed_slugs, true)) {
             echo wp_json_encode(['error_key' => 'invalid_slug']);
@@ -1833,6 +2280,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             'userspn'            => 'userspn/userspn.php',
             'pn-tasks-manager'   => 'pn-tasks-manager/pn-tasks-manager.php',
             'pn-cookies-manager' => 'pn-cookies-manager/pn-cookies-manager.php',
+            'pn-learning-manager' => 'pn-learning-manager/pn-learning-manager.php',
           ];
 
           if (!isset($plugin_files[$slug])) {
@@ -2732,7 +3180,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
               ],
             ]);
           }
-          wp_send_json(['error_key' => 'pn_cm_invoice_add_item_error']);
+          wp_send_json(['error_key' => 'pn_cm_invoice_add_item_error', 'error_content' => esc_html(__('Save the invoice first, then add items.', 'pn-customers-manager'))]);
           break;
 
         case 'pn_cm_invoice_add_item_form':
@@ -2746,7 +3194,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
               'html' => PN_CUSTOMERS_MANAGER_Post_Type_Invoice::pn_cm_invoice_render_item_add_form($pn_cm_invoice_id),
             ]);
           }
-          wp_send_json(['error_key' => 'pn_cm_invoice_add_form_error']);
+          wp_send_json(['error_key' => 'pn_cm_invoice_add_form_error', 'error_content' => esc_html(__('Save the invoice first, then add items.', 'pn-customers-manager'))]);
           break;
 
         case 'pn_cm_invoice_remove_item':
@@ -3404,14 +3852,15 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           }
 
           $dir = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::get_invoice_files_dir();
-          $filepath = $dir . '/' . $target_file['stored_name'];
+          $filepath = $dir . '/' . basename( $target_file['stored_name'] );
 
           if (!file_exists($filepath)) {
             wp_send_json(['error_key' => 'pn_cm_invoice_download_file_error', 'error_content' => esc_html(__('File not found on disk.', 'pn-customers-manager'))]);
           }
 
           header('Content-Type: application/octet-stream');
-          header('Content-Disposition: attachment; filename="' . $target_file['filename'] . '"');
+          header('X-Content-Type-Options: nosniff');
+          header('Content-Disposition: attachment; filename="' . sanitize_file_name( $target_file['filename'] ) . '"');
           header('Content-Length: ' . filesize($filepath));
           header('Cache-Control: no-store, no-cache, must-revalidate');
           // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- Streaming file download to browser.
@@ -3449,7 +3898,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             wp_send_json(['error_key' => 'pn_cm_invoice_ai_analyze_error', 'error_content' => esc_html(__('File not found.', 'pn-customers-manager'))]);
           }
           $dir = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::get_invoice_files_dir();
-          $filepath = $dir . '/' . $target_file['stored_name'];
+          $filepath = $dir . '/' . basename( $target_file['stored_name'] );
           PN_CUSTOMERS_MANAGER_Post_Type_Invoice::ai_vision_log( 'Target file resolved', [
             'filename'    => $target_file['filename'],
             'stored_name' => $target_file['stored_name'],
@@ -3603,11 +4052,20 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             wp_send_json(['error_key' => 'pn_cm_invoice_ai_analyze_error', 'error_content' => esc_html(__('No file uploaded.', 'pn-customers-manager'))]);
           }
 
-          $allowed_mimes = ['application/pdf', 'image/jpeg', 'image/png'];
+          $allowed_mimes = [
+            'pdf'  => 'application/pdf',
+            'jpg'  => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'png'  => 'image/png',
+          ];
           $file_tmp_name = sanitize_text_field($_FILES['file']['tmp_name']);
           $file_mime = mime_content_type($file_tmp_name);
           $file_name_raw = sanitize_file_name($_FILES['file']['name']);
           $file_size = intval($_FILES['file']['size']);
+          // Extension and real MIME type must agree with the allowlist, so
+          // e.g. a PDF renamed to .php is rejected instead of stored as .php.
+          $file_check = wp_check_filetype_and_ext($file_tmp_name, $file_name_raw, $allowed_mimes);
+          $file_ext = !empty($file_check['ext']) ? $file_check['ext'] : '';
           PN_CUSTOMERS_MANAGER_Post_Type_Invoice::ai_vision_log( 'Upload received', [
             'original_name' => $file_name_raw,
             'mime_type'     => $file_mime,
@@ -3615,7 +4073,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             'size_bytes'    => $file_size,
             'tmp_name'      => $file_tmp_name,
           ] );
-          if (!in_array($file_mime, $allowed_mimes, true)) {
+          if (empty($file_ext) || empty($file_check['type'])) {
             PN_CUSTOMERS_MANAGER_Post_Type_Invoice::ai_vision_log( 'Invalid mime type', [ 'mime' => $file_mime, 'allowed' => $allowed_mimes ], 'ERROR' );
             wp_send_json(['error_key' => 'pn_cm_invoice_ai_analyze_error', 'error_content' => esc_html(__('Invalid file type. Only PDF, JPG and PNG are allowed.', 'pn-customers-manager'))]);
           }
@@ -3633,9 +4091,13 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           }
           $dir = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::get_invoice_files_dir();
           $original_name = $file_name_raw;
-          $unique_hash = wp_generate_password(12, false);
-          $temp_name = 'tmp-' . $unique_hash . '-' . $original_name;
+          $unique_hash = wp_generate_password(16, false);
+          // Stored name carries only the validated extension.
+          $temp_name = 'tmp-' . $unique_hash . '.' . $file_ext;
           $temp_path = $dir . '/' . $temp_name;
+          // Remember the display name for when the temp file is attached
+          // to a newly saved invoice (see pn_cm_invoice_pending_temp_file).
+          set_transient('pn_cm_invoice_temp_' . $unique_hash, $original_name, HOUR_IN_SECONDS);
 
           PN_CUSTOMERS_MANAGER_Post_Type_Invoice::ai_vision_log( 'Saving uploaded file', [
             'invoice_id'    => $invoice_id,
@@ -3812,7 +4274,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
 
           if ($invoice_id > 0) {
             // Invoice exists: rename to permanent and attach.
-            $stored_name = $invoice_id . '-' . $unique_hash . '-' . $original_name;
+            $stored_name = $invoice_id . '-' . $unique_hash . '.' . $file_ext;
             $final_path  = $dir . '/' . $stored_name;
             // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Renaming temp file to permanent within the same directory.
             rename($temp_path, $final_path);
@@ -4233,7 +4695,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
               if ( ! empty( $inv_files ) ) {
                 $first_file = reset( $inv_files );
                 $files_dir  = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::get_invoice_files_dir();
-                $src_path   = $files_dir . '/' . $first_file['stored_name'];
+                $src_path   = $files_dir . '/' . basename( $first_file['stored_name'] );
                 if ( file_exists( $src_path ) ) {
                   $ext       = pathinfo( $first_file['filename'], PATHINFO_EXTENSION );
                   $safe_name = $base_name . '.' . $ext;
@@ -4286,6 +4748,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
 
           // Stream ZIP to browser.
           header( 'Content-Type: application/zip' );
+          header( 'X-Content-Type-Options: nosniff' );
           header( 'Content-Disposition: attachment; filename="' . $zip_name . '"' );
           header( 'Content-Length: ' . filesize( $zip_path ) );
           header( 'Cache-Control: no-store, no-cache, must-revalidate' );

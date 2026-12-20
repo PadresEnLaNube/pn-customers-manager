@@ -184,12 +184,33 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
           $contact_message = isset($_POST['contact_message']) ? sanitize_textarea_field(wp_unslash($_POST['contact_message'])) : '';
           $contact_honey   = isset($_POST['contact_website']) ? sanitize_text_field(wp_unslash($_POST['contact_website'])) : '';
           $recipient_email = isset($_POST['contact_recipient_email']) ? sanitize_email(wp_unslash($_POST['contact_recipient_email'])) : '';
+          $recipient_sig   = isset($_POST['contact_recipient_sig']) ? sanitize_text_field(wp_unslash($_POST['contact_recipient_sig'])) : '';
+          // Only a recipient signed by the form renderer (shortcode/block
+          // attribute set by the site owner) is honoured; anything else
+          // falls back to the admin email, never to a visitor-chosen one.
+          if ($recipient_email === '' || !hash_equals(wp_hash('pn_cm_contact_recipient|' . strtolower($recipient_email)), $recipient_sig)) {
+            $recipient_email = '';
+          }
 
           // Honeypot check
           if (!empty($contact_honey)) {
             echo wp_json_encode(['error_key' => '']);
             exit;
           }
+
+          // Rate limit: 5 messages per hour per IP (public endpoint that
+          // stores a row and sends an email on every accepted request).
+          $pn_cm_contact_ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
+          $pn_cm_contact_rate_key = 'pn_cm_contact_' . hash('sha256', $pn_cm_contact_ip . wp_salt());
+          $pn_cm_contact_count = (int) get_transient($pn_cm_contact_rate_key);
+          if ($pn_cm_contact_count >= 5) {
+            echo wp_json_encode([
+              'error_key'     => 'pn_cm_contact_rate_limit',
+              'error_content' => esc_html__('Too many messages. Please try again later.', 'pn-customers-manager'),
+            ]);
+            exit;
+          }
+          set_transient($pn_cm_contact_rate_key, $pn_cm_contact_count + 1, HOUR_IN_SECONDS);
 
           // Required fields
           if (empty($contact_name) || empty($contact_email) || empty($contact_message)) {
@@ -362,6 +383,10 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
           PN_CUSTOMERS_MANAGER_Funnel_Form::handle_submission();
           break;
 
+        case 'pn_cm_chatbot_send':
+          PN_CUSTOMERS_MANAGER_Chatbot::handle_message();
+          break;
+
         case 'pn_cm_mockup_flow_get_comments':
           PN_CUSTOMERS_MANAGER_Mockup_Flow::ajax_get_comments();
           break;
@@ -390,17 +415,10 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
             $post_type = !empty($_POST['cm_pn_form_post_type']) ? sanitize_text_field(wp_unslash($_POST['cm_pn_form_post_type'])) : '';
 
             if (($cm_pn_form_type == 'user' && empty($user_id) && !in_array($cm_pn_form_subtype, ['user_alt_new'])) || ($cm_pn_form_type == 'post' && (empty($post_id) && !(!empty($cm_pn_form_subtype) && in_array($cm_pn_form_subtype, ['post_new', 'post_edit'])))) || ($cm_pn_form_type == 'option' && !is_user_logged_in())) {
-              session_start();
-
-              $_SESSION['cm_pn_form'] = [];
-              $_SESSION['cm_pn_form'][$cm_pn_form_id] = [];
-              $_SESSION['cm_pn_form'][$cm_pn_form_id]['form_type'] = $cm_pn_form_type;
-              $_SESSION['cm_pn_form'][$cm_pn_form_id]['values'] = $pn_customers_manager_key_value;
-
-              if (!empty($post_id)) {
-                $_SESSION['cm_pn_form'][$cm_pn_form_id]['post_id'] = $post_id;
-              }
-
+              // No PHP session is started here: the submitted values were
+              // previously stored in $_SESSION but never read anywhere, and
+              // session_start() breaks page caching / Site Health checks.
+              // The client keeps the form values and can resubmit after login.
               echo wp_json_encode(['error_key' => 'cm_pn_form_save_error_unlogged', ]);exit;
             }else{
               switch ($cm_pn_form_type) {
@@ -600,6 +618,13 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
 
                       // Only update if option is in allowed options list
                       if (in_array($pn_customers_manager_key, $pn_customers_manager_allowed_options)) {
+                        // Secret fields render masked/empty in the UI:
+                        // a blank value means "keep the stored secret".
+                        $pn_cm_is_secret_field = isset($pn_customers_manager_options[$pn_customers_manager_key]['type'])
+                          && 'password' === $pn_customers_manager_options[$pn_customers_manager_key]['type'];
+                        if ($pn_cm_is_secret_field && '' === (string) $pn_customers_manager_value) {
+                          continue;
+                        }
                         update_option($pn_customers_manager_key, $pn_customers_manager_value);
                       }
                     }
@@ -930,7 +955,7 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
           }
 
           $dir = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::get_invoice_files_dir();
-          $filepath = $dir . '/' . $target_file['stored_name'];
+          $filepath = $dir . '/' . basename( $target_file['stored_name'] );
 
           if (!file_exists($filepath)) {
             echo wp_json_encode(['success' => false, 'data' => ['message' => esc_html__('File not found on disk.', 'pn-customers-manager')]]);
@@ -938,7 +963,8 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
           }
 
           header('Content-Type: application/octet-stream');
-          header('Content-Disposition: attachment; filename="' . $target_file['filename'] . '"');
+          header('X-Content-Type-Options: nosniff');
+          header('Content-Disposition: attachment; filename="' . sanitize_file_name( $target_file['filename'] ) . '"');
           header('Content-Length: ' . filesize($filepath));
           header('Cache-Control: no-store, no-cache, must-revalidate');
           // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- Streaming file download to browser.
@@ -1107,6 +1133,7 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
           $zip->close();
 
           header( 'Content-Type: application/zip' );
+          header( 'X-Content-Type-Options: nosniff' );
           header( 'Content-Disposition: attachment; filename="' . $zip_name . '"' );
           header( 'Content-Length: ' . filesize( $zip_path ) );
           header( 'Cache-Control: no-store, no-cache, must-revalidate' );

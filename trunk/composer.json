@@ -1,0 +1,20 @@
+{
+    "name": "padresenlanube/pn-customers-manager",
+    "description": "WordPress CRM with WhatsApp and Instagram chat, sales pipeline, quotes, invoices and WooCommerce customer history in one place.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://padresenlanube.com/plugins/pn-customers-manager/",
+    "authors": [
+        {
+            "name": "Padres en la Nube",
+            "homepage": "https://padresenlanube.com/"
+        }
+    ],
+    "require": {
+        "php": ">=7.2",
+        "dompdf/dompdf": "^3.1"
+    },
+    "config": {
+        "vendor-dir": "vendor"
+    }
+}

@@ -83,10 +83,13 @@
     $(document).on('keydown', function (e) { if (e.key === 'Escape') closeClientsDrawer(); });
 
     // Clear all filters button.
-    $(document).on('click', '#pn-cm-clients-clear-filters', function () {
+    $(document).on('click', '#pn-cm-clients-clear-filters, .pn-cm-clients-clear-filters-trigger', function () {
       $('#pn-cm-clients-search, .pn-cm-clients-search').val('');
       $('#pn-cm-clients-source-filter').val('');
       currentSource = '';
+      currentStage = '';
+      $('.pn-cm-clients-stage-tab').removeClass('active');
+      $('.pn-cm-clients-stage-tab[data-stage=""]').addClass('active');
       currentPage = 1;
       closeClientsDrawer();
       loadClients();
@@ -203,7 +206,7 @@
     });
 
     // Add client button - Open popup.
-    $(document).on('click', '#pn-cm-clients-add', function () {
+    $(document).on('click', '#pn-cm-clients-add, .pn-cm-clients-add-trigger', function () {
       openAddClientPopup();
     });
 
@@ -266,12 +269,16 @@
         .then(function (r) { return r.json(); })
         .then(function (res) {
           $btn.prop('disabled', false).text(i18n.save || 'Save');
-          if (res.error_key) {
-            alert((i18n.error || 'Error') + ': ' + res.error_content);
-          } else {
-            closeAddClientPopup();
-            loadClients();
+          // Only close the modal when the server confirms a client was
+          // actually created/linked; any other response is an error and
+          // must be shown with the modal still open.
+          if (!res || res.error_key || !(res.user_id || res.id)) {
+            alert((i18n.error || 'Error') + ': ' + ((res && res.error_content) || i18n.errorGeneric || 'An error occurred. Please try again.'));
+            return;
           }
+          updateStageCounts(res.stage_counts);
+          closeAddClientPopup();
+          loadClients();
         })
         .catch(function () {
           $btn.prop('disabled', false).text(i18n.save || 'Save');
@@ -1105,6 +1112,22 @@
     $('body').append($form);
     $form.submit().remove();
   });
+
+  // Refresh the stage tab counters (the "All" tab has an empty stage).
+  function updateStageCounts(counts) {
+    if (!counts || typeof counts !== 'object') {
+      return;
+    }
+    var total = 0;
+    Object.keys(counts).forEach(function (key) {
+      total += parseInt(counts[key], 10) || 0;
+    });
+    $('.pn-cm-clients-stage-tab').each(function () {
+      var stage = $(this).data('stage');
+      var count = stage ? (parseInt(counts[stage], 10) || 0) : total;
+      $(this).find('.pn-cm-clients-stage-count').text(count);
+    });
+  }
 
   // ── Load clients via AJAX ────────────────────────────────────────
 

@@ -459,9 +459,38 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
             }
           }
 
+          // Global ceiling: regardless of the field configuration, public
+          // forms may only receive safe document/image types up to 10 MB.
+          $pn_cm_safe_mimes = [
+            'pdf'  => 'application/pdf',
+            'jpg'  => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'png'  => 'image/png',
+            'gif'  => 'image/gif',
+            'webp' => 'image/webp',
+            'doc'  => 'application/msword',
+            'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'xls'  => 'application/vnd.ms-excel',
+            'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'csv'  => 'text/csv',
+            'txt'  => 'text/plain',
+          ];
+          $pn_cm_max_bytes = (int) apply_filters('pn_cm_public_form_file_max_bytes', 10 * MB_IN_BYTES);
+          // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotValidated -- Public form; file validated here.
+          $pn_cm_file_size = isset($_FILES[$fid]['size']) ? (int) $_FILES[$fid]['size'] : 0;
+          // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotValidated, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Public form; validated by wp_check_filetype_and_ext.
+          $pn_cm_file_check = wp_check_filetype_and_ext($_FILES[$fid]['tmp_name'], $_FILES[$fid]['name'], $pn_cm_safe_mimes);
+          if (empty($pn_cm_file_size) || $pn_cm_file_size > $pn_cm_max_bytes || empty($pn_cm_file_check['ext']) || empty($pn_cm_file_check['type'])) {
+            echo wp_json_encode([
+              'error_key'     => 'pn_cm_ff_invalid_file_type',
+              'error_content' => esc_html__('Tipo de archivo no permitido o archivo demasiado grande.', 'pn-customers-manager'),
+            ]);
+            exit;
+          }
+
           require_once ABSPATH . 'wp-admin/includes/file.php';
           // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Public form submission.
-          $upload = wp_handle_upload($_FILES[$fid], ['test_form' => false]);
+          $upload = wp_handle_upload($_FILES[$fid], ['test_form' => false, 'mimes' => $pn_cm_safe_mimes]);
           if (!empty($upload['url'])) {
             $value = $upload['url'];
           }

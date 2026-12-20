@@ -51,7 +51,7 @@ class PN_CUSTOMERS_MANAGER_Common
 	 */
 	public function pn_customers_manager_enqueue_styles()
 	{
-		if ( ! is_admin() && ! self::pn_customers_manager_is_crm_page() ) {
+		if ( ! self::pn_customers_manager_should_enqueue() ) {
 			return;
 		}
 
@@ -169,7 +169,7 @@ class PN_CUSTOMERS_MANAGER_Common
 	 */
 	public function pn_customers_manager_enqueue_scripts()
 	{
-		if ( ! is_admin() && ! self::pn_customers_manager_is_crm_page() ) {
+		if ( ! self::pn_customers_manager_should_enqueue() ) {
 			return;
 		}
 
@@ -376,6 +376,12 @@ class PN_CUSTOMERS_MANAGER_Common
 			return $result;
 		}
 
+		$crm_post_types = array_keys( (array) ( defined( 'PN_CUSTOMERS_MANAGER_CPTS' ) ? PN_CUSTOMERS_MANAGER_CPTS : array() ) );
+		if ( $crm_post_types && ( is_singular( $crm_post_types ) || is_post_type_archive( $crm_post_types ) ) ) {
+			$result = apply_filters( 'pn_customers_manager_is_crm_page', true );
+			return $result;
+		}
+
 		$post = get_queried_object();
 		if ( ! ( $post instanceof WP_Post ) ) {
 			$result = apply_filters( 'pn_customers_manager_is_crm_page', false );
@@ -404,6 +410,13 @@ class PN_CUSTOMERS_MANAGER_Common
 			'pn-customers-manager-mockup-flow-list',
 			'pn-customers-manager-mockup-flow',
 			'pn-customers-manager-product-calendar',
+			'pn_customer_portal',
+			'pn-customers-manager-portal',
+			'pn-customers-manager-style-guide',
+			'pn-customers-manager-genuine-offer',
+			'pn-customers-manager-sales-presentation',
+			'pn-customers-manager-ai-offer-generator',
+			'pn_qr_manager',
 		);
 
 		$crm_blocks = array(
@@ -422,6 +435,8 @@ class PN_CUSTOMERS_MANAGER_Common
 			'pn-customers-manager/referrals',
 			'pn-customers-manager/mockup-flow',
 			'pn-customers-manager/product-calendar',
+			'pn-customers-manager/genuine-offer',
+			'pn-customers-manager/sales-presentation',
 		);
 
 		foreach ( $crm_shortcodes as $shortcode ) {
@@ -442,6 +457,29 @@ class PN_CUSTOMERS_MANAGER_Common
 		return $result;
 	}
 
+	/**
+	 * Whether the common assets should load on this request.
+	 *
+	 * In wp-admin the assets only load on this plugin's own screens
+	 * (see pn_customers_manager_is_own_admin_screen()). On the frontend the assets only load
+	 * on CRM pages (client portal, public forms and the other CRM
+	 * shortcodes/blocks detected by pn_customers_manager_is_crm_page()).
+	 * Sites that render CRM markup outside the queried post content
+	 * (widgets, page builders, reusable blocks) can force loading with:
+	 * add_filter( 'pn_customers_manager_force_enqueue_assets', '__return_true' );
+	 *
+	 * @return bool
+	 */
+	public static function pn_customers_manager_should_enqueue() {
+		if ( is_admin() ) {
+			return self::pn_customers_manager_is_own_admin_screen();
+		}
+		if ( apply_filters( 'pn_customers_manager_force_enqueue_assets', false ) ) {
+			return true;
+		}
+		return self::pn_customers_manager_is_crm_page();
+	}
+
 	public function pn_customers_manager_body_classes($classes)
 	{
 		$classes[] = 'pn-customers-manager-body';
@@ -458,5 +496,39 @@ class PN_CUSTOMERS_MANAGER_Common
 		}
 
 		return $classes;
+	}
+	/**
+	 * Whether the current wp-admin screen belongs to this plugin:
+	 * its menu pages (pn_customers_manager_* / pn-customers-manager* /
+	 * pn-cm-* slugs), its post types (pn_cm_*), and the WooCommerce
+	 * product/order screens where this plugin renders its own panels
+	 * and metaboxes. Everything else (Dashboard, Posts, Plugins...)
+	 * no longer downloads the CRM CSS/JS bundle.
+	 *
+	 * @return bool
+	 */
+	public static function pn_customers_manager_is_own_admin_screen() {
+		if ( ! is_admin() ) {
+			return false;
+		}
+		if ( apply_filters( 'pn_customers_manager_force_enqueue_assets', false ) ) {
+			return true;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only routing check.
+		$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
+		if ( '' !== $page && ( 0 === strpos( $page, 'pn_customers_manager' ) || 0 === strpos( $page, 'pn-customers-manager' ) || 0 === strpos( $page, 'pn-cm-' ) ) ) {
+			return true;
+		}
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen ) {
+			return false;
+		}
+		if ( ! empty( $screen->post_type ) && ( 0 === strpos( $screen->post_type, 'pn_cm_' ) || in_array( $screen->post_type, [ 'product', 'shop_order' ], true ) ) ) {
+			return true;
+		}
+		return false !== strpos( $screen->id, 'pn_customers_manager' )
+			|| false !== strpos( $screen->id, 'pn-customers-manager' )
+			|| false !== strpos( $screen->id, 'pn-cm-' )
+			|| 'woocommerce_page_wc-orders' === $screen->id;
 	}
 }

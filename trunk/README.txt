@@ -1,17 +1,17 @@
-=== PN Customers Manager ===
+=== PN Customers Manager – CRM ===
 Contributors: felixmartinez, hamlet237
 Donate link: https://padresenlanube.com/
-Tags: crm, crm plugin, contact management, lead management, sales pipeline
+Tags: crm, contact management, lead management, sales pipeline, whatsapp
 Requires at least: 5.9
-Tested up to: 7.1
-Stable tag: 1.2.213
+Tested up to: 7.2
+Stable tag: 1.2.240
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
-A powerful WordPress CRM with AI WhatsApp/Instagram chat, sales funnels, budgets, invoices, PDF generation, GHL/Zoho integrations, conversation connectors (Gmail, Outlook, Telegram, Slack), and WooCommerce features.
+WordPress CRM with WhatsApp and Instagram chat, sales pipeline, quotes, invoices and WooCommerce customer history in one place.
 
 == Description ==
 
-PN Customers Manager is a powerful CRM plugin for WordPress. Collect, organize, and manage leads and customers directly from your website - with AI-powered chatbots, sales funnels, budgets, invoices, PDF generation, Go High Level and Zoho CRM integrations, conversation connectors (Gmail, Outlook, Telegram, Slack), and WooCommerce features.
+PN Customers Manager – CRM is a CRM plugin for WordPress by Padres en la Nube. Collect, organize, and manage leads and customers directly from your website - with AI-powered chatbots, sales funnels, budgets, invoices, PDF generation, Go High Level and Zoho CRM integrations, conversation connectors (Gmail, Outlook, Telegram, Slack), and WooCommerce features.
 
 = AI-Powered Conversations =
 
@@ -31,6 +31,13 @@ PN Customers Manager is a powerful CRM plugin for WordPress. Collect, organize, 
 * Unified client pipeline merging WordPress users and organizations with visual stage dots, grid/list views, country flag detection, and stage filtering.
 * Configurable funnel states shared across Clients, Organizations, GHL, and Zoho integrations.
 * Available as shortcode `[pn-customers-manager-clients]` or Gutenberg block.
+
+= Automations, Pipeline, Lead Scoring and Duplicates =
+
+* **Automation engine (shared with MailPN)**: Build ordered step flows from a trigger — client created, tag added, MailPN campaign opened/clicked, PN Tasks booking created, PN Learning enrolment created — with send-email (through MailPN when active, wp_mail() fallback otherwise), create-task (PN Tasks when active, private CRM task otherwise), add-tag and wait-days steps. Runs execute from an idempotent cron queue with a visible execution log; other PN plugins can fire triggers with `do_action( 'pn_automation_trigger', $trigger, $client_id, $context )` and veto them with the matching filter.
+* **Pipeline kanban**: Drag-and-drop stage columns (with no-JS move forms), per-client deal value and expected close date, configurable stage probabilities, weighted column totals and a monthly weighted forecast.
+* **Lead scoring**: 0-100 activity score from MailPN opens/clicks, bookings and recency, recalculated daily by cron or on demand, shown in the clients list, client detail and pipeline cards.
+* **Assisted duplicate merge**: Groups detected by normalized email/phone; choose the primary record, combine tags and notes, reassign budgets, invoices, tasks, appointments and attachments, and move duplicates to a reversible CRM trash instead of deleting the user.
 
 = CRM Organizations Dashboard =
 
@@ -123,6 +130,7 @@ PN Customers Manager is a powerful CRM plugin for WordPress. Collect, organize, 
 * `[pn-customers-manager-clients]` - Clients dashboard
 * `[pn-customers-manager-invoice-list]` - Invoice list with optional guest password access
 * `[pn-customers-manager-product-calendar]` - Product calendar
+* `[pn_customer_portal]` - Client portal: logged-in clients see only their own budgets and invoices, with view and Pay now links
 
 = PN Plugin Ecosystem =
 
@@ -132,7 +140,70 @@ Part of a modular plugin ecosystem by Padres en la Nube. Discover and install co
 * **UsersPN** - Frontend user management with registration forms, profiles, and reCAPTCHA.
 * **PN Tasks Manager** - Task management with calendar, time tracking, and ICS export.
 * **PN Cookies Manager** - GDPR/CCPA cookie consent with Google Consent Mode v2.
+* **PN Learning Manager** - Online courses, lessons, quizzes and verifiable certificates.
 
+Together with PN Customers Manager – CRM, these six plugins form the PN suite by Padres en la Nube. You can install or activate any of them from the Recommended plugins button in the settings footer.
+
+
+= Stripe Payments & Client Portal =
+
+* **Stripe payment links**: Create a Stripe Payment Link for any budget or invoice from its edit screen ("Stripe payment link" box) for the document total, in a configurable currency (EUR by default). The link is shown in admin, on the public document page and in the client portal, and can be emailed to the client from the same box. No Stripe SDK is used; the plugin calls the Stripe API directly.
+* **Automatic paid status**: A signature-verified Stripe webhook marks the document as paid, records the income payment in the document's payments list, adds an activity-log note and deactivates the payment link so it cannot be paid twice. Retries and duplicate events are deduplicated.
+* **Client portal**: Add the `[pn_customer_portal]` shortcode to any page. Logged-in clients (for example with the Client - PN role, signing in through UsersPN or the normal WordPress login) see only their own budgets and invoices - including documents assigned to an organization they belong to - with status, total, a link to view each document and a Pay now button when a payment link exists. Drafts and cancelled invoices are never shown, and visitors who are not logged in only see a login link.
+* **Off until configured**: Nothing is active until an administrator stores a Stripe secret key. Secrets are stored encrypted, shown masked in the UI and never included in the settings export.
+
+= How to configure Stripe =
+
+1. Go to PN Customers Manager > Stripe payments (administrators only).
+1. In the Stripe dashboard, go to Developers > API keys, copy the Secret key (use a test-mode key, `sk_test_...`, while testing) and paste it into the settings. A restricted key (`rk_...`) also works if it can write Payment Links and PaymentIntents.
+1. In the Stripe dashboard, go to Developers > Webhooks > Add endpoint, paste the webhook URL shown on the settings screen (`https://your-site.example/wp-json/pn-cm/v1/stripe-webhook`) and select the events `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `payment_intent.succeeded`.
+1. Copy the endpoint Signing secret (`whsec_...`) shown by Stripe and paste it into the settings. Use the signing secret of the same mode (test/live) as the secret key.
+1. Set the currency if it is not EUR, save, then open any budget or invoice and use the "Stripe payment link" box to create and share the link.
+
+= AI & automation =
+
+PN Customers Manager is part of the PN Suite AI layer: AI agents and automations can discover, understand and safely operate the CRM. Manage everything under PN Customers Manager → AI integrations (administrators only).
+
+* **WordPress Abilities API** (WordPress 6.9+, category `pn-suite`): `pn/customers-search` searches/lists CRM customers by name, email, login, stage or source; `pn/customer-create` creates a customer (or links an existing WordPress user with that email) in the CRM pipeline — retries with an email that already belongs to a customer change nothing; `pn/invoice-list` lists income/expense invoices filtered by status, type, client or date range. Each ability ships a full JSON Schema for its input and output and a description written for agents, including side effects.
+* **REST API (`pn/v1`)**: the same operations at `GET /wp-json/pn/v1/customers`, `POST /wp-json/pn/v1/customers` and `GET /wp-json/pn/v1/invoices`. Discovery for the whole PN suite at `GET /wp-json/pn/v1/abilities` (index of registered PN abilities with schemas and routes) and `GET /wp-json/pn/v1/openapi.json` (generated OpenAPI 3.0 document). The index and OpenAPI document contain schemas only, never personal data, and can be restricted to logged-in CRM users in the settings.
+* **Authentication**: WordPress Application Passwords (HTTP Basic) for a user holding the capability each operation requires — `pn_cm_manage_crm` (CRM manager role) or administrator for customers, `edit_pn_cm_invoice` or administrator for invoices. No customer or invoice data is ever available anonymously, and write abilities always require the capability.
+* **Signed webhook**: when a customer enters the CRM (dashboard, AI ability, organization linking or GHL/Zoho sync), a `customer.created` JSON event can be POSTed to an admin-configured URL, signed with HMAC SHA-256 in the `X-PN-Signature: sha256=<hex>` header over the raw body. Payload: `{version: 1, id, event, site, timestamp, data}`. The signing secret is stored encrypted, shown masked and never included in the settings export. Delivery is best-effort with no retries; deduplicate on the payload `id`.
+* **llms.txt**: a virtual `/llms.txt` describes the site and its PN abilities for AI search engines and agents (no personal data). It can be disabled in the settings. AI crawlers are not blocked by default; to opt out of AI crawling, disallow the crawlers you do not want in your `robots.txt`.
+* **Master switch**: AI integrations can be turned off entirely for this plugin; the other PN plugins are unaffected.
+
+= PN Suite Pro (optional add-on) =
+
+PN Suite Pro is a separate, optional add-on for the PN suite, available from https://padresenlanube.com/ (pricing placeholder). For PN Customers Manager it adds conditional automations (field/operator/value conditions and trigger-wide gates, with an evaluation log) and the CRM pipeline with weighted forecast in branded agency reports (printable HTML, Print to PDF), plus the rest of the suite modules and priority support. This free plugin is complete on its own: no feature is locked, time-limited or quota-limited, and Pro is installed by you, never by this plugin.
+
+= Developers =
+
+The plugin is designed for extensibility and integration with other PN Suite plugins.
+
+== Key Developer Files ==
+
+* `includes/class-pn-customers-manager.php` - Main plugin class and initialization
+* `includes/class-pn-customers-manager-ajax.php` - AJAX handlers for all features
+* `includes/class-pn-customers-manager-tutorial.php` - Tutorial/onboarding system
+* `includes/class-pn-customers-manager-common.php` - Shared utilities, validators, and formatters
+* `includes/class-pn-customers-manager-database.php` - Database schema and upgrades
+* `includes/class-pn-customers-manager-chatbot.php` - Chatbot widget rendering and AJAX handlers
+* `includes/class-pn-customers-manager-payments.php` - Stripe payment links and webhook processing
+* `includes/class-pn-customers-manager-portal.php` - Client portal shortcode and document access
+* `includes/class-pn-customers-manager-phase2.php` - Lead scoring, automation engine, and duplicate merge
+* `includes/class-pn-customers-manager-ai.php` - AI layer (abilities, REST, OpenAPI, webhooks, llms.txt)
+* `includes/connectors/` - Conversation connectors (Gmail, Outlook, Telegram, Slack)
+* `includes/admin/` - Admin-specific functionality
+* `assets/css/` - Stylesheets (admin and public)
+* `assets/js/` - JavaScript bundles (admin and public)
+
+== Public Helper Methods ==
+
+* `PN_CUSTOMERS_MANAGER_Phase2::get_score($user_id)` - Get lead score for a user (0-100 based on activity)
+* `PN_CUSTOMERS_MANAGER_AI::register($plugin_file)` - Register AI layer with the PN Suite
+* `PN_CUSTOMERS_MANAGER_Budget::get_client_selector_data()` - Get unified client list for billing (organizations and users)
+* `PN_CUSTOMERS_MANAGER_Budget::parse_client_selector_value($value)` - Parse composite org/user selector values (`org_<id>` or `user_<id>`)
+* `PN_CUSTOMERS_MANAGER_Portal::render_shortcode($atts)` - Render client portal shortcode with document access
+* `PN_CUSTOMERS_MANAGER_Payments::register()` - Register Stripe payment hooks and routes
 
 == Credits ==
 This plugin stands on the shoulders of giants
@@ -165,7 +236,8 @@ https://www.chartjs.org/
 
 1. Upload the `pn-customers-manager` folder to the `/wp-content/plugins/` directory
 1. Activate the plugin through the 'Plugins' menu in WordPress
-1. Go to the PN Customers Manager settings page to configure your API keys and preferences
+1. Go to PN Customers Manager – CRM > Settings, complete your company information first, and follow the short tutorial (you can replay it any time from the settings footer)
+1. Go to PN Customers Manager – CRM > Clients and add your first customer
 
 == Frequently Asked Questions ==
 
@@ -222,7 +294,131 @@ The PN Customers Manager plugin is tested with the latest version of WordPress. 
 Go to the 'Plugins' screen in WordPress, find the PN Customers Manager plugin, and click 'Deactivate'. After deactivating, you can click 'Delete' to remove the plugin and its files from your site. Note that this will not delete your data, but you should back up your data before uninstalling any plugin.
 
 
+= How do I add my first customer? =
+
+Go to PN Customers Manager – CRM > Clients and use the Add client button, or the "Add your first customer" button shown when the list is empty. You can also import customers in bulk with the CSV import tools.
+
+= Can I replay the onboarding tutorial? =
+
+Yes. Use the Replay tutorial button in the settings footer, or enable "Show tutorial on settings page load" in Settings > System.
+
+= What do the red and green dots on the settings page mean? =
+
+They summarize each configuration block: green means configured and ready, red means not configured yet. The legend above the blocks explains them in the interface too.
+
+= Does it work with the other PN plugins? =
+
+Yes. PN Customers Manager – CRM is one of the six PN plugins by Padres en la Nube, together with MailPN, UsersPN, PN Tasks Manager, PN Cookies Manager and PN Learning Manager. The Recommended plugins button in the settings footer lets you install or activate them.
+
+== Screenshots ==
+
+1. See your whole sales pipeline at a glance, with every customer in the right stage.
+2. Open a customer record and find their full history, conversations and documents in one place.
+3. Chat with customers on WhatsApp and Instagram without leaving WordPress.
+4. Send professional quotes and invoices as branded PDFs your customers can accept online.
+5. Track your funnel with clear metrics, from first contact to closed sale.
+
 == Changelog ==
+
+= 1.2.232 =
+* Fix: database update notice is now self-styled on every admin screen (icons no longer render oversized where the plugin stylesheet is not enqueued).
+
+= 1.2.231 =
+* Mobile/tablet usability (360/768/1024px, desktop unchanged): tab bars scroll horizontally instead of squeezing or clipping tabs, dropdown menus stay inside the viewport, buttons/icon buttons/banner and settings-footer controls reach 44px touch targets, form fields use 16px on phones so iOS Safari does not auto-zoom, bare data tables (messages, payments, clients list) scroll inside themselves instead of pushing the page sideways, popups keep a tablet margin and go full-screen with dynamic viewport height and safe-area padding on phones, the fixed 800px popup player and 50px funnel padding no longer overflow small screens, and keyboard focus is now visible on tabs/buttons. No new strings, no JS or markup changes.
+
+= 1.2.230 =
+* Suite notifications: this plugin now registers its events in the shared PN notification catalog (pn_notification_catalog filter) and fires pn_notification_event when a client is created (client_created) and when an invoice is created/published (invoice_created), addressed to the site admin. Nothing is sent by this plugin; MailPN applies the recipient's preferences and decides the channel (email/in-app). Without MailPN nothing changes.
+
+= 1.2.229 =
+* Security: GHL, Zoho, Telegram and Meta (WhatsApp/Instagram) webhooks now fail closed - without a configured secret/App Secret they are rejected instead of trusted; configure the secret in settings and re-register the Telegram webhook if needed. The public contact form recipient is now signed by the renderer (a visitor-chosen recipient is ignored, closing an open mail relay) and rate-limited to 5 messages/hour/IP. Fila Cero entry deletion requires a nonce (and its admin button now sends the correct AJAX fields). Checkout field-types AJAX requires a shop/admin capability. Mockup Flow comments/downloads require a published flow and image-URL resolution is capped and image-only.
+
+= 1.2.228 =
+* Fix: WordPress Abilities API registration now happens only on the dedicated wp_abilities_api_categories_init / wp_abilities_api_init hooks. The previous 'init' fallback ran before wp_abilities_api_init and triggered "registered too early" notices that could dirty REST JSON responses and, in some setups, prevent the abilities from registering at all. The shared pn-suite category is registered only on wp_abilities_api_categories_init (deduplicated across PN plugins), and registration flags are only set after successful registration. The pn/v1 REST discovery, OpenAPI and llms.txt endpoints are unchanged and keep working without the Abilities API.
+
+= 1.2.227 =
+* Performance: the pn/customers-search and pn/invoice-list abilities/REST endpoints cache their results for 60 seconds in a transient keyed by user and capabilities, so repeated agent pagination is fast and cached personal data can never be served to another user. Admin CSS/JS (common bundle, admin bundle incl. media/Chart.js, tutorial) now loads only on this plugin's own admin screens and the WooCommerce product/order screens where it renders panels, instead of every wp-admin page.
+* UX/accessibility: icon buttons and icon links now carry an aria-label matching their tooltip; empty states for filtered customers, organizations, budgets and invoices include a clear call to action (clear filters / add); generic admin error messages now say to try again in a few minutes.
+
+= 1.2.226 =
+* Translations: complete Italian (it_IT), Portuguese (pt_PT), Catalan (ca), Galician (gl_ES), Asturian (ast) and Basque (eu) translations added, in friendly informal address throughout. Machine-assisted from the Spanish translation; human review recommended, especially for Asturian and Basque.
+
+= 1.2.225 =
+* Performance: common frontend CSS/JS only loads on CRM pages (client portal, public client/contact/funnel forms and the other CRM shortcodes/blocks, plus CRM post-type singular/archive views); plain pages no longer pay for it. Admin loading is unchanged. The portal shortcodes ([pn_customer_portal] / [pn-customers-manager-portal]), style guide, offer and QR shortcodes are now detected too. Sites rendering CRM markup outside the queried post content (widgets, page builders) can force loading with the pn_customers_manager_force_enqueue_assets filter.
+
+= 1.2.224 =
+* Admin menu title harmonised with the PN suite (no PN prefix in the sidebar).
+* Spanish (es_ES) translation revised to informal "tú" address throughout.
+
+
+= 1.2.223 =
+- New: "Suite Pro" section at the bottom of the Settings screen (administrators only) describing the optional PN Suite Pro add-on and linking to padresenlanube.com (pricing placeholder); it shows "Pro active" instead when PN Suite Pro is detected. No locked features, no tracking, and this plugin never installs or updates Pro
+
+= 1.2.222 =
+- Automations: shared CRM + MailPN automation engine (PN Customers Manager -> Automations) with client-created, tag-added, campaign opened/clicked (MailPN), booking-created (PN Tasks) and enrolment-created (PN Learning) triggers; send-email via MailPN with documented wp_mail() fallback, create-task via PN Tasks with private CRM-task fallback, add-tag and wait steps; simple ordered-step builder, idempotent cron queue (unique key per run/step, no duplicate sends) and visible execution log without personal data. Suite contract: do_action/apply_filters 'pn_automation_trigger'
+- Pipeline: kanban by stage with HTML5 drag and drop plus no-JS move forms, deal value and expected close date per client, configurable stage probabilities, weighted totals and total/monthly weighted forecast (PN Customers Manager -> Pipeline)
+- Lead scoring: 0-100 activity score (MailPN opens/clicks, bookings, recency) recalculated daily by cron or manually, shown in the clients list/grid, client detail and pipeline cards
+- Duplicates: assisted merge screen (PN Customers Manager -> Duplicates) over the existing normalized email/phone detection — choose the primary, fill empty meta, union tags, append notes, reassign budgets/invoices/tasks/appointments/attachments, and move duplicates to a reversible CRM trash (stage removed + merged marker; the WordPress user is kept) with nonce, capability and confirmation checks
+
+
+= 1.2.221 =
+- Plugin Check regressions: translators comments for placeholder strings (Discount/Tax/IRPF percentages, Budget/Invoice reference, page-type generator, checkout field groups) now sit inside the same PHP block as the string they describe, so Plugin Check and translation extraction can associate them
+- Plugin Check (LikeWildcards): the reverse phone match in the client conversations lookup no longer puts %% wildcards in the query string (LOCATE() instead, with an empty-phone guard); all other LIKE queries already escaped user input with $wpdb->esc_like()
+- Plugin Check (OffloadedContent): the WhatsApp chatbot conversation list no longer loads Gravatar avatars from a third-party server at runtime; locally hosted avatars still show and contacts without one keep the initial-letter fallback
+- Packaging: added .distignore (this plugin was missing one) so development folders such as .claude/, devtools/ and *.bak files are excluded from the distribution zip
+- Fixed: the settings footer version now reads the plugin header (the same source as the Plugins screen) instead of relying on a constant that could drift from the installed release
+- Fixed: budgets and invoices now default to EUR (euro symbol after the amount) on euro-area locales such as es_ES, or when the existing budget/WooCommerce currency setting is EUR, instead of showing dollars until the currency settings were saved; a saved currency symbol/position is never overwritten
+
+= 1.2.220 =
+- PN suite menu block: the plugin menu now sits at position 80.1 so all PN plugins stay consecutive in wp-admin (80.1 Customers Manager, 80.2 MailPN, 80.3 UsersPN, 80.4 Tasks Manager, 80.5 Cookies Manager, 80.6 Learning Manager)
+- Fixed: clients created through the public client form now appear in the Clients dashboard - the form stores the validated stage (default stage when empty or unknown, same rule as the admin add-client flow) in the pn_cm_client_stage user meta the dashboard lists by, keeping the legacy meta for backwards compatibility; a one-time admin migration (pn_cm_client_stage_migrated option) backfills existing form clients that only had the legacy meta
+- No external font or flag requests: the Material Symbols Outlined icon font is bundled locally (assets/fonts/, Apache License 2.0) instead of loaded from Google Fonts, and country flags without a bundled SVG show the country code instead of loading an image from flagcdn.com
+
+= 1.2.219 =
+- Plugin Check / no runtime offloading: WooCommerce QR tickets are now generated locally in the browser with the bundled qrcode-generator library instead of the api.qrserver.com image service, and the camera scanner uses the native BarcodeDetector API instead of the html5-qrcode CDN script (with manual ticket-code entry as fallback in browsers without BarcodeDetector, e.g. Firefox/Safari); Material Icons styles are enqueued from the plugin's local stylesheet instead of Google Fonts
+- QR codes in order emails and invoice PDFs no longer embed an externally generated image: emails print the ticket code (the scannable QR remains in My Account > Orders) and invoice PDFs print the public invoice URL (the web view still shows a locally generated QR)
+- Security/Plugin Check: removed the PHP session started by the public form handler (the stored values were never read; session_start() broke page caching and Site Health), debug error_log() calls only run with WP_DEBUG enabled, LIKE queries escape wildcards with $wpdb->esc_like(), WooCommerce cart custom-field data is sanitized recursively, and translators comments were moved next to the strings they describe
+- Add composer.json documenting the bundled vendor/ dependency (dompdf/dompdf ^3.1); funnels and organizations no longer register WordPress comments support, so the unused Comments column/metabox disappears from their list/edit screens
+
+= 1.2.218 =
+- Add Stripe payment links for budgets and invoices: create a Payment Link for the document total from the document edit screen (Stripe API via wp_remote_post, no SDK), shown in admin, on the public token document page and in the client portal, with an option to email it to the client
+- Add signature-verified Stripe webhook (POST /wp-json/pn-cm/v1/stripe-webhook) that records the income payment, marks the document as paid, writes an activity-log note and deactivates the link; idempotent against Stripe retries and duplicate events, with partial payments recorded without marking the document paid
+- Add "Stripe payments" settings screen (administrators only) for the secret key, webhook signing secret and currency (EUR by default); secrets are stored encrypted (enc:v1:), masked in the UI and excluded from the settings export; the feature stays inactive until a secret key is stored
+- Add [pn_customer_portal] shortcode (alias [pn-customers-manager-portal]): logged-in clients see only their own budgets and invoices (directly assigned or through an organization they belong to, verified per document on the server), with status, total, document view link and Pay now button; logged-out visitors only see a login link
+
+
+= 1.2.217 =
+
+- New: AI & automation layer (PN Suite) — WordPress Abilities API abilities pn/customers-search, pn/customer-create and pn/invoice-list (category pn-suite, WordPress 6.9+), pn/v1 REST endpoints reusing the same callbacks, suite discovery index at /wp-json/pn/v1/abilities and generated OpenAPI 3.0 at /wp-json/pn/v1/openapi.json; customer/invoice data always requires an authenticated user with the CRM/accounting capability (Application Passwords), discovery exposes schemas only
+- New: signed customer.created outgoing webhook (HMAC SHA-256, X-PN-Signature, versioned payload) with admin-only URL/secret settings; the secret is stored encrypted (enc:v1:), masked in the UI and excluded from the settings export
+- New: virtual /llms.txt for AI search engines and agents (disableable, no personal data) and an admin-only "AI integrations" settings screen with a master switch and public-discovery toggle
+
+= 1.2.216 =
+
+- Fix: adding a client from the Clients dashboard now creates (or links) the WordPress user with the Client - PN role and CRM stage, so the client actually appears in the list and stage counters; previously only an organization was created and the client never showed up
+- Fix: if the email already belongs to a WordPress user, that user is linked as a client instead of failing silently; any other error is shown in the modal without closing it
+- Fix: "Add item" and "Add phase" now work in the invoice editor; the invoice ID was being stripped from the editor markup and was not localized on the invoice edit screen, unlike budgets
+
+= 1.2.215 =
+
+- Rename to PN Customers Manager – CRM and refresh the short description and wordpress.org tags; author remains Padres en la Nube
+- Fix: the Settings link now appears in the plugin list (it was registered for the wrong plugin folder)
+- Settings: Company Information is now the first section, before Pages; section names are in English in the base language
+- Settings footer buttons are labelled (Replay tutorial, Recommended plugins, Import, Export) and the tutorial can be replayed at any time
+- Recommended plugins now shows the full six-plugin PN suite, including PN Learning Manager, with install/activate support for it
+- Empty clients list now offers an "Add your first customer" call to action; filtered lists say so instead
+- Legend added for the red/green configuration dots on the settings page
+- Tutorial: the company step highlights Company Information, and the last step links to adding your first customer, the plugin page and the support forum
+- Developer tools: the internal OpenSpecs page (only loaded with WP_DEBUG) is now called "PN Customers Manager – API Reference (dev)"
+- Fix the Spanish translation "¿Necesitar ayuda?" to "¿Necesitas ayuda?"
+
+= 1.2.214 =
+
+- Security: verify Meta webhook signatures (X-Hub-Signature-256) for WhatsApp and Instagram using a new App Secret setting; while no App Secret is configured webhooks are still accepted with a daily warning, and verification will become mandatory in a future version, so please configure it
+- Security: Telegram webhook can now be registered from settings with a secret token; incoming updates without the secret are rejected once registered
+- Security: invoice file uploads are validated against a type allowlist (PDF, images, Office documents, CSV, TXT) and a 10 MB size limit, and are stored under a random name with only the validated extension; the same validation applies to the AI invoice upload and a safe-type ceiling now applies to public form uploads
+- Security: OAuth connections (Gmail, Outlook, Zoho) now use a single-use `state` parameter, plus PKCE (S256) for Gmail and Outlook
+- Security: CRM AJAX actions now check per-object capabilities and post type, so IDs of other post types cannot be deleted or modified through CRM actions; exports, mass import, campaign sending and integration push/pull/disconnect now require an administrator or the new `pn_cm_export_crm` / `pn_cm_manage_integrations` capabilities (not granted to the CRM Manager role by default)
+- Security: settings export no longer includes secrets (tokens, API keys, passwords); re-importing an export never deletes stored secrets, secret fields are masked in the settings UI (leave blank to keep the current value), and disconnecting Gmail/Zoho revokes the token at the provider
 
 = 1.2.212 =
 

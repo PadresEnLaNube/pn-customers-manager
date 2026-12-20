@@ -1623,7 +1623,7 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
     border:0!important;
   }
   .pn-customers-manager-input-range:focus{
-    outline:none;
+    outline:2px solid currentColor;outline-offset:2px;
   }
   .pn-customers-manager-input-range::-webkit-slider-runnable-track{
     width:100%;
@@ -2095,7 +2095,7 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
   }
 
   .pn-customers-manager-no-file {
-    color: #999;
+    color: #767676;
     font-style: italic;
   }
 
@@ -2168,7 +2168,7 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
   }
 
   .pn-customers-manager-text-value.pn-customers-manager-empty-value {
-      color: #999;
+      color: #767676;
       font-style: italic;
   }
 
@@ -2181,7 +2181,7 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
   }
 
   .pn-customers-manager-select-empty {
-    color: #999;
+    color: #767676;
     font-style: italic;
   }
 
@@ -2219,7 +2219,7 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
   }
 
   .pn-customers-manager-no-image {
-    color: #999;
+    color: #767676;
     font-style: italic;
   }
 
@@ -2317,7 +2317,7 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
   }
 
   .pn-customers-manager-cpt-search-input::placeholder {
-    color: #999;
+    color: #767676;
     font-style: italic;
   }
 
@@ -3303,7 +3303,7 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
   border-bottom: none;
 }
 .pn-cm-bis-admin__date {
-  color: #999;
+  color: #767676;
   font-size: 12px;
   white-space: nowrap;
 }
@@ -3338,7 +3338,7 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
   background: #ffebee;
 }
 .pn-cm-bis-admin__empty {
-  color: #999;
+  color: #767676;
   font-size: 13px;
   margin: 0;
   text-align: center;
@@ -3483,7 +3483,7 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
   border-bottom: none;
 }
 .pn-cm-fc-admin__date {
-  color: #999;
+  color: #767676;
   font-size: 12px;
   white-space: nowrap;
 }
@@ -3500,7 +3500,7 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
 }
 .pn-cm-fc-admin__badge--hidden {
   background: #f5f5f5;
-  color: #999;
+  color: #767676;
 }
 .pn-cm-fc-admin__delete {
   background: none;
@@ -3518,7 +3518,7 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
   background: #ffebee;
 }
 .pn-cm-fc-admin__empty {
-  color: #999;
+  color: #767676;
   font-size: 13px;
   margin: 0;
   text-align: center;
@@ -3533,4 +3533,65 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
   .pn-cm-fc-admin__table td:nth-child(3) {
     display: none;
   }
+}
+
+/* PN responsive layer 2026-12-20 (360/768/1024) */
+/* Tablet and below: tabs scroll instead of squeezing/clipping, menus stay
+   inside the viewport, controls reach a 44px touch target. Desktop (>1024px)
+   is untouched. */
+@media (max-width: 1024px) {
+  .pn-customers-manager-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch; scrollbar-width: thin; max-width: 100%; }
+  .pn-customers-manager-tabs > :is(button, .pn-customers-manager-tab-links) { float: none; flex: 1 0 auto; width: auto;
+    min-height: 44px; white-space: nowrap; box-sizing: border-box; }
+  .pn-customers-manager-tab-content { padding: 20px 16px 12px; box-sizing: border-box; max-width: 100%; }
+  .pn-customers-manager-menu-more { min-width: 0; width: max-content; max-width: calc(100vw - 24px);
+    max-height: min(70vh, 70dvh); }
+  .pn-customers-manager-menu-more :is(a, button) { display: flex; align-items: center; min-height: 44px; }
+  .pn-customers-manager-btn,.pn-customers-manager-btn-mini,.pn-customers-manager-btn-small,.pn-customers-manager-btn-icon,.pn-customers-manager-icon-btn,.pn-cm-btn,.pn-cm-cpt-icon-btn,.pn-cm-fc-admin__delete { min-height: 44px; box-sizing: border-box; }
+  .pn-customers-manager-btn-icon, .pn-customers-manager-icon-btn { min-width: 44px; }
+  :is(div,section,form,article,aside,li,td)[class*="pn-customers-manager-"],:is(div,section,form,article,aside,li,td)[class*="pn-cm-"] :is(img, video, iframe) { max-width: 100%; }
+  :is(div,section,form,article,aside,li,td)[class*="pn-customers-manager-"],:is(div,section,form,article,aside,li,td)[class*="pn-cm-"] :is(img, video):not([class*="avatar"]):not([class*="icon"]) { height: auto; }
+  
+  .pn-customers-manager-navigation { max-width: calc(100vw - 24px); }
+  .pn-customers-manager-navigation i:not(.pn-customers-manager-color-main-0) { color: #646970; }
+  .pn-cm-cpt-toolbar, .pn-customers-manager-page-manager-actions { flex-wrap: wrap; }
+
+}
+/* Phone / small tablet (768px and 360px widths): 16px inputs stop iOS Safari
+   auto-zoom on focus; bare tables scroll inside themselves instead of
+   pushing the page sideways; long emails/URLs wrap. */
+@media (max-width: 782px) {
+  :is(div,section,form,article,aside,li,td)[class*="pn-customers-manager-"],:is(div,section,form,article,aside,li,td)[class*="pn-cm-"] :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="file"]),
+  input.pn-customers-manager-input, select.pn-customers-manager-input, textarea.pn-customers-manager-input { font-size: 16px; max-width: 100%; box-sizing: border-box; }
+  :is(div,section,form,article,aside,li,td)[class*="pn-customers-manager-"],:is(div,section,form,article,aside,li,td)[class*="pn-cm-"] :is(input[type="checkbox"], input[type="radio"]) { width: 20px; height: 20px; flex: none; }
+  .pn-customers-manager-switch input[type="checkbox"] { width: 0; height: 0; }
+  /* 44px tap area around the 24px switch without stretching the pill. */
+  .pn-customers-manager-switch { padding: 10px 0; }
+  .pn-customers-manager-switch .pn-customers-manager-slider { top: 10px; bottom: 10px; }
+  .pn-customers-manager-messages-table,.pn-cm-payments-table,.pn-cm-ms-table,.pn-cm-bis-admin__table,.pn-cm-fc-admin__table { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch; }
+  .pn-customers-manager-messages-table :is(th, td),.pn-cm-payments-table :is(th, td),.pn-cm-ms-table :is(th, td),.pn-cm-bis-admin__table :is(th, td),.pn-cm-fc-admin__table :is(th, td) { overflow-wrap: break-word; }
+  .pn-customers-manager-tab-content { padding: 16px 12px 10px; }
+  .pn-customers-manager-banner-hide-btn { min-width: 44px; min-height: 44px; display: inline-flex;
+    align-items: center; justify-content: center; }
+  
+  .pn-cm-fc-form { flex-wrap: wrap; }
+  .pn-cm-fc-form__input.pn-customers-manager-input { flex: 1 1 100%; }
+  .pn-cm-fc-form__button.pn-customers-manager-btn { white-space: normal; }
+
+}
+@media (max-width: 480px) {
+  .pn-customers-manager-tabs > :is(button, .pn-customers-manager-tab-links) { padding: 12px 14px; }
+  .pn-customers-manager-btn { max-width: 100%; white-space: normal; overflow-wrap: break-word; }
+  
+}
+/* Visible keyboard focus (several controls set outline:0 above). */
+.pn-customers-manager-tabs > :is(button, .pn-customers-manager-tab-links):focus-visible,
+.pn-customers-manager-btn:focus-visible, .pn-customers-manager-btn-icon:focus-visible, .pn-customers-manager-icon-btn:focus-visible,
+.pn-customers-manager-menu-more :is(a, button):focus-visible, .pn-customers-manager-banner-hide-btn:focus-visible {
+  outline: 2px solid #2271b1; outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pn-customers-manager-btn:hover { transform: none; }
 }

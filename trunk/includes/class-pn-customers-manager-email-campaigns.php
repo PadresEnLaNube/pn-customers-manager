@@ -117,7 +117,7 @@ class PN_CUSTOMERS_MANAGER_Email_Campaigns {
 		$options['pn_customers_manager_email_campaigns_section_start'] = [
 			'id'          => 'pn_customers_manager_email_campaigns_section_start',
 			'section'     => 'start',
-			'label'       => __('Campañas de correo electrónico', 'pn-customers-manager'),
+			'label'       => __('Email Campaigns', 'pn-customers-manager'),
 			'description' => __('Email campaign configuration and management.', 'pn-customers-manager'),
 		];
 

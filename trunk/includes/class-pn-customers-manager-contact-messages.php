@@ -241,7 +241,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
               </td>
               <td><?php echo esc_html(wp_date(get_option('date_format') . ' ' . get_option('time_format'), strtotime($msg->created_at))); ?></td>
               <td class="pn-customers-manager-messages-actions">
-                <a href="#" class="pn-customers-manager-msg-toggle" title="<?php esc_attr_e('Ver mensaje', 'pn-customers-manager'); ?>">
+                <a href="#" class="pn-customers-manager-msg-toggle" title="<?php esc_attr_e('Ver mensaje', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Ver mensaje', 'pn-customers-manager'); ?>">
                   <span class="material-icons-outlined pn-cm-icon-18">expand_more</span>
                 </a>
                 <?php if (!$msg->is_read && empty($msg->is_spam)): ?>
@@ -385,7 +385,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
               </td>
               <td><?php echo esc_html(wp_date(get_option('date_format') . ' ' . get_option('time_format'), strtotime($sub->created_at))); ?></td>
               <td class="pn-customers-manager-messages-actions">
-                <a href="#" class="pn-customers-manager-form-toggle" title="<?php esc_attr_e('Ver detalles', 'pn-customers-manager'); ?>">
+                <a href="#" class="pn-customers-manager-form-toggle" title="<?php esc_attr_e('Ver detalles', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Ver detalles', 'pn-customers-manager'); ?>">
                   <span class="material-icons-outlined pn-cm-icon-18">expand_more</span>
                 </a>
                 <?php if (!$sub->is_read): ?>

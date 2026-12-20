@@ -152,6 +152,19 @@ class PN_CUSTOMERS_MANAGER_Connector_Telegram extends PN_CUSTOMERS_MANAGER_Conve
 	public static function handle_webhook( $request ) {
 		global $wpdb;
 
+		// Verify the secret token Telegram sends back in the
+		// X-Telegram-Bot-Api-Secret-Token header. Fail closed: without a
+		// registered secret the endpoint accepts nothing. Re-register the
+		// webhook from settings to generate and send the secret.
+		$webhook_secret = get_option( 'pn_customers_manager_telegram_webhook_secret', '' );
+		if ( empty( $webhook_secret ) ) {
+			return new WP_REST_Response( [ 'ok' => false, 'error' => 'webhook_secret_not_configured' ], 503 );
+		}
+		$provided = $request->get_header( 'x-telegram-bot-api-secret-token' );
+		if ( ! $provided || ! hash_equals( (string) $webhook_secret, (string) $provided ) ) {
+			return new WP_REST_Response( [ 'ok' => false, 'error' => 'invalid_secret_token' ], 403 );
+		}
+
 		$body = $request->get_json_params();
 		if ( empty( $body ) || empty( $body['message'] ) ) {
 			return new WP_REST_Response( [ 'ok' => true ], 200 );
@@ -254,6 +267,48 @@ class PN_CUSTOMERS_MANAGER_Connector_Telegram extends PN_CUSTOMERS_MANAGER_Conve
 		}
 
 		return new WP_REST_Response( [ 'ok' => true ], 200 );
+	}
+
+	/**
+	 * Register the webhook with Telegram, including a random secret token.
+	 *
+	 * The secret is generated once, stored in options, and sent to Telegram
+	 * as `secret_token`; Telegram then echoes it in the
+	 * X-Telegram-Bot-Api-Secret-Token header of every update, which
+	 * handle_webhook() verifies.
+	 *
+	 * @return array{success:bool,message:string}
+	 */
+	public static function register_webhook() {
+		$secret = get_option( 'pn_customers_manager_telegram_webhook_secret', '' );
+		if ( empty( $secret ) ) {
+			$secret = wp_generate_password( 32, false );
+			update_option( 'pn_customers_manager_telegram_webhook_secret', $secret );
+		}
+
+		$result = self::api_request( 'setWebhook', [
+			'url'          => rest_url( 'pn-cm/v1/telegram-webhook' ),
+			'secret_token' => $secret,
+		] );
+
+		if ( is_wp_error( $result ) ) {
+			return [ 'success' => false, 'message' => $result->get_error_message() ];
+		}
+
+		return [ 'success' => true, 'message' => __( 'Telegram webhook registered with secret token.', 'pn-customers-manager' ) ];
+	}
+
+	/**
+	 * AJAX handler for the register-webhook button.
+	 */
+	public static function ajax_register_webhook() {
+		$result = self::register_webhook();
+		if ( $result['success'] ) {
+			echo wp_json_encode( [ 'error_key' => '', 'message' => $result['message'] ] );
+		} else {
+			echo wp_json_encode( [ 'error_key' => 'telegram_error', 'error_content' => $result['message'] ] );
+		}
+		exit;
 	}
 
 	/**

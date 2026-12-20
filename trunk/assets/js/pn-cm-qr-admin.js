@@ -1,10 +1,12 @@
 (function ($) {
   'use strict';
 
-  var scanner = null;
   var isProcessing = false;
   var currentCameraIndex = 0;
   var cameras = [];
+  var scannerStream = null;
+  var scannerTimer = null;
+  var scannerVideo = null;
   var searchTimeout = null;
 
   // Function to show persistent notification in the panel
@@ -314,6 +316,21 @@
       switchCamera();
     });
 
+    // Manual ticket code entry (fallback when camera scanning is
+    // unavailable, e.g. browsers without the BarcodeDetector API)
+    $(document).on('click', '#pn-cm-qr-manual-submit', function () {
+      var code = $.trim($('#pn-cm-qr-manual-code').val() || '');
+      if (code) {
+        processQR(code);
+      }
+    });
+    $(document).on('keydown', '#pn-cm-qr-manual-code', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        $('#pn-cm-qr-manual-submit').trigger('click');
+      }
+    });
+
     // Manual process QR button
     $(document).on('click', '.pn-cm-qr-process-btn', function (e) {
       e.stopPropagation();
@@ -345,57 +362,26 @@
     });
   });
 
+  /*
+   * Camera scanner using the native BarcodeDetector API + getUserMedia.
+   * No third-party scanner library is loaded (the previous html5-qrcode
+   * CDN script was removed for Plugin Check / no-runtime-offloading).
+   * Browsers without BarcodeDetector (Firefox, Safari) get a message
+   * and can use the manual code entry in the same popup.
+   */
   function openScanner() {
-    // Check if popup element exists
     var popupElement = document.getElementById('pn-cm-qr-scanner-popup');
     if (!popupElement) {
       return;
     }
 
-    // Open popup using native system
     if (typeof pn_customers_manager_Popups !== 'undefined') {
       pn_customers_manager_Popups.open('pn-cm-qr-scanner-popup', {
         beforeShow: function() {
-          // Initialize scanner when popup opens
-          scanner = new Html5Qrcode("pn-cm-qr-scanner-container");
-
-          Html5Qrcode.getCameras().then(function (devices) {
-            if (devices && devices.length) {
-              cameras = devices;
-
-              // Find rear camera (prioritize it) or use first available
-              var rearCameraIndex = devices.findIndex(function(device) {
-                return device.label.toLowerCase().includes('back') ||
-                       device.label.toLowerCase().includes('rear') ||
-                       device.label.toLowerCase().includes('trasera') ||
-                       device.label.toLowerCase().includes('environment');
-              });
-
-              currentCameraIndex = rearCameraIndex !== -1 ? rearCameraIndex : 0;
-
-              // Show switch camera button if more than one camera available
-              if (devices.length > 1) {
-                $('#pn-cm-qr-switch-camera').show();
-              }
-
-              startCamera(cameras[currentCameraIndex].id);
-            }
-          }).catch(function (err) {
-            $('#pn-cm-qr-scanner-result').html(
-              '<p class="pn-cm-qr-scan-error">' + pnCmQrData.i18n.scanError + ': ' + err + '</p>'
-            );
-          });
+          startScanner();
         },
         afterClose: function() {
-          // Clean up scanner when popup closes
-          if (scanner) {
-            scanner.stop().then(function () {
-              scanner.clear();
-              scanner = null;
-            }).catch(function (err) {
-              console.error('Error stopping scanner:', err);
-            });
-          }
+          stopScanner();
           $('#pn-cm-qr-scanner-result').html('');
           $('#pn-cm-qr-switch-camera').hide();
           cameras = [];
@@ -405,56 +391,118 @@
     }
   }
 
-  function startCamera(cameraId) {
-    scanner.start(
-      cameraId,
-      {
-        fps: 10,
-        qrbox: { width: 250, height: 250 }
-      },
-      function (decodedText, decodedResult) {
-        // QR code scanned successfully
-        $('#pn-cm-qr-scanner-result').html(
-          '<p class="pn-cm-qr-scan-success">' + pnCmQrData.i18n.scanSuccess + '</p>' +
-          '<p><strong>' + decodedText + '</strong></p>'
-        );
+  function scannerError(message) {
+    $('#pn-cm-qr-scanner-result').html(
+      $('<p class="pn-cm-qr-scan-error"></p>').text(message)
+    );
+  }
 
-        // Process the QR code
-        processQR(decodedText);
+  function startScanner() {
+    var container = document.getElementById('pn-cm-qr-scanner-container');
+    if (!container) {
+      return;
+    }
+    container.innerHTML = '';
 
-        // Stop scanner after successful scan
-        setTimeout(function () {
-          closeScanner();
-        }, 1500);
-      },
-      function (errorMessage) {
-        // Scan error (usually means no QR code in view)
-        // We don't show this as it would spam the UI
+    if (!('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      scannerError(pnCmQrData.i18n.scanUnsupported || pnCmQrData.i18n.scanError);
+      return;
+    }
+
+    scannerVideo = document.createElement('video');
+    scannerVideo.setAttribute('playsinline', '');
+    scannerVideo.muted = true;
+    scannerVideo.style.width = '100%';
+    scannerVideo.style.maxWidth = '350px';
+    container.appendChild(scannerVideo);
+
+    navigator.mediaDevices.enumerateDevices().then(function (devices) {
+      cameras = devices.filter(function (d) { return d.kind === 'videoinput'; });
+      if (cameras.length > 1) {
+        $('#pn-cm-qr-switch-camera').show();
       }
-    ).catch(function (err) {
-      $('#pn-cm-qr-scanner-result').html(
-        '<p class="pn-cm-qr-scan-error">' + pnCmQrData.i18n.scanError + ': ' + err + '</p>'
-      );
+      var rear = cameras.findIndex(function (d) {
+        var label = (d.label || '').toLowerCase();
+        return label.indexOf('back') !== -1 || label.indexOf('rear') !== -1 ||
+               label.indexOf('trasera') !== -1 || label.indexOf('environment') !== -1;
+      });
+      currentCameraIndex = rear !== -1 ? rear : 0;
+      startCamera(cameras.length ? cameras[currentCameraIndex].deviceId : null);
+    }).catch(function () {
+      startCamera(null);
     });
+  }
+
+  function startCamera(deviceId) {
+    stopStream();
+    var constraints = {
+      video: deviceId ? { deviceId: { exact: deviceId } } : { facingMode: 'environment' },
+      audio: false
+    };
+    navigator.mediaDevices.getUserMedia(constraints).then(function (stream) {
+      scannerStream = stream;
+      if (!scannerVideo) {
+        return;
+      }
+      scannerVideo.srcObject = stream;
+      scannerVideo.play();
+      detectLoop(new window.BarcodeDetector({ formats: ['qr_code'] }));
+    }).catch(function (err) {
+      scannerError(pnCmQrData.i18n.scanError + ': ' + err);
+    });
+  }
+
+  function detectLoop(detector) {
+    stopTimer();
+    scannerTimer = setInterval(function () {
+      if (!scannerVideo || scannerVideo.readyState < 2) {
+        return;
+      }
+      detector.detect(scannerVideo).then(function (codes) {
+        if (codes && codes.length && codes[0].rawValue) {
+          var decodedText = codes[0].rawValue;
+          stopTimer();
+          $('#pn-cm-qr-scanner-result').html(
+            $('<p class="pn-cm-qr-scan-success"></p>').text(pnCmQrData.i18n.scanSuccess)
+          ).append($('<p></p>').append($('<strong></strong>').text(decodedText)));
+          processQR(decodedText);
+          setTimeout(function () {
+            closeScanner();
+          }, 1500);
+        }
+      }).catch(function () {
+        // No QR code in view yet; keep scanning.
+      });
+    }, 250);
   }
 
   function switchCamera() {
     if (cameras.length <= 1) return;
+    currentCameraIndex = (currentCameraIndex + 1) % cameras.length;
+    startCamera(cameras[currentCameraIndex].deviceId);
+  }
 
-    // Stop current scanner
-    if (scanner) {
-      scanner.stop().then(function () {
-        // Switch to next camera
-        currentCameraIndex = (currentCameraIndex + 1) % cameras.length;
-        startCamera(cameras[currentCameraIndex].id);
-      }).catch(function (err) {
-        console.error('Error stopping scanner:', err);
-      });
+  function stopTimer() {
+    if (scannerTimer) {
+      clearInterval(scannerTimer);
+      scannerTimer = null;
     }
   }
 
+  function stopStream() {
+    if (scannerStream) {
+      scannerStream.getTracks().forEach(function (track) { track.stop(); });
+      scannerStream = null;
+    }
+  }
+
+  function stopScanner() {
+    stopTimer();
+    stopStream();
+    scannerVideo = null;
+  }
+
   function closeScanner() {
-    // Close popup using native system (cleanup is handled in afterClose callback)
     if (typeof pn_customers_manager_Popups !== 'undefined') {
       pn_customers_manager_Popups.close();
     }

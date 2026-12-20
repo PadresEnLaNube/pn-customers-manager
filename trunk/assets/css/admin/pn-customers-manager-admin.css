@@ -856,3 +856,78 @@ body.folded .pn-customers-manager-settings-footer{
 .pn-cm-generator-form-section { background: #fff; padding: 20px; margin: 20px 0; border: 1px solid #ccd0d4; box-shadow: 0 1px 1px rgba(0,0,0,.04); }
 #pn-cm-generate-btn.loading .pn-cm-btn-text { display: none; }
 #pn-cm-generate-btn.loading .pn-cm-btn-spinner { display: inline-block; visibility: visible; }
+/* Labelled settings-footer buttons (Replay tutorial / Recommended / Import / Export) */
+.pn-customers-manager-settings-footer-labelled-btn{
+  width:auto;
+  padding:0 10px;
+  gap:6px;
+  font-size:12px;
+  font-weight:600;
+  text-decoration:none;
+  white-space:nowrap;
+}
+@media screen and (max-width:782px){
+  .pn-customers-manager-settings-footer-labelled-btn span:not(.material-icons-outlined){
+    display:none;
+  }
+  .pn-customers-manager-settings-footer-labelled-btn{
+    width:34px;
+    padding:0;
+  }
+}
+/* Legend for the red/green status dots on the configuration blocks */
+.pn-cm-config-legend{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:0 0 12px;
+  font-size:12px;
+  color:#50575e;
+}
+.pn-cm-config-legend-dot{
+  display:inline-block;
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  margin-left:10px;
+}
+.pn-cm-config-legend-dot:first-child{
+  margin-left:0;
+}
+.pn-cm-config-legend-dot-active{
+  background-color:#00a32a;
+  box-shadow:0 0 0 2px rgba(0,163,42,.2);
+}
+.pn-cm-config-legend-dot-inactive{
+  background-color:#d63638;
+  box-shadow:0 0 0 2px rgba(214,54,56,.2);
+}
+
+/* PN responsive layer 2026-12-20 (360/768/1024) */
+/* Admin screens of this plugin only (this sheet is not loaded elsewhere):
+   44px touch targets, 16px fields on phones, sticky footer that fits 360px.
+   WordPress core already stacks .form-table/.widefat at 782px; not fought. */
+@media screen and (max-width: 1024px) {
+  .wrap .pn-customers-manager-btn, .wrap .pn-customers-manager-btn-small, .wrap .button.pn-customers-manager-btn { min-height: 44px; box-sizing: border-box; }
+  .pn-customers-manager-settings-footer-icon-btn, .pn-customers-manager-settings-footer-labelled-btn,
+  .pn-customers-manager-settings-footer-labeled-btn { width: 44px; height: 44px; min-width: 44px; }
+  .pn-customers-manager-settings-footer-labelled-btn, .pn-customers-manager-settings-footer-labeled-btn { width: auto; padding: 0 12px; }
+  .pn-customers-manager-banner-hide-btn { min-width: 44px; min-height: 44px; display: inline-flex;
+    align-items: center; justify-content: center; }
+  
+}
+@media screen and (max-width: 782px) {
+  .wrap :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="file"]) { font-size: 16px; }
+  .pn-customers-manager-settings-footer { height: auto; min-height: 56px;
+    padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .pn-customers-manager-settings-footer-inner { padding: 6px 12px; gap: 8px; flex-wrap: wrap; }
+  .pn-customers-manager-settings-footer-left, .pn-customers-manager-settings-footer-right { gap: 6px; flex-wrap: wrap; }
+  body.toplevel_page_pn_customers_manager_options .pn-customers-manager-input-wrapper.pn-customers-manager_submit { left: 12px; right: 12px; text-align: center; }
+  
+  .pn-cm-config-legend { font-size: 13px; color: #50575e; }
+
+}
+.wrap :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #2271b1; outline-offset: 2px;
+}

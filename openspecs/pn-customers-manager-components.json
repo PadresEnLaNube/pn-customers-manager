@@ -102,6 +102,7 @@
   "x-pn_customers_manager-rules": {
     "no_inline_styles": "NEVER use inline styles (style attribute) in PHP templates or JS-generated HTML. All visual styling MUST go in a dedicated CSS file. Use CSS classes instead.",
     "no_inline_js": "NEVER include inline JavaScript (on* attributes) in PHP templates. All JavaScript MUST go in dedicated JS files.",
-    "no_nul_file": "NEVER create a file called 'nul' inside trunk/. It is a reserved device name on Windows and breaks git completely. Also avoid 'con', 'prn', 'aux', 'com1'-'com9', 'lpt1'-'lpt9'. If a 'nul' file is found in trunk/, delete it immediately with: rm -f trunk/nul (from Git Bash). If that fails, use the UNC escape: rm -f '\\\\?\\C:\\full\\path\\to\\trunk\\nul'."
+    "no_nul_file": "NEVER create a file called 'nul' inside trunk/. It is a reserved device name on Windows and breaks git completely. Also avoid 'con', 'prn', 'aux', 'com1'-'com9', 'lpt1'-'lpt9'. If a 'nul' file is found in trunk/, delete it immediately with: rm -f trunk/nul (from Git Bash). If that fails, use the UNC escape: rm -f '\\\\?\\C:\\full\\path\\to\\trunk\\nul'.",
+    "server_side_rendering": "All UI HTML MUST be rendered server-side in PHP templates. NEVER generate HTML markup (tables, rows, lists, cards, etc.) from JavaScript. JS should only handle event binding, show/hide toggling, and replacing container content with server-rendered HTML returned by AJAX responses. When a page loads, its content MUST be fully rendered by PHP. After AJAX mutations (create, delete, update), the server MUST return pre-rendered HTML fragments that JS inserts via .html()."
   }
 }

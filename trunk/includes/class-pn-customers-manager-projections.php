@@ -236,7 +236,7 @@ class PN_CUSTOMERS_MANAGER_Projections {
 		$table_clicks = $wpdb->prefix . 'mailpn_click_tracking';
 		$clicked = 0;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		if ($wpdb->get_var("SHOW TABLES LIKE '{$table_clicks}'") === $table_clicks) {
+		if ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table_clicks))) === $table_clicks) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$clicked = (float) $wpdb->get_var("SELECT COUNT(DISTINCT email_id) FROM {$table_clicks}");
 		}

@@ -48,7 +48,7 @@ class PN_CUSTOMERS_MANAGER_Public {
 	 * @since    1.0.0
 	 */
 	public function pn_customers_manager_enqueue_styles() {
-		if ( ! PN_CUSTOMERS_MANAGER_Common::pn_customers_manager_is_crm_page() ) {
+		if ( ! PN_CUSTOMERS_MANAGER_Common::pn_customers_manager_should_enqueue() ) {
 			return;
 		}
 
@@ -61,7 +61,7 @@ class PN_CUSTOMERS_MANAGER_Public {
 	 * @since    1.0.0
 	 */
 	public function pn_customers_manager_enqueue_scripts() {
-		if ( ! PN_CUSTOMERS_MANAGER_Common::pn_customers_manager_is_crm_page() ) {
+		if ( ! PN_CUSTOMERS_MANAGER_Common::pn_customers_manager_should_enqueue() ) {
 			return;
 		}
 

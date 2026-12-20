@@ -187,7 +187,7 @@ class PN_CUSTOMERS_MANAGER_Activity_Log {
 					<?php esc_html_e('Activity Log', 'pn-customers-manager'); ?>
 					<span class="pn-cm-al-total" id="pn-cm-al-total"></span>
 				</h2>
-				<button type="button" id="pn-cm-al-sort-toggle" class="pn-cm-al-load-more" title="<?php esc_attr_e('Toggle sort order', 'pn-customers-manager'); ?>">
+				<button type="button" id="pn-cm-al-sort-toggle" class="pn-cm-al-load-more" title="<?php esc_attr_e('Toggle sort order', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Toggle sort order', 'pn-customers-manager'); ?>">
 					<i class="material-icons-outlined pn-cm-icon-16">swap_vert</i>
 					<?php esc_html_e('Sort', 'pn-customers-manager'); ?>
 				</button>

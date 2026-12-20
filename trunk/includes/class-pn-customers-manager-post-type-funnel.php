@@ -137,7 +137,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Funnel {
       'rewrite'             => ['slug' => (!empty(get_option('pn_customers_manager_pn_cm_funnel_slug')) ? get_option('pn_customers_manager_pn_cm_funnel_slug') : 'pn-customers-manager'), 'with_front' => false],
       'label'               => esc_html(__('Funnels', 'pn-customers-manager')),
       'description'         => esc_html(__('Funnel description', 'pn-customers-manager')),
-      'supports'            => ['title', 'editor', 'excerpt', 'author', 'thumbnail', 'comments', 'revisions', 'page-attributes', ],
+      'supports'            => ['title', 'editor', 'excerpt', 'author', 'thumbnail', 'revisions', 'page-attributes', ], // No 'comments': CRM records do not use WP comments, so no Comments column/metabox.
       'hierarchical'        => true,
       'public'              => true,
       'show_ui'             => true,
@@ -476,7 +476,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Funnel {
             <input type="text" class="pn-customers-manager-cpt-search-input pn-customers-manager-input pn-customers-manager-display-none" placeholder="<?php esc_attr_e('Filter...', 'pn-customers-manager'); ?>" />
             <i class="material-icons-outlined pn-customers-manager-cpt-search-toggle pn-customers-manager-tooltip" title="<?php esc_attr_e('Search Funnels', 'pn-customers-manager'); ?>">search</i>
 
-            <a href="#" class="pn-customers-manager-popup-open-ajax pn-customers-manager-tooltip" title="<?php esc_attr_e('Add new Funnel', 'pn-customers-manager'); ?>" data-pn-customers-manager-popup-id="pn-customers-manager-popup-pn_cm_funnel-add" data-pn-customers-manager-ajax-type="pn_cm_funnel_new">
+            <a href="#" class="pn-customers-manager-popup-open-ajax pn-customers-manager-tooltip" title="<?php esc_attr_e('Add new Funnel', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Add new Funnel', 'pn-customers-manager'); ?>" data-pn-customers-manager-popup-id="pn-customers-manager-popup-pn_cm_funnel-add" data-pn-customers-manager-ajax-type="pn_cm_funnel_new">
               <i class="material-icons-outlined">add</i>
             </a>
           </div>

@@ -194,7 +194,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 								<button type="button" class="button-link pn-cm-toggle-field">
 									<span class="dashicons dashicons-arrow-down-alt2"></span>
 								</button>
-								<button type="button" class="button-link pn-cm-remove-field" title="<?php esc_html_e('Delete', 'pn-customers-manager'); ?>">
+								<button type="button" class="button-link pn-cm-remove-field" title="<?php esc_html_e('Delete', 'pn-customers-manager'); ?>" aria-label="<?php esc_html_e('Delete', 'pn-customers-manager'); ?>">
 									<span class="dashicons dashicons-trash"></span>
 								</button>
 							</div>
@@ -254,7 +254,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 																		value="<?php echo esc_attr($option); ?>"
 																		class="pn-cm-option-input"
 																		placeholder="<?php esc_html_e('Option value', 'pn-customers-manager'); ?>" />
-																	<button type="button" class="button pn-cm-remove-option" title="<?php esc_html_e('Remove option', 'pn-customers-manager'); ?>">
+																	<button type="button" class="button pn-cm-remove-option" title="<?php esc_html_e('Remove option', 'pn-customers-manager'); ?>" aria-label="<?php esc_html_e('Remove option', 'pn-customers-manager'); ?>">
 																		<span class="dashicons dashicons-no"></span>
 																	</button>
 																</div>
@@ -301,7 +301,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 																				<?php checked($hmf['required'] ?? false, true); ?> />
 																			<?php esc_html_e('Required', 'pn-customers-manager'); ?>
 																		</label>
-																		<button type="button" class="button pn-cm-remove-html-multi-field" title="<?php esc_html_e('Remove field', 'pn-customers-manager'); ?>">
+																		<button type="button" class="button pn-cm-remove-html-multi-field" title="<?php esc_html_e('Remove field', 'pn-customers-manager'); ?>" aria-label="<?php esc_html_e('Remove field', 'pn-customers-manager'); ?>">
 																			<span class="dashicons dashicons-no"></span>
 																		</button>
 																	</div>
@@ -702,7 +702,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 										<?php endforeach; ?>
 									</div>
 									<div class="pn-cm-html-multi-actions">
-										<a href="#" class="pn-cm-remove-html-multi-group pn-customers-manager-tooltip" style="display: none;" title="<?php esc_attr_e('Remove element', 'pn-customers-manager'); ?>">
+										<a href="#" class="pn-cm-remove-html-multi-group pn-customers-manager-tooltip" style="display: none;" title="<?php esc_attr_e('Remove element', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Remove element', 'pn-customers-manager'); ?>">
 											<i class="material-icons-outlined pn-customers-manager-cursor-pointer">remove</i>
 										</a>
 									</div>
@@ -710,7 +710,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 							</div>
 
 							<div class="pn-cm-html-multi-actions">
-								<a href="#" class="pn-cm-add-html-multi-group pn-customers-manager-tooltip" data-field-name="<?php echo esc_attr($field['name']); ?>" title="<?php esc_attr_e('Add element', 'pn-customers-manager'); ?>">
+								<a href="#" class="pn-cm-add-html-multi-group pn-customers-manager-tooltip" data-field-name="<?php echo esc_attr($field['name']); ?>" title="<?php esc_attr_e('Add element', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Add element', 'pn-customers-manager'); ?>">
 									<i class="material-icons-outlined pn-customers-manager-cursor-pointer pn-customers-manager-font-size-40">add</i>
 								</a>
 							</div>
@@ -748,7 +748,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 										<?php endforeach; ?>
 									</div>
 									<div class="pn-cm-html-multi-actions">
-										<a href="#" class="pn-cm-remove-html-multi-group pn-customers-manager-tooltip" title="<?php esc_attr_e('Remove element', 'pn-customers-manager'); ?>">
+										<a href="#" class="pn-cm-remove-html-multi-group pn-customers-manager-tooltip" title="<?php esc_attr_e('Remove element', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Remove element', 'pn-customers-manager'); ?>">
 											<i class="material-icons-outlined pn-customers-manager-cursor-pointer">remove</i>
 										</a>
 									</div>
@@ -765,8 +765,8 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 	{
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce validates nonce in add-to-cart flow.
 		if (isset($_POST['pn_cm_product_fields'])) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Data sanitized when saved to order meta.
-			$cart_item_data['pn_cm_product_fields'] = $_POST['pn_cm_product_fields'];
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce validates nonce in add-to-cart flow.
+			$cart_item_data['pn_cm_product_fields'] = map_deep(wp_unslash($_POST['pn_cm_product_fields']), 'sanitize_text_field');
 		}
 
 		return $cart_item_data;
@@ -1043,7 +1043,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 													<?php endforeach; ?>
 												</div>
 												<div class="pn-cm-html-multi-actions">
-													<a href="#" class="pn-cm-remove-html-multi-group pn-customers-manager-tooltip" style="<?php echo $groups_to_render === 1 ? 'display: none;' : ''; ?>" title="<?php esc_attr_e('Remove element', 'pn-customers-manager'); ?>">
+													<a href="#" class="pn-cm-remove-html-multi-group pn-customers-manager-tooltip" style="<?php echo $groups_to_render === 1 ? 'display: none;' : ''; ?>" title="<?php esc_attr_e('Remove element', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Remove element', 'pn-customers-manager'); ?>">
 														<i class="material-icons-outlined pn-customers-manager-cursor-pointer">remove</i>
 													</a>
 												</div>
@@ -1052,7 +1052,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 							</div>
 
 							<div class="pn-cm-html-multi-actions">
-								<a href="#" class="pn-cm-add-html-multi-group pn-customers-manager-tooltip" data-field-id="<?php echo esc_attr($field_id); ?>" title="<?php esc_attr_e('Add element', 'pn-customers-manager'); ?>">
+								<a href="#" class="pn-cm-add-html-multi-group pn-customers-manager-tooltip" data-field-id="<?php echo esc_attr($field_id); ?>" title="<?php esc_attr_e('Add element', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Add element', 'pn-customers-manager'); ?>">
 									<i class="material-icons-outlined pn-customers-manager-cursor-pointer pn-customers-manager-font-size-40">add</i>
 								</a>
 							</div>
@@ -1086,7 +1086,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 										<?php endforeach; ?>
 									</div>
 									<div class="pn-cm-html-multi-actions">
-										<a href="#" class="pn-cm-remove-html-multi-group pn-customers-manager-tooltip" title="<?php esc_attr_e('Remove element', 'pn-customers-manager'); ?>">
+										<a href="#" class="pn-cm-remove-html-multi-group pn-customers-manager-tooltip" title="<?php esc_attr_e('Remove element', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Remove element', 'pn-customers-manager'); ?>">
 											<i class="material-icons-outlined pn-customers-manager-cursor-pointer">remove</i>
 										</a>
 									</div>
@@ -1510,8 +1510,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 								<div class="pn-cm-html-multi-groups">
 									<?php foreach ($value as $group_index => $group_data) : ?>
 										<div class="pn-cm-html-multi-group-display">
-											<?php // translators: %d is the group number ?>
-											<strong><?php echo sprintf(esc_html__('Group %d', 'pn-customers-manager'), intval($group_index) + 1); ?>:</strong>
+											<strong><?php /* translators: %d is the group number */ echo sprintf(esc_html__('Group %d', 'pn-customers-manager'), intval($group_index) + 1); ?>:</strong>
 											<ul>
 												<?php if (is_array($group_data) && !empty($config['html_multi_fields'])) : ?>
 													<?php foreach ($config['html_multi_fields'] as $hmf_index => $hmf) :
@@ -1581,8 +1580,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 							<div class="pn-cm-html-multi-groups">
 								<?php foreach ($value as $group_index => $group_data) : ?>
 									<div class="pn-cm-html-multi-group-display">
-										<?php // translators: %d is the group number ?>
-										<strong><?php echo sprintf(esc_html__('Group %d', 'pn-customers-manager'), intval($group_index) + 1); ?>:</strong>
+										<strong><?php /* translators: %d is the group number */ echo sprintf(esc_html__('Group %d', 'pn-customers-manager'), intval($group_index) + 1); ?>:</strong>
 										<ul>
 											<?php if (is_array($group_data) && !empty($config['html_multi_fields'])) : ?>
 												<?php foreach ($config['html_multi_fields'] as $hmf_index => $hmf) :
@@ -2093,6 +2091,9 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 	 */
 	public function ajax_get_field_types()
 	{
+		if (!current_user_can('manage_options') && !current_user_can('manage_woocommerce')) {
+			wp_send_json_error(['message' => __('Permission denied', 'pn-customers-manager')], 403);
+		}
 		wp_send_json_success($this->get_available_field_types());
 	}
 }

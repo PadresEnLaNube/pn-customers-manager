@@ -83,8 +83,8 @@ $default_others    = get_option( 'pn_customers_manager_accounting_client_notes',
 $others            = ! empty( $budget_others ) ? $budget_others : $default_others;
 
 // Currency settings.
-$currency_symbol   = get_option( 'pn_customers_manager_budget_currency_symbol', '€' );
-$currency_position = get_option( 'pn_customers_manager_budget_currency_position', 'after' );
+$currency_symbol   = get_option( 'pn_customers_manager_budget_currency_symbol', PN_CUSTOMERS_MANAGER_Post_Type_Budget::default_currency_symbol() );
+$currency_position = get_option( 'pn_customers_manager_budget_currency_position', PN_CUSTOMERS_MANAGER_Post_Type_Budget::default_currency_position() );
 
 // Admin check for inline editing on public page.
 $is_admin = current_user_can( 'manage_options' );
@@ -122,8 +122,7 @@ $format_currency = function ( $amount ) use ( $currency_symbol, $currency_positi
 
 // Enqueue styles and scripts.
 wp_enqueue_style( 'pn-customers-manager-budget', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-budget.css', array(), PN_CUSTOMERS_MANAGER_VERSION );
-// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- External Google Fonts resource, no version available
-wp_enqueue_style( 'material-icons', 'https://fonts.googleapis.com/icon?family=Material+Icons+Outlined', array(), null );
+wp_enqueue_style( 'material-icons', PN_CUSTOMERS_MANAGER_URL . 'assets/css/material-icons-outlined.min.css', array(), PN_CUSTOMERS_MANAGER_VERSION );
 wp_enqueue_script( 'pn-customers-manager-budget', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-budget.js', array( 'jquery' ), PN_CUSTOMERS_MANAGER_VERSION, true );
 wp_localize_script(
 	'pn-customers-manager-budget',
@@ -422,8 +421,13 @@ foreach ( $items as $item ) {
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="robots" content="noindex, nofollow">
 	<?php
-	/* translators: %s: budget reference number */
-	$pn_cm_og_title = sprintf( __( 'Budget %s', 'pn-customers-manager' ), $budget_number );
+	$pn_cm_budget_post_title = get_the_title( $budget_id );
+	if ( ! empty( $pn_cm_budget_post_title ) && $pn_cm_budget_post_title !== __( 'Auto Draft', 'default' ) ) {
+		$pn_cm_og_title = $pn_cm_budget_post_title;
+	} else {
+		/* translators: %s: budget reference number */
+		$pn_cm_og_title = sprintf( __( 'Budget %s', 'pn-customers-manager' ), $budget_number );
+	}
 	if ( ! empty( $company_name ) ) {
 		$pn_cm_og_title .= ' - ' . $company_name;
 	}
@@ -498,8 +502,7 @@ foreach ( $items as $item ) {
 				</div>
 			</div>
 			<div class="pn-cm-budget-header-meta">
-				<?php /* translators: %s: budget reference number */ ?>
-				<h1><?php echo esc_html( sprintf( __( 'Budget %s', 'pn-customers-manager' ), $budget_number ) ); ?></h1>
+				<h1><?php /* translators: %s: budget reference number */ echo esc_html( sprintf( __( 'Budget %s', 'pn-customers-manager' ), $budget_number ) ); ?></h1>
 				<?php if ( $is_admin ) : ?>
 					<div class="pn-cm-budget-status-wrapper">
 						<span class="pn-cm-budget-status pn-cm-budget-status-<?php echo esc_attr( $budget_status ); ?>"><?php echo esc_html( $status_label ); ?></span>
@@ -1192,15 +1195,13 @@ foreach ( $items as $item ) {
 			<?php endforeach; ?>
 			<?php if ( $budget_discount_rate > 0 ) : ?>
 				<div class="pn-cm-budget-totals-row pn-cm-budget-totals-discount">
-					<?php /* translators: %s: discount percentage (e.g. "10.00") */ ?>
-					<span><?php echo esc_html( sprintf( __( 'Discount (%s%%)', 'pn-customers-manager' ), number_format( $budget_discount_rate, 2, ',', '.' ) ) ); ?></span>
+					<span><?php /* translators: %s: discount percentage (e.g. "10.00") */ echo esc_html( sprintf( __( 'Discount (%s%%)', 'pn-customers-manager' ), number_format( $budget_discount_rate, 2, ',', '.' ) ) ); ?></span>
 					<span id="pn-cm-budget-discount">-<?php echo esc_html( $format_currency( $budget_discount_amount ) ); ?></span>
 				</div>
 			<?php endif; ?>
 			<?php if ( $budget_tax_rate > 0 ) : ?>
 				<div class="pn-cm-budget-totals-row">
-					<?php /* translators: %s: tax percentage (e.g. "21.00") */ ?>
-					<span><?php echo esc_html( sprintf( __( 'Tax (%s%%)', 'pn-customers-manager' ), number_format( $budget_tax_rate, 2, ',', '.' ) ) ); ?></span>
+					<span><?php /* translators: %s: tax percentage (e.g. "21.00") */ echo esc_html( sprintf( __( 'Tax (%s%%)', 'pn-customers-manager' ), number_format( $budget_tax_rate, 2, ',', '.' ) ) ); ?></span>
 					<span id="pn-cm-budget-tax"><?php echo esc_html( $format_currency( $budget_tax_amount ) ); ?></span>
 				</div>
 			<?php endif; ?>

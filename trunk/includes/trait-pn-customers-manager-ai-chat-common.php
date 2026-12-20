@@ -114,6 +114,58 @@ trait PN_CM_AI_Chat_Common {
   }
 
   /* ================================================================
+   * WEBHOOK SIGNATURE (Meta)
+   * ================================================================ */
+
+  /**
+   * Verify a Meta webhook signature (X-Hub-Signature-256) over the raw body.
+   * Returns true only when an App Secret is configured and the HMAC matches.
+   *
+   * @param WP_REST_Request $request    Incoming webhook request.
+   * @param string          $app_secret Meta App Secret.
+   * @return bool
+   */
+  protected static function verify_meta_signature($request, $app_secret) {
+    if (empty($app_secret) || !is_string($app_secret)) {
+      return false;
+    }
+    $signature = $request->get_header('x-hub-signature-256');
+    if (!$signature || 0 !== strpos($signature, 'sha256=')) {
+      return false;
+    }
+    $expected = 'sha256=' . hash_hmac('sha256', (string) $request->get_body(), $app_secret);
+    return hash_equals($expected, $signature);
+  }
+
+  /**
+   * Gate an incoming Meta webhook POST on its signature.
+   *
+   * Two-step migration: while no App Secret is configured the webhook is
+   * still accepted (so existing installs keep working) but a
+   * 'signature_unverified' warning is logged once a day. As soon as an
+   * App Secret is saved, a valid signature is required. A future version
+   * will reject webhooks when no App Secret is configured.
+   *
+   * @param WP_REST_Request $request     Incoming webhook request.
+   * @param string          $option_name Option holding the App Secret.
+   * @return bool True when the webhook may be processed.
+   */
+  protected static function verify_meta_webhook($request, $option_name) {
+    $app_secret = get_option($option_name, '');
+    if (empty($app_secret)) {
+      // Fail closed: without an App Secret the Meta signature cannot be
+      // verified, so incoming webhooks are rejected instead of trusted.
+      self::log('Webhook POST rejected: no App Secret configured (' . $option_name . ')');
+      return false;
+    }
+    if (!self::verify_meta_signature($request, $app_secret)) {
+      self::log('Webhook POST rejected: invalid or missing signature');
+      return false;
+    }
+    return true;
+  }
+
+  /* ================================================================
    * NODE CONFIG
    * ================================================================ */
 

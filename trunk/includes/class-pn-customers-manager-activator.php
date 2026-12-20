@@ -42,6 +42,10 @@ class PN_CUSTOMERS_MANAGER_Activator {
     $pn_customers_manager_role_manager->add_cap('read');
     $pn_customers_manager_role_manager->add_cap('pn_cm_manage_crm');
     $pn_customers_manager_role_admin->add_cap('pn_cm_manage_crm');
+    // High-impact capabilities: administrators only by default. The CRM
+    // Manager role deliberately does not get them; grant per role if needed.
+    $pn_customers_manager_role_admin->add_cap('pn_cm_export_crm');
+    $pn_customers_manager_role_admin->add_cap('pn_cm_manage_integrations');
     if ($pn_customers_manager_role_client instanceof WP_Role) {
       $pn_customers_manager_role_client->add_cap('read');
     }
@@ -338,6 +342,27 @@ class PN_CUSTOMERS_MANAGER_Activator {
       KEY object_type (object_type),
       KEY user_id (user_id),
       KEY created_at (created_at)
+    ) {$charset_collate};";
+
+    $table_chatbot_conversations = $wpdb->prefix . 'pn_cm_chatbot_conversations';
+
+    $sql .= "\nCREATE TABLE {$table_chatbot_conversations} (
+      id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+      funnel_id BIGINT(20) UNSIGNED NOT NULL,
+      node_id VARCHAR(100) NOT NULL,
+      session_id VARCHAR(100) NOT NULL,
+      user_id BIGINT(20) UNSIGNED DEFAULT NULL,
+      source_url TEXT DEFAULT NULL,
+      source_title VARCHAR(255) DEFAULT NULL,
+      messages LONGTEXT NOT NULL,
+      message_count INT UNSIGNED DEFAULT 0,
+      status VARCHAR(20) DEFAULT 'active',
+      created_at DATETIME NOT NULL,
+      updated_at DATETIME NOT NULL,
+      PRIMARY KEY  (id),
+      UNIQUE KEY idx_session_funnel_node (session_id, funnel_id, node_id),
+      KEY idx_funnel_node (funnel_id, node_id),
+      KEY idx_updated (updated_at)
     ) {$charset_collate};";
 
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';

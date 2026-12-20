@@ -432,7 +432,7 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
    * ─────────────────────────────────────────────── */
 
   public function pn_customers_manager_csv_preview() {
-    if (!current_user_can('edit_pn_cm_organization')) {
+    if (!current_user_can('manage_options') && !current_user_can('pn_cm_export_crm')) {
       wp_send_json_error(__('Permission denied.', 'pn-customers-manager'));
     }
 
@@ -525,7 +525,7 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
    * ─────────────────────────────────────────────── */
 
   public function pn_customers_manager_csv_import() {
-    if (!current_user_can('edit_pn_cm_organization')) {
+    if (!current_user_can('manage_options') && !current_user_can('pn_cm_export_crm')) {
       wp_send_json_error(__('Permission denied.', 'pn-customers-manager'));
     }
 

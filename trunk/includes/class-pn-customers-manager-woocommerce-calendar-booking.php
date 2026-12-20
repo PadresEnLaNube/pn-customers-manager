@@ -577,7 +577,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 				<span class="pn-cm-calendar-week-header-label">
 					<?php echo !empty($week['label']) ? esc_html($week['label']) : esc_html__('New block', 'pn-customers-manager'); ?>
 				</span>
-				<button type="button" class="pn-cm-calendar-remove-week" title="<?php esc_attr_e('Delete', 'pn-customers-manager'); ?>">
+				<button type="button" class="pn-cm-calendar-remove-week" title="<?php esc_attr_e('Delete', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Delete', 'pn-customers-manager'); ?>">
 					<span class="dashicons dashicons-trash"></span>
 				</button>
 			</div>
@@ -675,7 +675,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 										       value="<?php echo esc_attr($group['capacity']); ?>"
 										       placeholder="15" min="1" class="pn-cm-calendar-group-capacity" />
 									</div>
-									<button type="button" class="pn-cm-calendar-remove-group" title="<?php esc_attr_e('Delete group', 'pn-customers-manager'); ?>">
+									<button type="button" class="pn-cm-calendar-remove-group" title="<?php esc_attr_e('Delete group', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Delete group', 'pn-customers-manager'); ?>">
 										<span class="dashicons dashicons-no-alt"></span>
 									</button>
 								</div>

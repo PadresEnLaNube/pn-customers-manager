@@ -10,10 +10,10 @@
  * @package           PN_CUSTOMERS_MANAGER
  *
  * @wordpress-plugin
- * Plugin Name:       PN Customers Manager
+ * Plugin Name:       PN Customers Manager – CRM
  * Plugin URI:        https://padresenlanube.com/plugins/pn-customers-manager/
- * Description:       A powerful WordPress CRM with AI WhatsApp/Instagram chat, sales funnels, budgets, invoices, PDF generation, GHL/Zoho integrations, conversation connectors (Gmail, Outlook, Telegram, Slack), and WooCommerce features.
- * Version:           1.2.213
+ * Description:       WordPress CRM with WhatsApp and Instagram chat, sales pipeline, quotes, invoices and WooCommerce customer history in one place.
+ * Version:           1.2.240
  * Requires at least: 5.9
  * Requires PHP:      7.2
  * Author:            Padres en la Nube
@@ -39,8 +39,8 @@ if ( file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define('PN_CUSTOMERS_MANAGER_VERSION', '1.2.213');
-define('PN_CUSTOMERS_MANAGER_DB_VERSION', '1.3.6');
+define('PN_CUSTOMERS_MANAGER_VERSION', '1.2.240');
+define('PN_CUSTOMERS_MANAGER_DB_VERSION', '1.3.7');
 define('PN_CUSTOMERS_MANAGER_DIR', plugin_dir_path(__FILE__));
 define('PN_CUSTOMERS_MANAGER_URL', plugin_dir_url(__FILE__));
 define('PN_CUSTOMERS_MANAGER_CPTS', [
@@ -105,6 +105,7 @@ $pn_customers_manager_kses = [
 		'data-pn-customers-manager-popup-disable-overlay-close' => [],
 		'data-pn_cm_organization_alt-id' => [],
 		'data-pn_cm_budget-id' => [],
+		'data-pn_cm_invoice-id' => [],
 		'data-product-id' => [],
 		'data-type' => [],
 		'data-post-id' => [],
@@ -152,6 +153,7 @@ $pn_customers_manager_kses = [
 		'class' => [],
 		'href' => [],
 		'title' => [],
+		'aria-label' => [],
 		'target' => [],
 		'data-pn-customers-manager-ajax-type' => [],
 		'data-pn-customers-manager-popup-id' => [],
@@ -270,6 +272,7 @@ $pn_customers_manager_kses = [
 		'disabled' => [],
 		'style' => [],
 		'title' => [],
+		'aria-label' => [],
 		'data-pn-customers-manager-ajax-type' => [],
 		'data-pn-customers-manager-id' => [],
 		'data-page-id' => [],
@@ -338,6 +341,19 @@ function pn_customers_manager_activation_hook()
 	if (!wp_next_scheduled('pn_cm_activity_log_prune_cron')) {
 		wp_schedule_event(time(), 'daily', 'pn_cm_activity_log_prune_cron');
 	}
+
+	// Schedule overdue invoice payment reminders cron
+	if (!wp_next_scheduled('pn_cm_invoice_payment_reminders_cron')) {
+		wp_schedule_event(time(), 'daily', 'pn_cm_invoice_payment_reminders_cron');
+	}
+
+	// Schedule phase 2 automation queue + lead scoring crons
+	if (!wp_next_scheduled('pn_cm_automation_queue_cron')) {
+		wp_schedule_event(time() + MINUTE_IN_SECONDS, 'every_five_minutes', 'pn_cm_automation_queue_cron');
+	}
+	if (!wp_next_scheduled('pn_cm_lead_score_cron')) {
+		wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', 'pn_cm_lead_score_cron');
+	}
 }
 
 /**
@@ -385,6 +401,9 @@ function pn_customers_manager_deactivation_cleanup()
 	wp_clear_scheduled_hook('pn_cm_recurring_invoices_cron');
 	wp_clear_scheduled_hook('pn_cm_whatsapp_queue_cron');
 	wp_clear_scheduled_hook('pn_cm_activity_log_prune_cron');
+	wp_clear_scheduled_hook('pn_cm_invoice_payment_reminders_cron');
+	wp_clear_scheduled_hook('pn_cm_automation_queue_cron');
+	wp_clear_scheduled_hook('pn_cm_lead_score_cron');
 }
 register_deactivation_hook(__FILE__, 'pn_customers_manager_deactivation_cleanup');
 
@@ -419,3 +438,101 @@ function pn_customers_manager_run()
 
 // Initialize the plugin on init hook instead of plugins_loaded
 add_action('init', 'pn_customers_manager_run', 0);
+
+/**
+ * AI & automation layer (PN Suite): Abilities API abilities, pn/v1 REST
+ * endpoints with discovery/OpenAPI, signed customer.created webhook,
+ * virtual llms.txt and the admin-only "AI integrations" settings.
+ * Additive: see includes/class-pn-customers-manager-ai.php.
+ */
+require_once plugin_dir_path(__FILE__) . 'includes/class-pn-customers-manager-ai.php';
+PN_CUSTOMERS_MANAGER_AI::register(__FILE__);
+
+/**
+ * Stripe payment links + client portal (competitor-parity phase 1):
+ * payment link per budget/invoice with a signature-verified webhook that
+ * marks documents as paid, and the [pn_customer_portal] shortcode.
+ * Additive: see includes/class-pn-customers-manager-payments.php and
+ * includes/class-pn-customers-manager-portal.php. Inactive until an
+ * administrator stores a Stripe secret key.
+ */
+require_once plugin_dir_path(__FILE__) . 'includes/class-pn-customers-manager-payments.php';
+PN_CUSTOMERS_MANAGER_Payments::register();
+require_once plugin_dir_path(__FILE__) . 'includes/class-pn-customers-manager-portal.php';
+PN_CUSTOMERS_MANAGER_Portal::register();
+
+/**
+ * Hide developer-only admin links (devtools / OpenSpecs / API reference)
+ * in production. They make no sense for site administrators and should
+ * not ship visible; with WP_DEBUG enabled they stay available for
+ * development. Defensive: matches by slug/title, so it also covers
+ * menus registered by newer/older builds of this plugin.
+ */
+if (!function_exists('pn_customers_manager_hide_dev_admin_links')) {
+    function pn_customers_manager_hide_dev_admin_links() {
+        global $submenu;
+        if (!is_array($submenu)) {
+            return;
+        }
+        $needles = array('openspecs', 'open-specs', 'devtools', 'api-reference', 'api reference');
+        foreach ($submenu as $parent => $items) {
+            if (!is_array($items)) {
+                continue;
+            }
+            foreach ($items as $item) {
+                $title = isset($item[0]) ? wp_strip_all_tags((string) $item[0]) : '';
+                $slug = isset($item[2]) ? (string) $item[2] : '';
+                $haystack = strtolower($title . ' ' . $slug);
+                foreach ($needles as $needle) {
+                    if (false !== strpos($haystack, $needle)) {
+                        remove_submenu_page($parent, $slug);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    add_action('admin_menu', 'pn_customers_manager_hide_dev_admin_links', 999);
+
+    function pn_customers_manager_hide_dev_plugin_links($links) {
+        $needles = array('openspecs', 'open-specs', 'devtools', 'api-reference', 'api reference');
+        foreach ((array) $links as $key => $link) {
+            $haystack = strtolower((string) $key . ' ' . (string) $link);
+            foreach ($needles as $needle) {
+                if (false !== strpos($haystack, $needle)) {
+                    unset($links[$key]);
+                    break;
+                }
+            }
+        }
+        return $links;
+    }
+    add_filter('plugin_action_links_' . plugin_basename(__FILE__), 'pn_customers_manager_hide_dev_plugin_links');
+    add_filter('plugin_row_meta', function ($links, $file) {
+        if (plugin_basename(__FILE__) !== $file) {
+            return $links;
+        }
+        return pn_customers_manager_hide_dev_plugin_links($links);
+    }, 10, 2);
+}
+
+/**
+ * Phase 2 (competitor parity): shared CRM + MailPN automation engine
+ * (pn_automation_trigger contract), pipeline kanban with weighted
+ * forecast, activity lead scoring and assisted duplicate merge.
+ * Additive: see includes/class-pn-customers-manager-phase2.php.
+ */
+$pn_cm_phase2_file = plugin_dir_path(__FILE__) . 'includes/class-pn-customers-manager-phase2.php';
+if (file_exists($pn_cm_phase2_file)) {
+  require_once $pn_cm_phase2_file;
+  PN_CUSTOMERS_MANAGER_Phase2::register();
+}
+
+/**
+ * Suite notification events (pn_notification_catalog /
+ * pn_notification_event): client_created and invoice_created.
+ * Additive: see includes/class-pn-customers-manager-notifications.php.
+ * Nothing is sent here; MailPN decides channel and preferences.
+ */
+require_once plugin_dir_path(__FILE__) . 'includes/class-pn-customers-manager-notifications.php';
+PN_CUSTOMERS_MANAGER_Notifications::register();

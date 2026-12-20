@@ -25,6 +25,13 @@ class PN_CUSTOMERS_MANAGER_Tutorial
       update_option('pn_customers_manager_show_tutorial', '');
     }
 
+    // Replay on demand from the settings footer, without changing the
+    // saved preference for future visits.
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only display flag on an admin page.
+    if (isset($_GET['pn_cm_replay_tutorial']) && '1' === sanitize_text_field(wp_unslash($_GET['pn_cm_replay_tutorial'])) && current_user_can('manage_options')) {
+      return true;
+    }
+
     return get_option('pn_customers_manager_show_tutorial', 'on') === 'on';
   }
 
@@ -34,6 +41,11 @@ class PN_CUSTOMERS_MANAGER_Tutorial
   public static function enqueue_assets()
   {
     if (!self::should_display()) {
+      return;
+    }
+    // The tutorial modal is rendered on this plugin's settings
+    // screen; do not load its assets across all of wp-admin.
+    if (is_admin() && class_exists('PN_CUSTOMERS_MANAGER_Common') && !PN_CUSTOMERS_MANAGER_Common::pn_customers_manager_is_own_admin_screen()) {
       return;
     }
 
@@ -89,8 +101,8 @@ class PN_CUSTOMERS_MANAGER_Tutorial
     ?>
     <div class="pn-customers-manager-tutorial-step" data-step="1" data-target=".pn-customers-manager-options">
       <div class="pn-customers-manager-tutorial-header">
-        <h2><?php esc_html_e('Welcome to PN Customers Manager', 'pn-customers-manager'); ?></h2>
-        <button type="button" class="pn-customers-manager-tutorial-skip" title="<?php esc_attr_e('Skip tutorial', 'pn-customers-manager'); ?>">
+        <h2><?php esc_html_e('Welcome to PN Customers Manager – CRM', 'pn-customers-manager'); ?></h2>
+        <button type="button" class="pn-customers-manager-tutorial-skip" title="<?php esc_attr_e('Skip tutorial', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Skip tutorial', 'pn-customers-manager'); ?>">
           <i class="material-icons-outlined">close</i>
         </button>
       </div>
@@ -98,7 +110,9 @@ class PN_CUSTOMERS_MANAGER_Tutorial
         <p><?php esc_html_e('Let us guide you through the main features of this powerful CRM and customer management plugin.', 'pn-customers-manager'); ?></p>
         <ul class="pn-customers-manager-tutorial-features">
           <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('Manage organizations, budgets and invoices', 'pn-customers-manager'); ?></li>
-          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('AI-powered WhatsApp and Instagram chat integration', 'pn-customers-manager'); ?></li>
+          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('AI-powered WhatsApp, Instagram, Gmail, Outlook, Telegram and Slack integration', 'pn-customers-manager'); ?></li>
+          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('AI chatbot, conversation connectors and client portal', 'pn-customers-manager'); ?></li>
+          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('Lead scoring, Stripe payments and automation engine', 'pn-customers-manager'); ?></li>
           <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('Referral system with tracking and rewards', 'pn-customers-manager'); ?></li>
           <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('Sales projections and business analytics', 'pn-customers-manager'); ?></li>
         </ul>
@@ -119,10 +133,10 @@ class PN_CUSTOMERS_MANAGER_Tutorial
   private static function render_step_marketing()
   {
     ?>
-    <div class="pn-customers-manager-tutorial-step" data-step="2" data-target="#pn_customers_manager_marketing_parent_section_start">
+    <div class="pn-customers-manager-tutorial-step" data-step="2" data-target="#pn_customers_manager_company_info_parent_section_start">
       <div class="pn-customers-manager-tutorial-header">
         <h2><?php esc_html_e('Marketing & Company Info', 'pn-customers-manager'); ?></h2>
-        <button type="button" class="pn-customers-manager-tutorial-skip" title="<?php esc_attr_e('Skip tutorial', 'pn-customers-manager'); ?>">
+        <button type="button" class="pn-customers-manager-tutorial-skip" title="<?php esc_attr_e('Skip tutorial', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Skip tutorial', 'pn-customers-manager'); ?>">
           <i class="material-icons-outlined">close</i>
         </button>
       </div>
@@ -151,7 +165,7 @@ class PN_CUSTOMERS_MANAGER_Tutorial
     <div class="pn-customers-manager-tutorial-step" data-step="3" data-target="#pn_customers_manager_referral_section_start">
       <div class="pn-customers-manager-tutorial-header">
         <h2><?php esc_html_e('Referral System', 'pn-customers-manager'); ?></h2>
-        <button type="button" class="pn-customers-manager-tutorial-skip" title="<?php esc_attr_e('Skip tutorial', 'pn-customers-manager'); ?>">
+        <button type="button" class="pn-customers-manager-tutorial-skip" title="<?php esc_attr_e('Skip tutorial', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Skip tutorial', 'pn-customers-manager'); ?>">
           <i class="material-icons-outlined">close</i>
         </button>
       </div>
@@ -187,7 +201,7 @@ class PN_CUSTOMERS_MANAGER_Tutorial
     <div class="pn-customers-manager-tutorial-step" data-step="4" data-target="#pn_customers_manager_woocommerce_section_start">
       <div class="pn-customers-manager-tutorial-header">
         <h2><?php esc_html_e('WooCommerce Integration', 'pn-customers-manager'); ?></h2>
-        <button type="button" class="pn-customers-manager-tutorial-skip" title="<?php esc_attr_e('Skip tutorial', 'pn-customers-manager'); ?>">
+        <button type="button" class="pn-customers-manager-tutorial-skip" title="<?php esc_attr_e('Skip tutorial', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Skip tutorial', 'pn-customers-manager'); ?>">
           <i class="material-icons-outlined">close</i>
         </button>
       </div>
@@ -219,20 +233,26 @@ class PN_CUSTOMERS_MANAGER_Tutorial
         <h2><?php esc_html_e('You\'re All Set!', 'pn-customers-manager'); ?></h2>
       </div>
       <div class="pn-customers-manager-tutorial-content">
-        <p><?php esc_html_e('You now know the basics of PN Customers Manager. Start by creating your first organization or exploring the CRM features.', 'pn-customers-manager'); ?></p>
+        <p><?php esc_html_e('You now know the basics of PN Customers Manager – CRM. Start by adding your first customer.', 'pn-customers-manager'); ?></p>
         <ul class="pn-customers-manager-tutorial-features">
           <li><i class="material-icons-outlined">business</i> <?php esc_html_e('Create organizations and contacts', 'pn-customers-manager'); ?></li>
           <li><i class="material-icons-outlined">filter_alt</i> <?php esc_html_e('Set up sales funnels to track progress', 'pn-customers-manager'); ?></li>
           <li><i class="material-icons-outlined">receipt</i> <?php esc_html_e('Generate budgets and invoices', 'pn-customers-manager'); ?></li>
-          <li><i class="material-icons-outlined">chat</i> <?php esc_html_e('Connect WhatsApp and Instagram chats', 'pn-customers-manager'); ?></li>
+          <li><i class="material-icons-outlined">chat</i> <?php esc_html_e('Connect WhatsApp, Instagram, Gmail, Outlook, Telegram and Slack', 'pn-customers-manager'); ?></li>
+          <li><i class="material-icons-outlined">person</i> <?php esc_html_e('Bill individual clients directly on budgets and invoices', 'pn-customers-manager'); ?></li>
         </ul>
         <p class="pn-customers-manager-tutorial-tip">
           <i class="material-icons-outlined">help_outline</i>
           <span>
             <strong><?php esc_html_e('Need help?', 'pn-customers-manager'); ?></strong>
-            <?php esc_html_e('Check our documentation or use the tooltips throughout the interface for guidance.', 'pn-customers-manager'); ?>
+            <?php esc_html_e('You can replay this tutorial any time with the Replay tutorial button in the settings footer.', 'pn-customers-manager'); ?>
           </span>
         </p>
+        <ul class="pn-customers-manager-tutorial-features">
+          <li><i class="material-icons-outlined">person_add</i> <a class="pn-customers-manager-tutorial-action-link" href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_clients')); ?>"><?php esc_html_e('Add your first customer', 'pn-customers-manager'); ?></a></li>
+          <li><i class="material-icons-outlined">menu_book</i> <a href="https://padresenlanube.com/plugins/pn-customers-manager/" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Plugin page and documentation', 'pn-customers-manager'); ?></a></li>
+          <li><i class="material-icons-outlined">support_agent</i> <a href="https://wordpress.org/support/plugin/pn-customers-manager/" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Get support on WordPress.org', 'pn-customers-manager'); ?></a></li>
+        </ul>
       </div>
       <div class="pn-customers-manager-tutorial-footer">
         <?php self::render_progress(5, 5); ?>
