@@ -95,7 +95,7 @@
       loadOrganizations();
     });
 
-    // Search with debounce.
+    // Search with ofbounce.
     $(document).on('input', '#pn-cm-orgs-search', function () {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(function () {
@@ -268,7 +268,7 @@
       var $wrap = $(this).closest('.pn-cm-orgs-edit-form-wrap');
       var orgId = $wrap.data('org-id');
       var $btn = $(this);
-      $btn.prop('disabled', true).text(i18n.loading || 'Loading...');
+      $btn.prop('disabled', true).html('<span class="pn-customers-manager-loader-circle-waiting" style="display:inline-block;vertical-align:middle;width:16px;height:16px;margin-right:4px"><span></span><span></span><span></span><span></span></span>');
 
       var formData = new FormData();
       formData.append('action', 'pn_customers_manager_ajax');
@@ -400,7 +400,7 @@
   function loadOrganizations() {
     var $content = $('#pn-cm-orgs-content');
 
-    $content.html('<div class="pn-cm-clients-empty"><p>' + (i18n.loading || 'Loading...') + '</p></div>');
+    $content.html('<div class="pn-customers-manager-waiting pn-customers-manager-display-block"><div class="pn-customers-manager-loader-circle-waiting"><div></div><div></div><div></div><div></div></div></div>');
 
     var formData = new FormData();
     formData.append('action', 'pn_customers_manager_ajax');
@@ -503,7 +503,7 @@
 
   function openOrgViewPopup(orgId) {
     var $body = $('#pn-cm-orgs-view-body');
-    $body.html('<div class="pn-cm-clients-popup-loading"><div class="pn-customers-manager-loader-circle"><div></div></div></div>');
+    $body.html('<div class="pn-customers-manager-waiting pn-customers-manager-display-block"><div class="pn-customers-manager-loader-circle-waiting"><div></div><div></div><div></div><div></div></div></div>');
     pn_customers_manager_Popups.open('pn-cm-orgs-view-popup');
 
     var fd = new FormData();
@@ -528,7 +528,7 @@
 
   function openOrgEditPopup(orgId) {
     var $body = $('#pn-cm-orgs-edit-body');
-    $body.html('<div class="pn-cm-clients-popup-loading"><div class="pn-customers-manager-loader-circle"><div></div></div></div>');
+    $body.html('<div class="pn-customers-manager-waiting pn-customers-manager-display-block"><div class="pn-customers-manager-loader-circle-waiting"><div></div><div></div><div></div><div></div></div></div>');
     pn_customers_manager_Popups.open('pn-cm-orgs-edit-popup');
 
     var fd = new FormData();

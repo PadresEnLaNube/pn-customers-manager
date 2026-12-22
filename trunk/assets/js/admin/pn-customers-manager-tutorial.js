@@ -371,7 +371,7 @@
   var dragOffset = { x: 0, y: 0 };
 
   $(document).on('mousedown.tutorialdrag', '.pn-customers-manager-tutorial-header', function (e) {
-    // Don't drag if clicking on skip button
+    // Sun't drag if clicking on skip button
     if ($(e.target).closest('.pn-customers-manager-tutorial-skip').length > 0) {
       return;
     }

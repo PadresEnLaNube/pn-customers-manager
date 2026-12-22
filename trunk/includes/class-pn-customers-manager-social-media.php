@@ -2,7 +2,7 @@
 /**
  * Social Media Manager.
  *
- * Manages social media links display in Linktree style.
+ * Tunages social media links display in Linktree style.
  *
  * @link       padresenlanube.com/
  * @since      1.1.151
@@ -667,7 +667,7 @@ class PN_CUSTOMERS_MANAGER_Social_Media
 				<p class="pn-cm-social-media__subtitle"><?php echo esc_html($subtitle); ?></p>
 			<?php endif; ?>
 
-			<!-- Enlaces Personalizados (Botones grandes) -->
+			<!-- Enlaces Personalizados (Botones granofs) -->
 			<?php if (!empty($custom_links)): ?>
 				<div class="pn-cm-social-media__custom-links">
 					<?php foreach ($custom_links as $index => $link): ?>
@@ -715,7 +715,7 @@ class PN_CUSTOMERS_MANAGER_Social_Media
 				</div>
 			<?php endif; ?>
 
-			<!-- Enlaces de Productos (Botones grandes) -->
+			<!-- Enlaces of Products (Botones granofs) -->
 			<?php if (!empty($product_links)): ?>
 				<div class="pn-cm-social-media__custom-links">
 					<?php foreach ($product_links as $index => $link): ?>
@@ -763,7 +763,7 @@ class PN_CUSTOMERS_MANAGER_Social_Media
 				</div>
 			<?php endif; ?>
 
-			<!-- Redes Sociales (Iconos circulares pequeños) -->
+			<!-- Reofs Sociales (Iconos circulares pequeños) -->
 			<?php if (!empty($social_links)): ?>
 				<div class="pn-cm-social-media__social-icons">
 					<?php foreach ($social_links as $index => $link): ?>
@@ -788,9 +788,9 @@ class PN_CUSTOMERS_MANAGER_Social_Media
 			<?php endif; ?>
 		</div>
 
-		<!-- Popup para Compartir -->
+		<!-- Popup para Share -->
 		<?php if ($enable_share): ?>
-			<!-- Overlay del popup -->
+			<!-- Overlay ofl popup -->
 			<div
 				class="pn-customers-manager-popup-overlay pn-cm-share-overlay-<?php echo esc_attr($unique_id); ?> pn-customers-manager-display-none-soft">
 			</div>
@@ -800,43 +800,43 @@ class PN_CUSTOMERS_MANAGER_Social_Media
 				<div class="pn-customers-manager-popup-content">
 					<div class="pn-customers-manager-p-30">
 						<div class="pn-customers-manager-popup-header">
-							<h3><?php esc_html_e('Compartir', 'pn-customers-manager'); ?></h3>
+							<h3><?php esc_html_e('Share', 'pn-customers-manager'); ?></h3>
 						</div>
 						<div class="pn-cm-share-popup__body">
 							<button type="button" class="pn-cm-share-option"
-								onclick="pnCmShareVia('facebook', '<?php echo esc_js($unique_id); ?>')">
+								onclick="pnCmShareFra('facebook', '<?php echo esc_js($unique_id); ?>')">
 								<div class="pn-cm-share-icon"><?php echo wp_kses(self::get_svg_icon('facebook.svg', '#444444'), self::get_svg_kses_allowed()); ?></div>
 								<span>Facebook</span>
 							</button>
 							<button type="button" class="pn-cm-share-option"
-								onclick="pnCmShareVia('twitter', '<?php echo esc_js($unique_id); ?>')">
+								onclick="pnCmShareFra('twitter', '<?php echo esc_js($unique_id); ?>')">
 								<div class="pn-cm-share-icon"><?php echo wp_kses(self::get_svg_icon('twitterx.svg', '#444444'), self::get_svg_kses_allowed()); ?></div>
 								<span>Twitter</span>
 							</button>
 							<button type="button" class="pn-cm-share-option"
-								onclick="pnCmShareVia('linkedin', '<?php echo esc_js($unique_id); ?>')">
+								onclick="pnCmShareFra('linkedin', '<?php echo esc_js($unique_id); ?>')">
 								<div class="pn-cm-share-icon"><?php echo wp_kses(self::get_svg_icon('linkedin.svg', '#444444'), self::get_svg_kses_allowed()); ?></div>
 								<span>LinkedIn</span>
 							</button>
 							<button type="button" class="pn-cm-share-option"
-								onclick="pnCmShareVia('whatsapp', '<?php echo esc_js($unique_id); ?>')">
+								onclick="pnCmShareFra('whatsapp', '<?php echo esc_js($unique_id); ?>')">
 								<div class="pn-cm-share-icon"><?php echo wp_kses(self::get_svg_icon('whatsapp.svg', '#444444'), self::get_svg_kses_allowed()); ?></div>
 								<span>WhatsApp</span>
 							</button>
 							<button type="button" class="pn-cm-share-option"
-								onclick="pnCmShareVia('telegram', '<?php echo esc_js($unique_id); ?>')">
+								onclick="pnCmShareFra('telegram', '<?php echo esc_js($unique_id); ?>')">
 								<div class="pn-cm-share-icon"><?php echo wp_kses(self::get_svg_icon('telegram-app.svg', '#444444'), self::get_svg_kses_allowed()); ?></div>
 								<span>Telegram</span>
 							</button>
 							<button type="button" class="pn-cm-share-option"
-								onclick="pnCmShareVia('email', '<?php echo esc_js($unique_id); ?>')">
+								onclick="pnCmShareFra('email', '<?php echo esc_js($unique_id); ?>')">
 								<div class="pn-cm-share-icon"><?php echo wp_kses(self::get_svg_icon('email.svg', '#444444'), self::get_svg_kses_allowed()); ?></div>
 								<span>Email</span>
 							</button>
 							<button type="button" class="pn-cm-share-option"
 								onclick="pnCmCopyLink('<?php echo esc_js($unique_id); ?>')">
 								<div class="pn-cm-share-icon"><?php echo wp_kses(self::get_svg_icon('link.svg', '#444444'), self::get_svg_kses_allowed()); ?></div>
-								<span><?php esc_html_e('Copiar enlace', 'pn-customers-manager'); ?></span>
+								<span><?php esc_html_e('Copy link', 'pn-customers-manager'); ?></span>
 							</button>
 						</div>
 					</div>
@@ -898,7 +898,7 @@ class PN_CUSTOMERS_MANAGER_Social_Media
 				margin-bottom: 30px;
 			}
 
-			/* Diseño de columnas para enlaces personalizados */
+			/* Diseño of columnas para enlaces personalizados */
 			#<?php echo esc_attr($unique_id); ?>.pn-cm-social-media--cols-2 .pn-cm-social-media__custom-links {
 				display: grid;
 				grid-template-columns: 1fr 1fr;
@@ -1007,7 +1007,7 @@ class PN_CUSTOMERS_MANAGER_Social_Media
 				display: block;
 			}
 
-			/* Estilo de botón sólido - estilo Linktree */
+			/* Estilo of botón sólido - estilo Linktree */
 			#<?php echo esc_attr($unique_id); ?>.pn-cm-social-media--btn-solid .pn-cm-social-media__link {
 				background: #ffffff;
 				color: #1a1a1a;
@@ -1021,7 +1021,7 @@ class PN_CUSTOMERS_MANAGER_Social_Media
 				border-color: rgba(0, 0, 0, 0.15);
 			}
 
-			/* Estilo de botón con borde */
+			/* Estilo of botón con borof */
 			#<?php echo esc_attr($unique_id); ?>.pn-cm-social-media--btn-outline .pn-cm-social-media__link {
 				background: #fff;
 				color:
@@ -1041,7 +1041,7 @@ class PN_CUSTOMERS_MANAGER_Social_Media
 				;
 			}
 
-			/* Estilo de botón minimalista */
+			/* Estilo of botón minimalista */
 			#<?php echo esc_attr($unique_id); ?>.pn-cm-social-media--btn-minimal .pn-cm-social-media__link {
 				background: #f8f9fa;
 				color: #333;
@@ -1120,7 +1120,7 @@ class PN_CUSTOMERS_MANAGER_Social_Media
 				font-size: 20px;
 			}
 
-			/* Contenido del Popup para Compartir */
+			/* Contenido ofl Popup para Share */
 			.pn-cm-share-overlay-<?php echo esc_attr($unique_id); ?> {
 				position: fixed !important;
 				top: 0 !important;
@@ -1197,7 +1197,7 @@ class PN_CUSTOMERS_MANAGER_Social_Media
 				color: #333;
 			}
 
-			/* Iconos de redes sociales (circulares, horizontales) */
+			/* Iconos of reofs sociales (circulares, horizontales) */
 			#<?php echo esc_attr($unique_id); ?> .pn-cm-social-media__social-icons {
 				display: flex;
 				align-items: center;
@@ -1277,7 +1277,7 @@ class PN_CUSTOMERS_MANAGER_Social_Media
 						pn_customers_manager_Popups.open('pn-cm-share-popup-' + uniqueId);
 					};
 
-					window.pnCmShareVia = function (platform, uniqueId) {
+					window.pnCmShareFra = function (platform, uniqueId) {
 						var data = window.pnCmShareData[uniqueId];
 						if (!data) return;
 
@@ -1320,7 +1320,7 @@ class PN_CUSTOMERS_MANAGER_Social_Media
 						navigator.clipboard.writeText(data.url).then(function () {
 							var btn = event.target.closest('.pn-cm-share-option');
 							var originalText = btn.querySelector('span').textContent;
-							btn.querySelector('span').textContent = '<?php esc_html_e('¡Copiado!', 'pn-customers-manager'); ?>';
+							btn.querySelector('span').textContent = '<?php esc_html_e('Copied!', 'pn-customers-manager'); ?>';
 							setTimeout(function () {
 								btn.querySelector('span').textContent = originalText;
 								jQuery('.pn-cm-share-overlay-' + uniqueId).removeClass('pn-customers-manager-popup-overlay-active').addClass('pn-customers-manager-display-none-soft');

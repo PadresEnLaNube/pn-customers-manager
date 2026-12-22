@@ -121,6 +121,8 @@ class PN_CUSTOMERS_MANAGER_Ajax {
       'pn_cm_funnel_builder_delete'  => ['pn_cm_funnel', ['pn_cm_funnel_id', 'funnel_id'], $delete],
       'pn_cm_funnel_builder_rename'  => ['pn_cm_funnel', ['pn_cm_funnel_id', 'funnel_id'], $edit],
       'pn_cm_funnel_builder_export'  => ['pn_cm_funnel', ['pn_cm_funnel_id', 'funnel_id'], $edit],
+      'pn_cm_funnel_snapshots_list'    => ['pn_cm_funnel', ['pn_cm_funnel_id', 'funnel_id'], $edit],
+      'pn_cm_funnel_snapshot_restore'  => ['pn_cm_funnel', ['pn_cm_funnel_id', 'funnel_id'], $edit],
       // Organizations and their contacts.
       'pn_cm_organization_view'      => ['pn_cm_organization', ['pn_cm_organization_id', 'org_id'], $edit],
       'pn_cm_organization_edit'      => ['pn_cm_organization', ['pn_cm_organization_id', 'org_id'], $edit],
@@ -291,7 +293,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
       $pn_customers_manager_ajax_type = sanitize_text_field(wp_unslash($_POST['pn_customers_manager_ajax_type']));
 
       // Only CRM managers and administrators can use the CRM AJAX endpoints.
-      if (!current_user_can('edit_pn_cm_funnel') && !current_user_can('edit_pn_cm_organization') && !current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+      if (!current_user_can('edit_pn_cm_funnels') && !current_user_can('edit_pn_cm_organizations') && !current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
         echo wp_json_encode([
           'error_key' => 'pn_customers_manager_access_denied',
           'error_content' => esc_html(__('You do not have permission to access this section.', 'pn-customers-manager')),
@@ -359,6 +361,24 @@ class PN_CUSTOMERS_MANAGER_Ajax {
       }
 
       switch ($pn_customers_manager_ajax_type) {
+        case 'pn_customers_manager_settings_section_load':
+          if (!current_user_can('manage_options')) {
+            echo wp_json_encode(['error_key' => 'pn_customers_manager_settings_section_load_unauthorized', 'error_content' => esc_html__('You are not authorized to perform this action.', 'pn-customers-manager')]);
+            exit();
+          }
+          $pn_customers_manager_section_id = isset($_POST['pn_customers_manager_section_id']) ? sanitize_text_field(wp_unslash($_POST['pn_customers_manager_section_id'])) : '';
+          $pn_customers_manager_settings_obj = new PN_CUSTOMERS_MANAGER_Settings();
+          $pn_customers_manager_all_options = $pn_customers_manager_settings_obj->pn_customers_manager_get_options();
+          $pn_customers_manager_section_html = PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_render_settings_section($pn_customers_manager_all_options, $pn_customers_manager_section_id);
+          if ($pn_customers_manager_section_html === null) {
+            echo wp_json_encode(['error_key' => 'pn_customers_manager_settings_section_not_found', 'error_content' => esc_html__('The requested settings section could not be found.', 'pn-customers-manager')]);
+            exit();
+          }
+          echo wp_json_encode([
+            'error_key' => '',
+            'html' => $pn_customers_manager_section_html,
+          ]);
+          exit();
         case 'pn_cm_funnel_view':
           if (!empty($pn_cm_funnel_id)) {
             $plugin_post_type_funnel = new PN_CUSTOMERS_MANAGER_Post_Type_Funnel();
@@ -520,16 +540,22 @@ class PN_CUSTOMERS_MANAGER_Ajax {
         case 'pn_cm_funnel_builder_import':
           PN_CUSTOMERS_MANAGER_Funnel_Builder::ajax_import_funnel();
           break;
+        case 'pn_cm_funnel_snapshots_list':
+          PN_CUSTOMERS_MANAGER_Funnel_Builder::ajax_list_snapshots($pn_cm_funnel_id);
+          break;
+        case 'pn_cm_funnel_snapshot_restore':
+          PN_CUSTOMERS_MANAGER_Funnel_Builder::ajax_restore_snapshot($pn_cm_funnel_id);
+          break;
         case 'pn_cm_openai_test':
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('No tienes permiso.', 'pn-customers-manager')]);
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
           echo wp_json_encode(PN_CUSTOMERS_MANAGER_WhatsApp_AI::ajax_test_openai());
           exit;
         case 'pn_cm_whatsapp_test':
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('No tienes permiso.', 'pn-customers-manager')]);
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
           $test_phone = !empty($_POST['test_phone']) ? sanitize_text_field(wp_unslash($_POST['test_phone'])) : '';
@@ -537,7 +563,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           exit;
         case 'pn_cm_whatsapp_test_receive':
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('No tienes permiso.', 'pn-customers-manager')]);
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
           $since = !empty($_POST['since']) ? sanitize_text_field(wp_unslash($_POST['since'])) : '';
@@ -545,7 +571,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           exit;
         case 'pn_cm_wa_conversations_list':
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('No tienes permiso.', 'pn-customers-manager')]);
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
           echo wp_json_encode(PN_CUSTOMERS_MANAGER_WhatsApp_AI::ajax_get_conversations_list());
@@ -575,7 +601,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           exit;
         case 'pn_cm_wa_conversation_messages':
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('No tienes permiso.', 'pn-customers-manager')]);
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
           $conv_id = !empty($_POST['conv_id']) ? absint($_POST['conv_id']) : 0;
@@ -583,7 +609,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           exit;
         case 'pn_cm_instagram_test':
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('No tienes permiso.', 'pn-customers-manager')]);
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
           $test_ig_id = !empty($_POST['test_ig_id']) ? sanitize_text_field(wp_unslash($_POST['test_ig_id'])) : '';
@@ -591,7 +617,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           exit;
         case 'pn_cm_instagram_test_receive':
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('No tienes permiso.', 'pn-customers-manager')]);
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
           $since = !empty($_POST['since']) ? sanitize_text_field(wp_unslash($_POST['since'])) : '';
@@ -606,16 +632,57 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           $date_to   = !empty($_POST['date_to']) ? sanitize_text_field(wp_unslash($_POST['date_to'])) : '';
           echo wp_json_encode(PN_CUSTOMERS_MANAGER_Instagram_AI::ajax_get_statistics($date_from, $date_to));
           exit;
+        case 'pn_cm_chatbot_statistics':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission']);
+            exit;
+          }
+          // The chatbot handler echoes the JSON response and exits.
+          // pn-cm-chatbot-stats-fix-20261220
+          PN_CUSTOMERS_MANAGER_Chatbot::ajax_get_statistics();
+          exit;
+        case 'pn_cm_chatbot_conversations':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission']);
+            exit;
+          }
+          // The chatbot handlers echo the JSON response and exit.
+          // pn-cm-chatbot-conversations-fix-20261221
+          PN_CUSTOMERS_MANAGER_Chatbot::ajax_get_conversations();
+          exit;
+        case 'pn_cm_chatbot_conversation_detail':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission']);
+            exit;
+          }
+          PN_CUSTOMERS_MANAGER_Chatbot::ajax_get_conversation_detail();
+          exit;
+        case 'pn_cm_chatbot_delete_conversation':
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
+            echo wp_json_encode(['error_key' => 'no_permission']);
+            exit;
+          }
+          PN_CUSTOMERS_MANAGER_Chatbot::ajax_delete_conversation();
+          exit;
+        case 'pn_cm_chatbot_access_adjust':
+          if (!current_user_can('manage_options')) {
+            echo wp_json_encode(['error_key' => 'no_permission']);
+            exit;
+          }
+          // The chatbot handler echoes the JSON response and exits.
+          // pn-cm-chatbot-conversations-fix-20261221
+          PN_CUSTOMERS_MANAGER_Chatbot::ajax_adjust_access();
+          exit;
         case 'pn_cm_ig_conversations_list':
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('No tienes permiso.', 'pn-customers-manager')]);
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
           echo wp_json_encode(PN_CUSTOMERS_MANAGER_Instagram_AI::ajax_get_conversations_list());
           exit;
         case 'pn_cm_ig_conversation_messages':
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('No tienes permiso.', 'pn-customers-manager')]);
+            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
           $conv_id = !empty($_POST['conv_id']) ? absint($_POST['conv_id']) : 0;
@@ -679,42 +746,6 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           } else {
             echo wp_json_encode(['error_key' => 'invalid_action']);
           }
-          exit;
-        // ── Chatbot conversations AJAX ──
-        case 'pn_cm_chatbot_conversations':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission']);
-            exit;
-          }
-          PN_CUSTOMERS_MANAGER_Chatbot::ajax_get_conversations();
-          exit;
-        case 'pn_cm_chatbot_conversation_detail':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission']);
-            exit;
-          }
-          PN_CUSTOMERS_MANAGER_Chatbot::ajax_get_conversation_detail();
-          exit;
-        case 'pn_cm_chatbot_statistics':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission']);
-            exit;
-          }
-          PN_CUSTOMERS_MANAGER_Chatbot::ajax_get_statistics();
-          exit;
-        case 'pn_cm_chatbot_delete_conversation':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission']);
-            exit;
-          }
-          PN_CUSTOMERS_MANAGER_Chatbot::ajax_delete_conversation();
-          exit;
-        case 'pn_cm_chatbot_export_csv':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission']);
-            exit;
-          }
-          PN_CUSTOMERS_MANAGER_Chatbot::ajax_export_conversations_csv();
           exit;
         case 'pn_cm_organization_view':
           if (!empty($pn_cm_organization_id)) {
@@ -1070,8 +1101,11 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           }
           $existing_contacts = array_map('intval', $existing_contacts);
 
+          // 1.2.260: bounded list (was: every user on the site) and the
+          // labels below are built from the row data - no per-user queries.
           $user_args = [
             'fields'  => ['ID', 'display_name', 'user_email'],
+            'number'  => 200,
             'orderby' => 'display_name',
             'order'   => 'ASC',
           ];
@@ -1095,13 +1129,8 @@ class PN_CUSTOMERS_MANAGER_Ajax {
                   <option value=""><?php esc_html_e('Select a user', 'pn-customers-manager'); ?></option>
                   <?php foreach ($available_users as $user): ?>
                     <?php
-                      $label = '';
-                      if (class_exists('PN_CUSTOMERS_MANAGER_Functions_User')) {
-                        $label = PN_CUSTOMERS_MANAGER_Functions_User::pn_customers_manager_user_get_name($user->ID);
-                      }
-                      if (empty($label)) {
-                        $label = !empty($user->display_name) ? $user->display_name : $user->user_email;
-                      }
+                      // 1.2.260: label from the already loaded row data.
+                      $label = !empty($user->display_name) ? $user->display_name : $user->user_email;
                     ?>
                     <option value="<?php echo esc_attr($user->ID); ?>"><?php echo esc_html($label . ' (' . $user->user_email . ')'); ?></option>
                   <?php endforeach; ?>
@@ -1228,7 +1257,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
             echo wp_json_encode([
               'error_key' => 'pn_cm_commercial_permission_error',
-              'error_content' => esc_html__('No tienes permiso para realizar esta acciÃ³n.', 'pn-customers-manager'),
+              'error_content' => esc_html__('You do not have permission to perform this action.', 'pn-customers-manager'),
             ]);
             exit;
           }
@@ -1242,7 +1271,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
             echo wp_json_encode([
               'error_key'     => 'pn_cm_contact_permission_error',
-              'error_content' => esc_html__('No tienes permiso para realizar esta acciÃ³n.', 'pn-customers-manager'),
+              'error_content' => esc_html__('You do not have permission to perform this action.', 'pn-customers-manager'),
             ]);
             exit;
           }
@@ -1276,7 +1305,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
             echo wp_json_encode([
               'error_key'     => 'pn_cm_contact_permission_error',
-              'error_content' => esc_html__('No tienes permiso para realizar esta acciÃ³n.', 'pn-customers-manager'),
+              'error_content' => esc_html__('You do not have permission to perform this action.', 'pn-customers-manager'),
             ]);
             exit;
           }
@@ -1308,7 +1337,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
             echo wp_json_encode([
               'error_key'     => 'pn_cm_contact_permission_error',
-              'error_content' => esc_html__('No tienes permiso para realizar esta acciÃ³n.', 'pn-customers-manager'),
+              'error_content' => esc_html__('You do not have permission to perform this action.', 'pn-customers-manager'),
             ]);
             exit;
           }
@@ -1376,7 +1405,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
             echo wp_json_encode([
               'error_key'     => 'pn_cm_contact_permission_error',
-              'error_content' => esc_html__('No tienes permiso para realizar esta acciÃ³n.', 'pn-customers-manager'),
+              'error_content' => esc_html__('You do not have permission to perform this action.', 'pn-customers-manager'),
             ]);
             exit;
           }
@@ -1410,7 +1439,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
             echo wp_json_encode([
               'error_key'     => 'pn_cm_contact_permission_error',
-              'error_content' => esc_html__('No tienes permiso para realizar esta acciÃ³n.', 'pn-customers-manager'),
+              'error_content' => esc_html__('You do not have permission to perform this action.', 'pn-customers-manager'),
             ]);
             exit;
           }
@@ -1442,7 +1471,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
             echo wp_json_encode([
               'error_key'     => 'pn_cm_contact_permission_error',
-              'error_content' => esc_html__('No tienes permiso para realizar esta acciÃ³n.', 'pn-customers-manager'),
+              'error_content' => esc_html__('You do not have permission to perform this action.', 'pn-customers-manager'),
             ]);
             exit;
           }
@@ -1586,10 +1615,10 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           exit;
           break;
         case 'pn_cm_email_campaign_send':
-          if (!current_user_can('manage_options') && !current_user_can('edit_pn_cm_funnel') && !current_user_can('edit_pn_cm_organization')) {
+          if (!current_user_can('manage_options') && !current_user_can('edit_pn_cm_funnels') && !current_user_can('edit_pn_cm_organizations')) {
             echo wp_json_encode([
               'error_key' => 'pn_cm_email_campaign_permission_error',
-              'error_content' => esc_html__('No tienes permiso para realizar esta acciÃ³n.', 'pn-customers-manager'),
+              'error_content' => esc_html__('You do not have permission to perform this action.', 'pn-customers-manager'),
             ]);
             exit;
           }
@@ -1599,10 +1628,10 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           exit;
           break;
         case 'pn_cm_email_campaign_progress':
-          if (!current_user_can('manage_options') && !current_user_can('edit_pn_cm_funnel') && !current_user_can('edit_pn_cm_organization')) {
+          if (!current_user_can('manage_options') && !current_user_can('edit_pn_cm_funnels') && !current_user_can('edit_pn_cm_organizations')) {
             echo wp_json_encode([
               'error_key' => 'pn_cm_email_campaign_permission_error',
-              'error_content' => esc_html__('No tienes permiso para realizar esta acciÃ³n.', 'pn-customers-manager'),
+              'error_content' => esc_html__('You do not have permission to perform this action.', 'pn-customers-manager'),
             ]);
             exit;
           }
@@ -1612,10 +1641,10 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           exit;
           break;
         case 'pn_cm_email_campaign_refresh':
-          if (!current_user_can('manage_options') && !current_user_can('edit_pn_cm_funnel') && !current_user_can('edit_pn_cm_organization')) {
+          if (!current_user_can('manage_options') && !current_user_can('edit_pn_cm_funnels') && !current_user_can('edit_pn_cm_organizations')) {
             echo wp_json_encode([
               'error_key' => 'pn_cm_email_campaign_permission_error',
-              'error_content' => esc_html__('No tienes permiso para realizar esta acciÃ³n.', 'pn-customers-manager'),
+              'error_content' => esc_html__('You do not have permission to perform this action.', 'pn-customers-manager'),
             ]);
             exit;
           }
@@ -1729,148 +1758,6 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           PN_CUSTOMERS_MANAGER_Zoho::ajax_get_deal_stages();
           exit;
 
-        // ── Import Wizard: GHL ──
-        case 'pn_cm_import_ghl_test':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
-            exit;
-          }
-          $result = PN_CUSTOMERS_MANAGER_GHL::test_connection();
-          echo wp_json_encode($result);
-          exit;
-
-        case 'pn_cm_import_ghl_summary':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission']);
-            exit;
-          }
-          $summary = PN_CUSTOMERS_MANAGER_GHL::import_summary();
-          $summary['error_key'] = '';
-          echo wp_json_encode($summary);
-          exit;
-
-        case 'pn_cm_import_ghl_stages':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission']);
-            exit;
-          }
-          $external = PN_CUSTOMERS_MANAGER_GHL::import_get_external_stages();
-          $local = PN_CUSTOMERS_MANAGER_Settings::pn_customers_manager_get_funnel_states_config();
-          $local_enabled = array_values(array_filter($local, function ($s) { return !empty($s['enabled']); }));
-          echo wp_json_encode(['error_key' => '', 'external_stages' => $external, 'local_states' => $local_enabled]);
-          exit;
-
-        case 'pn_cm_import_ghl_batch':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission']);
-            exit;
-          }
-          $import_type   = isset($_POST['import_type']) ? sanitize_text_field(wp_unslash($_POST['import_type'])) : 'contacts';
-          $batch_size    = isset($_POST['batch_size']) ? absint($_POST['batch_size']) : 20;
-          $cursor        = isset($_POST['cursor']) ? sanitize_text_field(wp_unslash($_POST['cursor'])) : '';
-          $stage_mapping = isset($_POST['stage_mapping']) ? json_decode(sanitize_text_field(wp_unslash($_POST['stage_mapping'])), true) : [];
-          if (!is_array($stage_mapping)) $stage_mapping = [];
-
-          if ($import_type === 'deals') {
-            $result = PN_CUSTOMERS_MANAGER_GHL::import_opportunities_page($cursor, $batch_size, $stage_mapping);
-            $response = array_merge($result['summary'], [
-              'error_key' => '',
-              'has_more'  => $result['has_more'],
-              'cursor'    => $result['cursor'],
-            ]);
-          } else {
-            $result = PN_CUSTOMERS_MANAGER_GHL::pull_contacts_page($cursor, $batch_size);
-            $response = array_merge($result['summary'], [
-              'error_key' => '',
-              'has_more'  => $result['has_more'],
-              'cursor'    => $result['cursor'],
-            ]);
-          }
-          echo wp_json_encode($response);
-          exit;
-
-        case 'pn_cm_import_ghl_history':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission']);
-            exit;
-          }
-          $history = PN_CUSTOMERS_MANAGER_GHL::import_history();
-          $history['error_key'] = '';
-          echo wp_json_encode($history);
-          exit;
-
-        // ── Import Wizard: Zoho ──
-        case 'pn_cm_import_zoho_test':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
-            exit;
-          }
-          $result = PN_CUSTOMERS_MANAGER_Zoho::test_connection();
-          echo wp_json_encode($result);
-          exit;
-
-        case 'pn_cm_import_zoho_summary':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission']);
-            exit;
-          }
-          $summary = PN_CUSTOMERS_MANAGER_Zoho::import_summary();
-          $summary['error_key'] = '';
-          echo wp_json_encode($summary);
-          exit;
-
-        case 'pn_cm_import_zoho_stages':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission']);
-            exit;
-          }
-          $external = PN_CUSTOMERS_MANAGER_Zoho::import_get_external_stages();
-          $local = PN_CUSTOMERS_MANAGER_Settings::pn_customers_manager_get_funnel_states_config();
-          $local_enabled = array_values(array_filter($local, function ($s) { return !empty($s['enabled']); }));
-          echo wp_json_encode(['error_key' => '', 'external_stages' => $external, 'local_states' => $local_enabled]);
-          exit;
-
-        case 'pn_cm_import_zoho_batch':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission']);
-            exit;
-          }
-          $import_type   = isset($_POST['import_type']) ? sanitize_text_field(wp_unslash($_POST['import_type'])) : 'contacts';
-          $batch_size    = isset($_POST['batch_size']) ? absint($_POST['batch_size']) : 20;
-          $offset        = isset($_POST['offset']) ? absint($_POST['offset']) : 0;
-          $stage_mapping = isset($_POST['stage_mapping']) ? json_decode(sanitize_text_field(wp_unslash($_POST['stage_mapping'])), true) : [];
-          if (!is_array($stage_mapping)) $stage_mapping = [];
-
-          $page = max(1, floor($offset / $batch_size) + 1);
-
-          if ($import_type === 'deals') {
-            $result = PN_CUSTOMERS_MANAGER_Zoho::import_deals_page($page, $batch_size, $stage_mapping);
-            $response = array_merge($result['summary'], [
-              'error_key'   => '',
-              'has_more'    => $result['has_more'],
-              'next_offset' => $offset + $batch_size,
-            ]);
-          } else {
-            $result = PN_CUSTOMERS_MANAGER_Zoho::pull_contacts_page($page, $batch_size);
-            $response = array_merge($result['summary'], [
-              'error_key'   => '',
-              'has_more'    => $result['has_more'],
-              'next_offset' => $offset + $batch_size,
-            ]);
-          }
-          echo wp_json_encode($response);
-          exit;
-
-        case 'pn_cm_import_zoho_history':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission']);
-            exit;
-          }
-          $history = PN_CUSTOMERS_MANAGER_Zoho::import_history();
-          $history['error_key'] = '';
-          echo wp_json_encode($history);
-          exit;
-
         // ── Conversation Connectors ──
         case 'pn_cm_gmail_test':
           if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
@@ -1924,7 +1811,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
           PN_CUSTOMERS_MANAGER_Connector_Slack::ajax_test();
           exit;
         case 'pn_cm_refresh_conversations':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organization')) {
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organizations')) {
             echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
@@ -1933,77 +1820,77 @@ class PN_CUSTOMERS_MANAGER_Ajax {
 
         // ── Organizations Dashboard ──
         case 'pn_cm_org_get_list':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organization')) {
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organizations')) {
             echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
           PN_CUSTOMERS_MANAGER_Post_Type_organization::ajax_get_organizations();
           exit;
         case 'pn_cm_org_add':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organization')) {
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organizations')) {
             echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
           PN_CUSTOMERS_MANAGER_Post_Type_organization::ajax_add_organization();
           exit;
         case 'pn_cm_org_view':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organization')) {
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organizations')) {
             echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
           PN_CUSTOMERS_MANAGER_Post_Type_organization::ajax_org_view();
           exit;
         case 'pn_cm_org_edit_form':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organization')) {
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organizations')) {
             echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
           PN_CUSTOMERS_MANAGER_Post_Type_organization::ajax_org_edit_form();
           exit;
         case 'pn_cm_org_save':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organization')) {
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organizations')) {
             echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
           PN_CUSTOMERS_MANAGER_Post_Type_organization::ajax_save_organization();
           exit;
         case 'pn_cm_org_delete':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('delete_pn_cm_organization')) {
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('delete_pn_cm_organizations')) {
             echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
           PN_CUSTOMERS_MANAGER_Post_Type_organization::ajax_delete_organization();
           exit;
         case 'pn_cm_org_to_client':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organization')) {
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organizations')) {
             echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
           PN_CUSTOMERS_MANAGER_Post_Type_organization::ajax_org_to_client();
           exit;
         case 'pn_cm_org_export_csv':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organization')) {
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organizations')) {
             echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
           PN_CUSTOMERS_MANAGER_Post_Type_organization::ajax_export_csv();
           exit;
         case 'pn_cm_org_search_contacts':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organization')) {
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organizations')) {
             echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
           PN_CUSTOMERS_MANAGER_Post_Type_organization::ajax_org_search_contacts();
           exit;
         case 'pn_cm_org_link_contact':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organization')) {
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organizations')) {
             echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
           PN_CUSTOMERS_MANAGER_Post_Type_organization::ajax_org_link_contact();
           exit;
         case 'pn_cm_org_add_conversation':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organization')) {
+          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm') && !current_user_can('edit_pn_cm_organizations')) {
             echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
             exit;
           }
@@ -2101,14 +1988,6 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             exit;
           }
           PN_CUSTOMERS_MANAGER_Clients::ajax_get_duplicates();
-          exit;
-
-        case 'pn_cm_client_merge_duplicates':
-          if (!current_user_can('manage_options') && !current_user_can('pn_cm_manage_crm')) {
-            echo wp_json_encode(['error_key' => 'no_permission', 'error_content' => esc_html__('You do not have permission.', 'pn-customers-manager')]);
-            exit;
-          }
-          PN_CUSTOMERS_MANAGER_Clients::ajax_merge_duplicates();
           exit;
 
         case 'pn_cm_client_to_org':
@@ -3544,7 +3423,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             // Numeric fields.
             $csv_numeric_map = [
               ['keys' => ['subtotal'], 'meta' => 'pn_cm_invoice_subtotal'],
-              ['keys' => ['discount (%)', 'descuento (%)', 'descuento', 'discount'], 'meta' => 'pn_cm_invoice_discount_rate'],
+              ['keys' => ['discount (%)', 'ofscuento (%)', 'ofscuento', 'discount'], 'meta' => 'pn_cm_invoice_discount_rate'],
               ['keys' => ['tax (%)', 'iva (%)', 'iva', 'tax'], 'meta' => 'pn_cm_invoice_tax_rate'],
               ['keys' => ['irpf (%)', 'irpf'], 'meta' => 'pn_cm_invoice_irpf_rate'],
               ['keys' => ['total'], 'meta' => 'pn_cm_invoice_total'],
@@ -4708,12 +4587,12 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             }
 
             // Generate PDF via DOMPDF.
-            if ( ! class_exists( '\\Dompdf\\Dompdf' ) ) {
+            if ( ! class_exists( '\\Sumpdf\\Sumpdf' ) ) {
               wp_die( esc_html__( 'DOMPDF library is not installed. Please run composer install.', 'pn-customers-manager' ), 500 );
             }
 
             $html    = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::render_invoice_pdf_html( $inv_id );
-            $dompdf  = new \Dompdf\Dompdf();
+            $dompdf  = new \Sumpdf\Sumpdf();
             $dompdf->set_option( 'isRemoteEnabled', true );
             $dompdf->set_option( 'defaultFont', 'DejaVu Sans' );
             $dompdf->setPaper( 'A4', 'portrait' );

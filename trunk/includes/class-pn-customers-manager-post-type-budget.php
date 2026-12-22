@@ -44,37 +44,34 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
   public static function get_client_selector_data( $selected_id = 0, $selected_type = '' ) {
     $options = [ '' => esc_html__( 'Select a client', 'pn-customers-manager' ) ];
 
-    // Organizations.
+    // Organizations (1.2.260: bounded + transient-cached; this selector
+    // used to load every organization and every client user on each call).
     $org_options = [];
-    $orgs = get_posts( [
-      'post_type'   => 'pn_cm_organization',
-      'numberposts' => -1,
-      'orderby'     => 'title',
-      'order'       => 'ASC',
-      'fields'      => 'ids',
-    ] );
+    $org_cache_key = 'pn_cm_org_options_v1';
+    $orgs = get_transient( $org_cache_key );
+    if ( ! is_array( $orgs ) ) {
+      $orgs = get_posts( [
+        'post_type'   => 'pn_cm_organization',
+        'numberposts' => 200,
+        'orderby'     => 'title',
+        'order'       => 'ASC',
+        'fields'      => 'ids',
+      ] );
+      set_transient( $org_cache_key, $orgs, 5 * MINUTE_IN_SECONDS );
+    }
     foreach ( $orgs as $oid ) {
       $org_options[ 'org_' . $oid ] = esc_html( get_the_title( $oid ) );
     }
 
     // Individual clients (WordPress users with pn_cm_client_stage).
+    // 1.2.260: shared bounded/cached helper; no per-user get_user_meta().
     $user_options = [];
-    $users = get_users( [
-      // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-      'meta_key'     => 'pn_cm_client_stage',
-      'meta_compare' => 'EXISTS',
-      'number'       => -1,
-      'orderby'      => 'display_name',
-      'order'        => 'ASC',
-    ] );
-    foreach ( $users as $user ) {
-      $first = get_user_meta( $user->ID, 'first_name', true );
-      $last  = get_user_meta( $user->ID, 'last_name', true );
-      $name  = trim( $first . ' ' . $last );
-      if ( empty( $name ) ) {
-        $name = $user->display_name;
+    if ( class_exists( 'PN_CUSTOMERS_MANAGER_Functions_User' ) ) {
+      foreach ( PN_CUSTOMERS_MANAGER_Functions_User::pn_customers_manager_get_user_options( [ 'meta_key_exists' => 'pn_cm_client_stage' ] ) as $uid => $label ) {
+        // The helper label includes the email; this selector shows names only.
+        $name = preg_replace( '/\s*\([^)]*\)$/', '', $label );
+        $user_options[ 'user_' . $uid ] = esc_html( $name );
       }
-      $user_options[ 'user_' . $user->ID ] = esc_html( $name );
     }
 
     $optgroups = [];
@@ -944,9 +941,9 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
                     </td>
                     <td colspan="6" class="pn-customers-manager-budget-col-description">
                       <div class="pn-cm-budget-compare-slider">
-                        <span class="pn-cm-budget-compare-label pn-cm-budget-compare-label-before"><?php esc_html_e('Antes', 'pn-customers-manager'); ?></span>
+                        <span class="pn-cm-budget-compare-label pn-cm-budget-compare-label-before"><?php esc_html_e('Before', 'pn-customers-manager'); ?></span>
                         <span class="pn-cm-budget-compare-label pn-cm-budget-compare-label-after"><?php esc_html_e('After', 'pn-customers-manager'); ?></span>
-                        <div class="pn-cm-budget-compare-before"><img src="<?php echo esc_url($compare_before); ?>" alt="<?php esc_attr_e('Antes', 'pn-customers-manager'); ?>" /></div>
+                        <div class="pn-cm-budget-compare-before"><img src="<?php echo esc_url($compare_before); ?>" alt="<?php esc_attr_e('Before', 'pn-customers-manager'); ?>" /></div>
                         <div class="pn-cm-budget-compare-after"><img src="<?php echo esc_url($compare_after); ?>" alt="<?php esc_attr_e('After', 'pn-customers-manager'); ?>" /></div>
                         <div class="pn-cm-budget-compare-handle"></div>
                       </div>
@@ -1145,11 +1142,11 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
     ?>
       <div class="pn-cm-budget-admin-quick-link">
         <a href="<?php echo esc_url( $public_url ); ?>" target="_blank" class="pn-cm-budget-admin-quick-link-btn">
-          <i class="material-icons-outlined">open_in_new</i>
+          
           <?php esc_html_e( 'View public budget', 'pn-customers-manager' ); ?>
         </a>
         <a href="#" class="pn-cm-budget-admin-quick-link-copy pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="<?php echo esc_attr( $public_url ); ?>">
-          <i class="material-icons-outlined">content_copy</i>
+          
           <?php esc_html_e( 'Copy URL', 'pn-customers-manager' ); ?>
         </a>
       </div>
@@ -1185,7 +1182,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
           </div>
           <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-text-align-right">
             <a href="#" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="<?php echo esc_attr($public_url); ?>">
-              <i class="material-icons-outlined pn-customers-manager-vertical-align-middle">content_copy</i>
+              
               <?php esc_html_e('Copy', 'pn-customers-manager'); ?>
             </a>
           </div>
@@ -1415,7 +1412,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
   /**
    * Whether the site should default to EUR: the existing budget/WooCommerce
    * currency setting says EUR, or the site locale is a euro-area locale
-   * (es_ES, ca, eu, gl_ES, de_DE, fr_FR, it_IT, pt_PT, nl_NL, ...).
+   * (es_ES, ca, eu, gl_ES, of_DE, fr_FR, it_IT, pt_PT, nl_NL, ...).
    *
    * @return bool
    */
@@ -1431,7 +1428,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
       return true;
     }
     $euro_locales = [
-      'es_ES', 'ca', 'eu', 'gl_ES', 'de_DE', 'de_AT', 'fr_FR', 'fr_BE', 'nl_NL', 'nl_BE',
+      'es_ES', 'ca', 'eu', 'gl_ES', 'of_DE', 'of_AT', 'fr_FR', 'fr_BE', 'nl_NL', 'nl_BE',
       'it_IT', 'pt_PT', 'fi', 'ga', 'el', 'et', 'lv', 'lt', 'sk_SK', 'sl_SI', 'mt_MT',
       'hr', 'lb_LU',
     ];
@@ -1834,7 +1831,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
               </select>
               <label class="pn-cm-budget-panel-label"><?php esc_html_e('Order', 'pn-customers-manager'); ?></label>
               <button type="button" id="pn-cm-budget-sort-dir" class="pn-cm-budget-sort-dir-btn" data-dir="desc">
-                <i class="material-icons-outlined">arrow_downward</i>
+                
                 <span><?php esc_html_e('Descending', 'pn-customers-manager'); ?></span>
               </button>
             </div>
@@ -2021,7 +2018,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
                                 <p><?php esc_html_e('View Page', 'pn-customers-manager'); ?></p>
                               </div>
                               <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-text-align-right">
-                                <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-30 pn-customers-manager-ml-30">open_in_new</i>
+                                
                               </div>
                             </div>
                           </a>
@@ -2034,7 +2031,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
                                 <p><?php esc_html_e('View Budget', 'pn-customers-manager'); ?></p>
                               </div>
                               <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-text-align-right">
-                                <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-30 pn-customers-manager-ml-30">visibility</i>
+                                
                               </div>
                             </div>
                           </a>
@@ -2046,7 +2043,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
                                 <p><?php esc_html_e('Edit Budget', 'pn-customers-manager'); ?></p>
                               </div>
                               <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-text-align-right">
-                                <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-30 pn-customers-manager-ml-30">edit</i>
+                                
                               </div>
                             </div>
                           </a>
@@ -2058,7 +2055,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
                                 <p><?php esc_html_e('Duplicate Budget', 'pn-customers-manager'); ?></p>
                               </div>
                               <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-text-align-right">
-                                <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-30 pn-customers-manager-ml-30">content_copy</i>
+                                
                               </div>
                             </div>
                           </a>
@@ -2070,7 +2067,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
                                 <p><?php esc_html_e('Send Budget', 'pn-customers-manager'); ?></p>
                               </div>
                               <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-text-align-right">
-                                <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-30 pn-customers-manager-ml-30">send</i>
+                                
                               </div>
                             </div>
                           </a>
@@ -2082,7 +2079,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
                                 <p><?php esc_html_e('Generate Invoice', 'pn-customers-manager'); ?></p>
                               </div>
                               <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-text-align-right">
-                                <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-30 pn-customers-manager-ml-30">receipt_long</i>
+                                
                               </div>
                             </div>
                           </a>
@@ -2094,7 +2091,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
                                 <p><?php esc_html_e('Remove Budget', 'pn-customers-manager'); ?></p>
                               </div>
                             <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-text-align-right">
-                              <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-30 pn-customers-manager-ml-30">delete</i>
+                              
                             </div>
                           </div>
                         </a>
@@ -2180,7 +2177,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
 
           <div class="pn-customers-manager-text-align-right pn-customers-manager-budget pn-customers-manager-mt-20" data-pn_cm_budget-id="<?php echo esc_attr($budget_id); ?>">
             <a href="#" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-popup-open-ajax" data-pn-customers-manager-popup-id="pn-customers-manager-popup-pn_cm_budget-edit" data-pn-customers-manager-ajax-type="pn_cm_budget_edit"><?php esc_html_e('Edit Budget', 'pn-customers-manager'); ?></a>
-            <a href="#" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-pn_cm_budget-generate-invoice" data-pn_cm_budget-id="<?php echo esc_attr($budget_id); ?>"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-18">receipt_long</i> <?php esc_html_e('Generate Invoice', 'pn-customers-manager'); ?></a>
+            <a href="#" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-pn_cm_budget-generate-invoice" data-pn_cm_budget-id="<?php echo esc_attr($budget_id); ?>"> <?php esc_html_e('Generate Invoice', 'pn-customers-manager'); ?></a>
           </div>
 
           <?php
@@ -3410,36 +3407,36 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
     <nav class="pn-cm-admin-nav" aria-label="<?php esc_attr_e( 'Admin navigation', 'pn-customers-manager' ); ?>">
       <?php if ( ! empty( $edit_url ) ) : ?>
         <a href="<?php echo esc_url( $edit_url ); ?>" class="pn-cm-admin-nav-item" title="<?php echo 'budgets' === $active ? esc_attr__( 'Edit budget', 'pn-customers-manager' ) : esc_attr__( 'Edit invoice', 'pn-customers-manager' ); ?>" target="_blank">
-          <i class="material-icons-outlined">edit</i>
+          
           <span class="pn-cm-admin-nav-label"><?php echo 'budgets' === $active ? esc_html__( 'Edit budget', 'pn-customers-manager' ) : esc_html__( 'Edit invoice', 'pn-customers-manager' ); ?></span>
         </a>
       <?php endif; ?>
       <?php if ( ! empty( $budget_url ) ) : ?>
         <a href="<?php echo esc_url( $budget_url ); ?>" class="pn-cm-admin-nav-item<?php echo 'budgets' === $active ? ' pn-cm-admin-nav-active' : ''; ?>" title="<?php esc_attr_e( 'Budgets', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Budgets', 'pn-customers-manager' ); ?>">
-          <i class="material-icons-outlined">request_quote</i>
+          
           <span class="pn-cm-admin-nav-label"><?php esc_html_e( 'Budgets', 'pn-customers-manager' ); ?></span>
         </a>
       <?php endif; ?>
       <?php if ( ! empty( $invoice_url ) ) : ?>
         <a href="<?php echo esc_url( $invoice_url ); ?>" class="pn-cm-admin-nav-item<?php echo 'invoices' === $active ? ' pn-cm-admin-nav-active' : ''; ?>" title="<?php esc_attr_e( 'Invoices', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Invoices', 'pn-customers-manager' ); ?>">
-          <i class="material-icons-outlined">receipt_long</i>
+          
           <span class="pn-cm-admin-nav-label"><?php esc_html_e( 'Invoices', 'pn-customers-manager' ); ?></span>
         </a>
       <?php endif; ?>
       <?php if ( ! empty( $orgs_url ) ) : ?>
         <a href="<?php echo esc_url( $orgs_url ); ?>" class="pn-cm-admin-nav-item<?php echo 'organizations' === $active ? ' pn-cm-admin-nav-active' : ''; ?>" title="<?php esc_attr_e( 'Organizations', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Organizations', 'pn-customers-manager' ); ?>">
-          <i class="material-icons-outlined">business</i>
+          
           <span class="pn-cm-admin-nav-label"><?php esc_html_e( 'Organizations', 'pn-customers-manager' ); ?></span>
         </a>
       <?php endif; ?>
       <?php if ( ! empty( $clients_url ) ) : ?>
         <a href="<?php echo esc_url( $clients_url ); ?>" class="pn-cm-admin-nav-item<?php echo 'clients' === $active ? ' pn-cm-admin-nav-active' : ''; ?>" title="<?php esc_attr_e( 'Clients', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Clients', 'pn-customers-manager' ); ?>">
-          <i class="material-icons-outlined">people</i>
+          
           <span class="pn-cm-admin-nav-label"><?php esc_html_e( 'Clients', 'pn-customers-manager' ); ?></span>
         </a>
       <?php endif; ?>
       <a href="<?php echo esc_url( $settings_url ); ?>" class="pn-cm-admin-nav-item" title="<?php esc_attr_e( 'Settings', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Settings', 'pn-customers-manager' ); ?>" target="_blank">
-        <i class="material-icons-outlined">settings</i>
+        
         <span class="pn-cm-admin-nav-label"><?php esc_html_e( 'Settings', 'pn-customers-manager' ); ?></span>
       </a>
     </nav>

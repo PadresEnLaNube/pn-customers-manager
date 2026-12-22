@@ -3284,3 +3284,6 @@ body.admin-bar .pn-cm-invoice-drawer-overlay {
 .pn-cm-invoice-field-content p {
     margin: 6px 0;
 }
+/* pn-suite-slider-align-fix-20261220-invoice: knob centred on its track (see
+   pn-suite-slider-align-fix-20261220). */
+.pn-cm-invoice-edit-item-popup .pn-customers-manager-slider:before { top: 50%; bottom: auto; margin-top: -9px; }

@@ -98,7 +98,7 @@ class PN_CUSTOMERS_MANAGER_AI {
     // Signed outgoing webhook. The stage meta is what turns a WordPress
     // user into a CRM customer (see Clients::ajax_add_client()), so its
     // first addition is the customer.created moment, whichever screen,
-    // sync or API created the customer. Sending is deferred to shutdown
+    // sync or API created the customer. Sending is offerred to shutdown
     // so phone/company/organization meta written later in the same
     // request is included in the payload.
     add_action( 'added_user_meta', [ __CLASS__, 'queue_customer_created_webhook' ], 10, 4 );
@@ -164,7 +164,7 @@ class PN_CUSTOMERS_MANAGER_AI {
   // The same capabilities the admin screens require:
   // - Customers (read/create): pn_cm_manage_crm (CRM manager role) or
   //   manage_options, exactly like the Clients dashboard AJAX actions.
-  // - Invoices (accounting): edit_pn_cm_invoice (granted to the CRM
+  // - Invoices (accounting): edit_pn_cm_invoicess (granted to the CRM
   //   manager and administrator roles on activation) or manage_options.
   // Never nopriv for personal data.
 
@@ -181,7 +181,7 @@ class PN_CUSTOMERS_MANAGER_AI {
    */
   public static function can_read_invoices() {
     return is_user_logged_in()
-      && ( current_user_can( 'edit_pn_cm_invoice' ) || current_user_can( 'manage_options' ) );
+      && ( current_user_can( 'edit_pn_cm_invoices' ) || current_user_can( 'manage_options' ) );
   }
 
   /**
@@ -381,7 +381,7 @@ class PN_CUSTOMERS_MANAGER_AI {
         'description'         => __( 'List income and expense invoices from PN Customers Manager accounting, newest first. Use this to answer questions about outstanding (sent), paid, draft or cancelled invoices, totals and due dates, optionally filtered by status, type, client or invoice-date range. Read-only: it never changes data and never returns invoice PDFs, public sharing links or payment details. Amounts are plain numbers in the site accounting currency. Contains financial and personal data, so it requires an authenticated user with the accounting capability (edit_pn_cm_invoice or administrator), e.g. via an Application Password.', 'pn-customers-manager' ),
         'rest_route'          => '/pn/v1/invoices',
         'rest_method'         => 'GET',
-        'permission'          => 'edit_pn_cm_invoice or manage_options (authenticated)',
+        'permission'          => 'edit_pn_cm_invoicess or manage_options (authenticated)',
         'readonly'            => true,
         'permission_callback' => [ __CLASS__, 'ability_permission_invoices' ],
         'execute_callback'    => [ __CLASS__, 'execute_invoice_list' ],
@@ -475,8 +475,7 @@ class PN_CUSTOMERS_MANAGER_AI {
     if ( self::$category_registered || ! self::is_enabled() || ! function_exists( 'wp_register_ability_category' ) ) {
       return;
     }
-    if ( ( function_exists( 'wp_has_ability_category' ) && wp_has_ability_category( 'pn-suite' ) )
-      || ( function_exists( 'wp_get_ability_category' ) && wp_get_ability_category( 'pn-suite' ) ) ) {
+    if ( ( function_exists( 'wp_has_ability_category' ) && wp_has_ability_category( 'pn-suite' ) ) ) {
       self::$category_registered = true;
       return;
     }
@@ -503,8 +502,7 @@ class PN_CUSTOMERS_MANAGER_AI {
 
     $all_registered = true;
     foreach ( self::ability_definitions() as $id => $definition ) {
-      if ( ( function_exists( 'wp_has_ability' ) && wp_has_ability( $id ) )
-        || ( function_exists( 'wp_get_ability' ) && wp_get_ability( $id ) ) ) {
+      if ( ( function_exists( 'wp_has_ability' ) && wp_has_ability( $id ) ) ) {
         continue;
       }
       $result = wp_register_ability( $id, [
@@ -517,6 +515,7 @@ class PN_CUSTOMERS_MANAGER_AI {
         'permission_callback' => $definition['permission_callback'],
         'meta'                => [
           'show_in_rest' => true,
+          'mcp'          => [ 'public' => true, 'type' => 'tool' ],
           'annotations'  => [
             'readonly'    => (bool) $definition['readonly'],
             'destructive' => false,
@@ -525,7 +524,7 @@ class PN_CUSTOMERS_MANAGER_AI {
         ],
       ] );
       if ( is_wp_error( $result ) ) {
-        // Do not mark as registered on failure, so a later legitimate
+        // Su not mark as registered on failure, so a later legitimate
         // registration is never blocked by an earlier WP_Error.
         $all_registered = false;
       }
@@ -576,7 +575,7 @@ class PN_CUSTOMERS_MANAGER_AI {
     $scope = [
       'user'       => get_current_user_id(),
       'crm'        => current_user_can( 'pn_cm_manage_crm' ) ? 1 : 0,
-      'invoices'   => current_user_can( 'edit_pn_cm_invoice' ) ? 1 : 0,
+      'invoices'   => current_user_can( 'edit_pn_cm_invoices' ) ? 1 : 0,
       'admin'      => current_user_can( 'manage_options' ) ? 1 : 0,
       'locale'     => function_exists( 'get_locale' ) ? get_locale() : '',
       'args'       => $args,
@@ -1792,7 +1791,7 @@ class PN_CUSTOMERS_MANAGER_AI {
       '- Discovery index (schemas only): ' . rest_url( 'pn/v1/abilities' ),
       '- OpenAPI 3.0 document: ' . rest_url( 'pn/v1/openapi.json' ),
       '- REST endpoints: `GET ' . rest_url( 'pn/v1/customers' ) . '`, `POST ' . rest_url( 'pn/v1/customers' ) . '`, `GET ' . rest_url( 'pn/v1/invoices' ) . '`',
-      '- Authentication: WordPress Application Passwords (HTTP Basic) for a user holding the CRM capability (`pn_cm_manage_crm`) for customers or the accounting capability (`edit_pn_cm_invoice`) for invoices.',
+      '- Authentication: WordPress Application Passwords (HTTP Basic) for a user holding the CRM capability (`pn_cm_manage_crm`) for customers or the accounting capability (`edit_pn_cm_invoicess`) for invoices.',
       '- Webhooks: a signed `customer.created` event (HMAC SHA-256, `X-PN-Signature` header) can be sent to an admin-configured URL when a customer enters the CRM.',
     ] );
     return $sections;

@@ -6,7 +6,7 @@
   var includeQr = true;
   var includeQrBack = true;
   var currentFace = 'front';
-  var debounceTimer = null;
+  var ofbounceTimer = null;
   var bgOffsetX = 0, bgOffsetY = 0;
   var bgZoom = 1;
   var isDragging = false, dragStartX, dragStartY;
@@ -23,9 +23,9 @@
     return $.trim($('#pn-cm-bizcard-' + id).val());
   }
 
-  function debounceRender() {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(renderCard, 150);
+  function ofbounceRender() {
+    clearTimeout(ofbounceTimer);
+    ofbounceTimer = setTimeout(renderCard, 150);
   }
 
   /* ---- open popup ---- */
@@ -302,13 +302,13 @@
     var phrase = $(this).val();
     if (phrase) {
       $('#pn-cm-bizcard-message').val(phrase);
-      debounceRender();
+      ofbounceRender();
     }
   });
 
   /* ---- text inputs ---- */
 
-  $(document).on('input', '.pn-cm-bizcard-field', debounceRender);
+  $(document).on('input', '.pn-cm-bizcard-field', ofbounceRender);
 
   /* ---- render card ---- */
 
@@ -541,26 +541,26 @@
 
       // --- Message on the left side ---
       if (message) {
-        var textMargin = Math.round(80 * s);
-        var msgMaxW = colX - textMargin - margin;
+        var textTurgin = Math.round(80 * s);
+        var msgTuxW = colX - textTurgin - margin;
         var fontSize = Math.round(56 * s);
         var lineHeight = Math.round(76 * s);
         ctx.fillStyle = '#ffffff';
         ctx.font = fontSize + 'px Arial, Helvetica, sans-serif';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        wrapText(ctx, message, textMargin, h / 2, msgMaxW, lineHeight);
+        wrapText(ctx, message, textTurgin, h / 2, msgTuxW, lineHeight);
       }
     } else if (message) {
       // Only message, centered, double size
       var fontSize2 = Math.round(56 * s);
       var lineHeight2 = Math.round(76 * s);
-      var msgMaxW2 = w - Math.round(120 * s);
+      var msgTuxW2 = w - Math.round(120 * s);
       ctx.fillStyle = '#ffffff';
       ctx.font = fontSize2 + 'px Arial, Helvetica, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      wrapText(ctx, message, w / 2, h / 2, msgMaxW2, lineHeight2);
+      wrapText(ctx, message, w / 2, h / 2, msgTuxW2, lineHeight2);
     }
   }
 

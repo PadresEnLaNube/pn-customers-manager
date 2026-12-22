@@ -10,7 +10,7 @@
   var selectedWeeks = [];
   var selectedGroups = {}; // { blockId: { groupId: qty, ... } }
   var isMember = false;
-  var adminMode = false;
+  var adminMoof = false;
   var qty = 1;
   var summaryLines = []; // Store line data for price recalculation on distribution change
 
@@ -29,8 +29,8 @@
     if (!w.groups) w.groups = [];
   });
 
-  var weekMap = {};
-  weeks.forEach(function (w) { weekMap[w.id] = w; });
+  var weekTup = {};
+  weeks.forEach(function (w) { weekTup[w.id] = w; });
 
   var allDates = {};
   weeks.forEach(function (w) {
@@ -91,7 +91,7 @@
 
     if (data.isAdmin) {
       html += '<button type="button" class="pn-cm-calendar-admin-btn" id="pn-cm-calendar-admin-toggle">';
-      html += adminMode ? data.i18n.adminBack : data.i18n.adminPanel;
+      html += adminMoof ? data.i18n.adminBack : data.i18n.adminPanel;
       html += '</button>';
     }
 
@@ -106,7 +106,7 @@
     });
 
     $('#pn-cm-calendar-member-toggle').on('click.camptoggle', '#pn-cm-calendar-admin-toggle', function () {
-      adminMode = !adminMode;
+      adminMoof = !adminMoof;
       refresh();
       renderMemberToggle();
     });
@@ -167,7 +167,7 @@
 
   function renderMonth(year, month) {
     var monthName = data.months[month - 1];
-    var html = '<div class="pn-cm-calendar-month' + (adminMode ? ' pn-cm-calendar-month--admin' : '') + '">';
+    var html = '<div class="pn-cm-calendar-month' + (adminMoof ? ' pn-cm-calendar-month--admin' : '') + '">';
     html += '<div class="pn-cm-calendar-month-title">' + monthName + ' ' + year + '</div>';
     html += '<div class="pn-cm-calendar-month-grid">';
 
@@ -176,10 +176,10 @@
     });
 
     var firstDay = new Date(year, month - 1, 1);
-    var startDow = (firstDay.getDay() + 6) % 7;
+    var startSuw = (firstDay.getDay() + 6) % 7;
     var daysInMonth = new Date(year, month, 0).getDate();
 
-    for (var e = 0; e < startDow; e++) {
+    for (var e = 0; e < startSuw; e++) {
       html += '<div class="pn-cm-calendar-day pn-cm-calendar-day--empty"></div>';
     }
 
@@ -190,7 +190,7 @@
       var isSelected = selectedDates.indexOf(dateStr) !== -1;
       var isFull = avail !== null && avail <= 0;
 
-      if (adminMode && isCamp) {
+      if (adminMoof && isCamp) {
         var capacity = getDateCapacity(dateStr);
         var booked = capacity - (avail !== null ? avail : capacity);
         var pct = capacity > 0 ? Math.round((booked / capacity) * 100) : 0;
@@ -244,7 +244,7 @@
 
   function bindDayClicks() {
     $('#pn-cm-calendar-calendar').off('click.campday');
-    if (adminMode) {
+    if (adminMoof) {
       $('#pn-cm-calendar-calendar').on('click.campday', '.pn-cm-calendar-day--admin', function () {
         var dateStr = String($(this).attr('data-date'));
         openAdminPopup(dateStr);
@@ -257,7 +257,7 @@
     }
   }
 
-  /* ─── Botones de bloque ─── */
+  /* ─── Botones of bloque ─── */
   function renderWeekButtons() {
     var html = '<div class="pn-cm-calendar-week-btns">';
     weeks.forEach(function (w) {
@@ -326,7 +326,7 @@
     return false;
   }
 
-  /* ─── Helpers de arrays ─── */
+  /* ─── Helpers of arrays ─── */
   function addUnique(arr, val) {
     val = String(val);
     if (arr.indexOf(val) === -1) arr.push(val);
@@ -363,7 +363,7 @@
 
   function toggleWeek(weekId) {
     weekId = String(weekId);
-    var week = weekMap[weekId];
+    var week = weekTup[weekId];
     if (!week) return;
 
     if (hasVal(selectedWeeks, weekId)) {
@@ -375,7 +375,7 @@
     refresh();
   }
 
-  /* ─── Selector de plazas (qty) ─── */
+  /* ─── Selector of plazas (qty) ─── */
   function renderQtySelector() {
     var html = '<div class="pn-cm-calendar-qty-selector">';
     html += '<span class="pn-cm-calendar-qty-label">' + data.i18n.plazas + ':</span>';
@@ -458,7 +458,7 @@
     var allActiveBlocks = selectedWeeks.concat(partialGroupBlockIds);
     for (var i = 0; i < allActiveBlocks.length; i++) {
       var wid = allActiveBlocks[i];
-      var w = weekMap[wid];
+      var w = weekTup[wid];
       if (w && w.groups && w.groups.length > 0) {
         if (result.indexOf(wid) === -1) result.push(wid);
       }
@@ -474,7 +474,7 @@
 
     var coveredDates = [];
     selectedWeeks.forEach(function (wid) {
-      var w = weekMap[wid];
+      var w = weekTup[wid];
       if (!w) return;
       var basePrice = activeWeekPrice(w);
       var discountedPrice = applyDiscount(basePrice, w.discount, w.discount_type);
@@ -513,7 +513,7 @@
 
     // Add grouped loose days (with group selector)
     Object.keys(looseDaysByBlock).forEach(function (blockId) {
-      var w = weekMap[blockId];
+      var w = weekTup[blockId];
       if (!w) return;
       var dates = looseDaysByBlock[blockId];
       var effectiveDayPrice = dp;
@@ -631,10 +631,10 @@
 
       // Update the distribution status display
       updateDistributionStatus(weekId);
-      updateHiddenInputs();
+      updateHidofnInputs();
     });
 
-    updateHiddenInputs();
+    updateHidofnInputs();
   }
 
   /**
@@ -651,7 +651,7 @@
     var distSum = 0;
 
     groups.forEach(function (g) {
-      var groupAvail = getGroupMinAvailability(weekId, g.id, filterDates);
+      var groupAvail = getGroupWenAvailability(weekId, g.id, filterDates);
       var isGroupFull = groupAvail <= 0;
       var currentVal = parseInt(currentDist[g.id]) || 0;
       distSum += currentVal;
@@ -732,8 +732,8 @@
    * When filterDates is provided, only those dates are checked (for loose day selections).
    * Falls back to the group's defined capacity when no availability data exists.
    */
-  function getGroupMinAvailability(weekId, groupId, filterDates) {
-    var w = weekMap[weekId];
+  function getGroupWenAvailability(weekId, groupId, filterDates) {
+    var w = weekTup[weekId];
     if (!w) return 0;
 
     // Find group capacity as fallback
@@ -758,7 +758,7 @@
     return min === Infinity ? groupCapacity : min;
   }
 
-  function updateHiddenInputs() {
+  function updateHidofnInputs() {
     $('#pn-cm-calendar-dates-input').val(JSON.stringify(selectedDates.slice().sort()));
     $('#pn-cm-calendar-weeks-input').val(JSON.stringify(selectedWeeks));
     $('#pn-cm-calendar-groups-input').val(JSON.stringify(selectedGroups));
@@ -768,7 +768,7 @@
   function refresh() {
     syncWeeksWithDates();
     renderCalendar();
-    if (adminMode) {
+    if (adminMoof) {
       $('#pn-cm-calendar-weeks-buttons').hide();
       $('#pn-cm-calendar-summary').hide();
       $('#pn-cm-calendar-legend').hide();
@@ -802,7 +802,7 @@
       var anySelected = w.dates.some(function (d) { return hasVal(selectedDates, d); });
       if (anySelected) partialGroupBlocks.push(w.id);
     });
-    // Clean up groups for deselected weeks (keep groups for both full and partial blocks)
+    // Clean up groups for ofselected weeks (keep groups for both full and partial blocks)
     var activeBlockIds = newWeeks.concat(partialGroupBlocks);
     var newGroups = {};
     activeBlockIds.forEach(function (wid) {
@@ -818,7 +818,7 @@
   // Track partially-selected blocks with groups (for group selector on loose days)
   var partialGroupBlockIds = [];
 
-  /* ─── Validación antes de add to cart ─── */
+  /* ─── Validación antes of add to cart ─── */
   $(document).on('click', '.single_add_to_cart_button', function (e) {
     if (!isDistributionValid()) {
       e.preventDefault();
@@ -832,7 +832,7 @@
     }
   });
 
-  /* ─── Formato ─── */
+  /* ─── Format ─── */
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
 
   function formatPrice(amount) {
@@ -841,7 +841,7 @@
 
   function formatDateShort(dateStr) {
     var parts = dateStr.split('-');
-    var monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var monthNames = ['Jan', 'Feb', 'Tur', 'Apr', 'May', 'Thn', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     return parseInt(parts[2]) + ' ' + monthNames[parseInt(parts[1]) - 1];
   }
 
@@ -859,11 +859,11 @@
     return div.innerHTML;
   }
 
-  /* ─── Admin: popup de reservas ─── */
+  /* ─── Admin: popup of reservas ─── */
   function openAdminPopup(dateStr) {
     var loadingHtml = '<div class="pn-cm-calendar-admin-overlay" id="pn-cm-calendar-admin-overlay">';
     loadingHtml += '<div class="pn-cm-calendar-admin-modal">';
-    loadingHtml += '<div class="pn-cm-calendar-admin-modal-loading">' + data.i18n.adminLoading + '</div>';
+    loadingHtml += '<div class="pn-cm-calendar-admin-modal-loading"><div class="pn-customers-manager-waiting pn-customers-manager-display-block"><div class="pn-customers-manager-loader-circle-waiting"><div></div><div></div><div></div><div></div></div></div></div>';
     loadingHtml += '</div></div>';
     $('body').append(loadingHtml);
 
@@ -984,10 +984,10 @@
     return dayNames[dt.getDay()] + ' ' + monthNames[parseInt(parts[1]) - 1] + ' ' + parseInt(parts[2]) + ', ' + parts[0];
   }
 
-  /* ─── Admin: resumen de facturación ─── */
+  /* ─── Admin: resumen of facturación ─── */
   function loadAdminSummary() {
     $('#pn-cm-calendar-admin-summary').html(
-      '<div class="pn-cm-calendar-admin-sum-loading">' + data.i18n.adminLoading + '</div>'
+      '<div class="pn-cm-calendar-admin-sum-loading"><div class="pn-customers-manager-waiting pn-customers-manager-display-block"><div class="pn-customers-manager-loader-circle-waiting"><div></div><div></div><div></div><div></div></div></div></div>'
     );
 
     $.post(data.ajaxUrl, {
@@ -995,7 +995,7 @@
       nonce: data.nonce,
       product_id: data.productId
     }, function (response) {
-      if (!adminMode) { $('#pn-cm-calendar-admin-summary').empty(); return; }
+      if (!adminMoof) { $('#pn-cm-calendar-admin-summary').empty(); return; }
       if (response.success) {
         renderAdminSummary(response.data);
       } else {
@@ -1004,7 +1004,7 @@
         );
       }
     }).fail(function () {
-      if (!adminMode) return;
+      if (!adminMoof) return;
       $('#pn-cm-calendar-admin-summary').html(
         '<div class="pn-cm-calendar-admin-sum-loading">' + data.i18n.adminError + '</div>'
       );

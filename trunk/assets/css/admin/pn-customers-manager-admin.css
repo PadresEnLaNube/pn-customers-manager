@@ -737,8 +737,6 @@ body.folded .pn-customers-manager-settings-footer{
 .pn-cm-csv-results-errors ul{margin:6px 0 0 16px;padding:0}
 .pn-cm-csv-loader{display:none;text-align:center;padding:40px 0}
 .pn-cm-csv-loader.pn-cm-csv-active{display:block}
-.pn-cm-csv-spinner{display:inline-block;width:32px;height:32px;border:3px solid #e0e0e0;border-top-color:#2271b1;border-radius:50%;animation:pn-cm-csv-spin .7s linear infinite}
-@keyframes pn-cm-csv-spin{to{transform:rotate(360deg)}}
 .pn-cm-csv-template-link{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:13px}
 .pn-cm-csv-import-btn .dashicons{vertical-align:text-bottom;font-size:16px;width:16px;height:16px;margin-right:2px}
 
@@ -931,3 +929,107 @@ body.folded .pn-customers-manager-settings-footer{
 .wrap :is(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid #2271b1; outline-offset: 2px;
 }
+
+/* pn-suite-selector-overflow-fix: selectors/forms never exceed their container (mobile) */
+[class*="-input-wrapper"],[class*="-selector"],[class*="-selector__control"],[class*="-selector__menu"]{box-sizing:border-box;max-width:100%;min-width:0}
+[class*="-input-wrapper"] select,[class*="-input-wrapper"] textarea,[class*="-input-wrapper"] input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]){box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+[class*="-input-wrapper"] select,select[class*="-field"]{box-sizing:border-box;max-width:100%;min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+[class*="-selector__value-container"]{box-sizing:border-box;min-width:0;max-width:100%}
+[class*="-selector__single-value"],[class*="-selector__placeholder"],[class*="-selector__multi-value__label"]{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[class*="-selector__input"]{box-sizing:border-box;min-width:0!important;max-width:100%}
+[class*="-selector__menu"]{left:0;right:auto;width:100%;overflow-x:hidden}
+[class*="-selector__option"]{box-sizing:border-box;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[class*="-selector__search"] input{box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+@media (max-width:782px){[class*="-input-wrapper"] select,[class*="-input-wrapper"] textarea,[class*="-input-wrapper"] input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]){font-size:16px}}
+
+/* pn-suite-compact-settings-footer: icon-only footer actions + compact Save, one line */
+.pn-customers-manager-settings-footer{height:auto!important;min-height:52px;padding-bottom:env(safe-area-inset-bottom,0px)}
+.pn-customers-manager-settings-footer-inner,.pn-customers-manager-settings-footer-content{display:flex!important;align-items:center;flex-wrap:nowrap!important;gap:8px;width:100%;box-sizing:border-box;padding:6px 12px}
+.pn-customers-manager-settings-footer-left{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;flex-wrap:nowrap!important}
+.pn-customers-manager-settings-footer-right{display:flex;align-items:center;gap:6px;flex-wrap:nowrap!important;margin-left:auto;flex:0 0 auto}
+.pn-customers-manager-settings-footer-version{white-space:nowrap}
+.pn-customers-manager-settings-footer .pn-customers-manager-settings-footer-icon-btn,.pn-customers-manager-settings-footer-left a.pn-customers-manager-settings-footer-icon-btn{width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;gap:0!important;display:inline-flex;align-items:center;justify-content:center;position:relative;flex:0 0 auto;text-decoration:none}
+.pn-customers-manager-settings-footer .pn-customers-manager-settings-footer-icon-btn .material-icons-outlined,.pn-customers-manager-settings-footer .pn-customers-manager-settings-footer-icon-btn .material-symbols-outlined{font-size:20px;line-height:1}
+.pn-customers-manager-settings-footer .pn-customers-manager-settings-footer-icon-btn>span:not(.material-icons-outlined):not(.material-symbols-outlined):not([class*="badge"]){display:none!important}
+.pn-customers-manager-settings-footer [class*="rp-badge"]{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;font-size:10px;line-height:16px;text-align:center}
+.pn-customers-manager-settings-footer [id$="-save"],.pn-customers-manager-settings-footer [id$="-save-settings"]{height:38px;padding:0 14px!important;white-space:nowrap;flex:0 0 auto;margin:0}
+.pn-customers-manager-tooltip-box,.hostpn-tooltip-box{z-index:100002!important}
+@media (max-width:782px){
+.pn-customers-manager-settings-footer-inner,.pn-customers-manager-settings-footer-content{padding:6px 8px;gap:6px}
+.pn-customers-manager-settings-footer-plugin-name{display:none!important}
+.pn-customers-manager-settings-footer-version{font-size:11px}
+.pn-customers-manager-settings-footer-right{gap:5px}
+}
+
+/* pn-suite-settings-style-mailpn-reference */
+body.wp-admin .pn-customers-manager-options-fields{box-sizing:border-box;padding-left:20px;padding-right:20px}
+body.wp-admin .pn-customers-manager-section-wrapper{margin:0 0 6px}
+body.wp-admin .pn-customers-manager-section-wrapper>.pn-customers-manager-toggle{display:block;padding:14px 2px;text-decoration:none}
+body.wp-admin .pn-customers-manager-section-wrapper>.pn-customers-manager-toggle label{color:var(--pn-customers-manager-color-main);font-size:17px;font-weight:600;line-height:1.35;letter-spacing:0;background:transparent}
+body.wp-admin .pn-customers-manager-section-wrapper>.pn-customers-manager-toggle i.material-icons-outlined,body.wp-admin .pn-customers-manager-section-wrapper>.pn-customers-manager-toggle i.material-symbols-outlined{color:var(--pn-customers-manager-color-main);font-size:24px!important;width:24px;height:24px;line-height:24px;vertical-align:middle}
+body.wp-admin .pn-customers-manager-section-wrapper>.pn-customers-manager-toggle-content{border-left:2px solid var(--pn-customers-manager-color-main);padding-left:18px}
+body.wp-admin .pn-customers-manager-input-wrapper .pn-customers-manager-p-10{padding:10px}
+@media (max-width:782px){
+ body.wp-admin .pn-customers-manager-options-fields{padding-left:10px;padding-right:10px}
+ body.wp-admin .pn-customers-manager-section-wrapper{margin:0 0 4px;padding-left:0;padding-right:0}
+ body.wp-admin .pn-customers-manager-section-wrapper>.pn-customers-manager-toggle{padding:16px 0}
+ body.wp-admin .pn-customers-manager-section-wrapper>.pn-customers-manager-toggle label{font-size:17px}
+ body.wp-admin .pn-customers-manager-section-wrapper>.pn-customers-manager-toggle-content{padding-left:14px}
+ body.wp-admin .pn-customers-manager-input-wrapper .pn-customers-manager-p-10{padding:10px}
+}
+/* /pn-suite-settings-style-mailpn-reference */
+
+/* pn-suite-settings-density-20261220: borderless icons, half section spacing, wider content, slim footer */
+.pn-customers-manager-settings-footer{min-height:44px!important;padding-bottom:env(safe-area-inset-bottom,0px)}
+.pn-customers-manager-settings-footer-inner,.pn-customers-manager-settings-footer-content{padding:4px 10px!important;gap:6px}
+.pn-customers-manager-settings-footer .pn-customers-manager-settings-footer-icon-btn,.pn-customers-manager-settings-footer-left a.pn-customers-manager-settings-footer-icon-btn{border:none!important;box-shadow:none!important;background:transparent!important;width:32px!important;height:32px!important;min-width:32px!important}
+.pn-customers-manager-settings-footer [id$="-save"],.pn-customers-manager-settings-footer [id$="-save-settings"]{height:34px!important;padding:0 12px!important;line-height:1}
+body.wp-admin .pn-customers-manager-options-fields{padding-left:10px!important;padding-right:10px!important}
+body.wp-admin .pn-customers-manager-section-wrapper{margin:0 0 3px!important}
+body.wp-admin .pn-customers-manager-section-wrapper>.pn-customers-manager-toggle{padding:7px 2px!important}
+body.wp-admin .pn-customers-manager-section-wrapper>.pn-customers-manager-toggle-content{padding-left:12px}
+@media (max-width:782px){
+.pn-customers-manager-settings-footer-inner,.pn-customers-manager-settings-footer-content{padding:3px 6px!important;gap:4px}
+body.wp-admin .pn-customers-manager-options-fields{padding-left:4px!important;padding-right:4px!important}
+body.wp-admin .pn-customers-manager-section-wrapper{margin:0 0 2px!important}
+body.wp-admin .pn-customers-manager-section-wrapper>.pn-customers-manager-toggle{padding:8px 0!important}
+body.wp-admin .pn-customers-manager-section-wrapper>.pn-customers-manager-toggle-content{padding-left:10px}
+}
+
+/* pn-suite-settings-density-v2-20261220: compact buttons and sections */
+body.wp-admin .pn-customers-manager-options-fields .pn-customers-manager-btn,body.wp-admin .pn-customers-manager-options-fields .pn-customers-manager-btn-mini,body.wp-admin .pn-customers-manager-options-fields .pn-customers-manager-btn-small{min-height:36px!important;height:auto!important;padding:6px 16px!important;line-height:1.25!important}
+body.wp-admin .pn-customers-manager-options-fields .pn-customers-manager-btn-mini{padding:4px 14px!important}
+.pn-customers-manager-settings-footer{min-height:40px!important}
+.pn-customers-manager-settings-footer-inner,.pn-customers-manager-settings-footer-content{padding:2px 8px!important}
+.pn-customers-manager-settings-footer [id$="-save"],.pn-customers-manager-settings-footer [id$="-save-settings"]{height:32px!important;min-height:32px!important;padding:0 12px!important}
+body.wp-admin .pn-customers-manager-section-wrapper{margin:0!important}
+body.wp-admin .pn-customers-manager-section-wrapper>.pn-customers-manager-toggle{padding:4px 2px!important}
+body.wp-admin .pn-customers-manager-section-wrapper>.pn-customers-manager-toggle label{line-height:1.2!important}
+body.wp-admin .pn-customers-manager-input-wrapper .pn-customers-manager-p-10{padding:4px!important}
+@media (max-width:782px){
+body.wp-admin .pn-customers-manager-options-fields .pn-customers-manager-btn,body.wp-admin .pn-customers-manager-options-fields .pn-customers-manager-btn-mini,body.wp-admin .pn-customers-manager-options-fields .pn-customers-manager-btn-small{min-height:36px!important;padding:5px 14px!important}
+body.wp-admin .pn-customers-manager-section-wrapper{margin:0!important}
+body.wp-admin .pn-customers-manager-section-wrapper>.pn-customers-manager-toggle{padding:3px 0!important}
+body.wp-admin .pn-customers-manager-section-wrapper>.pn-customers-manager-toggle label{font-size:16px!important;line-height:1.2!important}
+body.wp-admin .pn-customers-manager-input-wrapper .pn-customers-manager-p-10{padding:3px!important}
+.pn-customers-manager-settings-footer-inner,.pn-customers-manager-settings-footer-content{padding:2px 6px!important}
+}
+/* pn-suite-footer-icons-no-underline-20261220: settings footer icons never show the link
+   underline (it leaked onto the Material icon ligature, e.g. the
+   dashboard icon). */
+.pn-customers-manager-settings-footer a, .pn-customers-manager-settings-footer a:hover, .pn-customers-manager-settings-footer a:focus,
+.pn-customers-manager-settings-footer-icon-btn, .pn-customers-manager-settings-footer-icon-btn:hover, .pn-customers-manager-settings-footer-icon-btn:focus,
+.pn-customers-manager-settings-footer-labelled-btn, .pn-customers-manager-settings-footer-labelled-btn:hover,
+.pn-customers-manager-settings-footer-labeled-btn, .pn-customers-manager-settings-footer-labeled-btn:hover { text-decoration: none !important; }
+.pn-customers-manager-settings-footer .material-icons-outlined { text-decoration: none !important; }
+/* pn-suite-slider-align-fix-20261220-cpt: knob centred on its track (see
+   pn-suite-slider-align-fix-20261220). */
+.pn-cm-cpt-fields-editor .pn-customers-manager-slider:before { top: 50%; bottom: auto; margin-top: -7px; }
+
+/* pn-suite-settings-spacing-20261222: MailPN's Forms builder prints the
+   mailpn-mb-10 utility (margin-bottom:10px) on every field wrapper,
+   which is the air between its settings rows; this plugin's builder
+   prints no such class, so its settings rows sat 10px tighter. Same
+   margin here, scoped to the settings fields in wp-admin; the submit
+   wrapper is excluded so the homogeneous settings footer is untouched. */
+body.wp-admin .pn-customers-manager-options-fields .pn-customers-manager-input-wrapper:not([class*="_submit"]){margin-bottom:10px}

@@ -38,7 +38,7 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
   private static function pn_customers_manager_get_csv_meta_fields() {
     return [
       'pn_cm_organization_legal_name'          => [__('Legal name', 'pn-customers-manager'), 'text'],
-      'pn_cm_organization_trade_name'          => [__('Trade name', 'pn-customers-manager'), 'text'],
+      'pn_cm_organization_traof_name'          => [__('Trade name', 'pn-customers-manager'), 'text'],
       'pn_cm_organization_segment'             => [__('Segment', 'pn-customers-manager'), 'select'],
       'pn_cm_organization_industry'            => [__('Industry', 'pn-customers-manager'), 'select'],
       'pn_cm_organization_team_size'           => [__('Team size', 'pn-customers-manager'), 'select'],
@@ -89,7 +89,7 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
       'post_excerpt' => 'Tech company',
       'post_status'  => 'publish',
       'pn_cm_organization_legal_name'          => 'Acme Corporation S.L.',
-      'pn_cm_organization_trade_name'          => 'Acme',
+      'pn_cm_organization_traof_name'          => 'Acme',
       'pn_cm_organization_phone'               => '+34 600 123 456',
       'pn_cm_organization_email'               => 'info@acme.com',
       'pn_cm_organization_website'             => 'https://acme.com',
@@ -97,7 +97,7 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
       'pn_cm_organization_country'             => 'Spain',
       'pn_cm_organization_region'              => 'Madrid',
       'pn_cm_organization_city'                => 'Madrid',
-      'pn_cm_organization_address'             => 'Calle Gran Via 1',
+      'pn_cm_organization_address'             => 'Calle Gran Fra 1',
       'pn_cm_organization_postal_code'         => '28001',
       'pn_cm_organization_fiscal_id'           => 'B12345678',
       'pn_cm_organization_lead_score'          => '60',
@@ -106,7 +106,7 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
       'pn_cm_organization_next_action'         => 'Send proposal next week',
       'pn_cm_organization_billing_email'       => 'billing@acme.com',
       'pn_cm_organization_billing_phone'       => '+34 600 789 012',
-      'pn_cm_organization_billing_address'     => 'Calle Gran Via 1, 28001 Madrid',
+      'pn_cm_organization_billing_address'     => 'Calle Gran Fra 1, 28001 Madrid',
       'pn_cm_organization_tags'                => 'VIP, Renewal',
       'pn_cm_organization_notes'               => 'Key account - assigned to sales team A.',
       'pn_cm_organization_funnel_id'           => '',
@@ -206,7 +206,7 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
 
     // English fallback labels for meta fields
     $english_labels = [
-      'Legal name' => 'pn_cm_organization_legal_name', 'Trade name' => 'pn_cm_organization_trade_name',
+      'Legal name' => 'pn_cm_organization_legal_name', 'Trade name' => 'pn_cm_organization_traof_name',
       'Segment' => 'pn_cm_organization_segment', 'Industry' => 'pn_cm_organization_industry',
       'Team size' => 'pn_cm_organization_team_size', 'Annual revenue' => 'pn_cm_organization_annual_revenue',
       'Phone' => 'pn_cm_organization_phone', 'Email' => 'pn_cm_organization_email',
@@ -273,7 +273,7 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
       return;
     }
 
-    if (!current_user_can('edit_pn_cm_organization')) {
+    if (!current_user_can('edit_pn_cm_organizations')) {
       return;
     }
 
@@ -316,7 +316,7 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
             <p><?php esc_html_e('Upload a CSV file to import organizations. The file must include at least a "post_title" column.', 'pn-customers-manager'); ?></p>
             <p>
               <a href="<?php echo esc_url($template_url); ?>" class="pn-cm-csv-template-link" target="_blank">
-                <span class="dashicons dashicons-download"></span>
+                
                 <?php esc_html_e('Download CSV template', 'pn-customers-manager'); ?>
               </a>
             </p>
@@ -343,7 +343,7 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
 
           <!-- Loader -->
           <div class="pn-cm-csv-loader" id="pn-cm-csv-loader">
-            <div class="pn-cm-csv-spinner"></div>
+            <?php PN_CUSTOMERS_MANAGER_Data::pn_customers_manager_loader(true); ?>
             <p id="pn-cm-csv-loader-text"><?php esc_html_e('Processing…', 'pn-customers-manager'); ?></p>
           </div>
         </div>
@@ -380,7 +380,7 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
    * ─────────────────────────────────────────────── */
 
   public function pn_customers_manager_csv_download_template() {
-    if (!current_user_can('edit_pn_cm_organization')) {
+    if (!current_user_can('edit_pn_cm_organizations')) {
       wp_die(esc_html__('Forbidden', 'pn-customers-manager'), 403);
     }
 
@@ -582,6 +582,7 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
       if (is_wp_error($post_id)) {
         // translators: %1$d is the CSV row number, %2$s is the error message
         $results['errors'][] = sprintf(
+          /* translators: 1: row number, 2: error message. */
           __('Row %1$d: Error creating post - %2$s', 'pn-customers-manager'),
           $row_num,
           $post_id->get_error_message()
@@ -671,7 +672,7 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
    * ─────────────────────────────────────────────── */
 
   public static function pn_customers_manager_csv_render_frontend() {
-    if (!current_user_can('edit_pn_cm_organization')) {
+    if (!current_user_can('edit_pn_cm_organizations')) {
       return;
     }
 

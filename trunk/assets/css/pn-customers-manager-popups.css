@@ -165,3 +165,14 @@
 @media (max-width: 480px) {
   .pn-customers-manager-gallery { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 }
+
+/* pn-suite-popup-zindex-20261220: suite popups above cookies button/banner (999900-999930) */
+.pn-customers-manager-popup-overlay{z-index:1000000!important}
+.pn-customers-manager-popup{z-index:1000010!important}
+.pn-customers-manager-popup-content{z-index:1000020!important}
+.pn-cm-calendar-admin-overlay,.pn-cm-ms-overlay,.pn-cm-ms-popup,.pn-cm-proj-modal,.pn-cm-wa-log-overlay,.pn-cm-wa-conv-popup,.pn-cm-budget-drawer-overlay,.pn-cm-budget-drawer,.pn-cm-invoice-drawer-overlay,.pn-cm-invoice-drawer,.pn-cm-wa-drawer-overlay,.pn-cm-wa-drawer,.pn-cm-clients-drawer-overlay,.pn-cm-clients-drawer,.pn-cm-mf-lightbox,.pn-cm-funnel-form-fullscreen,.pn-cm-mf-admin-wrap.pn-cm-mf-is-fullscreen,.pn-cm-mf-public-wrap.pn-cm-mf-is-fullscreen,body.pn-customers-manager-budget-public .pn-customers-manager-popup,body.pn-customers-manager-invoice-public .pn-customers-manager-popup,#pn-cm-orgs-view-popup,#pn-cm-orgs-add-popup,#pn-cm-orgs-edit-popup,#pn-cm-clients-detail-popup{z-index:1000010!important}
+.pn-customers-manager-tooltip-box,.hostpn-tooltip-box{z-index:1000100!important}
+.pn-customers-manager-tutorial-overlay{z-index:1000200!important}
+.pn-customers-manager-tutorial-spotlight{z-index:1000210!important}
+.pn-customers-manager-tutorial-box{z-index:1000220!important}
+.pn-customers-manager-main-message{z-index:1000300!important}

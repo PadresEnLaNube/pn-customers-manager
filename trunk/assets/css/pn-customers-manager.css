@@ -797,41 +797,42 @@ input:checked + .pn-customers-manager-slider:before{
   border-radius:50%;
 }
 .pn-customers-manager-btn{
-  background-color:var(--pn-customers-manager-color-main);
-  color:#ffffff;
+  background-color:var(--pn-customers-manager-color-main) !important;
+  color:#ffffff !important;
   display:inline-block;
   margin:auto;
   margin-top: 0;
-  font-size:var(--wp--preset--font-size--normal);
-  font-family:var(--wp--preset--font-family--manrope);
-  font-weight:var(--wp--preset--font-weight--bold);
-  border-radius:4px;
-  height:auto;
+  font-size:var(--wp--preset--font-size--normal) !important;
+  font-family:var(--wp--preset--font-family--manrope) !important;
+  font-weight:var(--wp--preset--font-weight--bold) !important;
+  border-radius:4px !important;
+  height:auto !important;
   text-align:center;
   box-shadow:none;
-  line-height:20px;
-  border:none;
-  padding:15px 35px;
+  line-height:20px !important;
+  border:none !important;
+  padding:15px 35px !important;
   -webkit-transition:all 0.5s ease-in-out;
   -moz-transition:all 0.5s ease-in-out;
   -ms-transition:all 0.5s ease-in-out;
   -o-transition:all 0.5s ease-in-out;
   transition:all 0.5s ease-in-out;
-  cursor:pointer;
-  text-decoration:none;
+  cursor:pointer !important;
+  text-decoration:none !important;
+  text-shadow: none !important;
 }
 .pn-customers-manager-btn:hover{
   background-color:var(--pn-customers-manager-bg-color-main-alt);
   transform:translateY(-2px);
 }
 .pn-customers-manager-btn-mini{
-  line-height:20px;
-  padding:5px 30px;
+  line-height:20px !important;
+  padding:5px 30px !important;
 }
 .pn-customers-manager-btn-transparent{
-  color:var(--pn-customers-manager-color-main);
-  border:1px solid var(--pn-customers-manager-color-main);
-  background-color: transparent;
+  color:var(--pn-customers-manager-color-main) !important;
+  border:1px solid var(--pn-customers-manager-color-main) !important;
+  background-color: transparent !important;
 }
 .pn-customers-manager-btn-transparent:hover{
   color:#ffffff;
@@ -2766,15 +2767,16 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--wp--preset--font-family--manrope, sans-serif);
-  font-weight: 600;
-  text-decoration: none;
-  border-radius: 4px;
-  cursor: pointer;
+  font-family: var(--wp--preset--font-family--manrope, sans-serif) !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  border-radius: 4px !important;
+  cursor: pointer !important;
   transition: opacity .2s ease, transform .2s ease;
-  line-height: 1.4;
-  border: 2px solid transparent;
+  line-height: 1.4 !important;
+  border: 2px solid transparent !important;
   box-sizing: border-box;
+  text-shadow: none !important;
 }
 .pn-cm-btn:hover {
   opacity: .85;
@@ -2792,9 +2794,9 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
   color: var(--pn-customers-manager-color-main);
 }
 .pn-cm-btn-transparent {
-  background-color: transparent;
-  border-color: transparent;
-  color: var(--pn-customers-manager-color-main);
+  background-color: transparent !important;
+  border-color: transparent !important;
+  color: var(--pn-customers-manager-color-main) !important;
 }
 
 /* Size variants */
@@ -3567,7 +3569,7 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
   :is(div,section,form,article,aside,li,td)[class*="pn-customers-manager-"],:is(div,section,form,article,aside,li,td)[class*="pn-cm-"] :is(input[type="checkbox"], input[type="radio"]) { width: 20px; height: 20px; flex: none; }
   .pn-customers-manager-switch input[type="checkbox"] { width: 0; height: 0; }
   /* 44px tap area around the 24px switch without stretching the pill. */
-  .pn-customers-manager-switch { padding: 10px 0; }
+  .pn-customers-manager-switch { height: 44px; padding: 10px 0; }
   .pn-customers-manager-switch .pn-customers-manager-slider { top: 10px; bottom: 10px; }
   .pn-customers-manager-messages-table,.pn-cm-payments-table,.pn-cm-ms-table,.pn-cm-bis-admin__table,.pn-cm-fc-admin__table { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden;
     -webkit-overflow-scrolling: touch; }
@@ -3595,3 +3597,52 @@ header .wp-block-navigation .wp-block-navigation-item__content.wp-block-navigati
 @media (prefers-reduced-motion: reduce) {
   .pn-customers-manager-btn:hover { transform: none; }
 }
+
+/* pn-suite-selector-overflow-fix: selectors/forms never exceed their container (mobile) */
+[class*="-input-wrapper"],[class*="-selector"],[class*="-selector__control"],[class*="-selector__menu"]{box-sizing:border-box;max-width:100%;min-width:0}
+[class*="-input-wrapper"] select,[class*="-input-wrapper"] textarea,[class*="-input-wrapper"] input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]){box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+[class*="-input-wrapper"] select,select[class*="-field"]{box-sizing:border-box;max-width:100%;min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+[class*="-selector__value-container"]{box-sizing:border-box;min-width:0;max-width:100%}
+[class*="-selector__single-value"],[class*="-selector__placeholder"],[class*="-selector__multi-value__label"]{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[class*="-selector__input"]{box-sizing:border-box;min-width:0!important;max-width:100%}
+[class*="-selector__menu"]{left:0;right:auto;width:100%;overflow-x:hidden}
+[class*="-selector__option"]{box-sizing:border-box;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[class*="-selector__search"] input{box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+@media (max-width:782px){[class*="-input-wrapper"] select,[class*="-input-wrapper"] textarea,[class*="-input-wrapper"] input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]){font-size:16px}}
+
+/* pn-suite-popup-zindex-20261220: suite popups above cookies button/banner (999900-999930) */
+.pn-customers-manager-popup-overlay{z-index:1000000!important}
+.pn-customers-manager-popup{z-index:1000010!important}
+.pn-customers-manager-popup-content{z-index:1000020!important}
+.pn-cm-calendar-admin-overlay,.pn-cm-ms-overlay,.pn-cm-ms-popup,.pn-cm-proj-modal,.pn-cm-wa-log-overlay,.pn-cm-wa-log-popup,.pn-cm-wa-conv-popup,.pn-cm-wa-stats-overlay,.pn-cm-wa-stats-popup,.pn-cm-budget-drawer-overlay,.pn-cm-budget-drawer,.pn-cm-invoice-drawer-overlay,.pn-cm-invoice-drawer,.pn-cm-wa-drawer-overlay,.pn-cm-wa-drawer,.pn-cm-clients-drawer-overlay,.pn-cm-clients-drawer,.pn-cm-mf-lightbox,.pn-cm-funnel-form-fullscreen,.pn-cm-mf-admin-wrap.pn-cm-mf-is-fullscreen,.pn-cm-mf-public-wrap.pn-cm-mf-is-fullscreen,body.pn-customers-manager-budget-public .pn-customers-manager-popup,body.pn-customers-manager-invoice-public .pn-customers-manager-popup,#pn-cm-orgs-view-popup,#pn-cm-orgs-add-popup,#pn-cm-orgs-edit-popup,#pn-cm-clients-detail-popup{z-index:1000010!important}
+.pn-customers-manager-tooltip-box,.hostpn-tooltip-box{z-index:1000100!important}
+.pn-customers-manager-tutorial-overlay{z-index:1000200!important}
+.pn-customers-manager-tutorial-spotlight{z-index:1000210!important}
+.pn-customers-manager-tutorial-box{z-index:1000220!important}
+.pn-customers-manager-main-message{z-index:1000300!important}
+
+/* pn-suite-button-flex-stretch-guard-20261220: action buttons can never be inflated by a flex column
+   (flex-basis becomes height) or by theme button rules. */
+.pn-customers-manager-btn, .pn-cm-btn, .pn-customers-manager-btn-mini { height: auto !important; max-height: 72px; box-sizing: border-box;text-shadow:none !important;}
+
+/* pn-suite-no-icons-in-text-buttons-20261220: buttons carry text only; decorative icons inside text
+   buttons are hidden. Icon-only buttons (aria-label/title) keep theirs. */
+button:not([aria-label]):not([title]) > .material-icons-outlined:not(:only-child),
+button:not([aria-label]):not([title]) > .material-symbols-outlined:not(:only-child),
+button:not([aria-label]):not([title]) > .material-icons:not(:only-child),
+a[class*="-btn"]:not([aria-label]):not([title]) > .material-icons-outlined:not(:only-child),
+a[class*="-btn"]:not([aria-label]):not([title]) > .material-symbols-outlined:not(:only-child),
+a[class*="-btn"]:not([aria-label]):not([title]) > .material-icons:not(:only-child) { display: none !important; }
+/* pn-suite-slider-align-fix-20261220: knob centred on the track in every switch variant.
+   The knob uses top:50% and a negative margin-top of half its height
+   instead of bottom offsets, so it stays centred whatever the track
+   height; switches never shrink inside flex rows. */
+.pn-customers-manager-switch { box-sizing: border-box; flex-shrink: 0; }
+.pn-customers-manager-slider:before { top: 50%; bottom: auto; margin-top: -9px; }
+/* pn-suite-slider-align-fix-20261220-funnel: funnel topbar toggle. The duplicated SWITCH block later
+   in this file re-imposed the 60x24 size on this 36x18 variant while
+   its 12px knob rules kept winning, so the knob sat low and travelled
+   only part of the track. Re-assert size and centre the knob. */
+.pn-cm-fb-toggle-active { width: 36px; height: 18px; }
+.pn-cm-fb-toggle-active .pn-customers-manager-slider:before { height: 12px; width: 12px; left: 3px; top: 50%; bottom: auto; margin-top: -6px; }
+.pn-cm-fb-toggle-active input:checked + .pn-customers-manager-slider:before { -webkit-transform: translateX(18px); -ms-transform: translateX(18px); transform: translateX(18px); }

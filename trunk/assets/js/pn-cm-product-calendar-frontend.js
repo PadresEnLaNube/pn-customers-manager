@@ -14,15 +14,15 @@
   }
 
   function renderMonthGrid($wrap, year, month) {
-    var datesMap = $wrap.data('dates') || {};
-    var monthsMap = $wrap.data('months') || {};
-    var weekdays = $wrap.data('weekdays') || ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'];
+    var datesTup = $wrap.data('dates') || {};
+    var monthsTup = $wrap.data('months') || {};
+    var weekdays = $wrap.data('weekdays') || ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
-    var monthTitle = (monthsMap[month] || '') + ' ' + year;
+    var monthTitle = (monthsTup[month] || '') + ' ' + year;
     $wrap.find('.pn-cm-calendar-month-title').text(monthTitle);
 
     var firstDay = new Date(year, month - 1, 1);
-    var startDow = (firstDay.getDay() + 6) % 7; // 0=Mon, 6=Sun
+    var startSuw = (firstDay.getDay() + 6) % 7; // 0=Mon, 6=Sun
     var daysInMonth = new Date(year, month, 0).getDate();
 
     var html = '';
@@ -30,13 +30,13 @@
       html += '<div class="pn-cm-calendar-weekday">' + escHtml(wd) + '</div>';
     });
 
-    for (var e = 0; e < startDow; e++) {
+    for (var e = 0; e < startSuw; e++) {
       html += '<div class="pn-cm-calendar-day pn-cm-calendar-day--empty"></div>';
     }
 
     for (var d = 1; d <= daysInMonth; d++) {
       var dateStr = year + '-' + pad(month) + '-' + pad(d);
-      var dateInfo = datesMap[dateStr];
+      var dateInfo = datesTup[dateStr];
 
       if (dateInfo) {
         var pids = (dateInfo.pids || []).join(',');
@@ -93,7 +93,7 @@
       renderMonthGrid($wrap, year, month);
     });
 
-    // Clic en fecha con evento -> Scroll down al extracto del producto correspondiente
+    // Clic en fecha con evento -> Scroll down al extracto ofl producto correspondiente
     $(document).on('click', '.pn-cm-calendar-day--available', function(e) {
       e.preventDefault();
       var pidsAttr = $(this).attr('data-product-ids') || '';

@@ -148,7 +148,7 @@ class PN_CUSTOMERS_MANAGER_Referral {
 				$referrer_name = $referrer->display_name;
 			}
 		} else {
-			$referrer_name = __('Alguien', 'pn-customers-manager');
+			$referrer_name = __('Someone', 'pn-customers-manager');
 		}
 
 		$popup_id = 'pn-cm-qr-referral-landing-popup';
@@ -159,13 +159,13 @@ class PN_CUSTOMERS_MANAGER_Referral {
 				<div class="pn-cm-qr-referral-landing-form">
 					<h3><?php echo esc_html(sprintf(
 						/* translators: %s: referrer name */
-						__('%s te ha invitado!', 'pn-customers-manager'),
+						__('%s has invited you!', 'pn-customers-manager'),
 						$referrer_name
 					)); ?></h3>
-					<p><?php esc_html_e('Introduce tu email para completar el registro.', 'pn-customers-manager'); ?></p>
-					<input type="email" id="pn-cm-qr-referral-email" placeholder="<?php esc_attr_e('Tu email', 'pn-customers-manager'); ?>" />
+					<p><?php esc_html_e('Enter your email to complete your registration.', 'pn-customers-manager'); ?></p>
+					<input type="email" id="pn-cm-qr-referral-email" placeholder="<?php esc_attr_e('Your email', 'pn-customers-manager'); ?>" />
 					<input type="hidden" id="pn-cm-qr-referral-code" value="<?php echo esc_attr(self::$qr_landing_code); ?>" />
-					<button type="button" id="pn-cm-qr-referral-submit" class="pn-cm-referral-submit"><?php esc_html_e('Registrarme', 'pn-customers-manager'); ?></button>
+					<button type="button" id="pn-cm-qr-referral-submit" class="pn-cm-referral-submit"><?php esc_html_e('Sign up', 'pn-customers-manager'); ?></button>
 					<div class="pn-cm-qr-referral-landing-message" style="display:none;"></div>
 				</div>
 			</div>
@@ -228,14 +228,14 @@ class PN_CUSTOMERS_MANAGER_Referral {
 				$qr_url_encoded = rawurlencode($qr_url);
 				$default_share_text = get_option('pn_customers_manager_referral_share_text', '');
 				if (empty($default_share_text)) {
-					$default_share_text = __('Te invito a unirte! Registrate con mi enlace y empieza a disfrutar de todas las ventajas:', 'pn-customers-manager');
+					$default_share_text = __('I invite you to join! Sign up with my link and start enjoying all the benefits:', 'pn-customers-manager');
 				}
 				$user_share_text = get_user_meta($user_id, 'pn_cm_referral_share_text', true);
 				$socials_url = PN_CUSTOMERS_MANAGER_URL . 'assets/media/socials/white/';
 				$branding_url = self::get_qr_branding_url();
 			?>
 			<div class="pn-cm-referral-share-section" data-referral-url="<?php echo esc_url($qr_url); ?>">
-				<h3><?php esc_html_e('Comparte tu enlace de referido', 'pn-customers-manager'); ?></h3>
+				<h3><?php esc_html_e('Share your referral link', 'pn-customers-manager'); ?></h3>
 				<div class="pn-cm-referral-share-link-row">
 					<input type="text" class="pn-cm-referral-share-link-input" value="<?php echo esc_url($qr_url); ?>" readonly />
 					<button type="button" class="pn-cm-referral-share-copy">
@@ -243,7 +243,7 @@ class PN_CUSTOMERS_MANAGER_Referral {
 					</button>
 				</div>
 				<div class="pn-cm-referral-share-text-row">
-					<label><?php esc_html_e('Personaliza tu mensaje:', 'pn-customers-manager'); ?></label>
+					<label><?php esc_html_e('Customize your message:', 'pn-customers-manager'); ?></label>
 					<textarea class="pn-cm-referral-share-textarea" placeholder="<?php echo esc_attr($default_share_text); ?>"><?php echo esc_textarea($user_share_text); ?></textarea>
 				</div>
 				<div class="pn-cm-referral-share-buttons">
@@ -264,13 +264,13 @@ class PN_CUSTOMERS_MANAGER_Referral {
 			</div>
 
 			<details class="pn-cm-referral-qr-section">
-				<summary class="pn-cm-referral-qr-toggle"><?php esc_html_e('Tu codigo QR de referido', 'pn-customers-manager'); ?></summary>
+				<summary class="pn-cm-referral-qr-toggle"><?php esc_html_e('Your referral QR code', 'pn-customers-manager'); ?></summary>
 				<div class="pn-cm-referral-qr-body">
 					<div class="pn-cm-referral-qr-canvas-wrapper">
 						<canvas id="pn-cm-referral-qr-canvas" width="300" height="340"></canvas>
 					</div>
 					<div class="pn-cm-referral-qr-code-label"><?php echo esc_html($qr_code); ?></div>
-					<button type="button" class="pn-cm-referral-qr-download"><?php esc_html_e('Descargar QR', 'pn-customers-manager'); ?></button>
+					<button type="button" class="pn-cm-referral-qr-download"><?php esc_html_e('Download QR', 'pn-customers-manager'); ?></button>
 				</div>
 			</details>
 			<?php
@@ -282,7 +282,7 @@ class PN_CUSTOMERS_MANAGER_Referral {
 			?>
 
 			<div class="pn-cm-referral-bizcard-trigger">
-				<button type="button" class="pn-cm-referral-bizcard-btn"><?php esc_html_e('Generar tarjeta de visita', 'pn-customers-manager'); ?></button>
+				<button type="button" class="pn-cm-referral-bizcard-btn"><?php esc_html_e('Generate business card', 'pn-customers-manager'); ?></button>
 			</div>
 
 			<div id="pn-cm-referral-bizcard-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true">
@@ -294,29 +294,29 @@ class PN_CUSTOMERS_MANAGER_Referral {
 								<canvas id="pn-cm-bizcard-canvas" width="1012" height="654"></canvas>
 							</div>
 							<div class="pn-cm-bizcard-zoom-controls">
-								<button type="button" class="pn-cm-bizcard-zoom-btn" data-zoom="out" title="<?php esc_attr_e('Alejar', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Alejar', 'pn-customers-manager'); ?>">&#8722;</button>
+								<button type="button" class="pn-cm-bizcard-zoom-btn" data-zoom="out" title="<?php esc_attr_e('Zoom out', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Zoom out', 'pn-customers-manager'); ?>">&#8722;</button>
 								<span class="pn-cm-bizcard-zoom-level">100%</span>
-								<button type="button" class="pn-cm-bizcard-zoom-btn" data-zoom="in" title="<?php esc_attr_e('Acercar', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Acercar', 'pn-customers-manager'); ?>">&#43;</button>
-								<button type="button" class="pn-cm-bizcard-zoom-btn pn-cm-bizcard-zoom-reset" data-zoom="reset" title="<?php esc_attr_e('Restablecer', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Restablecer', 'pn-customers-manager'); ?>">&#8634;</button>
+								<button type="button" class="pn-cm-bizcard-zoom-btn" data-zoom="in" title="<?php esc_attr_e('Zoom in', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Zoom in', 'pn-customers-manager'); ?>">&#43;</button>
+								<button type="button" class="pn-cm-bizcard-zoom-btn pn-cm-bizcard-zoom-reset" data-zoom="reset" title="<?php esc_attr_e('Reset', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Reset', 'pn-customers-manager'); ?>">&#8634;</button>
 							</div>
 						</div>
 						<div class="pn-cm-referral-bizcard-options">
 							<div class="pn-cm-bizcard-tabs">
-								<button type="button" class="pn-cm-bizcard-tab pn-cm-bizcard-tab-active" data-face="front"><?php esc_html_e('Anverso', 'pn-customers-manager'); ?></button>
-								<button type="button" class="pn-cm-bizcard-tab" data-face="back"><?php esc_html_e('Reverso', 'pn-customers-manager'); ?></button>
+								<button type="button" class="pn-cm-bizcard-tab pn-cm-bizcard-tab-active" data-face="front"><?php esc_html_e('Front side', 'pn-customers-manager'); ?></button>
+								<button type="button" class="pn-cm-bizcard-tab" data-face="back"><?php esc_html_e('Back side', 'pn-customers-manager'); ?></button>
 							</div>
 							<div class="pn-cm-bizcard-face-front">
 							<?php if (current_user_can('manage_options')) :
 								$bizcard_users = get_users(['orderby' => 'display_name', 'order' => 'ASC', 'fields' => ['ID', 'display_name', 'user_email']]);
 							?>
 							<div class="pn-cm-bizcard-option-group">
-								<label><?php esc_html_e('Generar como usuario', 'pn-customers-manager'); ?></label>
+								<label><?php esc_html_e('Generate as user', 'pn-customers-manager'); ?></label>
 								<div class="pn-cm-bizcard-user-select">
-									<div class="pn-cm-bizcard-user-selected" id="pn-cm-bizcard-user-selected" data-value=""><?php echo esc_html(wp_get_current_user()->display_name . ' (' . __('yo', 'pn-customers-manager') . ')'); ?></div>
+									<div class="pn-cm-bizcard-user-selected" id="pn-cm-bizcard-user-selected" data-value=""><?php echo esc_html(wp_get_current_user()->display_name . ' (' . __('me', 'pn-customers-manager') . ')'); ?></div>
 									<div class="pn-cm-bizcard-user-dropdown">
-										<input type="text" class="pn-cm-bizcard-user-search" placeholder="<?php esc_attr_e('Buscar usuario...', 'pn-customers-manager'); ?>" />
+										<input type="text" class="pn-cm-bizcard-user-search" placeholder="<?php esc_attr_e('Search user...', 'pn-customers-manager'); ?>" />
 										<div class="pn-cm-bizcard-user-list">
-											<div class="pn-cm-bizcard-user-option pn-cm-bizcard-user-option-active" data-value=""><?php echo esc_html(wp_get_current_user()->display_name . ' (' . __('yo', 'pn-customers-manager') . ')'); ?></div>
+											<div class="pn-cm-bizcard-user-option pn-cm-bizcard-user-option-active" data-value=""><?php echo esc_html(wp_get_current_user()->display_name . ' (' . __('me', 'pn-customers-manager') . ')'); ?></div>
 											<?php foreach ($bizcard_users as $bu) :
 												if ((int) $bu->ID === $user_id) continue;
 											?>
@@ -328,12 +328,12 @@ class PN_CUSTOMERS_MANAGER_Referral {
 							</div>
 							<?php endif; ?>
 							<div class="pn-cm-bizcard-option-group">
-								<label><?php esc_html_e('Imagen de fondo', 'pn-customers-manager'); ?></label>
+								<label><?php esc_html_e('Background image', 'pn-customers-manager'); ?></label>
 								<input type="file" id="pn-cm-bizcard-bg-input" class="pn-cm-bizcard-bg-input" accept="image/*" />
-								<span class="pn-cm-bizcard-bg-label"><?php esc_html_e('Seleccionar imagen', 'pn-customers-manager'); ?></span>
+								<span class="pn-cm-bizcard-bg-label"><?php esc_html_e('Select image', 'pn-customers-manager'); ?></span>
 								<div class="pn-cm-bizcard-bg-preview">
 									<img class="pn-cm-bizcard-bg-thumb" src="" alt="" />
-									<button type="button" class="pn-cm-bizcard-bg-remove"><?php esc_html_e('Eliminar', 'pn-customers-manager'); ?></button>
+									<button type="button" class="pn-cm-bizcard-bg-remove"><?php esc_html_e('Delete', 'pn-customers-manager'); ?></button>
 								</div>
 								<?php if (current_user_can('manage_options')) :
 									$media_images = get_posts([
@@ -358,29 +358,29 @@ class PN_CUSTOMERS_MANAGER_Referral {
 								<?php endif; ?>
 							</div>
 							<div class="pn-cm-bizcard-option-group">
-								<label for="pn-cm-bizcard-format"><?php esc_html_e('Formato', 'pn-customers-manager'); ?></label>
+								<label for="pn-cm-bizcard-format"><?php esc_html_e('Format', 'pn-customers-manager'); ?></label>
 								<select id="pn-cm-bizcard-format">
-									<option value="standard"><?php esc_html_e('Estandar (1012x654)', 'pn-customers-manager'); ?></option>
-									<option value="square"><?php esc_html_e('Cuadrada (774x774)', 'pn-customers-manager'); ?></option>
+									<option value="standard"><?php esc_html_e('Standard (1012x654)', 'pn-customers-manager'); ?></option>
+									<option value="square"><?php esc_html_e('Square (774x774)', 'pn-customers-manager'); ?></option>
 									<option value="mini"><?php esc_html_e('Mini (833x333)', 'pn-customers-manager'); ?></option>
 								</select>
 							</div>
 							<div class="pn-cm-bizcard-option-group">
 								<div class="pn-cm-bizcard-qr-check">
 									<input type="checkbox" id="pn-cm-bizcard-qr" checked />
-									<label for="pn-cm-bizcard-qr"><?php esc_html_e('Incluir codigo QR', 'pn-customers-manager'); ?></label>
+									<label for="pn-cm-bizcard-qr"><?php esc_html_e('Include QR code', 'pn-customers-manager'); ?></label>
 								</div>
 							</div>
 							<div class="pn-cm-bizcard-option-group">
-								<label for="pn-cm-bizcard-name"><?php esc_html_e('Nombre', 'pn-customers-manager'); ?></label>
+								<label for="pn-cm-bizcard-name"><?php esc_html_e('Name', 'pn-customers-manager'); ?></label>
 								<input type="text" id="pn-cm-bizcard-name" class="pn-cm-bizcard-field" value="<?php echo esc_attr(wp_get_current_user()->display_name); ?>" />
 							</div>
 							<div class="pn-cm-bizcard-option-group">
-								<label for="pn-cm-bizcard-title"><?php esc_html_e('Cargo', 'pn-customers-manager'); ?></label>
+								<label for="pn-cm-bizcard-title"><?php esc_html_e('Job title', 'pn-customers-manager'); ?></label>
 								<input type="text" id="pn-cm-bizcard-title" class="pn-cm-bizcard-field" value="" />
 							</div>
 							<div class="pn-cm-bizcard-option-group">
-								<label for="pn-cm-bizcard-phone"><?php esc_html_e('Telefono', 'pn-customers-manager'); ?></label>
+								<label for="pn-cm-bizcard-phone"><?php esc_html_e('Phone', 'pn-customers-manager'); ?></label>
 								<input type="tel" id="pn-cm-bizcard-phone" class="pn-cm-bizcard-field" value="" />
 							</div>
 							<div class="pn-cm-bizcard-option-group">
@@ -400,9 +400,9 @@ class PN_CUSTOMERS_MANAGER_Referral {
 								?>
 								<?php if (!empty($bizcard_phrases)) : ?>
 								<div class="pn-cm-bizcard-option-group">
-									<label for="pn-cm-bizcard-phrase-select"><?php esc_html_e('Frases predefinidas', 'pn-customers-manager'); ?></label>
+									<label for="pn-cm-bizcard-phrase-select"><?php esc_html_e('Preset phrases', 'pn-customers-manager'); ?></label>
 									<select id="pn-cm-bizcard-phrase-select">
-										<option value=""><?php esc_html_e('-- Seleccionar frase --', 'pn-customers-manager'); ?></option>
+										<option value=""><?php esc_html_e('-- Select a phrase --', 'pn-customers-manager'); ?></option>
 										<?php foreach ($bizcard_phrases as $phrase) : ?>
 											<option value="<?php echo esc_attr($phrase); ?>"><?php echo esc_html($phrase); ?></option>
 										<?php endforeach; ?>
@@ -410,19 +410,19 @@ class PN_CUSTOMERS_MANAGER_Referral {
 								</div>
 								<?php endif; ?>
 								<div class="pn-cm-bizcard-option-group">
-									<label for="pn-cm-bizcard-message"><?php esc_html_e('Mensaje', 'pn-customers-manager'); ?></label>
-									<textarea id="pn-cm-bizcard-message" class="pn-cm-bizcard-field pn-cm-bizcard-message-textarea" placeholder="<?php esc_attr_e('Escribe tu mensaje para el reverso...', 'pn-customers-manager'); ?>"></textarea>
+									<label for="pn-cm-bizcard-message"><?php esc_html_e('Message', 'pn-customers-manager'); ?></label>
+									<textarea id="pn-cm-bizcard-message" class="pn-cm-bizcard-field pn-cm-bizcard-message-textarea" placeholder="<?php esc_attr_e('Write your message for the back...', 'pn-customers-manager'); ?>"></textarea>
 								</div>
 								<div class="pn-cm-bizcard-option-group">
 									<div class="pn-cm-bizcard-qr-check">
 										<input type="checkbox" id="pn-cm-bizcard-qr-back" checked />
-										<label for="pn-cm-bizcard-qr-back"><?php esc_html_e('Incluir codigo QR en reverso', 'pn-customers-manager'); ?></label>
+										<label for="pn-cm-bizcard-qr-back"><?php esc_html_e('Include QR code on the back', 'pn-customers-manager'); ?></label>
 									</div>
 								</div>
 							</div><!-- /.pn-cm-bizcard-face-back -->
 							<div class="pn-cm-bizcard-download-buttons">
-								<button type="button" class="pn-cm-bizcard-download pn-cm-bizcard-download-front"><?php esc_html_e('Descargar anverso', 'pn-customers-manager'); ?></button>
-								<button type="button" class="pn-cm-bizcard-download pn-cm-bizcard-download-back"><?php esc_html_e('Descargar reverso', 'pn-customers-manager'); ?></button>
+								<button type="button" class="pn-cm-bizcard-download pn-cm-bizcard-download-front"><?php esc_html_e('Download front', 'pn-customers-manager'); ?></button>
+								<button type="button" class="pn-cm-bizcard-download pn-cm-bizcard-download-back"><?php esc_html_e('Download back', 'pn-customers-manager'); ?></button>
 							</div>
 						</div>
 					</div>

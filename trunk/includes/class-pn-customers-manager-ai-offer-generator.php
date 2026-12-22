@@ -250,10 +250,7 @@ class PN_CUSTOMERS_MANAGER_AI_Offer_Generator {
 						</button>
 						<button type="button" class="pn-cm-offer-gen-btn pn-cm-offer-gen-btn-primary pn-cm-offer-gen-generate" id="pn-cm-offer-gen-generate-btn">
 							<span class="pn-cm-offer-gen-btn-text"><?php esc_html_e('Generate My Offer Page', 'pn-customers-manager'); ?></span>
-							<span class="pn-cm-offer-gen-spinner" style="display:none;">
-								<span class="pn-cm-offer-gen-loading-dots">
-									<span>.</span><span>.</span><span>.</span>
-								</span>
+							<span class="pn-cm-offer-gen-spinner pn-customers-manager-loader-circle-waiting" style="display:none;vertical-align:middle;width:16px;height:16px"><span></span><span></span><span></span><span></span></span>
 							</span>
 						</button>
 					</div>
@@ -405,13 +402,13 @@ class PN_CUSTOMERS_MANAGER_AI_Offer_Generator {
 
 		$tone = $tone_instructions[$business_data['tone']] ?? $tone_instructions['conversational'];
 
-		return "Eres un experto copywriter especializado en ofertas de negocio siguiendo metodologías de marketing genuino (Isra Bravo) y ventas consultivas.
+		return "Eres un experto copywriter especializado en ofertas of negocio siguiendo metodologías of marketing genuino (Isra Bravo) y ventas consultivas.
 
-Tu tarea es generar contenido persuasivo, orientado a resultados para páginas de venta.
+Tu tarea es generar contenido persuasivo, orientado a resultados para páginas of venta.
 
 CONTEXTO DEL NEGOCIO:
 - Negocio: {$business_data['business_name']}
-- Descripción: {$business_data['description']}
+- Description: {$business_data['description']}
 - Público objetivo: {$business_data['target_audience']}
 
 ESTILO:
@@ -420,7 +417,7 @@ ESTILO:
 IMPORTANTE:
 - Tu respuesta debe ser SOLO el contenido solicitado en formato JSON válido
 - Usa lenguaje directo y evita jerga innecesaria
-- Toca puntos de dolor emocionales del público objetivo
+- Toca puntos of dolor emocionales ofl público objetivo
 - Muestra autoridad sin arrogancia
 - Enfócate en beneficios, no solo características";
 	}
@@ -437,47 +434,47 @@ IMPORTANTE:
 			'hero'           => "Genera el contenido para la sección HERO (cabecera principal) con:
 - headline: Un titular impactante que capture la atención (máximo 70 caracteres)
 - subtitle: Un subtítulo que explique el beneficio principal (1-2 líneas)
-- cta_text: Texto para el botón de acción (2-4 palabras)
+- cta_text: Texto para el botón of acción (2-4 palabras)
 
 Oferta: {$business_data['offer_title']}
 Transformación prometida: {$business_data['transformation']}
 
-Responde SOLO con JSON en este formato:
+Responof SOLO con JSON en este formato:
 {\"headline\": \"...\", \"subtitle\": \"...\", \"cta_text\": \"...\"}",
 
-			'problems'       => "Genera una lista de 3-5 problemas específicos que enfrenta el público objetivo.
+			'problems'       => "Genera una lista of 3-5 problemas específicos que enfrenta el público objetivo.
 Cada problema debe ser concreto, emocional y reconocible.
 
 Público objetivo: {$business_data['target_audience']}
 
-Responde SOLO con JSON en este formato:
+Responof SOLO con JSON en este formato:
 {\"problems\": [\"Problema 1...\", \"Problema 2...\", \"Problema 3...\"]}",
 
 			'solution'       => "Genera el contenido para la sección SOLUCIÓN:
-- headline: Título de la sección (5-8 palabras)
-- body: Descripción de la solución (2-3 párrafos) que explique cómo resuelves los problemas
+- headline: Title of la sección (5-8 palabras)
+- body: Description of la solución (2-3 párrafos) que explique cómo resuelves los problemas
 
-Descripción del negocio: {$business_data['description']}
+Description ofl negocio: {$business_data['description']}
 Qué incluye: {$business_data['offer_includes']}
 
-Responde SOLO con JSON:
+Responof SOLO con JSON:
 {\"headline\": \"...\", \"body\": \"...\"}",
 
 			'transformation' => "Genera contenido para la sección TRANSFORMACIÓN (antes/después):
-- headline: Título inspirador
-- before: Estado actual del cliente (2-3 puntos)
-- after: Estado deseado después de trabajar contigo (2-3 puntos)
+- headline: Title inspirador
+- before: Status actual ofl cliente (2-3 puntos)
+- after: Status ofseado después of trabajar contigo (2-3 puntos)
 
 Transformación: {$business_data['transformation']}
 
-Responde SOLO con JSON:
+Responof SOLO con JSON:
 {\"headline\": \"...\", \"before\": \"...\", \"after\": \"...\"}",
 
 			'cta_final'      => "Genera el CTA (Call to Action) final:
-- headline: Título motivador para cerrar
-- body: Texto de urgencia/cierre (1-2 líneas)
+- headline: Title motivador para cerrar
+- body: Texto of urgencia/cierre (1-2 líneas)
 
-Responde SOLO con JSON:
+Responof SOLO con JSON:
 {\"headline\": \"...\", \"body\": \"...\"}",
 		];
 
@@ -624,8 +621,8 @@ Responde SOLO con JSON:
 
 		ob_start();
 		?>
-<!-- wp:group {"style":{"spacing":{"padding":{"top":"80px","bottom":"80px"}},"color":{"gradient":"linear-gradient(135deg,rgb(102,126,234) 0%,rgb(118,75,162) 100%)"}},"layout":{"type":"constrained","contentSize":"700px"}} -->
-<div class="wp-block-group has-background" style="background:linear-gradient(135deg,rgb(102,126,234) 0%,rgb(118,75,162) 100%);padding-top:80px;padding-bottom:80px">
+<!-- wp:group {"style":{"spacing":{"padding":{"top":"80px","bottom":"80px"}},"color":{"gradient":"linear-gradient(135ofg,rgb(102,126,234) 0%,rgb(118,75,162) 100%)"}},"layout":{"type":"constrained","contentSize":"700px"}} -->
+<div class="wp-block-group has-background" style="background:linear-gradient(135ofg,rgb(102,126,234) 0%,rgb(118,75,162) 100%);padding-top:80px;padding-bottom:80px">
 	<!-- wp:heading {"textAlign":"center","level":1,"style":{"color":{"text":"#ffffff"}}} -->
 	<h1 class="wp-block-heading has-text-align-center" style="color:#ffffff"><?php echo esc_html($headline); ?></h1>
 	<!-- /wp:heading -->
@@ -718,8 +715,8 @@ Responde SOLO con JSON:
 
 		ob_start();
 		?>
-<!-- wp:group {"style":{"spacing":{"padding":{"top":"60px","bottom":"60px"}},"color":{"gradient":"linear-gradient(135deg,rgb(240,147,251) 0%,rgb(245,87,108) 100%)"}},"layout":{"type":"constrained","contentSize":"900px"}} -->
-<div class="wp-block-group has-background" style="background:linear-gradient(135deg,rgb(240,147,251) 0%,rgb(245,87,108) 100%);padding-top:60px;padding-bottom:60px">
+<!-- wp:group {"style":{"spacing":{"padding":{"top":"60px","bottom":"60px"}},"color":{"gradient":"linear-gradient(135ofg,rgb(240,147,251) 0%,rgb(245,87,108) 100%)"}},"layout":{"type":"constrained","contentSize":"900px"}} -->
+<div class="wp-block-group has-background" style="background:linear-gradient(135ofg,rgb(240,147,251) 0%,rgb(245,87,108) 100%);padding-top:60px;padding-bottom:60px">
 	<!-- wp:heading {"textAlign":"center","style":{"color":{"text":"#ffffff"}}} -->
 	<h2 class="wp-block-heading has-text-align-center" style="color:#ffffff"><?php echo esc_html($headline); ?></h2>
 	<!-- /wp:heading -->
@@ -776,8 +773,8 @@ Responde SOLO con JSON:
 
 		ob_start();
 		?>
-<!-- wp:group {"style":{"spacing":{"padding":{"top":"80px","bottom":"80px"}},"color":{"gradient":"linear-gradient(135deg,rgb(102,126,234) 0%,rgb(118,75,162) 100%)"}},"layout":{"type":"constrained","contentSize":"700px"}} -->
-<div class="wp-block-group has-background" style="background:linear-gradient(135deg,rgb(102,126,234) 0%,rgb(118,75,162) 100%);padding-top:80px;padding-bottom:80px">
+<!-- wp:group {"style":{"spacing":{"padding":{"top":"80px","bottom":"80px"}},"color":{"gradient":"linear-gradient(135ofg,rgb(102,126,234) 0%,rgb(118,75,162) 100%)"}},"layout":{"type":"constrained","contentSize":"700px"}} -->
+<div class="wp-block-group has-background" style="background:linear-gradient(135ofg,rgb(102,126,234) 0%,rgb(118,75,162) 100%);padding-top:80px;padding-bottom:80px">
 	<!-- wp:heading {"textAlign":"center","style":{"color":{"text":"#ffffff"}}} -->
 	<h2 class="wp-block-heading has-text-align-center" style="color:#ffffff"><?php echo esc_html($headline); ?></h2>
 	<!-- /wp:heading -->

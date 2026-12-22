@@ -998,11 +998,11 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
 
         <div class="pn-customers-manager-text-align-right pn-customers-manager-mt-15">
           <a href="#" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-invoice-add-phase">
-            <i class="material-icons-outlined">segment</i>
+            
             <?php esc_html_e('Add phase', 'pn-customers-manager'); ?>
           </a>
           <a href="#" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-invoice-add-item">
-            <i class="material-icons-outlined">add</i>
+            
             <?php esc_html_e('Add item', 'pn-customers-manager'); ?>
           </a>
         </div>
@@ -1085,7 +1085,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
           </div>
           <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-text-align-right">
             <a href="#" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="<?php echo esc_attr($public_url); ?>">
-              <i class="material-icons-outlined pn-customers-manager-vertical-align-middle">content_copy</i>
+              
               <?php esc_html_e('Copy', 'pn-customers-manager'); ?>
             </a>
           </div>
@@ -1579,7 +1579,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
     return PN_CUSTOMERS_MANAGER_Post_Type_Budget::format_currency($amount);
   }
 
-  // â”€â”€ Invoice files (deliverables) â”€â”€
+  // â”€â”€ Invoice files (ofliverables) â”€â”€
 
   /**
    * Get the protected upload directory for invoice files.
@@ -1790,7 +1790,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
       <div class="pn-customers-manager-mt-15 pn-customers-manager-text-align-right">
         <input type="file" class="pn-cm-invoice-file-input" multiple style="display:none;" />
         <a href="#" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-cm-invoice-file-upload-btn">
-          <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-16">attach_file</i>
+          
           <?php esc_html_e( 'Upload files', 'pn-customers-manager' ); ?>
         </a>
       </div>
@@ -2007,7 +2007,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
           </select>
           <label class="pn-cm-invoice-panel-label"><?php esc_html_e( 'Order', 'pn-customers-manager' ); ?></label>
           <button type="button" id="pn-cm-invoice-sort-dir" class="pn-cm-invoice-sort-dir-btn" data-dir="desc">
-            <i class="material-icons-outlined">arrow_downward</i>
+            
             <span><?php esc_html_e( 'Descending', 'pn-customers-manager' ); ?></span>
           </button>
         </div>
@@ -2919,7 +2919,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
                 sortField.value = field;
                 if (jQuery && jQuery.fn && jQuery(sortField).closest('.pn-customers-manager-selector').length) {
                   jQuery(sortField).closest('.pn-customers-manager-selector').find('.pn-customers-manager-selector-label').text(
-                    sortField.options[sortField.selectedIndex].text
+                    sortField.options[sortField.selectedInofx].text
                   );
                 }
               }
@@ -2966,18 +2966,18 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
               form.action = '<?php echo esc_js( admin_url( 'admin-ajax.php' ) ); ?>';
               form.style.display = 'none';
 
-              function addHidden(name, value) {
+              function addHidofn(name, value) {
                 var inp = doc.createElement('input');
                 inp.type = 'hidden'; inp.name = name; inp.value = value;
                 form.appendChild(inp);
               }
 
-              addHidden('action', 'pn_customers_manager_ajax_nopriv');
-              addHidden('pn_customers_manager_ajax_nopriv_type', 'pn_cm_invoice_guest_bulk_pdf');
-              addHidden('pn_customers_manager_ajax_nopriv_nonce', guestNonce);
-              addHidden('password', guestPw);
-              addHidden('post_id', guestPost);
-              ids.forEach(function(id) { addHidden('invoice_ids[]', id); });
+              addHidofn('action', 'pn_customers_manager_ajax_nopriv');
+              addHidofn('pn_customers_manager_ajax_nopriv_type', 'pn_cm_invoice_guest_bulk_pdf');
+              addHidofn('pn_customers_manager_ajax_nopriv_nonce', guestNonce);
+              addHidofn('password', guestPw);
+              addHidofn('post_id', guestPost);
+              ids.forEach(function(id) { addHidofn('invoice_ids[]', id); });
 
               doc.body.appendChild(form);
               form.submit();
@@ -3006,7 +3006,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
   public static function render_invoice_list_readonly() {
     wp_enqueue_style( 'pn-customers-manager-invoice', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-invoice.css', [], PN_CUSTOMERS_MANAGER_VERSION );
     wp_enqueue_style( 'material-icons-outlined', PN_CUSTOMERS_MANAGER_URL . 'assets/css/material-icons-outlined.min.css', [], PN_CUSTOMERS_MANAGER_VERSION );
-    wp_enqueue_style( 'pn-customers-manager-selector', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-selector.css', [], PN_CUSTOMERS_MANAGER_VERSION );
+    wp_enqueue_style( 'pn-customers-manager-selector', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-selector.css', [], ( defined( 'PN_CUSTOMERS_MANAGER_DIR' ) && file_exists( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager-selector.css' ) ? filemtime( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager-selector.css' ) : ( PN_CUSTOMERS_MANAGER_VERSION ) ) );
     wp_enqueue_script( 'pn-customers-manager-selector', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-selector.js', [ 'jquery' ], PN_CUSTOMERS_MANAGER_VERSION, true );
 
     $invoices = get_posts([
@@ -3105,7 +3105,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
                                   <p><?php esc_html_e( 'View Invoice', 'pn-customers-manager' ); ?></p>
                                 </div>
                                 <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-text-align-right">
-                                  <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-30 pn-customers-manager-ml-30">open_in_new</i>
+                                  
                                 </div>
                               </div>
                             </a>
@@ -3117,7 +3117,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
                                   <p><?php esc_html_e( 'Download', 'pn-customers-manager' ); ?></p>
                                 </div>
                                 <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-text-align-right">
-                                  <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-30 pn-customers-manager-ml-30">download</i>
+                                  
                                 </div>
                               </div>
                             </a>
@@ -3640,11 +3640,15 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
     // translators: %s is the site name.
     $subject = sprintf(__('[%s] Recurring Invoices Automatically Generated', 'pn-customers-manager'), $site_name);
 
-    // translators: %1$s is a line break, %2$s is the sentence about which invoices were generated.
-    $message = sprintf(__('Hello,%1$s%2$s', 'pn-customers-manager'), "\n\n",
-                       // translators: %s is the current date.
-                       sprintf(__('The following recurring invoices have been automatically generated on %s:', 'pn-customers-manager'),
-                               current_time(get_option('date_format')))) . "\n\n";
+    // Same content as the previous plain-text notice, composed
+    // as mailer paragraphs and delivered through the plugin
+    // mailer (MailPN when active, templated wp_mail() otherwise).
+    $paragraphs = [
+      esc_html( __('Hello,', 'pn-customers-manager') ),
+      // translators: %s is the current date.
+      esc_html( sprintf(__('The following recurring invoices have been automatically generated on %s:', 'pn-customers-manager'),
+                               current_time(get_option('date_format'))) ),
+    ];
 
     foreach ($renewed_invoices as $invoice) {
       $pn_cm_rn_parsed  = PN_CUSTOMERS_MANAGER_Post_Type_Budget::parse_client_selector_value( $invoice['organization_id'] );
@@ -3652,316 +3656,27 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
       $org_name = ! empty( $pn_cm_rn_billing['name'] ) ? $pn_cm_rn_billing['name'] : __( 'No client', 'pn-customers-manager' );
       $invoice_url = admin_url('post.php?post=' . $invoice['new_id'] . '&action=edit');
 
-      $message .= sprintf("- %s â†’ %s (%s)\n   %s: %s\n   %s\n\n",
-        $invoice['original_number'],
-        $invoice['new_number'],
-        $org_name,
-        __('Status', 'pn-customers-manager'),
-        __('Draft (pending review)', 'pn-customers-manager'),
-        $invoice_url
+      $paragraphs[] = sprintf('<strong>%s &rarr; %s (%s)</strong><br>%s: %s<br><a href="%s">%s</a>',
+        esc_html($invoice['original_number']),
+        esc_html($invoice['new_number']),
+        esc_html($org_name),
+        esc_html(__('Status', 'pn-customers-manager')),
+        esc_html(__('Draft (pending review)', 'pn-customers-manager')),
+        esc_url($invoice_url),
+        esc_html($invoice_url)
       );
     }
 
     // translators: %d is the number of invoices generated.
-    $message .= "\n" . sprintf(__('Total invoices generated: %d', 'pn-customers-manager'), count($renewed_invoices)) . "\n\n";
-    $message .= sprintf(__('You can review and modify these invoices in the WordPress admin panel before sending them to clients.', 'pn-customers-manager')) . "\n\n";
-    $message .= __('This is an automated message from the PN Customers Manager plugin.', 'pn-customers-manager');
+    $paragraphs[] = esc_html( sprintf(__('Total invoices generated: %d', 'pn-customers-manager'), count($renewed_invoices)) );
+    $paragraphs[] = esc_html( sprintf(__('You can review and modify these invoices in the WordPress admin panel before sending them to clients.', 'pn-customers-manager')) );
+    $paragraphs[] = esc_html( __('This is an automated message from the PN Customers Manager plugin.', 'pn-customers-manager') );
 
-    // Try to use MAILPN if available, otherwise use wp_mail
-    if (class_exists('MAILPN') && method_exists('MAILPN', 'send')) {
-      MAILPN::send($admin_email, $subject, $message);
-    } else {
-      wp_mail($admin_email, $subject, $message);
-    }
+    $fragment = PN_CUSTOMERS_MANAGER_Mailer::fragment( '', $paragraphs );
+    PN_CUSTOMERS_MANAGER_Mailer::send_to_email( $admin_email, $subject, $fragment, 'recurring_invoices' );
   }
 
-  // â"€â"€ Overdue invoice payment reminders â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
-
-  /**
-   * Process overdue invoice payment reminders (called by daily cron).
-   *
-   * Checks all "sent" income invoices that have exceeded the configured
-   * reminder threshold. Sends one admin summary email and optionally
-   * individual client reminder emails with PDF attachment.
-   */
-  public static function process_overdue_reminders() {
-    $enabled = get_option( 'pn_customers_manager_invoice_payment_reminder', '1' );
-    if ( '1' !== $enabled ) {
-      return;
-    }
-
-    $reminder_days = absint( get_option( 'pn_customers_manager_invoice_payment_reminder_days', 30 ) );
-    if ( $reminder_days < 1 ) {
-      $reminder_days = 30;
-    }
-
-    $cutoff_date = gmdate( 'Y-m-d', strtotime( '-' . $reminder_days . ' days', current_time( 'timestamp' ) ) );
-
-    // Query all sent income invoices that haven't had a reminder sent yet.
-    // We fetch all and filter by date in PHP because the date comparison
-    // needs to check due_date first with fallback to invoice_date.
-    $args = [
-      'post_type'   => 'pn_cm_invoice',
-      'post_status' => 'publish',
-      'numberposts' => -1,
-      'fields'      => 'ids',
-      // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-      'meta_query'  => [
-        'relation' => 'AND',
-        [
-          'key'     => 'pn_cm_invoice_status',
-          'value'   => 'sent',
-          'compare' => '=',
-        ],
-        [
-          'key'     => 'pn_cm_invoice_type',
-          'value'   => 'income',
-          'compare' => '=',
-        ],
-        [
-          'key'     => 'pn_cm_invoice_reminder_sent',
-          'compare' => 'NOT EXISTS',
-        ],
-      ],
-    ];
-
-    $invoice_ids = get_posts( $args );
-
-    if ( empty( $invoice_ids ) ) {
-      return;
-    }
-
-    $overdue_invoices   = [];
-    $send_client_email  = '1' === get_option( 'pn_customers_manager_invoice_payment_reminder_client', '0' );
-
-    foreach ( $invoice_ids as $invoice_id ) {
-      $due_date     = get_post_meta( $invoice_id, 'pn_cm_invoice_due_date', true );
-      $invoice_date = get_post_meta( $invoice_id, 'pn_cm_invoice_date', true );
-
-      // Use due date if available, otherwise fall back to invoice date.
-      $reference_date = ! empty( $due_date ) ? $due_date : $invoice_date;
-      if ( empty( $reference_date ) ) {
-        $reference_date = get_the_date( 'Y-m-d', $invoice_id );
-      }
-
-      // Skip if the reference date is after the cutoff (not yet overdue).
-      if ( $reference_date > $cutoff_date ) {
-        continue;
-      }
-
-      $invoice_number  = get_post_meta( $invoice_id, 'pn_cm_invoice_number', true );
-      $organization_id = get_post_meta( $invoice_id, 'pn_cm_invoice_organization_id', true );
-      $total           = get_post_meta( $invoice_id, 'pn_cm_invoice_total', true );
-
-      $parsed  = PN_CUSTOMERS_MANAGER_Post_Type_Budget::parse_client_selector_value( $organization_id );
-      $billing = PN_CUSTOMERS_MANAGER_Post_Type_Budget::get_billing_data( $parsed['type'], $parsed['id'] );
-
-      $client_name = ! empty( $billing['name'] ) ? $billing['name'] : __( 'No client', 'pn-customers-manager' );
-
-      $days_overdue = intval( ( current_time( 'timestamp' ) - strtotime( $reference_date ) ) / DAY_IN_SECONDS );
-
-      $overdue_invoices[] = [
-        'invoice_id'      => $invoice_id,
-        'invoice_number'  => $invoice_number,
-        'client_name'     => $client_name,
-        'client_email'    => ! empty( $billing['email'] ) ? $billing['email'] : '',
-        'total'           => $total,
-        'days_overdue'    => $days_overdue,
-        'reference_date'  => $reference_date,
-        'organization_id' => $organization_id,
-      ];
-
-      // Send individual client reminder if enabled.
-      if ( $send_client_email && ! empty( $billing['email'] ) ) {
-        self::send_overdue_client_reminder( $invoice_id, $invoice_number, $billing, $total );
-      }
-
-      // Mark reminder as sent to prevent duplicate sends.
-      update_post_meta( $invoice_id, 'pn_cm_invoice_reminder_sent', current_time( 'Y-m-d' ) );
-
-      // Log the reminder action.
-      if ( class_exists( 'PN_CUSTOMERS_MANAGER_Activity_Log' ) ) {
-        PN_CUSTOMERS_MANAGER_Activity_Log::log(
-          'status_change',
-          'invoice',
-          $invoice_id,
-          $invoice_number,
-          sprintf(
-            /* translators: %1$s: invoice number, %2$s: client name, %3$d: days overdue */
-            __( 'Overdue payment reminder sent for invoice %1$s (%2$s) — %3$d days overdue.', 'pn-customers-manager' ),
-            $invoice_number,
-            $client_name,
-            $days_overdue
-          )
-        );
-      }
-    }
-
-    // Send one admin summary email for all overdue invoices.
-    if ( ! empty( $overdue_invoices ) ) {
-      self::send_overdue_admin_notification( $overdue_invoices );
-    }
-  }
-
-  /**
-   * Send a summary email to the admin listing all overdue invoices.
-   *
-   * @param array $overdue_invoices Array of overdue invoice data.
-   */
-  private static function send_overdue_admin_notification( $overdue_invoices ) {
-    $admin_email = get_option( 'admin_email' );
-    $site_name   = get_bloginfo( 'name' );
-
-    /* translators: %s is the site name. */
-    $subject = sprintf( __( '[%s] Overdue invoice reminders', 'pn-customers-manager' ), $site_name );
-
-    /* translators: %1$s is a line break, %2$s is the current date. */
-    $message = sprintf(
-      __( 'Hello,%1$sThe following invoices are overdue as of %2$s:', 'pn-customers-manager' ),
-      "\n\n",
-      current_time( get_option( 'date_format' ) )
-    ) . "\n\n";
-
-    foreach ( $overdue_invoices as $invoice ) {
-      $edit_url = admin_url( 'post.php?post=' . $invoice['invoice_id'] . '&action=edit' );
-      $message .= sprintf(
-        "- %s — %s\n   %s: %s\n   %s: %s\n   %s: %d\n   %s\n\n",
-        $invoice['invoice_number'],
-        $invoice['client_name'],
-        __( 'Total', 'pn-customers-manager' ),
-        $invoice['total'],
-        __( 'Client email', 'pn-customers-manager' ),
-        ! empty( $invoice['client_email'] ) ? $invoice['client_email'] : __( 'N/A', 'pn-customers-manager' ),
-        __( 'Days overdue', 'pn-customers-manager' ),
-        $invoice['days_overdue'],
-        $edit_url
-      );
-    }
-
-    /* translators: %d is the number of overdue invoices. */
-    $message .= "\n" . sprintf( __( 'Total overdue invoices: %d', 'pn-customers-manager' ), count( $overdue_invoices ) ) . "\n\n";
-    $message .= __( 'This is an automated message from the PN Customers Manager plugin.', 'pn-customers-manager' );
-
-    // Try to use MAILPN if available, otherwise use wp_mail.
-    if ( class_exists( 'MAILPN' ) && method_exists( 'MAILPN', 'send' ) ) {
-      MAILPN::send( $admin_email, $subject, $message );
-    } else {
-      wp_mail( $admin_email, $subject, $message );
-    }
-  }
-
-  /**
-   * Send a payment reminder email to the client with the invoice PDF attached.
-   *
-   * @param int    $invoice_id     The invoice post ID.
-   * @param string $invoice_number The invoice number.
-   * @param array  $billing        Billing data from get_billing_data().
-   * @param string $total          The invoice total amount.
-   */
-  private static function send_overdue_client_reminder( $invoice_id, $invoice_number, $billing, $total ) {
-    $client_email = ! empty( $billing['email'] ) ? $billing['email'] : '';
-    if ( empty( $client_email ) ) {
-      return;
-    }
-
-    $client_name = ! empty( $billing['name'] ) ? $billing['name'] : '';
-    $site_name   = get_bloginfo( 'name' );
-
-    // Build subject line.
-    $subject_template = get_option(
-      'pn_customers_manager_invoice_payment_reminder_client_subject',
-      __( 'Payment reminder — Invoice {number}', 'pn-customers-manager' )
-    );
-    $subject = str_replace( '{number}', $invoice_number, $subject_template );
-
-    // Gather invoice data.
-    $invoice_date    = get_post_meta( $invoice_id, 'pn_cm_invoice_date', true );
-    $due_date        = get_post_meta( $invoice_id, 'pn_cm_invoice_due_date', true );
-    $token           = get_post_meta( $invoice_id, 'pn_cm_invoice_token', true );
-    $public_url      = ! empty( $token ) ? self::pn_cm_invoice_get_public_url( $token ) : '';
-    $payment_details = get_option( 'pn_customers_manager_accounting_payment_details', '' );
-
-    // Build HTML email body.
-    $body  = '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">';
-    $body .= '<h2 style="color: #333;">' . esc_html( $subject ) . '</h2>';
-
-    if ( ! empty( $client_name ) ) {
-      /* translators: %s is the client name. */
-      $body .= '<p>' . sprintf( esc_html__( 'Dear %s,', 'pn-customers-manager' ), esc_html( $client_name ) ) . '</p>';
-    }
-
-    $body .= '<p>' . esc_html__( 'This is a friendly reminder that the following invoice remains unpaid:', 'pn-customers-manager' ) . '</p>';
-
-    $body .= '<table style="width: 100%; border-collapse: collapse; margin: 20px 0;">';
-    $body .= '<tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">' . esc_html__( 'Invoice number', 'pn-customers-manager' ) . '</td>';
-    $body .= '<td style="padding: 8px; border: 1px solid #ddd;">' . esc_html( $invoice_number ) . '</td></tr>';
-
-    if ( ! empty( $invoice_date ) ) {
-      $body .= '<tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">' . esc_html__( 'Invoice date', 'pn-customers-manager' ) . '</td>';
-      $body .= '<td style="padding: 8px; border: 1px solid #ddd;">' . esc_html( $invoice_date ) . '</td></tr>';
-    }
-
-    if ( ! empty( $due_date ) ) {
-      $body .= '<tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">' . esc_html__( 'Due date', 'pn-customers-manager' ) . '</td>';
-      $body .= '<td style="padding: 8px; border: 1px solid #ddd;">' . esc_html( $due_date ) . '</td></tr>';
-    }
-
-    $body .= '<tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">' . esc_html__( 'Total due', 'pn-customers-manager' ) . '</td>';
-    $body .= '<td style="padding: 8px; border: 1px solid #ddd; font-size: 1.1em; font-weight: bold;">' . esc_html( $total ) . '</td></tr>';
-    $body .= '</table>';
-
-    if ( ! empty( $payment_details ) ) {
-      $body .= '<h3 style="margin-top: 25px;">' . esc_html__( 'Payment details', 'pn-customers-manager' ) . '</h3>';
-      $body .= '<div style="background: #f8f9fa; padding: 15px; border-radius: 4px; white-space: pre-line;">' . wp_kses_post( $payment_details ) . '</div>';
-    }
-
-    if ( ! empty( $public_url ) ) {
-      $body .= '<p style="margin-top: 25px;">';
-      $body .= '<a href="' . esc_url( $public_url ) . '" style="display: inline-block; padding: 10px 20px; background: #0073aa; color: #fff; text-decoration: none; border-radius: 4px;">' . esc_html__( 'View invoice', 'pn-customers-manager' ) . '</a>';
-      $body .= '</p>';
-    }
-
-    $body .= '<p style="margin-top: 30px; font-size: 0.9em; color: #666;">';
-    /* translators: %s is the company/site name. */
-    $body .= sprintf( esc_html__( 'If you have already made this payment, please disregard this reminder. — %s', 'pn-customers-manager' ), esc_html( $site_name ) );
-    $body .= '</p>';
-    $body .= '</div>';
-
-    $headers     = [ 'Content-Type: text/html; charset=UTF-8' ];
-    $attachments = [];
-
-    // Generate PDF attachment if DOMPDF is available.
-    if ( class_exists( '\\Dompdf\\Dompdf' ) ) {
-      $html    = self::render_invoice_pdf_html( $invoice_id );
-      $dompdf  = new \Dompdf\Dompdf();
-      $dompdf->set_option( 'isRemoteEnabled', true );
-      $dompdf->set_option( 'defaultFont', 'DejaVu Sans' );
-      $dompdf->setPaper( 'A4', 'portrait' );
-      $dompdf->loadHtml( $html );
-      $dompdf->render();
-
-      $pdf_filename = self::get_invoice_pdf_filename( $invoice_id ) . '.pdf';
-      $tmp_dir      = get_temp_dir();
-      $tmp_path     = $tmp_dir . $pdf_filename;
-
-      // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Writing temp PDF for email attachment.
-      file_put_contents( $tmp_path, $dompdf->output() );
-      $attachments[] = $tmp_path;
-    }
-
-    wp_mail( $client_email, $subject, $body, $headers, $attachments );
-
-    // Clean up temp PDF file.
-    if ( ! empty( $attachments ) ) {
-      foreach ( $attachments as $file ) {
-        if ( file_exists( $file ) ) {
-          wp_delete_file( $file );
-        }
-      }
-    }
-  }
-
-  // â"€â"€ Quick-link block â"€â"€
+  // â”€â”€ Quick-link block â”€â”€
 
   /**
    * Render quick-link block for admin metabox.
@@ -4012,11 +3727,11 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
     ?>
       <div class="pn-cm-invoice-admin-quick-link">
         <a href="<?php echo esc_url( $public_url ); ?>" target="_blank" class="pn-cm-invoice-admin-quick-link-btn">
-          <i class="material-icons-outlined">open_in_new</i>
+          
           <?php esc_html_e( 'View public invoice', 'pn-customers-manager' ); ?>
         </a>
         <a href="#" class="pn-cm-invoice-admin-quick-link-copy pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="<?php echo esc_attr( $public_url ); ?>">
-          <i class="material-icons-outlined">content_copy</i>
+          
           <?php esc_html_e( 'Copy URL', 'pn-customers-manager' ); ?>
         </a>
       </div>

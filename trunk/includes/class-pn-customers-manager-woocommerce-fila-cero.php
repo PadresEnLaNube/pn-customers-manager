@@ -1,6 +1,6 @@
 <?php
 /**
- * WooCommerce Fila Cero – Solidarity Purchase System
+ * WooCommerce Row Zero – Solidarity Purchase System
  *
  * Allows visitors to make a solidarity purchase that does not reduce stock.
  * The buyer's name is displayed on the product page.
@@ -64,7 +64,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 
 	public function product_data_tab($tabs) {
 		$tabs['pn_cm_woo_fila_cero'] = [
-			'label'    => __('Fila Cero', 'pn-customers-manager'),
+			'label'    => __('Row Zero', 'pn-customers-manager'),
 			'target'   => 'pn_cm_woo_fila_cero_data',
 			'class'    => ['show_if_simple', 'show_if_variable'],
 			'priority' => 81,
@@ -96,7 +96,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 
 		woocommerce_wp_checkbox([
 			'id'          => '_pn_cm_woo_fila_cero_enabled',
-			'label'       => __('Enable Fila Cero', 'pn-customers-manager'),
+			'label'       => __('Enable Row Zero', 'pn-customers-manager'),
 			'description' => __('Allow solidarity purchases on this product (does not reduce stock).', 'pn-customers-manager'),
 			'value'       => $enabled,
 		]);
@@ -104,7 +104,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 		woocommerce_wp_text_input([
 			'id'          => '_pn_cm_woo_fila_cero_heading',
 			'label'       => __('Heading', 'pn-customers-manager'),
-			'placeholder' => __('Fila Cero - Solidarity Purchase', 'pn-customers-manager'),
+			'placeholder' => __('Row Zero - Solidarity Purchase', 'pn-customers-manager'),
 			'value'       => $heading,
 		]);
 
@@ -185,7 +185,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 		$btn_text   = get_post_meta($product_id, '_pn_cm_woo_fila_cero_button_text', true);
 		$names_head = get_post_meta($product_id, '_pn_cm_woo_fila_cero_names_heading', true);
 
-		if (empty($heading))    $heading    = __('Fila Cero - Solidarity Purchase', 'pn-customers-manager');
+		if (empty($heading))    $heading    = __('Row Zero - Solidarity Purchase', 'pn-customers-manager');
 		if (empty($desc))       $desc       = __('Buy this product as a solidarity gesture. Your name will appear on this page. Stock is not reduced.', 'pn-customers-manager');
 		if (empty($btn_text))   $btn_text   = __('Add solidarity purchase', 'pn-customers-manager');
 		if (empty($names_head)) $names_head = __('Solidarity buyers', 'pn-customers-manager');
@@ -198,7 +198,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 			'pn-cm-fc-styles',
 			PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css',
 			[],
-			defined('PN_CUSTOMERS_MANAGER_VERSION') ? PN_CUSTOMERS_MANAGER_VERSION : '1.0.0'
+			( defined( 'PN_CUSTOMERS_MANAGER_DIR' ) && file_exists( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) ? filemtime( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) : ( defined('PN_CUSTOMERS_MANAGER_VERSION') ? PN_CUSTOMERS_MANAGER_VERSION : '1.0.0' ) )
 		);
 
 		if ($is_admin && !wp_style_is('wph-material-icons-outlined', 'enqueued')) {
@@ -265,7 +265,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 			echo '<div class="pn-cm-fc-admin__header">';
 			echo '<h5 class="pn-cm-fc-admin__title">';
 			echo '<span class="material-icons-outlined pn-cm-fc-admin__toggle-icon">expand_more</span>';
-			echo esc_html__('Fila Cero - Admin', 'pn-customers-manager');
+			echo esc_html__('Row Zero - Admin', 'pn-customers-manager');
 			echo '<span class="pn-cm-fc-admin__count">(' . count($all_entries) . ')</span>';
 			echo '</h5>';
 			echo '</div>';
@@ -358,7 +358,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 		if (!empty($cart_item['pn_cm_fila_cero'])) {
 			$name = !empty($cart_item['pn_cm_fila_cero_name']) ? $cart_item['pn_cm_fila_cero_name'] : __('Anonymous', 'pn-customers-manager');
 			$item_data[] = [
-				'key'   => __('Fila Cero - Solidarity Purchase', 'pn-customers-manager'),
+				'key'   => __('Row Zero - Solidarity Purchase', 'pn-customers-manager'),
 				'value' => esc_html($name),
 			];
 		}
@@ -484,7 +484,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 		// Add a single readable entry
 		$display = new stdClass();
 		$display->key           = 'pn_cm_fila_cero';
-		$display->display_key   = __('Fila Cero', 'pn-customers-manager');
+		$display->display_key   = __('Row Zero', 'pn-customers-manager');
 		$display->display_value = !empty($name)
 			/* translators: %s: buyer name */
 			? sprintf(__('Solidarity purchase - %s', 'pn-customers-manager'), esc_html($name))

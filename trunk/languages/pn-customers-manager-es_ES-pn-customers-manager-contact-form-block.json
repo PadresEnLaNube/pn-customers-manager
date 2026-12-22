@@ -1,0 +1,461 @@
+{
+  "translation-revision-date": "2026-12-21",
+  "generator": "pn-suite-i18n-fix",
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "messages",
+        "lang": "es_ES",
+        "plural-forms": "nplurals=2; plural=n != 1;"
+      },
+      "-- Select funnel --": [
+        "-- Seleccionar embudo --"
+      ],
+      "Add rel=nofollow": [
+        "Agregar rel=nofollow"
+      ],
+      "Alignment": [
+        "Alineación"
+      ],
+      "Appearance": [
+        "Apariencia"
+      ],
+      "Background color": [
+        "color de fondo"
+      ],
+      "Button": [
+        "Botón"
+      ],
+      "Button settings": [
+        "Configuración de botones"
+      ],
+      "Button text": [
+        "Texto del botón"
+      ],
+      "Button Text Color": [
+        "Color del texto del botón"
+      ],
+      "Product Calendar": [
+        "Calendario de Productos"
+      ],
+      "Card": [
+        "Tarjeta"
+      ],
+      "Category": [
+        "Categoría"
+      ],
+      "Center": [
+        "Centro"
+      ],
+      "Colors": [
+        "Colores"
+      ],
+      "Commercial Panel": [
+        "Panel comercial"
+      ],
+      "Connect with us": [
+        "Conéctate con nosotros"
+      ],
+      "Contact": [
+        "Contacto"
+      ],
+      "Content": [
+        "Contenido"
+      ],
+      "Deselect all": [
+        "Deseleccionar todos"
+      ],
+      "Email Campaigns": [
+        "Campañas de correo electrónico"
+      ],
+      "Form": [
+        "Formulario"
+      ],
+      "Funnel": [
+        "Embudo"
+      ],
+      "Heading": [
+        "Título"
+      ],
+      "Icon": [
+        "Icono"
+      ],
+      "Icon position": [
+        "Posición del icono"
+      ],
+      "Image": [
+        "Imagen"
+      ],
+      "Left": [
+        "Izquierda"
+      ],
+      "Material Icon name": [
+        "Nombre del icono de Material Design"
+      ],
+      "Mockup Flow": [
+        "Flujo de maqueta"
+      ],
+      "There are no products with Product Calendar enabled.": [
+        "No hay productos con Calendario de producto activado."
+      ],
+      "Open in new tab": [
+        "Abrir en una pestaña nueva"
+      ],
+      "Post Type general name\u0004Funnel": [
+        "Embudo"
+      ],
+      "Post Type singular name\u0004Funnel": [
+        "Embudo"
+      ],
+      "Product": [
+        "Producto"
+      ],
+      "Recipient email": [
+        "Correo electrónico del destinatario"
+      ],
+      "Right": [
+        "Derecha"
+      ],
+      "Select all": [
+        "Seleccionar todos"
+      ],
+      "Size": [
+        "Tamaño"
+      ],
+      "Social Media": [
+        "Redes sociales"
+      ],
+      "Style": [
+        "Estilo"
+      ],
+      "Subtitle": [
+        "Subtitular"
+      ],
+      "Text color": [
+        "Color del texto"
+      ],
+      "CTA button text": [
+        "Texto del botón CTA"
+      ],
+      "Block title": [
+        "Título del bloque"
+      ],
+      "URL": [
+        "URL"
+      ],
+      "Button color": [
+        "Color del botón"
+      ],
+      "error_loading_simple": [
+        "error_cargando_simple"
+      ],
+      "Describe the purpose of the form…": [
+        "Describe el propósito del formulario…"
+      ],
+      "-- All campaigns --": [
+        "-- Todas las campañas --"
+      ],
+      "Select a specific campaign or leave empty to display all campaigns.": [
+        "Selecciona una campaña específica o déjala vacía para mostrar todas las campañas."
+      ],
+      "Title": [
+        "título"
+      ],
+      "Leave empty to use the site administrator email.": [
+        "Déjalo vacío para usar el correo electrónico del administrador del sitio."
+      ],
+      "Number of organizations to display per page.": [
+        "Número de organizaciones a mostrar por página."
+      ],
+      "download_csv": [
+        "descargar_csv"
+      ],
+      "Funnel Form": [
+        "Formulario de embudo"
+      ],
+      "WooCommerce CTA": [
+        "CTA de WooCommerce"
+      ],
+      "select_columns": [
+        "columnas_seleccionadas"
+      ],
+      "Social Media pn-customers-manager": [
+        "Social Media pn-clientes-gerente"
+      ],
+      "loading_preview": [
+        "cargando_vista previa"
+      ],
+      "error_loading": [
+        "error_cargando"
+      ],
+      "Enter the attachment ID of the profile image": [
+        "Introduce el ID del archivo adjunto de la imagen de perfil"
+      ],
+      "Contact form settings": [
+        "Configuración del formulario de contacto"
+      ],
+      "e.g. shopping_cart, arrow_forward": [
+        "por ej. carrito_de_compras, flecha_adelante"
+      ],
+      "showing_of_total": [
+        "mostrando_del_total"
+      ],
+      "Display": [
+        "Pantalla"
+      ],
+      "Displays social media links in Linktree style.": [
+        "Muestra enlaces de redes sociales en estilo Linktree."
+      ],
+      "all campaigns": [
+        "todas las campañas"
+      ],
+      "Button Color": [
+        "Color del botón"
+      ],
+      "Funnels per page": [
+        "Embudos por página"
+      ],
+      "Shows the button to add new funnels.": [
+        "Muestra el botón para agregar nuevos embudos."
+      ],
+      "Button Style": [
+        "Estilo de botón"
+      ],
+      "export_orders_csv": [
+        "Exportar pedidos a CSV"
+      ],
+      "Organization fields": [
+        "Campos de la organizacion"
+      ],
+      "Call to Action block for WooCommerce products, categories, tags, or shop page.": [
+        "Bloque de llamado a la acción para productos, categorías, etiquetas o página de tienda de WooCommerce."
+      ],
+      "Select a funnel and form in the block settings.": [
+        "Selecciona un embudo y un formulario en la configuración del bloque."
+      ],
+      "List Settings": [
+        "Configuración de lista"
+      ],
+      "Number of funnels to display per page.": [
+        "Número de embudos para mostrar por página."
+      ],
+      "Displays a list of funnels from the CRM.": [
+        "Muestra una lista de embudos del CRM."
+      ],
+      "Shows the button to add new organizations.": [
+        "Muestra el botón para agregar nuevas organizaciones."
+      ],
+      "Organization Form pn-customers-manager": [
+        "Formulario de organización pn-clientes-manager"
+      ],
+      "Select a Mockup Flow to display.": [
+        "Selecciona un flujo de maqueta para mostrar."
+      ],
+      "Show add button": [
+        "Mostrar botón agregar"
+      ],
+      "Email campaigns panel with mailpn integration.": [
+        "Panel de campañas de correo electrónico con integración mailpn."
+      ],
+      "CTA Heading": [
+        "Encabezado de CTA"
+      ],
+      "Show Icons": [
+        "Mostrar iconos"
+      ],
+      "Block to display a centered calendar and excerpts with a CTA for the selected Product Calendar products.": [
+        "Bloque para mostrar un calendario centrado y extractos con CTA de los productos con Calendario de producto seleccionado."
+      ],
+      "Form settings": [
+        "Ajustes del formulario"
+      ],
+      "Select a Mockup Flow": [
+        "Selecciona un flujo de maqueta"
+      ],
+      "Displays a list of organizations from the CRM with search and pagination.": [
+        "Muestra una lista de organizaciones del CRM con búsqueda y paginación."
+      ],
+      "Displays a list of funnels from the CRM with search and pagination.": [
+        "Muestra una lista de embudos del CRM con búsqueda y paginación."
+      ],
+      "CTA Settings": [
+        "Configuración de CTA"
+      ],
+      "-- Select tag --": [
+        "-- Seleccionar etiqueta --"
+      ],
+      "Shop": [
+        "Tienda"
+      ],
+      "Product calendar settings": [
+        "Ajustes del Calendario de producto"
+      ],
+      "Leave empty to use default": [
+        "Déjalo vacío para usar el valor predeterminado"
+      ],
+      "Displays an organization registration form with configurable fields.": [
+        "Muestra un formulario de registro de organización con campos configurables."
+      ],
+      "Displays a contact form with name, email, and message fields.": [
+        "Muestra un formulario de contacto con campos de nombre, correo electrónico y mensaje."
+      ],
+      "Use it if you need a fixed ID for integrations.": [
+        "Úsalo si necesitas un ID fijo para integraciones."
+      ],
+      "Contact Form": [
+        "Formulario de contacto"
+      ],
+      "Shows the search field to filter organizations.": [
+        "Muestra el campo de búsqueda para filtrar organizaciones."
+      ],
+      "Profile Image ID": [
+        "ID de la imagen de perfil"
+      ],
+      "Send us a message and we will get back to you as soon as possible.": [
+        "Envíanos un mensaje y nos comunicaremos contigo lo antes posible."
+      ],
+      "cancel": [
+        "cancelar"
+      ],
+      "Follow us on social media": [
+        "Síguenos en las redes sociales"
+      ],
+      "Button text color": [
+        "Color del texto del botón"
+      ],
+      "Tag": [
+        "Etiqueta"
+      ],
+      "Custom ID (optional)": [
+        "ID personalizado (opcional)"
+      ],
+      "Display social media links in Linktree style.": [
+        "Muestre enlaces de redes sociales en estilo Linktree."
+      ],
+      "Client Form": [
+        "Formulario de cliente"
+      ],
+      "Show title": [
+        "Mostrar título"
+      ],
+      "Displays an interactive calendar with product dates and CTA buttons.": [
+        "Muestra un calendario interactivo con fechas de productos y botones de CTA."
+      ],
+      "Campaign": [
+        "Campaña"
+      ],
+      "Button pn-customers-manager": [
+        "Botón pn-clientes-manager"
+      ],
+      "Display a Mockup Flow viewer.": [
+        "Muestra un visor de flujo de maqueta."
+      ],
+      "-- Select form --": [
+        "-- Seleccionar formulario --"
+      ],
+      "data_preview": [
+        "vista previa_datos"
+      ],
+      "Organizations per page": [
+        "Organizaciones por página"
+      ],
+      "Displays the commercial agent panel with assigned organizations and budgets.": [
+        "Muestra el panel de agentes comerciales con organizaciones y presupuestos asignados."
+      ],
+      "no_orders_found": [
+        "no_pedidos_encontrados"
+      ],
+      "-- Select product --": [
+        "-- Seleccionar producto --"
+      ],
+      "Show search": [
+        "Mostrar búsqueda"
+      ],
+      "Commercial Panel pn-customers-manager": [
+        "Panel Comercial pn-clientes-gerente"
+      ],
+      "CTA Type": [
+        "Tipo de llamada a la acción"
+      ],
+      "Funnel Form settings": [
+        "Configuración del formulario de embudo"
+      ],
+      "Banner": [
+        "pancarta"
+      ],
+      "Show image": [
+        "Mostrar imagen"
+      ],
+      "Title and description are required. Select which other Organization CPT fields will be shown in the form.": [
+        "Título y descripción son obligatorios. Selecciona qué otros campos del CPT Organization se mostrarán en el formulario."
+      ],
+      "-- Select category --": [
+        "-- Seleccionar categoría --"
+      ],
+      "Organization registration": [
+        "Alta organización"
+      ],
+      "Email Campaigns pn-customers-manager": [
+        "Campañas de correo electrónico pn-customers-manager"
+      ],
+      "Displays a list of organizations from the CRM.": [
+        "Muestra una lista de organizaciones del CRM."
+      ],
+      "Contact Form pn-customers-manager": [
+        "Formulario de contacto pn-clientes-manager"
+      ],
+      "Configurable button with styles, icons and link options.": [
+        "Botón configurable con estilos, iconos y opciones de enlace."
+      ],
+      "Campaign settings": [
+        "Configuración de campaña"
+      ],
+      "select_one_column": [
+        "seleccionar_una_columna"
+      ],
+      "Description": [
+        "Descripción"
+      ],
+      "Shows the search field to filter funnels.": [
+        "Muestra el campo de búsqueda para filtrar embudos."
+      ],
+      "Columns": [
+        "columnas"
+      ],
+      "Funnel List": [
+        "Lista de embudos"
+      ],
+      "Background Color": [
+        "Color de fondo"
+      ],
+      "Products to display in the block": [
+        "Productos a mostrar en el bloque"
+      ],
+      "Add a description for your call to action.": [
+        "Agrega una descripción para tu llamada a la acción."
+      ],
+      "Organization List": [
+        "Lista de organizaciones"
+      ],
+      "ActiveCampaign tag": [
+        "Etiqueta de ActiveCampaign"
+      ],
+      "Fixed subject": [
+        "Asunto fijo"
+      ],
+      "Optional. Tag applied to the contact in ActiveCampaign after the submission, when the official ActiveCampaign plugin is connected.": [
+        "Opcional. Etiqueta que se aplica al contacto en ActiveCampaign después del envío, cuando el plugin oficial de ActiveCampaign está conectado."
+      ],
+      "Subject used for the notification email instead of the one typed by the visitor. Leave empty to use the visitor subject.": [
+        "Asunto usado para el correo de notificación en lugar del que escriba el visitante. Déjalo vacío para usar el asunto del visitante."
+      ],
+      "Page shown after a successful submission, e.g. a thank-you page. Leave empty to show the success message on this page.": [
+        "Página que se muestra tras un envío correcto, por ejemplo una página de agradecimiento. Déjalo vacío para mostrar el mensaje de éxito en esta página."
+      ],
+      "Redirect URL": [
+        "URL de redirección"
+      ]
+    }
+  }
+}

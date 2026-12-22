@@ -47,7 +47,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
     );
 
     if (function_exists('wp_set_script_translations')) {
-      wp_set_script_translations('pn-customers-manager-funnel-form-block', 'pn-customers-manager');
+      wp_set_script_translations('pn-customers-manager-funnel-form-block', 'pn-customers-manager', PN_CUSTOMERS_MANAGER_DIR . 'languages');
     }
 
     wp_localize_script('pn-customers-manager-funnel-form-block', 'pnCmFunnelFormBlock', [
@@ -113,8 +113,8 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
     $form_fields   = isset($config['form_fields']) ? $config['form_fields'] : [];
     $form_title    = isset($config['form_title']) ? $config['form_title'] : '';
     $form_desc     = isset($config['form_description']) ? $config['form_description'] : '';
-    $submit_text   = isset($config['form_submit_text']) && $config['form_submit_text'] !== '' ? $config['form_submit_text'] : __('Enviar', 'pn-customers-manager');
-    $success_msg   = isset($config['form_success_message']) && $config['form_success_message'] !== '' ? $config['form_success_message'] : __('Formulario enviado correctamente. Gracias.', 'pn-customers-manager');
+    $submit_text   = isset($config['form_submit_text']) && $config['form_submit_text'] !== '' ? $config['form_submit_text'] : __('Send', 'pn-customers-manager');
+    $success_msg   = isset($config['form_success_message']) && $config['form_success_message'] !== '' ? $config['form_success_message'] : __('Form submitted successfully. Thank you.', 'pn-customers-manager');
     $honeypot      = !empty($config['form_honeypot']);
 
     $display_mode  = isset($config['form_display_mode']) && in_array($config['form_display_mode'], ['basic', 'sequential', 'fullscreen'], true)
@@ -143,7 +143,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
 
     // Enqueue the main plugin CSS so form wrapper classes are styled on any page
     if (!wp_style_is('pn-customers-manager', 'enqueued')) {
-      wp_enqueue_style('pn-customers-manager', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css', [], PN_CUSTOMERS_MANAGER_VERSION, 'all');
+      wp_enqueue_style('pn-customers-manager', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css', [], ( defined( 'PN_CUSTOMERS_MANAGER_DIR' ) && file_exists( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) ? filemtime( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) : ( PN_CUSTOMERS_MANAGER_VERSION ) ), 'all');
     }
 
     ob_start();
@@ -206,16 +206,16 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
       );
 
       wp_localize_script('pn-customers-manager-funnel-form-handler', 'pnCmFunnelForm', [
-        'requiredFields'  => __('Por favor, completa todos los campos obligatorios.', 'pn-customers-manager'),
-        'invalidEmail'    => __('Introduce un correo electrónico válido.', 'pn-customers-manager'),
-        'sending'         => __('Enviando...', 'pn-customers-manager'),
-        'success'         => __('Formulario enviado correctamente. Gracias.', 'pn-customers-manager'),
-        'genericError'    => __('Ha ocurrido un error. Inténtalo de nuevo.', 'pn-customers-manager'),
-        'connectionError' => __('Error de conexión. Inténtalo de nuevo.', 'pn-customers-manager'),
-        'next'            => __('Siguiente', 'pn-customers-manager'),
-        'back'            => __('Atrás', 'pn-customers-manager'),
-        'stepOf'          => __('de', 'pn-customers-manager'),
-        'closeForm'       => __('Cerrar', 'pn-customers-manager'),
+        'requiredFields'  => __('Please complete all required fields.', 'pn-customers-manager'),
+        'invalidEmail'    => __('Enter a valid email address.', 'pn-customers-manager'),
+        'sending'         => __('Sending...', 'pn-customers-manager'),
+        'success'         => __('Form submitted successfully. Thank you.', 'pn-customers-manager'),
+        'genericError'    => __('An error has occurred. Please try again.', 'pn-customers-manager'),
+        'connectionError' => __('Connection error. Please try again.', 'pn-customers-manager'),
+        'next'            => __('Next', 'pn-customers-manager'),
+        'back'            => __('Back', 'pn-customers-manager'),
+        'stepOf'          => __('of', 'pn-customers-manager'),
+        'closeForm'       => __('Close', 'pn-customers-manager'),
       ]);
 
       $script_enqueued = true;
@@ -245,7 +245,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
 
       if (empty($id)) continue;
 
-      $def = [
+      $off = [
         'id'          => $id,
         'label'       => $label,
         'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
@@ -255,24 +255,24 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
 
       switch ($type) {
         case 'textarea':
-          $def['input'] = 'textarea';
+          $off['input'] = 'textarea';
           break;
 
         case 'select':
-          $def['input']   = 'select';
-          $def['type']    = 'select';
-          $def['options'] = self::parse_options($options_raw);
+          $off['input']   = 'select';
+          $off['type']    = 'select';
+          $off['options'] = self::parse_options($options_raw);
           break;
 
         case 'checkbox':
-          $def['input'] = 'input';
-          $def['type']  = 'checkbox';
+          $off['input'] = 'input';
+          $off['type']  = 'checkbox';
           break;
 
         case 'radio':
-          $def['input']   = 'select';
-          $def['type']    = 'select';
-          $def['options'] = self::parse_options($options_raw);
+          $off['input']   = 'select';
+          $off['type']    = 'select';
+          $off['options'] = self::parse_options($options_raw);
           break;
 
         case 'info':
@@ -280,7 +280,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
           if (!empty($content)) {
             $info_html = '<p style="margin:0">' . wp_kses_post(nl2br(esc_html($content))) . '</p>';
           }
-          $def = [
+          $off = [
             'id'           => $id,
             'label'        => $label,
             'input'        => 'html',
@@ -289,23 +289,23 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
           break;
 
         case 'file':
-          $def['input']  = 'input';
-          $def['type']   = 'file';
-          $def['upload'] = true;
+          $off['input']  = 'input';
+          $off['type']   = 'file';
+          $off['upload'] = true;
           if (!empty($placeholder)) {
-            $def['accept'] = $placeholder;
+            $off['accept'] = $placeholder;
           }
-          $def['placeholder'] = '';
+          $off['placeholder'] = '';
           break;
 
         default:
           // text, email, number, tel, url, date
-          $def['input'] = 'input';
-          $def['type']  = in_array($type, ['text', 'email', 'number', 'tel', 'url', 'date'], true) ? $type : 'text';
+          $off['input'] = 'input';
+          $off['type']  = in_array($type, ['text', 'email', 'number', 'tel', 'url', 'date'], true) ? $type : 'text';
           break;
       }
 
-      $fields[] = $def;
+      $fields[] = $off;
     }
 
     return $fields;
@@ -373,7 +373,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
     if (!$config) {
       echo wp_json_encode([
         'error_key'     => 'pn_cm_ff_not_found',
-        'error_content' => esc_html__('Formulario no encontrado.', 'pn-customers-manager'),
+        'error_content' => esc_html__('Form not found.', 'pn-customers-manager'),
       ]);
       exit;
     }
@@ -382,6 +382,16 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
     $form_title      = isset($config['form_title']) ? $config['form_title'] : '';
     $recipient_email = isset($config['form_recipient_email']) ? sanitize_email($config['form_recipient_email']) : '';
     $honeypot        = !empty($config['form_honeypot']);
+
+    // Post-submission behaviour configured on the form node. The form's
+    // own Redirect URL wins; when it is empty, the Page URL of a
+    // connected Thank you node is used; with neither, the visitor stays
+    // on the page and sees the success message, as before.
+    $redirect_url = isset($config['form_redirect_url']) ? esc_url_raw($config['form_redirect_url']) : '';
+    if ($redirect_url === '') {
+      $redirect_url = PN_CUSTOMERS_MANAGER_Funnel_Builder::get_connected_thank_you_url($funnel_id, $node_id);
+    }
+    $ac_tag = isset($config['form_ac_tag']) ? sanitize_text_field($config['form_ac_tag']) : '';
 
     // Honeypot check
     if ($honeypot) {
@@ -451,7 +461,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
                 'error_key'     => 'pn_cm_ff_invalid_file_type',
                 'error_content' => sprintf(
                   /* translators: %s: accepted file types */
-                  esc_html__('Tipo de archivo no permitido. Tipos aceptados: %s', 'pn-customers-manager'),
+                  esc_html__('File type not allowed. Accepted types: %s', 'pn-customers-manager'),
                   esc_html($accept_str)
                 ),
               ]);
@@ -483,7 +493,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
           if (empty($pn_cm_file_size) || $pn_cm_file_size > $pn_cm_max_bytes || empty($pn_cm_file_check['ext']) || empty($pn_cm_file_check['type'])) {
             echo wp_json_encode([
               'error_key'     => 'pn_cm_ff_invalid_file_type',
-              'error_content' => esc_html__('Tipo de archivo no permitido o archivo demasiado grande.', 'pn-customers-manager'),
+              'error_content' => esc_html__('File type not allowed or file too large.', 'pn-customers-manager'),
             ]);
             exit;
           }
@@ -499,7 +509,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
         if ($required && $value === '') {
           echo wp_json_encode([
             'error_key'     => 'pn_cm_ff_missing_fields',
-            'error_content' => esc_html__('Por favor, completa todos los campos obligatorios.', 'pn-customers-manager'),
+            'error_content' => esc_html__('Please complete all required fields.', 'pn-customers-manager'),
           ]);
           exit;
         }
@@ -542,7 +552,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
       if ($required && $value === '') {
         echo wp_json_encode([
           'error_key'     => 'pn_cm_ff_missing_fields',
-          'error_content' => esc_html__('Por favor, completa todos los campos obligatorios.', 'pn-customers-manager'),
+          'error_content' => esc_html__('Please complete all required fields.', 'pn-customers-manager'),
         ]);
         exit;
       }
@@ -647,7 +657,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
       ['%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%s']
     );
 
-    // Do not send notification emails for spam
+    // Su not send notification emails for spam
     if ($is_spam) {
       echo wp_json_encode(['error_key' => '']);
       exit;
@@ -663,7 +673,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
 
     $subject = !empty($form_title)
       ? sprintf('[%s] %s', $site_name, $form_title)
-      : sprintf('[%s] %s', $site_name, esc_html__('Nueva entrada de formulario', 'pn-customers-manager'));
+      : sprintf('[%s] %s', $site_name, esc_html__('New form submission', 'pn-customers-manager'));
 
     // Build email body (HTML)
     ob_start();
@@ -679,16 +689,52 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
     }
     $html_body = ob_get_clean();
 
-    // Build email body (plain text)
-    $plain_body = '';
+    // Build the fallback fragment (same data as the old plain
+    // text body, as mailer paragraphs) for the wp_mail() path.
+    $fallback_paragraphs = [];
     foreach ($submitted_data as $datum) {
-      $plain_body .= sprintf("%s: %s\n", $datum['label'], $datum['value']);
+      $fallback_paragraphs[] = sprintf('<strong>%s:</strong> %s', esc_html($datum['label']), esc_html($datum['value']));
     }
     if (!empty($source_url)) {
-      $plain_body .= sprintf("%s: %s\n", __('Página', 'pn-customers-manager'), $source_url);
+      $fallback_paragraphs[] = sprintf('<strong>%s:</strong> %s', esc_html(__('Page', 'pn-customers-manager')), esc_html($source_url));
+    }
+    $fallback_fragment = PN_CUSTOMERS_MANAGER_Mailer::fragment( '', $fallback_paragraphs );
+
+    // Sender name for the CRM client and the Reply-To header.
+    //
+    // Funnel form fields keep whatever id the builder gave them: fields
+    // added in the editor get generated ids ("field_<timestamp>"), so
+    // looking the name up by conventional ids alone almost never matched
+    // and funnel clients were created with an empty name. The resolver
+    // therefore matches by field id, by field label and by field type.
+    $fields_by_id = [];
+    foreach ($submitted_data as $datum) {
+      $fields_by_id[$datum['id']] = $datum['value'];
+    }
+    $client_fields = self::resolve_submission_client_fields($submitted_data);
+    $sender_name   = $client_fields['name'];
+
+    // Hand the CRM client factory the canonical keys it understands
+    // (name, first_name, last_name, phone, company), without dropping
+    // the values the form actually submitted under its own field ids.
+    $process_fields = $fields_by_id;
+    foreach ($client_fields as $canonical_key => $canonical_value) {
+      if ($canonical_value !== '' && empty($process_fields[$canonical_key])) {
+        $process_fields[$canonical_key] = $canonical_value;
+      }
     }
 
-    // Try sending via mailpn if available, otherwise fallback to wp_mail
+    // Reply-To with the sender address on every sending path (MailPN's
+    // sender accepts no headers, so it goes through phpmailer_init).
+    $pn_cm_ff_reply_to_cb = !empty($sender_email)
+      ? PN_CUSTOMERS_MANAGER_Form_Submissions::add_reply_to_once($sender_email, $sender_name)
+      : null;
+
+    // Try sending via mailpn if available, otherwise fallback to
+    // wp_mail through the plugin mailer (same standalone template
+    // as the rest of the suite instead of the old plain text). The
+    // Reply-To header is not passed here: the phpmailer_init
+    // callback registered above already adds it on both paths.
     if (class_exists('MAILPN_Mailing')) {
       $mailing = new MAILPN_Mailing();
       $sent = $mailing->mailpn_sender([
@@ -697,12 +743,10 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
         'mailpn_type'    => 'pn_cm_funnel_form',
       ], $html_body);
     } else {
-      $headers = ['Content-Type: text/plain; charset=UTF-8'];
-      if (!empty($sender_email)) {
-        $headers[] = sprintf('Reply-To: %s', $sender_email);
-      }
-      $sent = wp_mail($to, $subject, $plain_body, $headers);
+      $sent = PN_CUSTOMERS_MANAGER_Mailer::deliver_via_wp_mail($to, $subject, $fallback_fragment);
     }
+
+    PN_CUSTOMERS_MANAGER_Form_Submissions::remove_reply_to($pn_cm_ff_reply_to_cb);
 
     if (!$sent) {
       echo wp_json_encode([
@@ -712,8 +756,140 @@ class PN_CUSTOMERS_MANAGER_Funnel_Form {
       exit;
     }
 
-    echo wp_json_encode(['error_key' => '']);
+    // Accepted submission: create/update the CRM client for the sender,
+    // apply the configured ActiveCampaign tag and fire the public
+    // pn_customers_manager_form_submitted action.
+    if (!empty($sender_email)) {
+      PN_CUSTOMERS_MANAGER_Form_Submissions::process([
+        'form_type'          => 'funnel',
+        'email'              => $sender_email,
+        'name'               => $sender_name,
+        'fields'             => $process_fields,
+        'activecampaign_tag' => $ac_tag,
+        'source'             => 'funnel_form',
+        'funnel_id'          => $funnel_id,
+        'node_id'            => $node_id,
+        'source_url'         => $source_url,
+      ]);
+    }
+
+    $response = ['error_key' => ''];
+    if ($redirect_url !== '') {
+      $response['redirect_url'] = $redirect_url;
+    }
+    echo wp_json_encode($response);
     exit;
+  }
+
+  /**
+   * Map a funnel form submission to the canonical client fields.
+   *
+   * Funnel form fields are identified by the id stored in the node
+   * config, and the builder assigns generated ids ("field_<timestamp>")
+   * to fields added in the editor, so a name field rarely carries the
+   * conventional id "name". Each datum is therefore matched three ways,
+   * in this order: by normalized field id, by normalized field label,
+   * and (for the phone) by the field type "tel". Labels are matched in
+   * English and Spanish, mirroring the key lists the contact form and
+   * PN_CUSTOMERS_MANAGER_Clients::create_or_update_client_from_submission()
+   * already accept.
+   *
+   * @since 1.2.264
+   *
+   * @param array $submitted_data Rows of id/label/type/value, as built
+   *                              by handle_submission().
+   * @return array{name:string, first_name:string, last_name:string, phone:string, company:string}
+   */
+  public static function resolve_submission_client_fields($submitted_data) {
+    $resolved = [
+      'name'       => '',
+      'first_name' => '',
+      'last_name'  => '',
+      'phone'      => '',
+      'company'    => '',
+    ];
+
+    if (!is_array($submitted_data)) {
+      return $resolved;
+    }
+
+    $normalize = static function ($text) {
+      $text = function_exists('remove_accents') ? remove_accents((string) $text) : (string) $text;
+      $text = strtolower(trim($text));
+      $text = preg_replace('/[^a-z0-9]+/', '_', $text);
+      return trim((string) $text, '_');
+    };
+
+    // Candidate keys, already normalized. The full name list is checked
+    // before first/last name so a single "Name" / "Nombre" field wins
+    // over any split fields, exactly like the previous id-only lookup.
+    $candidates = [
+      'name'       => ['name', 'full_name', 'fullname', 'your_name', 'nombre', 'nombre_completo', 'nombre_y_apellidos'],
+      'first_name' => ['first_name', 'firstname', 'given_name'],
+      'last_name'  => ['last_name', 'lastname', 'surname', 'family_name', 'apellido', 'apellidos'],
+      'phone'      => ['phone', 'phone_number', 'tel', 'telefono', 'telephone', 'mobile', 'mobile_phone', 'movil', 'whatsapp', 'numero_de_telefono'],
+      'company'    => ['company', 'company_name', 'empresa', 'organization', 'organisation', 'business', 'negocio', 'nombre_de_la_empresa'],
+    ];
+
+    $by_id    = [];
+    $by_label = [];
+    $by_type  = [];
+    foreach ($submitted_data as $datum) {
+      if (!isset($datum['value']) || !is_scalar($datum['value'])) {
+        continue;
+      }
+      $value = trim((string) $datum['value']);
+      if ($value === '') {
+        continue;
+      }
+      $id_key    = isset($datum['id']) ? $normalize($datum['id']) : '';
+      $label_key = isset($datum['label']) ? $normalize($datum['label']) : '';
+      $type      = isset($datum['type']) ? (string) $datum['type'] : '';
+      if ($id_key !== '' && !isset($by_id[$id_key])) {
+        $by_id[$id_key] = $value;
+      }
+      if ($label_key !== '' && !isset($by_label[$label_key])) {
+        $by_label[$label_key] = $value;
+      }
+      if ($type !== '' && !isset($by_type[$type])) {
+        $by_type[$type] = $value;
+      }
+    }
+
+    foreach ($candidates as $target => $keys) {
+      foreach ($keys as $key) {
+        if (isset($by_id[$key])) {
+          $resolved[$target] = $by_id[$key];
+          break;
+        }
+      }
+      if ($resolved[$target] === '') {
+        foreach ($keys as $key) {
+          if (isset($by_label[$key])) {
+            $resolved[$target] = $by_label[$key];
+            break;
+          }
+        }
+      }
+    }
+
+    // A telephone field is the phone number whatever its id or label.
+    if ($resolved['phone'] === '' && isset($by_type['tel'])) {
+      $resolved['phone'] = $by_type['tel'];
+    }
+
+    // Split fields combine into the full name; a full name field is
+    // split back into first/last so the client stores both parts.
+    if ($resolved['name'] === '' && ($resolved['first_name'] !== '' || $resolved['last_name'] !== '')) {
+      $resolved['name'] = trim($resolved['first_name'] . ' ' . $resolved['last_name']);
+    }
+    if ($resolved['name'] !== '' && $resolved['first_name'] === '' && $resolved['last_name'] === '') {
+      $name_parts          = explode(' ', $resolved['name'], 2);
+      $resolved['first_name'] = $name_parts[0];
+      $resolved['last_name']  = isset($name_parts[1]) ? $name_parts[1] : '';
+    }
+
+    return $resolved;
   }
 
   /**

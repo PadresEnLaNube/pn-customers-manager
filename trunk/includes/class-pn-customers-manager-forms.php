@@ -11,6 +11,83 @@
  * @author     Padres en la Nube
  */
 class PN_CUSTOMERS_MANAGER_Forms {
+  // -- Lazy settings sections (AJAX on first open) -------------------------
+  // Opt-in mode used only by settings pages: when enabled, the wrapper
+  // renders each top-level collapsible section as header + official loader
+  // and skips its fields; the fields are rendered later, per section, by
+  // pn_customers_manager_render_settings_section() in reply to the
+  // 'pn_customers_manager_settings_section_load' AJAX action. Default off, so every other
+  // form (frontend, popups) renders exactly as before.
+  public static $pn_customers_manager_deferred_sections = false;
+  public static $pn_customers_manager_deferred_depth = 0;
+  public static $pn_customers_manager_deferred_top = 0;
+  public static $pn_customers_manager_deferred_current = '';
+  public static $pn_customers_manager_deferred_autoload = false;
+
+  public static function pn_customers_manager_set_deferred_sections($on) {
+    self::$pn_customers_manager_deferred_sections = (bool) $on;
+    self::$pn_customers_manager_deferred_depth = 0;
+    self::$pn_customers_manager_deferred_top = 0;
+    self::$pn_customers_manager_deferred_current = '';
+    self::$pn_customers_manager_deferred_autoload = false;
+  }
+
+  /**
+   * Render only the fields of one top-level settings section (the slice
+   * between its 'start' marker and its matching 'end', nested sections
+   * included), with the normal wrapper machinery and saved values.
+   */
+  public static function pn_customers_manager_render_settings_section($options, $section_id) {
+    $previous = self::$pn_customers_manager_deferred_sections;
+    self::$pn_customers_manager_deferred_sections = false;
+    $html = '';
+    $depth = 0;
+    $inside = false;
+    $top = 0;
+    $found = false;
+    foreach ((array) $options as $option) {
+      if (!is_array($option)) {
+        continue;
+      }
+      $marker = isset($option['section']) ? $option['section'] : '';
+      if (!$inside) {
+        if ($marker === 'start') {
+          if ($depth === 0) {
+            $top++;
+            $effective_id = isset($option['id']) && $option['id'] !== '' ? $option['id'] : 'pn_customers_manager_auto_section_' . $top;
+            if ($effective_id === $section_id) {
+              $inside = true;
+              $found = true;
+              $depth = 1;
+              continue;
+            }
+          }
+          $depth++;
+        } elseif ($marker === 'end' && $depth > 0) {
+          $depth--;
+        }
+        continue;
+      }
+      if ($marker === 'start') {
+        $depth++;
+      } elseif ($marker === 'end') {
+        $depth--;
+        if ($depth === 0) {
+          break;
+        }
+      }
+      ob_start();
+      $returned = self::pn_customers_manager_input_wrapper_builder($option, 'option', 0, 0, 'half');
+      $captured = ob_get_clean();
+      $html .= $captured;
+      if (is_string($returned)) {
+        $html .= $returned;
+      }
+    }
+    self::$pn_customers_manager_deferred_sections = $previous;
+    return $found ? $html : null;
+  }
+
   /**
    * Plaform forms.
    *
@@ -211,7 +288,7 @@ class PN_CUSTOMERS_MANAGER_Forms {
                   <?php endforeach; ?>
                 </div>
                 <button type="button" class="pn-cm-var-add pn-customers-manager-btn pn-customers-manager-btn-mini">
-                  <i class="material-icons-outlined">add</i> <?php esc_html_e('Add variable', 'pn-customers-manager'); ?>
+                   <?php esc_html_e('Add variable', 'pn-customers-manager'); ?>
                 </button>
                 <input type="hidden"
                   id="<?php echo esc_attr($pn_customers_manager_input['id']); ?>"
@@ -628,14 +705,14 @@ class PN_CUSTOMERS_MANAGER_Forms {
               <div class="pn-customers-manager-display-table pn-customers-manager-width-100-percent">
                 <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-50-percent pn-customers-manager-tablet-display-block pn-customers-manager-tablet-width-100-percent pn-customers-manager-text-align-center pn-customers-manager-mb-20">
                   <button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-primary pn-customers-manager-start-recording" <?php echo (((array_key_exists('disabled', $pn_customers_manager_input) && $pn_customers_manager_input['disabled'] == 'true') || $disabled) ? 'disabled' : ''); ?>>
-                    <i class="material-icons-outlined pn-customers-manager-vertical-align-middle">mic</i>
+                    
                     <?php esc_html_e('Start recording', 'pn-customers-manager'); ?>
                   </button>
                 </div>
 
                 <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-50-percent pn-customers-manager-tablet-display-block pn-customers-manager-tablet-width-100-percent pn-customers-manager-text-align-center pn-customers-manager-mb-20">
                   <button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-secondary pn-customers-manager-stop-recording" style="display: none;" <?php echo (((array_key_exists('disabled', $pn_customers_manager_input) && $pn_customers_manager_input['disabled'] == 'true') || $disabled) ? 'disabled' : ''); ?>>
-                    <i class="material-icons-outlined pn-customers-manager-vertical-align-middle">stop</i>
+                    
                     <?php esc_html_e('Stop recording', 'pn-customers-manager'); ?>
                   </button>
                 </div>
@@ -644,14 +721,14 @@ class PN_CUSTOMERS_MANAGER_Forms {
               <div class="pn-customers-manager-display-table pn-customers-manager-width-100-percent">
                 <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-50-percent pn-customers-manager-tablet-display-block pn-customers-manager-tablet-width-100-percent pn-customers-manager-text-align-center pn-customers-manager-mb-20">
                   <button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-secondary pn-customers-manager-play-audio" style="display: none;" <?php echo (((array_key_exists('disabled', $pn_customers_manager_input) && $pn_customers_manager_input['disabled'] == 'true') || $disabled) ? 'disabled' : ''); ?>>
-                    <i class="material-icons-outlined pn-customers-manager-vertical-align-middle">play_arrow</i>
+                    
                     <?php esc_html_e('Play audio', 'pn-customers-manager'); ?>
                   </button>
                 </div>
 
                 <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-50-percent pn-customers-manager-tablet-display-block pn-customers-manager-tablet-width-100-percent pn-customers-manager-text-align-center pn-customers-manager-mb-20">
                   <button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-secondary pn-customers-manager-stop-audio" style="display: none;" <?php echo (((array_key_exists('disabled', $pn_customers_manager_input) && $pn_customers_manager_input['disabled'] == 'true') || $disabled) ? 'disabled' : ''); ?>>
-                    <i class="material-icons-outlined pn-customers-manager-vertical-align-middle">stop</i>
+                    
                     <?php esc_html_e('Stop audio', 'pn-customers-manager'); ?>
                   </button>
                 </div>
@@ -669,14 +746,14 @@ class PN_CUSTOMERS_MANAGER_Forms {
             <div class="pn-customers-manager-audio-transcription-controls pn-customers-manager-display-none-soft pn-customers-manager-display-table pn-customers-manager-width-100-percent pn-customers-manager-mb-20">
               <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-50-percent pn-customers-manager-tablet-display-block pn-customers-manager-tablet-width-100-percent pn-customers-manager-text-align-center">
                 <button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-primary pn-customers-manager-transcribe-audio" <?php echo (((array_key_exists('disabled', $pn_customers_manager_input) && $pn_customers_manager_input['disabled'] == 'true') || $disabled) ? 'disabled' : ''); ?>>
-                  <i class="material-icons-outlined pn-customers-manager-vertical-align-middle">translate</i>
+                  
                   <?php esc_html_e('Transcribe Audio', 'pn-customers-manager'); ?>
                 </button>
               </div>
 
               <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-50-percent pn-customers-manager-tablet-display-block pn-customers-manager-tablet-width-100-percent pn-customers-manager-text-align-center">
                 <button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-secondary pn-customers-manager-clear-transcription" <?php echo (((array_key_exists('disabled', $pn_customers_manager_input) && $pn_customers_manager_input['disabled'] == 'true') || $disabled) ? 'disabled' : ''); ?>>
-                  <i class="material-icons-outlined pn-customers-manager-vertical-align-middle">clear</i>
+                  
                   <?php esc_html_e('Clear', 'pn-customers-manager'); ?>
                 </button>
               </div>
@@ -805,17 +882,17 @@ class PN_CUSTOMERS_MANAGER_Forms {
           break;
         }
 
-        // Get all users
-        $users = get_users(['orderby' => 'display_name', 'order' => 'ASC']);
-
         // Get the role to manage from input configuration
         $target_role = isset($pn_customers_manager_input['role']) ? $pn_customers_manager_input['role'] : 'pn_customers_manager_role_manager';
         $role_label = isset($pn_customers_manager_input['role_label']) ? $pn_customers_manager_input['role_label'] : __('PN Customers Manager', 'pn-customers-manager');
 
-        // Get users who currently have this role
-        $users_with_role = array_filter($users, function ($user) use ($target_role) {
-          return in_array($target_role, (array) $user->roles);
-        });
+        // 1.2.260: role holders come from a role query (was: load every
+        // user and filter in PHP, which lazy-loaded roles/meta per user).
+        $users_with_role = get_users(['role' => $target_role, 'fields' => ['ID', 'display_name', 'user_email'], 'orderby' => 'display_name', 'order' => 'ASC']);
+        $pn_cm_role_holder_ids = array_map(function ($u) { return (int) $u->ID; }, (array) $users_with_role);
+
+        // Selectable users: bounded so huge sites stay usable.
+        $users = get_users(['fields' => ['ID', 'display_name', 'user_email'], 'number' => 500, 'orderby' => 'display_name', 'order' => 'ASC']);
 
         ?>
         <div class="pn-customers-manager-user-role-selector-wrapper" <?php echo wp_kses_post($pn_customers_manager_parent_block); ?>>
@@ -862,7 +939,7 @@ class PN_CUSTOMERS_MANAGER_Forms {
               class="pn-customers-manager-select pn-customers-manager-width-100-percent pn-customers-manager-user-role-select" multiple size="10"
               data-role="<?php echo esc_attr($target_role); ?>" data-role-label="<?php echo esc_attr($role_label); ?>">
               <?php foreach ($users as $user):
-                $has_role = in_array($target_role, (array) $user->roles);
+                $has_role = in_array((int) $user->ID, $pn_cm_role_holder_ids, true);
                 ?>
                 <option value="<?php echo esc_attr($user->ID); ?>" <?php echo $has_role ? 'data-has-role="true"' : ''; ?>>
                   <?php echo esc_html($user->display_name . ' (' . $user->user_email . ')'); ?>
@@ -882,7 +959,7 @@ class PN_CUSTOMERS_MANAGER_Forms {
               <button type="button"
                 class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-assign-role-btn"
                 data-input-id="<?php echo esc_attr($pn_customers_manager_input['id']); ?>">
-                <i class="material-icons-outlined pn-customers-manager-vertical-align-middle">person_add</i>
+                
                 <?php
                 // translators: %s is the user role label (e.g. "Editor", "Administrator")
                 echo esc_html(sprintf(__('Assign %s Role', 'pn-customers-manager'), $role_label)); ?>
@@ -893,7 +970,7 @@ class PN_CUSTOMERS_MANAGER_Forms {
               <button type="button"
                 class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-remove-role-btn"
                 data-input-id="<?php echo esc_attr($pn_customers_manager_input['id']); ?>">
-                <i class="material-icons-outlined pn-customers-manager-vertical-align-middle">person_remove</i>
+                
                 <?php
                 // translators: %s is the user role label (e.g. "Editor", "Administrator")
                 echo esc_html(sprintf(__('Remove %s Role', 'pn-customers-manager'), $role_label)); ?>
@@ -924,6 +1001,39 @@ class PN_CUSTOMERS_MANAGER_Forms {
   }
 
   public static function pn_customers_manager_input_wrapper_builder($input_array, $type, $pn_customers_manager_id = 0, $disabled = 0, $cm_pn_format = 'half'){
+    // Lazy settings sections: skip everything inside a deferred section.
+    $pn_customers_manager_section_marker = (is_array($input_array) && isset($input_array['section'])) ? $input_array['section'] : '';
+    if (self::$pn_customers_manager_deferred_sections) {
+      if ($pn_customers_manager_section_marker === 'start') {
+        if (self::$pn_customers_manager_deferred_depth > 0) {
+          self::$pn_customers_manager_deferred_depth++;
+          return;
+        }
+        self::$pn_customers_manager_deferred_depth = 1;
+        self::$pn_customers_manager_deferred_top++;
+        self::$pn_customers_manager_deferred_current = isset($input_array['id']) && $input_array['id'] !== '' ? $input_array['id'] : 'pn_customers_manager_auto_section_' . self::$pn_customers_manager_deferred_top;
+        self::$pn_customers_manager_deferred_autoload = (self::$pn_customers_manager_deferred_top === 1);
+      } elseif ($pn_customers_manager_section_marker === 'end') {
+        if (self::$pn_customers_manager_deferred_depth > 1) {
+          self::$pn_customers_manager_deferred_depth--;
+          return;
+        }
+        if (self::$pn_customers_manager_deferred_depth === 1) {
+          self::$pn_customers_manager_deferred_depth = 0;
+          // The matching deferred 'start' already printed its closing
+          // markup decision: fall through and print the end markup, then
+          // clear the current-section flag below.
+        }
+      } elseif ($pn_customers_manager_section_marker === 'label') {
+        if (self::$pn_customers_manager_deferred_depth > 0) {
+          return;
+        }
+      } else {
+        if (self::$pn_customers_manager_deferred_depth > 0) {
+          return;
+        }
+      }
+    }
     ?>
       <?php if (array_key_exists('section', $input_array) && !empty($input_array['section'])): ?>
         <?php if ($input_array['section'] == 'label'): ?>
@@ -936,6 +1046,7 @@ class PN_CUSTOMERS_MANAGER_Forms {
           <div
             class="pn-customers-manager-toggle-wrapper pn-customers-manager-section-wrapper pn-customers-manager-position-relative pn-customers-manager-mb-10 <?php echo $section_color ? 'pn-customers-manager-section-colored' : ''; ?> <?php echo array_key_exists('class', $input_array) ? esc_attr($input_array['class']) : ''; ?>"
             id="<?php echo array_key_exists('id', $input_array) ? esc_attr($input_array['id']) : ''; ?>"
+            <?php echo (self::$pn_customers_manager_deferred_sections && self::$pn_customers_manager_deferred_current !== '') ? ' data-pn_customers_manager-section-lazy="' . esc_attr(self::$pn_customers_manager_deferred_current) . '"' . (self::$pn_customers_manager_deferred_autoload ? ' data-pn_customers_manager-section-autoload="1"' : '') : ''; ?>
             <?php echo !empty($input_array['parent']) ? 'data-pn-customers-manager-parent="' . esc_attr($input_array['parent']) . '"' : ''; ?>
             <?php echo !empty($input_array['parent_option']) ? 'data-pn-customers-manager-parent-option="' . esc_attr($input_array['parent_option']) . '"' : ''; ?>
             <?php echo $section_color ? 'style="--pn-customers-manager-section-color: ' . esc_attr($section_color) . '"' : ''; ?>>
@@ -958,6 +1069,9 @@ class PN_CUSTOMERS_MANAGER_Forms {
             </a>
 
             <div class="pn-customers-manager-content pn-customers-manager-pl-10 pn-customers-manager-toggle-content pn-customers-manager-mb-20 pn-customers-manager-display-none-soft">
+              <?php if (self::$pn_customers_manager_deferred_sections && self::$pn_customers_manager_deferred_current !== ''): ?>
+                <div class="pn_customers_manager-section-lazy-placeholder" data-pn_customers_manager-section-lazy-placeholder="<?php echo esc_attr(self::$pn_customers_manager_deferred_current); ?>"><?php PN_CUSTOMERS_MANAGER_Data::pn_customers_manager_loader(true); ?></div>
+              <?php endif; ?>
               <?php if (array_key_exists('description', $input_array) && !empty($input_array['description'])): ?>
                 <div class="pn-customers-manager-section-info-block pn-customers-manager-mb-20">
                   <i class="material-icons-outlined pn-customers-manager-section-info-icon">info</i>

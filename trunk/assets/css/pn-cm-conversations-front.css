@@ -468,33 +468,7 @@
   color: #888;
 }
 
-.pn-cm-conv-popup-loading::after {
-  content: '';
-  width: 30px;
-  height: 30px;
-  border: 3px solid #ddd;
-  border-top-color: #2271b1;
-  border-radius: 50%;
-  animation: pnCmSpin .7s linear infinite;
-}
 
-#pn-cm-conv-popup-instagram .pn-cm-conv-popup-loading::after {
-  border-top-color: #c13584;
-}
-
-.pn-cm-csv-spinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid #e0e0e0;
-  border-top-color: #2271b1;
-  border-radius: 50%;
-  margin: 60px auto;
-  animation: pnCmSpin 0.8s linear infinite;
-}
-
-@keyframes pnCmSpin {
-  to { transform: rotate(360deg); }
-}
 
 /* ================================================================
  * RESPONSIVE

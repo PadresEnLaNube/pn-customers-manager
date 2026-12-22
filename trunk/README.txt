@@ -4,10 +4,10 @@ Donate link: https://padresenlanube.com/
 Tags: crm, contact management, lead management, sales pipeline, whatsapp
 Requires at least: 5.9
 Tested up to: 7.2
-Stable tag: 1.2.240
+Stable tag: 1.2.292
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
-WordPress CRM with WhatsApp and Instagram chat, sales pipeline, quotes, invoices and WooCommerce customer history in one place.
+WordPress CRM with AI-powered WhatsApp, Instagram and website chatbots, sales pipeline with automations, budgets, invoices with Stripe payments, client portal, conversation connectors and WooCommerce integration in one place.
 
 == Description ==
 
@@ -94,6 +94,7 @@ PN Customers Manager – CRM is a CRM plugin for WordPress by Padres en la Nube.
 * **Back in Stock Notifications**: Email subscription on out-of-stock products with automatic restock emails and CRM integration.
 * **Product Calendar**: Interactive calendar block showing products with booking dates sorted by proximity.
 * **Fila Cero (Solidarity Purchases)**: Allow solidarity purchases without reducing stock.
+* **Chatbot access days**: Set how many days of chatbot access buying a product grants (Chatbot tab in the product editor, with category and per-chatbot fallbacks). Empty means unlimited; renewals add days to any time still remaining.
 
 = Marketing & Social =
 
@@ -112,6 +113,46 @@ PN Customers Manager – CRM is a CRM plugin for WordPress by Padres en la Nube.
 * **Settings**: API configuration, connection testing, JSON export/import, and recommended plugins discovery.
 * **Security**: Nonce verification, input sanitization, capability checks, and secure AJAX endpoints.
 * **Internationalization**: Full translation support with Polylang integration. Spanish translation included.
+
+= AI Chatbot Widget =
+
+* Place an AI-powered chatbot on any page with `[pn-customers-manager-chatbot]` shortcode or Gutenberg block. Three display modes: floating bubble, inline embed, and full page. UsersPN profile collection and WooCommerce access gating.
+
+= Stripe Payment Links =
+
+* Create payment links for budgets and invoices via Stripe API. Signature-verified webhook records income, marks documents as paid and deactivates the link.
+
+= Client Portal =
+
+* The `[pn_customer_portal]` shortcode lets logged-in clients see only their own budgets and invoices with Pay now button.
+
+= Sales Pipeline & Automations =
+
+* Pipeline kanban with drag-and-drop stages, deal values and weighted forecast. Automation engine with triggers and steps. Lead scoring 0-100 recalculated daily.
+
+= Duplicate Merge =
+
+* Assisted duplicate detection by normalized email/phone, choose primary record, combine tags and notes, reassign all related records.
+
+= Invoice AI Vision =
+
+* Upload expense invoices for automatic data extraction with OpenAI GPT-4o Mini or Qwen Max.
+
+= Funnel Forms =
+
+* Visual drag-and-drop form editor with Basic, Sequential and Fullscreen (Typeform-style) display modes.
+
+= Automatic Funnel Backups =
+
+* Last 10 canvas states saved before every overwrite, restorable from the builder.
+
+= Key Developer Files =
+
+* `class-pn-customers-manager-chatbot.php` - AI chatbot widget
+* `class-pn-customers-manager-payments.php` - Stripe payment links and webhook
+* `class-pn-customers-manager-portal.php` - Client portal shortcode
+* `class-pn-customers-manager-phase2.php` - Automation engine, pipeline, lead scoring
+* `class-pn-customers-manager-ai.php` - WordPress Abilities API, REST endpoints
 
 = Shortcodes =
 
@@ -174,36 +215,6 @@ PN Customers Manager is part of the PN Suite AI layer: AI agents and automations
 = PN Suite Pro (optional add-on) =
 
 PN Suite Pro is a separate, optional add-on for the PN suite, available from https://padresenlanube.com/ (pricing placeholder). For PN Customers Manager it adds conditional automations (field/operator/value conditions and trigger-wide gates, with an evaluation log) and the CRM pipeline with weighted forecast in branded agency reports (printable HTML, Print to PDF), plus the rest of the suite modules and priority support. This free plugin is complete on its own: no feature is locked, time-limited or quota-limited, and Pro is installed by you, never by this plugin.
-
-= Developers =
-
-The plugin is designed for extensibility and integration with other PN Suite plugins.
-
-== Key Developer Files ==
-
-* `includes/class-pn-customers-manager.php` - Main plugin class and initialization
-* `includes/class-pn-customers-manager-ajax.php` - AJAX handlers for all features
-* `includes/class-pn-customers-manager-tutorial.php` - Tutorial/onboarding system
-* `includes/class-pn-customers-manager-common.php` - Shared utilities, validators, and formatters
-* `includes/class-pn-customers-manager-database.php` - Database schema and upgrades
-* `includes/class-pn-customers-manager-chatbot.php` - Chatbot widget rendering and AJAX handlers
-* `includes/class-pn-customers-manager-payments.php` - Stripe payment links and webhook processing
-* `includes/class-pn-customers-manager-portal.php` - Client portal shortcode and document access
-* `includes/class-pn-customers-manager-phase2.php` - Lead scoring, automation engine, and duplicate merge
-* `includes/class-pn-customers-manager-ai.php` - AI layer (abilities, REST, OpenAPI, webhooks, llms.txt)
-* `includes/connectors/` - Conversation connectors (Gmail, Outlook, Telegram, Slack)
-* `includes/admin/` - Admin-specific functionality
-* `assets/css/` - Stylesheets (admin and public)
-* `assets/js/` - JavaScript bundles (admin and public)
-
-== Public Helper Methods ==
-
-* `PN_CUSTOMERS_MANAGER_Phase2::get_score($user_id)` - Get lead score for a user (0-100 based on activity)
-* `PN_CUSTOMERS_MANAGER_AI::register($plugin_file)` - Register AI layer with the PN Suite
-* `PN_CUSTOMERS_MANAGER_Budget::get_client_selector_data()` - Get unified client list for billing (organizations and users)
-* `PN_CUSTOMERS_MANAGER_Budget::parse_client_selector_value($value)` - Parse composite org/user selector values (`org_<id>` or `user_<id>`)
-* `PN_CUSTOMERS_MANAGER_Portal::render_shortcode($atts)` - Render client portal shortcode with document access
-* `PN_CUSTOMERS_MANAGER_Payments::register()` - Register Stripe payment hooks and routes
 
 == Credits ==
 This plugin stands on the shoulders of giants
@@ -319,6 +330,173 @@ Yes. PN Customers Manager – CRM is one of the six PN plugins by Padres en la N
 5. Track your funnel with clear metrics, from first contact to closed sale.
 
 == Changelog ==
+
+= 1.2.292 =
+* Improvement: settings screens now breathe like MailPN's. Its Forms builder prints a 10px bottom margin utility on every field wrapper; this plugin's builder does not, so its settings rows sat 10px tighter. The same 10px row margin now applies to the settings fields in wp-admin. No other screen changes.
+
+= 1.2.291 =
+* Fix: on mobile, opening the on-screen keyboard no longer leaves the chatbot half-hidden behind it (header scrolled out of view, lower part of the conversation unreachable). While the message field is focused, the widget now watches the visual viewport: when its height drops by more than 120px (a keyboard opening), the widget height is capped to the visible area minus a 16px top margin and the widget is scrolled to the top of that area, so the header, the messages (scrolled to the latest one) and the input bar all stay on screen and the message list absorbs the shrink. The cap follows keyboard resizes and everything is restored when the keyboard closes. Desktop and normal scrolling are untouched: the fit only engages on a real keyboard-sized height drop, in inline, fullpage and bubble modes alike.
+
+= 1.2.290 =
+* Fix: the chatbot message field is now a one-row textarea instead of a text input. Password managers and credential autofill (for example the "use saved password" sheet Brave/Android showed when tapping the chat field) do not act on textareas, while the field keeps the exact same look, keeps its neutral name and ignore attributes, and still sends with Enter (Shift+Enter inserts a line break).
+* Fix: the guided UsersPN profile collection now detects "I don't know" inside the collection step with a broader stem match (the message only has to contain "no sé", "ni idea", "not sure", etc.) that runs before any AI interpretation, so it always skips the field with the friendly note and is never stored. The anti-loop cap is now hard: the exchange counter grows on every path that neither saves nor skips (failed validation, an AI interpretation without a value, a question answered with help), and when it reaches two the field is skipped before any other reply is generated. The step also sends the closing note itself when the skipped field was the last missing one; in 1.2.289 that case silently handed the message to the node's general AI, whose own prompt explained the field again and kept asking, so a detected "I don't know" and the cap looked as if nothing had happened.
+
+= 1.2.289 =
+* Fix: the chatbot's guided UsersPN profile collection no longer loops when a visitor asks a question about a field or says they do not know the answer. A question now gets a short explanation (the field's UsersPN description when it has one, otherwise an explanation generated by the node's own AI model, with a built-in template as fallback) and the field is asked once more; "I don't know" answers (Spanish and English) are treated as a friendly skip and are never stored as the value of a field, in any field type; and after two exchanges without a valid answer the field is skipped automatically instead of repeating the same "please choose one of" error. Valid answers, including the AI interpretation of free-text answers to choice fields, behave exactly as before.
+
+= 1.2.287 =
+* Fix: the chatbot <-> UsersPN profile integration now finds profile values that the UsersPN profile popup shows but the chatbot used to ask for again. Field ids built from labels with symbols or non-ASCII characters (e.g. the Human Design planet fields) carry percent-encoded sequences, and each save path stores the value under a different key variant; the integration read only its own variant and saw those fields as empty. get_value() now reads with the same fallback chain as UsersPN's own profile popup reader (field id verbatim, then sanitize_key(field id)), keeping this integration's own write key as a final fallback, so values the chatbot or wp-admin saved stay readable too. Writing is unchanged.
+
+= 1.2.286 =
+* Fix: the AI abilities existence check no longer calls wp_get_ability()/wp_get_ability_category() as a fallback (they trigger a WP_Abilities_Registry::get_registered "Ability not found" _doing_it_wrong notice for the three CRM abilities on every load where they are not registered yet, e.g. under WP-CLI). Only the notice-free wp_has_ability()/wp_has_ability_category() checks are used now, like in the rest of the suite.
+* Fix: the pn/invoice-list ability permission checked a misspelled capability (edit_pn_cm_invoicesss), so only administrators could ever pass it. It now checks the real edit_pn_cm_invoices capability, as elsewhere in the plugin.
+* Enhancement: the CRM abilities now declare MCP metadata (meta.mcp.public, type tool), so the official WordPress MCP Adapter exposes them on its default server when AI integrations are enabled. Execution still requires the same capabilities as before.
+
+
+= 1.2.282 =
+* Fix: on phone-width screens the settings switches rendered squashed (a 4px line with the knob sticking out). The mobile rule that gives switches a 44px tap area added 10px of vertical padding while the switch height stayed 24px with border-box sizing, so the slider track collapsed to 4px. The switch is now 44px tall in that rule, so the track stays 24px and centred, with the knob centred on it.
+
+= 1.2.281 =
+* Fix: the "New client created" and "Invoice created" admin emails added in 1.2.279 were never sent. They were addressed to the admin by WordPress user ID through MailPN, and MailPN only delivers to a user ID when that user's UsersPN email notification preference is exactly "on"; otherwise it refuses before creating any send record, and the refusal was treated as final, so no email was sent and nothing was logged. The two notices are now addressed to the admin email address (the delivery path MailPN records and sends, the same one PN Learning Manager uses for its administrator copies), so the admin receives exactly one HTML email per event, through MailPN when it is active and through wp_mail() with the same template when it is not.
+
+= 1.2.280 =
+* Fix: clients whose stored stage is empty or no longer configured (for example a stage that was renamed or removed after they were created) are now counted in the default stage and included when the list is filtered by that stage, so the stage counters and the filtered list always agree with the full clients list. The list also reports those clients with the default stage instead of a blank one (their stored data is not changed). Root cause on the creation side: new accounts created by the back-in-stock subscription flow received the Client - PN role but no stage meta at all; they now receive the default stage like every other client creation path. The stage counts cache key now carries the plugin version, so counts computed by an older version are never served after an update.
+
+= 1.2.279 =
+* Improvement: the plugin's own emails now share one mailer (PN_CUSTOMERS_MANAGER_Mailer, the same pattern as PN Learning Manager 1.0.75): a clean HTML template, delivery through MailPN when it is active (with its suppression list and send records) and a templated wp_mail() fallback otherwise. The admin notices "New client created" and "Invoice created" are now sent by the plugin itself in HTML; the central notification queue no longer sends its plain-text email copy for these events (the in-app and messaging channels are unchanged). The Stripe payment link email, the recurring invoices admin notice and the monthly accounting summary now also go through the mailer (the accounting summary previously checked for a MailPN function that does not exist, so it never used MailPN), and the wp_mail() fallbacks of the funnel form, contact form, budget accepted, back-in-stock and AI chat order/escalation notice emails now carry the same template instead of plain text or a bare fragment.
+
+= 1.2.278 =
+* Fix: the stage filter counters of the clients list no longer keep counting clients whose WordPress user was deleted. The counts were cached for an hour and nothing invalidated that cache on user deletion (only stage additions and updates did), and the counting query read the user meta table on its own, so it could also count orphaned stage meta rows that belong to no existing user. The counts are now rebuilt from existing users only (the same population the list shows), and the cache is invalidated when the stage meta is removed and when a user is deleted.
+
+= 1.2.277 =
+* Removed: the old quick duplicate merge in the clients duplicates popup, which permanently deleted the duplicate records (WordPress users and organizations), has been retired. The popup now only detects and shows duplicate groups, and its button leads to the assisted Duplicates screen, where merging fills empty fields, combines tags and notes, reassigns documents and moves the duplicates to the CRM trash instead of deleting them, so a merge stays reversible. The WordPress user of a duplicate is never deleted by merging.
+
+= 1.2.276 =
+* Improvement: visitors who cannot use a restricted chatbot now see a call to action notice (the plugin's own call to action block) explaining what they need instead of a blank space: guests are told to log in and get a Log in button that brings them back to the page, and logged-in users without the required purchase get the product or category that includes access, with a button to it (or to the shop). The node's own access denied message, when set, is used as the notice text; the node settings descriptions now say so.
+* Fix: the chatbot's UsersPN profile collection no longer reports a storage error when the user gives an answer that is already stored in their profile. update_user_meta() returns false for an unchanged value, and that false negative made the chatbot apologize for a failure that never happened; save_value() now compares against the stored value first and only trusts a failure when the stored value really differs after writing.
+* Fix: Restore the WP_DEBUG guard in the developer-links hiding block (phase 2 parity with UsersPN and Tasks).
+
+= 1.2.275 =
+* Fix: Plugin Check fixes: added the translators comments the checker requires next to four gettext calls with placeholders (the integration settings notice, the platform import intro and the two CSV import error messages), so every placeholder is documented for translators. No behaviour changes.
+
+= 1.2.274 =
+* Fix: the chatbot's UsersPN profile collection no longer rejects valid answers to choice fields. Option matching is now tolerant (case, accents, punctuation and containment, so "Generador" and "soy Generador" both match), and when the deterministic match fails the node's own AI model interprets the free-text answer against the full option list; only a validated canonical option value is ever stored. If the AI is not configured or cannot decide, the question is repeated as before.
+* Improvement: the Funnel Builder node settings popup has a cleaner, more spacious design: sections are separated by a hairline with real air around them, section titles are small caps in the main color so they no longer read like field labels, descriptions are quieter, field rows breathe, and the title and save button stay reachable while scrolling (also on mobile).
+
+= 1.2.273 =
+* Improvement: the suite button classes (.pn-cm-btn, .pn-cm-btn-mini, .pn-cm-btn-transparent, .pn-customers-manager-btn, .pn-customers-manager-btn-mini, .pn-customers-manager-btn-transparent) now pin their essential properties (background, color, font, padding, border, radius, height) with !important in the plugin stylesheet, so themes can no longer restyle them, and they never render a text shadow (text-shadow: none !important).
+
+= 1.2.272 =
+* Fix: the plugin text domain is now actually loaded, so the plugin interface is translated again.
+
+
+= 1.2.271 =
+* Fix: The Funnel Builder interface is now fully translatable. Every visible string in the builder script (buttons, panels, Properties, node type and form field type labels, conversation and statistics popups, backups panel, messages and confirmations) now comes from the localized strings passed by PHP instead of hardcoded English or mixed-language fallback text, the missing localized keys (subscription day adjustments, node import/export, sort order, media picker, conversation detail labels, and more) are now provided, and the element palette labels in the builder view are wrapped for translation (two misspelled labels, "Suwnsell" and "Lead Tugnet", were also corrected to "Downsell" and "Lead magnet").
+* Fix: Completed the Spanish (es_ES) translation with the 22 new builder strings, and corrected the "Chatbot" translation, which was lowercase.
+
+= 1.2.270 =
+* Tweak: The Funnel Builder "Backups" button is now an icon-only button (history icon with tooltip), matching the rest of the builder toolbar, and sits at the start of the toolbar, right after the "New funnel" (add) button.
+* Fix: Completed the Spanish (es_ES) translation: the funnel backup strings and other strings that were missing or untranslated in es_ES are now translated.
+* Fix: Market and Conversion are now protected system nodes. Every funnel must always contain them: when a funnel whose canvas lost them is opened in the Funnel Builder, loaded, saved or restored from a backup, the missing nodes are recreated automatically with their default configuration and stored with the funnel. They can no longer be deleted in the builder (the Delete button is disabled while one is selected, and single, multi and keyboard deletion all refuse them), and a save can never persist a canvas without them. Note this recreates the nodes with default settings: a system node configuration that was lost before this version cannot be recovered this way.
+
+= 1.2.269 =
+* New: Automatic funnel backups. WordPress revisions never copy post meta, and the funnel canvas (nodes and their settings, including the AI configuration of chatbot/WhatsApp/Instagram nodes) lives only in post meta, so one bad save could destroy a funnel configuration with no way back. Before every save that overwrites the canvas — builder saves, backup restores and the WooCommerce product sync that edits chatbot nodes — the previous configuration is now stored as a backup on the funnel itself. The last 10 backups are kept (date, user and node count), identical consecutive states are not duplicated, and they can be restored from the new "Backups" button in the Funnel Builder; restoring also backs up the current configuration first, so a restore is reversible. Backups are kept in protected post meta, are only reachable by users who can edit the funnel, and their contents are never sent to the browser. Node configuration holds no API keys (provider keys stay in the plugin settings); as a safeguard, any value stored under a credential-looking key name (api_key, secret, password, access_token...) is blanked in backups and would need to be re-entered after a restore.
+* Fix: The Funnel Builder can no longer silently replace a configured funnel with an empty canvas. Saving an empty canvas over a funnel that has nodes now asks for explicit confirmation first (deleting every node on purpose still works after confirming), which closes the accidental-wipe path of a builder that failed to load the existing configuration.
+
+= 1.2.268 =
+* Fix: Customers Manager > Settings died with "Allowed memory size exhausted" (inside wpdb) on sites with hundreds of users. The "Email Recipients" selector of the WooCommerce monthly accounting summary loaded every user on the site with the default user query fields, which makes WP_User_Query prime the complete user meta cache of all users at once (hundreds of MB on a ~650-user site). The selector now requests only the columns it prints (ID, display name and email), exactly like the WhatsApp escalation recipients selector on the same screen already did, and offers the same users in the same order.
+* Fix: The same unbounded pattern is corrected in the other admin screens that always load full collections: the Commercial Agents table (user query now limited to ID, display name and email; agent names are read from user meta as the rest of the row already was), the Funnel Builder funnel selector and chatbot product selector, the chatbot statistics funnel list, the product "chatbot targets" list and the MailPN template selector (post queries now return IDs only; titles are read per item). No visible behaviour changes: every selector and table offers the same entries in the same order.
+
+= 1.2.267 =
+* Fix: The chatbot widget was served without its stylesheet and script: assets/css/pn-customers-manager-chatbot.css and assets/js/pn-customers-manager-chatbot.js were enqueued by the widget render but never shipped in the package, so both URLs returned 404 and the chat rendered as unstyled markup that could not open or send messages. Both files are restored, built against the exact markup and the real AJAX protocol of the widget (public router action pn_cm_chatbot_send, history/session handling, rotating thinking states, welcome message, message limits, memory restore and auto-open), including the server-driven UsersPN profile collection flow, which needs no extra client protocol beyond an accurate history and a stable session id.
+* Fix: The chatbot Gutenberg block's editor script (assets/js/blocks/pn-customers-manager-chatbot.js) was registered but missing from the package; it is restored with the funnel/chatbot selectors and the shared block preview used by the other blocks.
+* Fix: The Forms audio recorder field enqueued assets/css/pn-customers-manager-audio-recorder.css and assets/js/pn-customers-manager-audio-recorder.js, which were also missing; both are restored (microphone recording, visualizer, timer, playback, audio stored in the field's hidden input). Note: the plugin currently exposes no server endpoint to transcribe these form recordings, so the Transcribe button fires a documented jQuery event for integrations instead of calling a non-existent action.
+* Fix: The Imports page (Go High Level & Zoho) enqueued assets/css/admin/pn-customers-manager-import.css and assets/js/admin/pn-customers-manager-import.js, which were missing; both are restored (platform tabs, connection test and the 4-step import wizard over the existing pn_cm_ghl_*/pn_cm_zoho_* endpoints). The wizard's summary/history steps are limited by the server: no AJAX endpoint exists for the import summary counts or history, so step 1 shows the connection test result and the history card fills in after an import completes in the same session; the pull endpoints do not accept the stage mapping, so deals counters stay at 0.
+* Fix: The funnel and organization post types referenced a menu icon (assets/media/pn-customers-manager-funnel-menu-icon.svg) that did not exist; the icon is added.
+
+= 1.2.266 =
+* Fix: Opening the chatbot node settings popup in the Funnel Builder could end in a "critical error" when UsersPN was active. The UsersPN 1.1.114 profile sections API throws an Error on PHP 8 (its static sections method internally calls the non-static userspn_user_register_get_fields() in a static context), and the CRM called that API unguarded while building the "UsersPN profile" section and its field selector. Every UsersPN call in the chatbot integration is now wrapped defensively: a failure inside UsersPN degrades to the flat field list (read through an instance call) or to no fields at all, and can never break the node popup or a chat request again.
+
+= 1.2.265 =
+* New: Chatbot nodes can now integrate with UsersPN (new "UsersPN profile" section in the chatbot node settings, shown only when UsersPN is active). When enabled, the chatbot asks logged-in users, at the start of a conversation, for the UsersPN profile fields they have not filled yet — one at a time, grouped by profile section — and stores each answer in the user's profile (the same user meta UsersPN's own profile reads and writes, so the data shows in the UsersPN profile as if the user had typed it there). The known profile data is injected into the chatbot context at the start of every conversation, so it is never asked twice, and values the user volunteers or corrects mid-conversation are saved back to the profile through a new update_user_profile tool. A per-node field selection limits which profile fields take part; empty means all of them. Anonymous visitors are never asked and nothing is stored for them. Password, file and hidden fields are never collected through the chat.
+
+= 1.2.264 =
+* Fix: Clients created from funnel form submissions were stored with an empty name (shown by their email prefix), because funnel fields added in the builder carry generated ids ("field_...") instead of the conventional "name" id the client factory looked up. The funnel form now resolves the sender name, first/last name, phone and company by field id, field label and field type (telephone fields count as the phone), and passes them to the client factory under the canonical keys, like the contact form already did. The client factory also resolves the name from the submitted fields when no name argument is given. Contact form behaviour is unchanged.
+
+= 1.2.263 =
+* New: Contact form and funnel form gained a per-form "Redirect URL" setting. After a successful submission the visitor is sent to that page (e.g. a thank-you page); funnel forms fall back to the Page URL of a connected Thank you node. With no URL configured, the success message is shown on the same page, as before. Shortcode attributes: redirect_url, fixed_subject and activecampaign_tag on [pn-customers-manager-contact-form].
+* New: Form submissions now create or update the CRM client for the sender email (name, phone and company are stored when the form provides them). The "Client created" automations only fire when the submission actually creates the client; repeat submissions update the existing client.
+* New: Optional per-form "ActiveCampaign tag". When the official ActiveCampaign plugin is active and connected, the tag is applied to the contact after the submission through the ActiveCampaign API. Every accepted submission also fires the documented pn_customers_manager_form_submitted action for custom integrations.
+* Improvement: The notification email now carries a Reply-To with the sender address on both sending paths (MailPN and wp_mail), in the contact form and in funnel forms, and the contact form accepts an optional fixed subject for the notification email.
+
+= 1.2.262 =
+* Fix: The database update notice now renders its action button with the official Forms button class (with self-contained styles, since the notice appears on every admin screen) and no inline icons in the button or the text; version numbers are printed as plain text.
+* Improvement: Buttons with text no longer include icons across the plugin (checkout fields, calendar booking, invoices, budgets, funnels and CSV import). Icon-only buttons with tooltips are unchanged.
+= 1.2.261 =
+* Fix: Statistics page database errors ("Unknown column 'phone'" in the WhatsApp conversations table and "Unknown column 'name'" in the contact messages table). The Statistics detail queries used column names that do not exist; they now select the real columns (phone_number, contact_name, contact_email, contact_message) with aliases. Database version bumped to 1.3.8 so existing installs re-run the idempotent dbDelta schema check once (no schema change).
+
+= 1.2.260 =
+* Performance: fix the front-end user/organization N+1 found on large sites (40,944 queries on one home page). User select options are now built by a shared bounded, transient-cached helper that primes user meta in bulk; the budget/invoice client selector, the organization owner select and the add-contact popup no longer load every user or query meta per user; the Mockup Flow and Organization front lists are paginated (50 per page) with bulk-primed postmeta.
+
+= 1.2.259 =
+* Improvement: all visible "Loading..." texts and hand-rolled CSS spinners (CSV import, mockup flow, offer generator, conversations popup) now use the official Data-class loader (PN_CUSTOMERS_MANAGER_Data::pn_customers_manager_loader()). Busy buttons use the canonical mini loader pattern. Conscious exception: the "Loading..." placeholder inside <option> elements of the projections <select> controls stays as text, because an <option> cannot contain a component.
+
+
+= 1.2.258 =
+* Fix: funnel saves no longer delete a product's chatbot grant rows unless the chatbot node access mode is "buyers of specific products", and product saves that do not include the Chatbot panel fields (quick edit, bulk edit, REST, imports) no longer wipe chatbot grants - both could unlink the configured product so Chatbot Statistics counted 0 subscriptions for a product with real sales.
+* Fix: chatbot conversation popups (funnel builder and chatbot dashboard) now render the assistant's Markdown safely (bold, italic, lists, links, code) instead of showing literal ** asterisks; message text is always HTML-escaped first.
+* Chatbot subscription statistics now include debug counters (orders scanned, linked products, buyers found per product) to diagnose a zero count.
+
+
+= 1.2.257 =
+* Improvement: all popups in the funnel builder, chatbot dashboard and WhatsApp AI screens are now generated with the plugin popup class (PN_CUSTOMERS_MANAGER_Popups). The legacy hand-rolled popups were removed: the chatbot conversation detail overlay/panel, the funnel statistics popup shell and the WhatsApp log/conversation/statistics popup shells, together with their legacy shell CSS.
+
+= 1.2.255 =
+* Fix: the AI abilities existence check no longer calls wp_get_ability()/wp_get_ability_category() (they trigger a WP_Abilities_Registry::get_registered "Ability not found" _doing_it_wrong notice for abilities that are not registered yet, e.g. pn/customer-create). Only the notice-free wp_has_ability()/wp_has_ability_category() checks are used now.
+
+
+= 1.2.254 =
+* Fix: funnel builder icon buttons (props panel and topbar, including the "Go to dashboard" anchor buttons with the --primary modifier and tooltip) no longer show an underline; text-decoration is forced to none on the buttons, their hover/focus/active/visited states and their icon glyphs.
+
+
+= 1.2.253 =
+* Fix: Chatbot - Conversations no longer fails with "Error loading conversations.": the chatbot conversation AJAX actions (list, detail and delete) were not registered in the dispatcher, so every request returned an error. The handlers existed but were unreachable, the same root cause as the statistics fix in 1.2.252.
+* Tweak: the "Active chatbot subscriptions by product" block in Chatbot - Statistics now appears at the very end of the popup (after KPI cards and charts) instead of covering the statistics at the top; same move on the chatbot dashboard page.
+* Fix: subscription statistics now count strictly per product: only products explicitly linked to the funnel chatbot (required products or a product grant row for that chatbot) are listed, and each buyer's status for a product is computed only from purchases of that product - buyers of other products are no longer shown as unlimited when a linked product has no days set. No days (0) on a linked product still means unlimited, but only for that product's own buyers.
+* New: administrators can edit a subscriber's remaining chatbot access directly from Statistics (funnel popup and dashboard): add or remove days, set the exact remaining days, grant unlimited access, revoke access, or clear the adjustment. Adjustments are stored per user and chatbot and are honoured by the chatbot, My Account and statistics.
+
+= 1.2.252 =
+* Fix: Chatbot - Statistics no longer fails with "Error loading statistics.": the chatbot statistics AJAX action was not registered in the dispatcher, so every request returned an error. The buyers/subscriptions list (active chatbot subscriptions by product, with days remaining) now renders first and stays visible even if another part of the statistics fails, and shows a clear empty state when there are no active subscriptions yet.
+
+= 1.2.251 =
+* Fix: switch slider knobs are now vertically centred on the track in every variant (the funnel builder active toggle knob sat low and only travelled part of its track), switches no longer shrink in flex rows, and the settings footer icons no longer show a link underline.
+
+= 1.2.250 =
+* Fix: the welcome tutorial popup now scrolls internally: the step body scrolls inside the box while the header and footer stay fixed (sticky), so the last options and the Finish button are always reachable, also on mobile.
+
+= 1.2.249 =
+* Chatbot product access is now bidirectional: a new Enable Chatbot Product Access setting in WooCommerce Integration (auto-enabled when configuring either side, legacy installs migrated on), funnel chatbot + days rows in the product Chatbot tab synced with the chatbot node's required products in both directions, repurchases stack onto remaining time, and customers see remaining chatbot access in My Account, via shortcode and in the chatbot header.
+
+
+= 1.2.248 =
+* Chatbot access can now expire: set chatbot access days per WooCommerce product (new Chatbot tab in the product editor), with a per-category fallback and a default in each funnel chatbot node. Empty or 0 keeps unlimited access, access counts from the completed (or paid) order, and renewals add their days to any time still remaining instead of restarting.
+
+
+= 1.2.246 =
+* Buttons carry text only (no decorative icons); the booking configuration popup is titled Configuration with a plain Save button.
+
+
+= 1.2.245 =
+* Fix: buttons can no longer stretch to giant heights in flex column layouts (landscape phones).
+
+= 1.2.244 =
+* Fix: map_meta_cap _doing_it_wrong notice (delete_post/edit_post) on admin screens. The CRM post types shared one primitive capability for edit_post/edit_posts and delete_post/delete_posts, so generic/menu capability checks resolved as meta-cap checks without a specific post. Plural primitives are now distinct (edit_pn_cm_<type>s / delete_pn_cm_<type>s), generic checks and menus use the plural cap, and existing installs are granted the new caps automatically (including custom roles holding the old singular cap).
+
+= 1.2.243 =
+* Full i18n review (7 languages): fixed plural/context translation lookups, false friends, untranslated strings and informal address forms; regenerated .po/.mo/.l10n.php.
+
+= 1.2.242 =
+* WhatsApp funnel button is now a minimal icon-only button using the bundled WhatsApp asset, with the plugin tooltip (configurable style and tooltip in the node).
 
 = 1.2.232 =
 * Fix: database update notice is now self-styled on every admin screen (icons no longer render oversized where the plugin stylesheet is not enqueued).
@@ -542,7 +720,7 @@ Yes. PN Customers Manager – CRM is one of the six PN plugins by Padres en la N
 - Change Instagram webhook to accept audio attachments alongside text messages
 - Change AI system prompt examples to use generic product references instead of flower-shop-specific examples
 - Change WhatsApp AI to use `ignore_user_abort` and `set_time_limit(120)` for reliable background processing
-- Change WhatsApp AI to flush output for non-FPM environments during deferred processing
+- Change WhatsApp AI to flush output for non-FPM environments during offerred processing
 - Change WhatsApp webhook REST route to include explicit parameter sanitization args
 - Change budget edit popup to skip items_block, totals_block, and quick_link_block fields
 - Change budget AI prompt block output to use `wp_kses_post` for proper escaping

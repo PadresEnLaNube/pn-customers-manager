@@ -5,7 +5,7 @@
   const { InspectorControls } = blockEditor;
   const { PanelBody, TextControl, ToggleControl, CheckboxControl } = components;
 
-  // Campos públicos del CPT Organization obtenidos desde PHP
+  // Campos públicos ofl CPT Organization obtenidos desde PHP
   // Se obtienen dinámicamente desde pnCustomersManagerOrganizationFields (localizado desde PHP)
   const ORGANIZATION_FIELDS = (typeof pnCustomersManagerOrganizationFields !== 'undefined' && Array.isArray(pnCustomersManagerOrganizationFields))
     ? pnCustomersManagerOrganizationFields
@@ -13,7 +13,7 @@
 
   registerBlockType('pn-customers-manager/client-form', {
     apiVersion: 3,
-    title: __('Formulario de organización pn-customers-manager', 'pn-customers-manager'),
+    title: __('Organization Form pn-customers-manager', 'pn-customers-manager'),
     icon: 'forms',
     category: 'widgets',
     attributes: {
@@ -66,38 +66,38 @@
             null,
             element.createElement(
               PanelBody,
-              { title: __('Ajustes del formulario', 'pn-customers-manager'), initialOpen: true },
+              { title: __('Form settings', 'pn-customers-manager'), initialOpen: true },
               element.createElement(ToggleControl, {
-                label: __('Mostrar título', 'pn-customers-manager'),
+                label: __('Show title', 'pn-customers-manager'),
                 checked: attributes.showTitle,
                 onChange: (value) => setAttributes({ showTitle: value }),
               }),
               element.createElement(TextControl, {
-                label: __('Título', 'pn-customers-manager'),
+                label: __('Title', 'pn-customers-manager'),
                 value: attributes.title,
                 onChange: (value) => setAttributes({ title: value }),
-                placeholder: __('Alta de organización', 'pn-customers-manager'),
+                placeholder: __('Organization registration', 'pn-customers-manager'),
               }),
               element.createElement(TextControl, {
-                label: __('Descripción', 'pn-customers-manager'),
+                label: __('Description', 'pn-customers-manager'),
                 value: attributes.description,
                 onChange: (value) => setAttributes({ description: value }),
-                placeholder: __('Describe el propósito del formulario…', 'pn-customers-manager'),
+                placeholder: __('Describe the purpose of the form…', 'pn-customers-manager'),
               }),
               element.createElement(TextControl, {
-                label: __('ID personalizado (opcional)', 'pn-customers-manager'),
+                label: __('Custom ID (optional)', 'pn-customers-manager'),
                 value: attributes.formId,
                 onChange: (value) => setAttributes({ formId: value }),
-                help: __('Úsalo si necesitas un ID fijo para integraciones.', 'pn-customers-manager'),
+                help: __('Use it if you need a fixed ID for integrations.', 'pn-customers-manager'),
               })
             ),
             element.createElement(
               PanelBody,
-              { title: __('Campos de la organización', 'pn-customers-manager'), initialOpen: false },
+              { title: __('Organization fields', 'pn-customers-manager'), initialOpen: false },
               element.createElement(
                 'p',
                 null,
-                __('Título y descripción son obligatorios. Selecciona qué otros campos del CPT Organization se mostrarán en el formulario.', 'pn-customers-manager')
+                __('Title and description are required. Select which other Organization CPT fields will be shown in the form.', 'pn-customers-manager')
               ),
               ORGANIZATION_FIELDS.map((field) =>
                 element.createElement(CheckboxControl, {

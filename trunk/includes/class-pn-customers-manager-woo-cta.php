@@ -37,7 +37,7 @@ class PN_CUSTOMERS_MANAGER_Woo_CTA
 			'pn-customers-manager-woo-cta-style',
 			PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css',
 			[],
-			defined('PN_CUSTOMERS_MANAGER_VERSION') ? PN_CUSTOMERS_MANAGER_VERSION : '1.0.0'
+			( defined( 'PN_CUSTOMERS_MANAGER_DIR' ) && file_exists( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) ? filemtime( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) : ( defined('PN_CUSTOMERS_MANAGER_VERSION') ? PN_CUSTOMERS_MANAGER_VERSION : '1.0.0' ) )
 		);
 
 		// Localize data for the block editor

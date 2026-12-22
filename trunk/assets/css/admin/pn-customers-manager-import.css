@@ -1,544 +1,388 @@
-/* ==========================================================================
-   Imports page – GHL & Zoho import wizards
-   ========================================================================== */
+/**
+ * PN Customers Manager — Imports page styles (GHL & Zoho).
+ *
+ * Styles the markup rendered by
+ * PN_CUSTOMERS_MANAGER_Settings::pn_customers_manager_imports_page():
+ * platform tabs, connection/history/new-import cards and the
+ * 4-step import wizard (select, mapping, importing, complete).
+ * The main colour comes from the --pn-cm-main-color variable the
+ * page sets inline from the plugin's main colour setting.
+ *
+ * @since 1.2.267 (file restored: it was enqueued by the Imports
+ *        page but never shipped in the package.)
+ */
 
-/* ── Tabs ──────────────────────────────────────────────────────────────── */
 .pn-cm-import-tabs {
   display: flex;
-  gap: 0;
-  border-bottom: 2px solid #e0e0e0;
-  margin-bottom: 24px;
-  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0;
+  border-bottom: 2px solid #e5e7eb;
 }
+
 .pn-cm-import-tab {
-  padding: 10px 24px;
+  --pn-cm-main-color: #0000aa;
+  padding: 10px 20px;
   border: none;
+  border-bottom: 3px solid transparent;
   background: transparent;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
-  color: #666;
+  color: #4b5563;
   cursor: pointer;
-  border-bottom: 2px solid transparent;
   margin-bottom: -2px;
-  transition: color .2s, border-color .2s;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
-.pn-cm-import-tab:hover {
-  color: var(--pn-cm-main-color, #0000aa);
-}
+
 .pn-cm-import-tab.active {
-  color: var(--pn-cm-main-color, #0000aa);
-  border-bottom-color: var(--pn-cm-main-color, #0000aa);
-  font-weight: 600;
+  color: var(--pn-cm-main-color);
+  border-bottom-color: var(--pn-cm-main-color);
 }
+
 .pn-cm-import-tab:disabled {
-  color: #bbb;
-  cursor: default;
+  color: #9ca3af;
+  cursor: not-allowed;
 }
+
 .pn-cm-import-tab-content {
   display: none;
 }
+
 .pn-cm-import-tab-content.active {
   display: block;
 }
 
-/* ── Cards ─────────────────────────────────────────────────────────────── */
 .pn-cm-import-cards {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
+
 .pn-cm-import-connection-card,
 .pn-cm-import-history-card,
-.pn-cm-import-new-card {
-  background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  padding: 20px;
+.pn-cm-import-new-card,
+.pn-cm-import-wizard {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
+
 .pn-cm-import-connection-header {
   display: flex;
   align-items: center;
   gap: 10px;
   margin-bottom: 12px;
 }
+
 .pn-cm-import-connection-header .material-icons-outlined {
-  font-size: 24px;
-  color: var(--pn-cm-main-color, #0000aa);
+  --pn-cm-main-color: #0000aa;
+  color: var(--pn-cm-main-color);
+  font-size: 28px;
 }
+
 .pn-cm-import-connection-header h2 {
   margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: #1d2327;
+  font-size: 18px;
 }
+
 .pn-cm-import-connection-body {
-  padding-left: 34px;
-}
-.pn-cm-import-connection-status {
-  min-height: 24px;
-  margin-bottom: 8px;
   display: flex;
   align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pn-cm-import-connection-status {
+  font-size: 14px;
+}
+
+.pn-cm-import-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #6b7280;
+}
+
+.pn-cm-import-success {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
-  font-size: 13px;
+  color: #15803d;
 }
+
+.pn-cm-import-error {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #b91c1c;
+}
+
 .pn-cm-import-api-info {
-  font-size: 12px;
-  color: #999;
-  margin: 0 0 12px;
+  width: 100%;
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #6b7280;
 }
 
-/* History table */
-.pn-cm-import-history-card h3,
-.pn-cm-import-new-card h3 {
-  margin: 0 0 12px;
-  font-size: 15px;
-  font-weight: 600;
-  color: #1d2327;
+/* Buttons */
+.pn-cm-import-btn {
+  --pn-cm-main-color: #0000aa;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  background: #f3f4f6;
+  color: #1f2937;
+  transition: opacity 0.15s ease, background 0.15s ease;
 }
-.pn-cm-import-history-table {
-  width: 100%;
-  border-collapse: collapse;
+
+.pn-cm-import-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pn-cm-import-btn-primary {
+  background: var(--pn-cm-main-color);
+  color: #ffffff;
+}
+
+.pn-cm-import-btn-primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.pn-cm-import-btn-secondary {
+  background: #ffffff;
+  border-color: #d1d5db;
+  color: #374151;
+}
+
+.pn-cm-import-btn-secondary:hover:not(:disabled) {
+  background: #f9fafb;
+}
+
+.pn-cm-import-btn-warning {
+  background: #f59e0b;
+  color: #ffffff;
+}
+
+.pn-cm-import-btn-sm {
+  padding: 6px 14px;
   font-size: 13px;
 }
-.pn-cm-import-history-table td {
-  padding: 6px 0;
-  border-bottom: 1px solid #f0f0f1;
-}
-.pn-cm-import-history-table td:last-child {
-  text-align: right;
-  font-weight: 600;
-  color: #1d2327;
+
+.pn-cm-import-btn-stop-inline {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+  padding: 6px 14px;
+  font-size: 13px;
 }
 
-/* ── Wizard ────────────────────────────────────────────────────────────── */
-.pn-cm-import-wizard {
-  background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  padding: 24px;
+.pn-cm-import-hidden {
+  display: none !important;
 }
 
-/* Step indicators */
+/* Wizard */
 .pn-cm-import-steps {
   display: flex;
   align-items: center;
-  justify-content: center;
-  margin-bottom: 30px;
-  gap: 0;
-}
-.pn-cm-import-step-indicator {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 600;
-  color: #999;
-  background: #e0e0e0;
-  transition: background .3s, color .3s;
-  flex-shrink: 0;
-}
-.pn-cm-import-step-indicator.active {
-  background: var(--pn-cm-main-color, #0000aa);
-  color: #fff;
-}
-.pn-cm-import-step-indicator.completed {
-  background: #4caf50;
-  color: #fff;
-}
-.pn-cm-import-step-line {
-  flex: 1;
-  max-width: 60px;
-  height: 2px;
-  background: #e0e0e0;
+  gap: 8px;
+  margin-bottom: 24px;
 }
 
-/* Step content */
+.pn-cm-import-step-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #e5e7eb;
+  color: #6b7280;
+  font-weight: 600;
+  font-size: 14px;
+  flex: 0 0 auto;
+}
+
+.pn-cm-import-step-indicator.active {
+  background: var(--pn-cm-main-color, #0000aa);
+  color: #ffffff;
+}
+
+.pn-cm-import-step-indicator.done {
+  background: #15803d;
+  color: #ffffff;
+}
+
+.pn-cm-import-step-line {
+  flex: 1 1 auto;
+  height: 2px;
+  background: #e5e7eb;
+}
+
 .pn-cm-import-step-content {
   display: none;
 }
+
 .pn-cm-import-step-content.active {
   display: block;
 }
-.pn-cm-import-step-content h3 {
-  margin: 0 0 16px;
-  font-size: 16px;
-  font-weight: 600;
-  color: #1d2327;
-}
 
-/* Checklist (Step 1) */
-.pn-cm-import-checklist {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-.pn-cm-import-check-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: border-color .2s, background .2s;
-  font-size: 14px;
-}
-.pn-cm-import-check-item:hover {
-  border-color: var(--pn-cm-main-color, #0000aa);
-  background: #fafbff;
-}
-.pn-cm-import-check-item input[type="checkbox"] {
+.pn-cm-import-summary-list,
+.pn-cm-import-history-list {
+  list-style: none;
   margin: 0;
-  width: 16px;
-  height: 16px;
-  accent-color: var(--pn-cm-main-color, #0000aa);
-}
-.pn-cm-import-check-item .pn-cm-import-check-count {
-  margin-left: auto;
-  font-size: 12px;
-  color: #999;
-  font-weight: 500;
-}
-.pn-cm-import-check-item input:disabled + span {
-  color: #bbb;
+  padding: 0;
+  font-size: 14px;
 }
 
-/* Mapping table (Step 2) */
-.pn-cm-import-mapping-section {
-  margin-bottom: 20px;
+.pn-cm-import-summary-list li,
+.pn-cm-import-history-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #f3f4f6;
 }
-.pn-cm-import-mapping-section h4 {
-  margin: 0 0 8px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #1d2327;
+
+.pn-cm-import-summary-list li:last-child,
+.pn-cm-import-history-list li:last-child {
+  border-bottom: none;
 }
+
 .pn-cm-import-mapping-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
 }
-.pn-cm-import-mapping-table th {
-  text-align: left;
-  padding: 8px 12px;
-  background: #f9f9f9;
-  border: 1px solid #e0e0e0;
-  font-weight: 600;
-  color: #1d2327;
-}
+
+.pn-cm-import-mapping-table th,
 .pn-cm-import-mapping-table td {
-  padding: 8px 12px;
-  border: 1px solid #e0e0e0;
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid #f3f4f6;
 }
+
 .pn-cm-import-mapping-table select {
-  width: 100%;
-  padding: 4px 8px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 13px;
+  min-width: 200px;
 }
 
-/* Tags */
-.pn-cm-import-tags-section {
-  margin-top: 16px;
-}
-.pn-cm-import-tags-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-.pn-cm-import-tag {
-  display: inline-block;
-  padding: 4px 10px;
-  background: #e3ecfc;
-  color: var(--pn-cm-main-color, #0000aa);
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-/* Progress (Step 3) */
 .pn-cm-import-step3-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  gap: 12px;
 }
-.pn-cm-import-step3-header h3 {
+
+.pn-cm-import-step3-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
 }
-.pn-cm-import-step3-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.pn-cm-import-btn-stop-inline {
-  background: #d63638;
-  color: #fff;
-  padding: 6px 16px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 500;
-}
-.pn-cm-import-btn-stop-inline:hover {
-  background: #b32d2e;
-}
-.pn-cm-import-paused-controls {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  background: #fff8e1;
-  border: 1px solid #ffe082;
-  border-radius: 6px;
-  margin-bottom: 16px;
-  font-size: 13px;
-  font-weight: 500;
-  color: #333;
-}
+
 .pn-cm-import-progress-wrapper {
-  margin-bottom: 20px;
+  margin: 18px 0 8px;
 }
+
 .pn-cm-import-progress-track {
   position: relative;
-  width: 100%;
-  height: 24px;
-  background: #e0e0e0;
-  border-radius: 12px;
+  height: 22px;
+  background: #f3f4f6;
+  border-radius: 999px;
   overflow: hidden;
 }
+
 .pn-cm-import-progress-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
   height: 100%;
-  border-radius: 12px;
-  background: linear-gradient(90deg, var(--pn-cm-main-color, #0000aa), #5b8def);
-  transition: width .4s ease;
-  width: 0%;
+  width: 0;
+  background: var(--pn-cm-main-color, #0000aa);
+  border-radius: 999px;
+  transition: width 0.3s ease;
 }
+
 .pn-cm-import-progress-text {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 12px;
   font-weight: 600;
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(0,0,0,.3);
-}
-.pn-cm-import-current-type {
-  font-size: 13px;
-  color: #666;
-  margin-bottom: 16px;
-  font-style: italic;
+  color: #374151;
 }
 
-/* Counters */
-.pn-cm-import-counters {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
+.pn-cm-import-current-type {
+  font-size: 13px;
+  color: #6b7280;
+  min-height: 18px;
 }
+
+.pn-cm-import-paused-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.pn-cm-import-counters {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.pn-cm-import-counter-group {
+  flex: 1 1 220px;
+  background: #f9fafb;
+  border: 1px solid #f3f4f6;
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+
 .pn-cm-import-counter-group h4 {
   margin: 0 0 8px;
   font-size: 14px;
-  font-weight: 600;
-  color: var(--pn-cm-main-color, #0000aa);
 }
+
 .pn-cm-import-counter-row {
   display: flex;
   justify-content: space-between;
-  padding: 6px 0;
   font-size: 13px;
-  color: #666;
-  border-bottom: 1px solid #f0f0f1;
-}
-.pn-cm-import-counter-row span:last-child {
-  font-weight: 600;
-  color: #1d2327;
+  padding: 3px 0;
+  color: #374151;
 }
 
-/* Summary (Step 4) */
-.pn-cm-import-summary-cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-.pn-cm-import-summary-card {
-  background: #f9f9f9;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  padding: 16px;
-}
-.pn-cm-import-summary-card h4 {
-  margin: 0 0 10px;
-  font-size: 14px;
+.pn-cm-import-counter-row span {
   font-weight: 600;
-  color: var(--pn-cm-main-color, #0000aa);
-}
-.pn-cm-import-summary-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 4px 0;
-  font-size: 13px;
-  color: #666;
-}
-.pn-cm-import-summary-row span:last-child {
-  font-weight: 600;
-  color: #1d2327;
 }
 
-/* ── Buttons ───────────────────────────────────────────────────────────── */
 .pn-cm-import-buttons {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  gap: 12px;
   margin-top: 24px;
   padding-top: 16px;
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid #f3f4f6;
 }
+
 .pn-cm-import-buttons-left,
 .pn-cm-import-buttons-right {
   display: flex;
   gap: 8px;
 }
-.pn-cm-import-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 20px;
-  border: none;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: opacity .2s, transform .1s;
-  line-height: 1.4;
-}
-.pn-cm-import-btn:hover {
-  opacity: .9;
-  transform: translateY(-1px);
-}
-.pn-cm-import-btn:disabled {
-  opacity: .5;
-  cursor: default;
-  transform: none;
-}
-.pn-cm-import-btn-primary {
-  background: var(--pn-cm-main-color, #0000aa);
-  color: #fff;
-}
-.pn-cm-import-btn-secondary {
-  background: #e0e0e0;
-  color: #333;
-}
-.pn-cm-import-btn-success {
-  background: #4caf50;
-  color: #fff;
-}
-.pn-cm-import-btn-warning {
-  background: #ff9800;
-  color: #fff;
-}
-.pn-cm-import-btn-sm {
-  padding: 6px 14px;
-  font-size: 12px;
-}
 
-/* ── Status messages ───────────────────────────────────────────────────── */
-.pn-cm-import-success {
-  color: #4caf50;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.pn-cm-import-error {
-  color: #d63638;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.pn-cm-import-loading {
-  color: #999;
-  font-style: italic;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* Loader (standard plugin loader sized for import UI) */
-.pn-cm-import-loading .pn-customers-manager-loader-circle-waiting,
-.pn-cm-import-step3-title .pn-customers-manager-loader-circle-waiting {
-  width: 16px;
-  height: 16px;
-}
-.pn-cm-import-loading .pn-customers-manager-loader-circle-waiting span,
-.pn-cm-import-step3-title .pn-customers-manager-loader-circle-waiting span {
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  border-width: 2px;
-}
-
-/* ── Utilities ─────────────────────────────────────────────────────────── */
-.pn-cm-import-hidden {
-  display: none !important;
-}
-
-/* ── Responsive ────────────────────────────────────────────────────────── */
-@media (max-width: 782px) {
-  .pn-cm-import-tabs {
-    flex-wrap: wrap;
-  }
-  .pn-cm-import-tab {
-    padding: 8px 16px;
-    font-size: 13px;
-  }
-  .pn-cm-import-counters,
-  .pn-cm-import-summary-cards {
-    grid-template-columns: 1fr;
-  }
-  .pn-cm-import-step-indicator {
-    width: 30px;
-    height: 30px;
-    font-size: 12px;
-  }
-  .pn-cm-import-step-line {
-    max-width: 40px;
-  }
-  .pn-cm-import-connection-card,
-  .pn-cm-import-history-card,
-  .pn-cm-import-new-card,
-  .pn-cm-import-wizard {
-    padding: 16px;
-  }
+@media (max-width: 600px) {
   .pn-cm-import-connection-body {
-    padding-left: 0;
-  }
-  .pn-cm-import-buttons {
     flex-direction: column;
-    gap: 8px;
+    align-items: flex-start;
   }
-  .pn-cm-import-buttons-left,
-  .pn-cm-import-buttons-right {
-    width: 100%;
-    justify-content: center;
-  }
-  .pn-cm-import-check-item {
-    flex-wrap: wrap;
+
+  .pn-cm-import-counters {
+    flex-direction: column;
   }
 }

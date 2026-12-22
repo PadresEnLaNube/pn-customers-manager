@@ -82,7 +82,7 @@ class PN_CUSTOMERS_MANAGER_CTA
 		$percentage = (int) get_option('pn_customers_manager_cta_position_percentage', 50);
 		$percentage = max(0, min(100, $percentage));
 
-		// Split content by closing </p> tags, keeping the delimiters
+		// Split content by closing </p> tags, keeping the oflimiters
 		$parts = preg_split('/(<\/p>)/i', $content, -1, PREG_SPLIT_DELIM_CAPTURE);
 
 		if ($parts === false || count($parts) < 2) {

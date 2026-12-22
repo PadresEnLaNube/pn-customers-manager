@@ -110,8 +110,8 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 			'placeholder' => __('Entrepreneurs between 30-45 years old who...', 'pn-customers-manager'),
 		];
 
-		$options['pn_customers_manager_marketing_target_gender'] = [
-			'id'      => 'pn_customers_manager_marketing_target_gender',
+		$options['pn_customers_manager_marketing_target_genofr'] = [
+			'id'      => 'pn_customers_manager_marketing_target_genofr',
 			'input'   => 'select',
 			'class'   => 'pn-customers-manager-select pn-customers-manager-width-100-percent',
 			'label'   => __('Gender', 'pn-customers-manager'),
@@ -513,7 +513,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 
 			// Enqueue styles
 			wp_enqueue_style('wph-material-icons-outlined', PN_CUSTOMERS_MANAGER_URL . 'assets/css/material-icons-outlined.min.css', [], $version, 'all');
-			wp_enqueue_style('pn-customers-manager', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css', [], $version, 'all');
+			wp_enqueue_style('pn-customers-manager', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css', [], ( defined( 'PN_CUSTOMERS_MANAGER_DIR' ) && file_exists( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) ? filemtime( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) : ( $version ) ), 'all');
 			wp_enqueue_style('pn-customers-manager-tooltips', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-tooltips.css', [], $version, 'all');
 
 			// Enqueue scripts (jQuery only, tooltips handled inline)
@@ -542,7 +542,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 			<div class="pn-customers-manager-toggle-wrapper pn-customers-manager-section-wrapper pn-customers-manager-mb-20">
 				<a href="#" class="pn-customers-manager-toggle pn-customers-manager-width-100-percent pn-customers-manager-text-decoration-none">
 					<h2 class="pn-customers-manager-mb-0">
-						<span class="material-icons-outlined pn-customers-manager-vertical-align-middle">edit</span>
+						
 						<?php esc_html_e('Business Offer Data', 'pn-customers-manager'); ?>
 					</h2>
 				</a>
@@ -595,7 +595,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 								<textarea name="problems[]" rows="2" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-10"><?php echo esc_textarea($problem); ?></textarea>
 							<?php endforeach; ?>
 							<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-problem pn-cm-mt-5">
-								<span class="material-icons-outlined">add</span>
+								
 								<?php esc_html_e('Add Problem', 'pn-customers-manager'); ?>
 							</button>
 							<p class="pn-customers-manager-description"><?php esc_html_e('List the main problems your customers face.', 'pn-customers-manager'); ?></p>
@@ -631,20 +631,20 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 							</label>
 							<?php
 							$process_titles = is_array($data['process_title']) ? $data['process_title'] : [];
-							$process_descs = is_array($data['process_desc']) ? $data['process_desc'] : [];
+							$process_ofscs = is_array($data['process_desc']) ? $data['process_desc'] : [];
 							if (empty($process_titles)) {
 								$process_titles = [''];
-								$process_descs = [''];
+								$process_ofscs = [''];
 							}
 							foreach ($process_titles as $index => $title) :
 							?>
 								<div class="pn-customers-manager-process-step-group pn-customers-manager-mb-15">
 									<input type="text" name="process_title[]" placeholder="<?php esc_attr_e('Step title', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-5" value="<?php echo esc_attr($title); ?>">
-									<textarea name="process_desc[]" rows="2" placeholder="<?php esc_attr_e('Step description', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($process_descs[$index] ?? ''); ?></textarea>
+									<textarea name="process_desc[]" rows="2" placeholder="<?php esc_attr_e('Step description', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($process_ofscs[$index] ?? ''); ?></textarea>
 								</div>
 							<?php endforeach; ?>
 							<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-process-step pn-cm-mt-5">
-								<span class="material-icons-outlined">add</span>
+								
 								<?php esc_html_e('Add Step', 'pn-customers-manager'); ?>
 							</button>
 							<p class="pn-customers-manager-description"><?php esc_html_e('Your methodology or process steps.', 'pn-customers-manager'); ?></p>
@@ -657,22 +657,22 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 							<?php
 							$services_names = is_array($data['services_name']) ? $data['services_name'] : [];
 							$services_prices = is_array($data['services_price']) ? $data['services_price'] : [];
-							$services_descs = is_array($data['services_desc']) ? $data['services_desc'] : [];
+							$services_ofscs = is_array($data['services_desc']) ? $data['services_desc'] : [];
 							if (empty($services_names)) {
 								$services_names = [''];
 								$services_prices = [''];
-								$services_descs = [''];
+								$services_ofscs = [''];
 							}
 							foreach ($services_names as $index => $name) :
 							?>
 								<div class="pn-customers-manager-service-group pn-customers-manager-mb-15">
 									<input type="text" name="services_name[]" placeholder="<?php esc_attr_e('Service name', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-5" value="<?php echo esc_attr($name); ?>">
 									<input type="text" name="services_price[]" placeholder="<?php esc_attr_e('Price', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-5" value="<?php echo esc_attr($services_prices[$index] ?? ''); ?>">
-									<textarea name="services_desc[]" rows="2" placeholder="<?php esc_attr_e('Description', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($services_descs[$index] ?? ''); ?></textarea>
+									<textarea name="services_desc[]" rows="2" placeholder="<?php esc_attr_e('Description', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($services_ofscs[$index] ?? ''); ?></textarea>
 								</div>
 							<?php endforeach; ?>
 							<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-service pn-cm-mt-5">
-								<span class="material-icons-outlined">add</span>
+								
 								<?php esc_html_e('Add Service', 'pn-customers-manager'); ?>
 							</button>
 							<p class="pn-customers-manager-description"><?php esc_html_e('List your services/products with prices.', 'pn-customers-manager'); ?></p>
@@ -697,7 +697,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 								</div>
 							<?php endforeach; ?>
 							<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-testimonial pn-cm-mt-5">
-								<span class="material-icons-outlined">add</span>
+								
 								<?php esc_html_e('Add Testimonial', 'pn-customers-manager'); ?>
 							</button>
 							<p class="pn-customers-manager-description"><?php esc_html_e('Customer testimonials.', 'pn-customers-manager'); ?></p>
@@ -729,11 +729,11 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 
 						<div class="pn-customers-manager-form-actions pn-customers-manager-display-flex pn-customers-manager-gap-10">
 							<button type="submit" name="action" value="save" class="pn-customers-manager-btn pn-customers-manager-btn-primary">
-								<span class="material-icons-outlined pn-customers-manager-vertical-align-middle">save</span>
+								
 								<?php esc_html_e('Save Data', 'pn-customers-manager'); ?>
 							</button>
 							<button type="submit" name="action" value="generate" class="pn-customers-manager-btn pn-customers-manager-btn-secondary" id="pn-cm-generate-page-btn">
-								<span class="material-icons-outlined pn-customers-manager-vertical-align-middle">auto_awesome</span>
+								
 								<?php esc_html_e('Generate Page with AI', 'pn-customers-manager'); ?>
 							</button>
 						</div>
@@ -748,7 +748,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 			<div class="pn-customers-manager-toggle-wrapper pn-customers-manager-section-wrapper pn-customers-manager-mb-20">
 				<a href="#" class="pn-customers-manager-toggle pn-customers-manager-width-100-percent pn-customers-manager-text-decoration-none">
 					<h2 class="pn-customers-manager-mb-0">
-						<span class="material-icons-outlined pn-customers-manager-vertical-align-middle">pages</span>
+						
 						<?php esc_html_e('Created Pages', 'pn-customers-manager'); ?>
 						<span class="pn-customers-manager-badge"><?php echo count($created_pages); ?></span>
 					</h2>
@@ -1124,7 +1124,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 			<div class="pn-customers-manager-toggle-wrapper pn-customers-manager-section-wrapper pn-customers-manager-mb-20">
 				<a href="#" class="pn-customers-manager-toggle pn-customers-manager-width-100-percent pn-customers-manager-text-decoration-none">
 					<h2 class="pn-customers-manager-mb-0">
-						<span class="material-icons-outlined pn-customers-manager-vertical-align-middle">slideshow</span>
+						
 						<?php esc_html_e('Sales Presentation Data', 'pn-customers-manager'); ?>
 					</h2>
 				</a>
@@ -1178,22 +1178,22 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 									<?php
 									$services_names = is_array($data['services_name']) ? $data['services_name'] : [];
 									$services_prices = is_array($data['services_price']) ? $data['services_price'] : [];
-									$services_descs = is_array($data['services_desc']) ? $data['services_desc'] : [];
+									$services_ofscs = is_array($data['services_desc']) ? $data['services_desc'] : [];
 									if (empty($services_names)) {
 										$services_names = [''];
 										$services_prices = [''];
-										$services_descs = [''];
+										$services_ofscs = [''];
 									}
 									foreach ($services_names as $index => $name) :
 									?>
 										<div class="pn-customers-manager-service-group pn-customers-manager-mb-15">
 											<input type="text" name="services_name[]" placeholder="<?php esc_attr_e('Service name', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-5" value="<?php echo esc_attr($name); ?>">
 											<input type="text" name="services_price[]" placeholder="<?php esc_attr_e('Price', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-5" value="<?php echo esc_attr($services_prices[$index] ?? ''); ?>">
-											<textarea name="services_desc[]" rows="2" placeholder="<?php esc_attr_e('Description', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($services_descs[$index] ?? ''); ?></textarea>
+											<textarea name="services_desc[]" rows="2" placeholder="<?php esc_attr_e('Description', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($services_ofscs[$index] ?? ''); ?></textarea>
 										</div>
 									<?php endforeach; ?>
 									<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-service-sp pn-cm-mt-5">
-										<span class="material-icons-outlined">add</span>
+										
 										<?php esc_html_e('Add Service', 'pn-customers-manager'); ?>
 									</button>
 									<p class="pn-customers-manager-description"><?php esc_html_e('List your services/products with prices.', 'pn-customers-manager'); ?></p>
@@ -1225,7 +1225,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 										</div>
 									<?php endforeach; ?>
 									<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-testimonial-sp pn-cm-mt-5">
-										<span class="material-icons-outlined">add</span>
+										
 										<?php esc_html_e('Add Testimonial', 'pn-customers-manager'); ?>
 									</button>
 									<p class="pn-customers-manager-description"><?php esc_html_e('Customer testimonials.', 'pn-customers-manager'); ?></p>
@@ -1267,11 +1267,11 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 
 						<div class="pn-customers-manager-form-actions pn-customers-manager-display-flex pn-customers-manager-gap-10">
 							<button type="submit" name="action" value="save" class="pn-customers-manager-btn pn-customers-manager-btn-primary">
-								<span class="material-icons-outlined pn-customers-manager-vertical-align-middle">save</span>
+								
 								<?php esc_html_e('Save Data', 'pn-customers-manager'); ?>
 							</button>
 							<button type="submit" name="action" value="generate" class="pn-customers-manager-btn pn-customers-manager-btn-secondary" id="pn-cm-generate-page-sp-btn">
-								<span class="material-icons-outlined pn-customers-manager-vertical-align-middle">auto_awesome</span>
+								
 								<?php esc_html_e('Generate Page with AI', 'pn-customers-manager'); ?>
 							</button>
 						</div>
@@ -1286,7 +1286,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 			<div class="pn-customers-manager-toggle-wrapper pn-customers-manager-section-wrapper pn-customers-manager-mb-20">
 				<a href="#" class="pn-customers-manager-toggle pn-customers-manager-width-100-percent pn-customers-manager-text-decoration-none">
 					<h2 class="pn-customers-manager-mb-0">
-						<span class="material-icons-outlined pn-customers-manager-vertical-align-middle">pages</span>
+						
 						<?php esc_html_e('Created Presentations', 'pn-customers-manager'); ?>
 						<span class="pn-customers-manager-badge"><?php echo count($created_pages); ?></span>
 					</h2>
@@ -1315,15 +1315,15 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 								</div>
 								<div class="pn-cm-page-actions pn-customers-manager-display-flex pn-customers-manager-gap-10">
 									<a href="<?php echo esc_url(get_edit_post_link($page_id)); ?>" class="pn-customers-manager-btn pn-customers-manager-btn-small pn-customers-manager-btn-transparent">
-										<span class="material-icons-outlined">edit</span>
+										
 										<?php esc_html_e('Edit', 'pn-customers-manager'); ?>
 									</a>
 									<a href="<?php echo esc_url(get_permalink($page_id)); ?>" target="_blank" class="pn-customers-manager-btn pn-customers-manager-btn-small pn-customers-manager-btn-transparent">
-										<span class="material-icons-outlined">visibility</span>
+										
 										<?php esc_html_e('View', 'pn-customers-manager'); ?>
 									</a>
 									<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-small pn-customers-manager-btn-danger pn-cm-delete-sales-presentation-page" data-page-id="<?php echo esc_attr($page_id); ?>">
-										<span class="material-icons-outlined">delete</span>
+										
 										<?php esc_html_e('Delete', 'pn-customers-manager'); ?>
 									</button>
 								</div>

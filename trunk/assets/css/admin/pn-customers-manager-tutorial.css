@@ -341,3 +341,12 @@
     font-size: 13px;
   }
 }
+/* pn-suite-tutorial-scroll-fix-20261220: internal scroll for the tutorial body. The step scrolls
+   inside the box while the header and footer stay pinned (sticky), so
+   the bottom options are always reachable, also on mobile. */
+.pn-customers-manager-tutorial-box { overflow: hidden; }
+.pn-customers-manager-tutorial-step { flex: 1 1 auto; min-height: 0; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.pn-customers-manager-tutorial-header { position: sticky; top: 0; z-index: 3; background: #ffffff; flex-shrink: 0; }
+.pn-customers-manager-tutorial-footer { position: sticky; bottom: 0; z-index: 3; background: #ffffff; flex-shrink: 0; }
+.pn-customers-manager-tutorial-content { overflow: visible; flex: none; min-height: 0; }
+@media screen and (max-width: 782px) { .pn-customers-manager-tutorial-box { max-height: calc(100dvh - 24px); } }

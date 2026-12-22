@@ -140,7 +140,7 @@
     var phone = phoneInput ? phoneInput.value.trim() : '';
 
     if (!phone) {
-      result.textContent = i18n.noPhone || 'Introduce un numero de telefono de prueba.';
+      result.textContent = i18n.noPhone || 'Introduce un numero of telefono of prueba.';
       result.style.color = '#d63638';
       return;
     }
@@ -193,7 +193,7 @@
     btn.disabled = true;
     btn.style.display = 'none';
     stopBtn.style.display = 'inline-block';
-    result.textContent = i18n.listening || 'Escuchando... Envia un mensaje de WhatsApp a tu numero de empresa.';
+    result.textContent = i18n.listening || 'Escuchando... Envia un mensaje of WhatsApp a tu numero of empresa.';
     result.style.color = '#2271b1';
     listenCount = 0;
 
@@ -236,7 +236,7 @@
     stopBtn.style.display = 'none';
 
     if (result.style.color !== 'rgb(0, 163, 42)') { // not already success (green)
-      result.textContent = i18n.listenStopped || 'Escucha detenida.';
+      result.textContent = i18n.listenStopped || 'Escucha oftenida.';
       result.style.color = '#666';
     }
   }
@@ -247,7 +247,7 @@
     listenCount++;
     if (listenCount > LISTEN_MAX_POLLS) {
       stopWebhookListen();
-      result.textContent = i18n.listenTimeout || 'Tiempo de espera agotado. No se recibio ningun mensaje.';
+      result.textContent = i18n.listenTimeout || 'Tiempo of espera agotado. No se recibio ningun mensaje.';
       result.style.color = '#d63638';
       return;
     }
@@ -279,7 +279,7 @@
         if (res.found) {
           stopWebhookListen();
           var info = (res.name ? res.name + ' (' + res.phone + ')' : res.phone);
-          result.textContent = (i18n.messageReceived || 'Mensaje recibido de') +
+          result.textContent = (i18n.messageReceived || 'Message recibido of') +
             ' ' + info + ': "' + res.message + '"';
           result.style.color = '#00a32a';
         }

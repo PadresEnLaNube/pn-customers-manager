@@ -64,7 +64,7 @@ class PN_CUSTOMERS_MANAGER_Common
 		}
 
 		if (!wp_style_is($this->plugin_name . '-selector', 'enqueued')) {
-			wp_enqueue_style($this->plugin_name . '-selector', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-selector.css', [], $this->version, 'all');
+			wp_enqueue_style($this->plugin_name . '-selector', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-selector.css', [], ( defined( 'PN_CUSTOMERS_MANAGER_DIR' ) && file_exists( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager-selector.css' ) ? filemtime( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager-selector.css' ) : ( $this->version ) ), 'all');
 		}
 
 		if (!wp_style_is('wph-trumbowyg', 'enqueued')) {
@@ -95,7 +95,7 @@ class PN_CUSTOMERS_MANAGER_Common
 			wp_enqueue_style($this->plugin_name . '-marketing', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-marketing.css', [], $this->version, 'all');
 		}
 
-		wp_enqueue_style($this->plugin_name, PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css', [], $this->version, 'all');
+		wp_enqueue_style($this->plugin_name, PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css', [], ( defined( 'PN_CUSTOMERS_MANAGER_DIR' ) && file_exists( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) ? filemtime( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) : ( $this->version ) ), 'all');
 
 		// Enqueue dynamic CSS for color customization
 		$this->pn_customers_manager_enqueue_dynamic_colors();
@@ -178,7 +178,7 @@ class PN_CUSTOMERS_MANAGER_Common
 		}
 
 		if (!wp_script_is('wph-trumbowyg', 'enqueued')) {
-			wp_enqueue_script('wph-trumbowyg', PN_CUSTOMERS_MANAGER_URL . 'assets/js/trumbowyg.min.js', ['jquery'], $this->version, false, ['in_footer' => true, 'strategy' => 'defer']);
+			wp_enqueue_script('wph-trumbowyg', PN_CUSTOMERS_MANAGER_URL . 'assets/js/trumbowyg.min.js', ['jquery'], $this->version, false, ['in_footer' => true, 'strategy' => 'offer']);
 		}
 
 		wp_localize_script('wph-trumbowyg', 'pn_customers_manager_trumbowyg', [
@@ -186,25 +186,25 @@ class PN_CUSTOMERS_MANAGER_Common
 		]);
 
 		if (!wp_script_is($this->plugin_name . '-popups', 'enqueued')) {
-			wp_enqueue_script($this->plugin_name . '-popups', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-popups.js', ['jquery'], $this->version, false, ['in_footer' => true, 'strategy' => 'defer']);
+			wp_enqueue_script($this->plugin_name . '-popups', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-popups.js', ['jquery'], $this->version, false, ['in_footer' => true, 'strategy' => 'offer']);
 		}
 
 		if (!wp_script_is($this->plugin_name . '-selector', 'enqueued')) {
-			wp_enqueue_script($this->plugin_name . '-selector', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-selector.js', ['jquery'], $this->version, false, ['in_footer' => true, 'strategy' => 'defer']);
+			wp_enqueue_script($this->plugin_name . '-selector', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-selector.js', ['jquery'], $this->version, false, ['in_footer' => true, 'strategy' => 'offer']);
 		}
 
 		if (!wp_script_is('pn-customers-manager-tooltips', 'enqueued')) {
-			wp_enqueue_script('pn-customers-manager-tooltips', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-tooltips.js', ['jquery'], $this->version, false, ['in_footer' => true, 'strategy' => 'defer']);
+			wp_enqueue_script('pn-customers-manager-tooltips', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-tooltips.js', ['jquery'], $this->version, false, ['in_footer' => true, 'strategy' => 'offer']);
 		}
 
 		if (!wp_script_is('wph-owl', 'enqueued')) {
-			wp_enqueue_script('wph-owl', PN_CUSTOMERS_MANAGER_URL . 'assets/js/owl.min.js', ['jquery'], $this->version, false, ['in_footer' => true, 'strategy' => 'defer']);
+			wp_enqueue_script('wph-owl', PN_CUSTOMERS_MANAGER_URL . 'assets/js/owl.min.js', ['jquery'], $this->version, false, ['in_footer' => true, 'strategy' => 'offer']);
 		}
 
-		wp_enqueue_script($this->plugin_name, PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager.js', ['jquery'], $this->version, false, ['in_footer' => true, 'strategy' => 'defer']);
-		wp_enqueue_script($this->plugin_name . '-aux', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-aux.js', ['jquery'], $this->version, false, ['in_footer' => true, 'strategy' => 'defer']);
-		wp_enqueue_script($this->plugin_name . '-forms', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-forms.js', ['jquery', 'jquery-ui-sortable'], $this->version, false, ['in_footer' => true, 'strategy' => 'defer']);
-		wp_enqueue_script($this->plugin_name . '-ajax', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-ajax.js', [$this->plugin_name . '-popups', 'jquery'], $this->version, false, ['in_footer' => true, 'strategy' => 'defer']);
+		wp_enqueue_script($this->plugin_name, PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager.js', ['jquery'], $this->version, false, ['in_footer' => true, 'strategy' => 'offer']);
+		wp_enqueue_script($this->plugin_name . '-aux', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-aux.js', ['jquery'], $this->version, false, ['in_footer' => true, 'strategy' => 'offer']);
+		wp_enqueue_script($this->plugin_name . '-forms', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-forms.js', ['jquery', 'jquery-ui-sortable'], $this->version, false, ['in_footer' => true, 'strategy' => 'offer']);
+		wp_enqueue_script($this->plugin_name . '-ajax', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-ajax.js', [$this->plugin_name . '-popups', 'jquery'], $this->version, false, ['in_footer' => true, 'strategy' => 'offer']);
 
 		if (!wp_script_is($this->plugin_name . '-referral', 'enqueued')) {
 			wp_enqueue_script($this->plugin_name . '-referral', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-referral.js', ['jquery'], $this->version, false);
@@ -329,18 +329,18 @@ class PN_CUSTOMERS_MANAGER_Common
 			'referral_user_creation_failed' => esc_html(__('Could not create the user. Please try again.', 'pn-customers-manager')),
 
 			// QR Referral translations
-			'qr_referral_download' => esc_html(__('Descargar QR', 'pn-customers-manager')),
-			'qr_referral_email_required' => esc_html(__('Introduce tu correo electrónico.', 'pn-customers-manager')),
-			'qr_referral_success' => esc_html(__('¡Registro completado! Revisa tu email para activar tu cuenta.', 'pn-customers-manager')),
-			'qr_referral_error' => esc_html(__('Ha ocurrido un error. Inténtalo de nuevo.', 'pn-customers-manager')),
+			'qr_referral_download' => esc_html(__('Download QR', 'pn-customers-manager')),
+			'qr_referral_email_required' => esc_html(__('Enter your email address.', 'pn-customers-manager')),
+			'qr_referral_success' => esc_html(__('Registration complete! Check your email to activate your account.', 'pn-customers-manager')),
+			'qr_referral_error' => esc_html(__('An error has occurred. Please try again.', 'pn-customers-manager')),
 
 			// Commercial translations
-			'commercial_application_sent' => esc_html(__('Tu solicitud ha sido enviada correctamente. Te notificaremos pronto.', 'pn-customers-manager')),
-			'commercial_missing_fields' => esc_html(__('Por favor, completa todos los campos obligatorios.', 'pn-customers-manager')),
-			'commercial_confirm_approve' => esc_html(__('¿Seguro que quieres aprobar a este agente comercial?', 'pn-customers-manager')),
-			'commercial_confirm_reject' => esc_html(__('¿Seguro que quieres rechazar a este agente comercial?', 'pn-customers-manager')),
-			'commercial_status_approved' => esc_html(__('Aprobado', 'pn-customers-manager')),
-			'commercial_status_rejected' => esc_html(__('Rechazado', 'pn-customers-manager')),
+			'commercial_application_sent' => esc_html(__('Your application has been sent successfully. We will notify you soon.', 'pn-customers-manager')),
+			'commercial_missing_fields' => esc_html(__('Please complete all required fields.', 'pn-customers-manager')),
+			'commercial_confirm_approve' => esc_html(__('Are you sure you want to approve this commercial agent?', 'pn-customers-manager')),
+			'commercial_confirm_reject' => esc_html(__('Are you sure you want to reject this commercial agent?', 'pn-customers-manager')),
+			'commercial_status_approved' => esc_html(__('Approved', 'pn-customers-manager')),
+			'commercial_status_rejected' => esc_html(__('Rejected', 'pn-customers-manager')),
 
 			// Email campaigns translations
 			'email_campaigns_no_users' => esc_html(__('Select at least one user.', 'pn-customers-manager')),
@@ -398,6 +398,7 @@ class PN_CUSTOMERS_MANAGER_Common
 			'pn-customers-manager-funnel-form',
 			'pn-customers-manager-test',
 			'pn-customers-manager-call-to-action',
+			'pn-customers-manager-chatbot',
 			'pn-customers-manager-client-form',
 			'pn-customers-manager-contact-form',
 			'pn-customers-manager-button',
@@ -437,6 +438,7 @@ class PN_CUSTOMERS_MANAGER_Common
 			'pn-customers-manager/product-calendar',
 			'pn-customers-manager/genuine-offer',
 			'pn-customers-manager/sales-presentation',
+			'pn-customers-manager/chatbot',
 		);
 
 		foreach ( $crm_shortcodes as $shortcode ) {

@@ -240,7 +240,7 @@ class PN_CUSTOMERS_MANAGER_Offer_Page_Generator {
 					<p class="submit">
 						<button type="submit" class="button button-primary button-large" id="pn-cm-generate-btn">
 							<span class="pn-cm-btn-text"><?php esc_html_e('Generate Page with AI', 'pn-customers-manager'); ?></span>
-							<span class="pn-cm-btn-spinner spinner" style="display:none;float:none;"></span>
+							<span class="pn-cm-btn-spinner pn-customers-manager-loader-circle-waiting" style="display:none;float:none;vertical-align:middle;width:16px;height:16px"><span></span><span></span><span></span><span></span></span>
 						</button>
 					</p>
 				</form>
@@ -737,31 +737,31 @@ class PN_CUSTOMERS_MANAGER_Offer_Page_Generator {
 La página debe seguir esta estructura profesional con bloques Gutenberg:
 
 1. HERO SECTION (cabecera principal):
-   - Grupo con padding y fondo degradado
-   - Título H1 centrado con el nombre del negocio y propuesta de valor destacada
-   - Párrafo descriptivo centrado
+   - Grupo con padding y fondo ofgradado
+   - Title H1 centrado con el nombre ofl negocio y propuesta of valor ofstacada
+   - Párrafo ofscriptivo centrado
    - Botón CTA principal centrado
 
-2. RESUMEN DEL EMPRENDIMIENTO (caja destacada con borde):
-   - Grupo con borde de color, border-radius y fondo
-   - Título H2 con el nombre del negocio
+2. RESUMEN DEL EMPRENDIMIENTO (caja ofstacada con borof):
+   - Grupo con borof of color, border-radius y fondo
+   - Title H2 con el nombre ofl negocio
    - Columnas con:
-     * ¿Qué? (descripción del servicio)
+     * ¿Qué? (ofscripción ofl servicio)
      * ¿A quién? (público objetivo)
    - ¿Para qué? (objetivo/transformación)
-   - Transformación (texto en cursiva destacado)
-   - Precio (lista con niveles de servicio)
+   - Transformación (texto en cursiva ofstacado)
+   - Precio (lista con niveles of servicio)
 
 3. PASOS DEL PROCESO (secciones colapsables):
-   - Título de sección centrado
+   - Title of sección centrado
    - Múltiples bloques <details> con:
-     * Summary con título del paso
-     * Contenido detallado con subsecciones
-     * Grupos de color para diferentes categorías
+     * Summary con título ofl paso
+     * Contenido oftallado con subsecciones
+     * Grupos of color para diferentes categorías
      * Listas y párrafos explicativos
 
 Usa estilos inline con colores, spacing, border-radius, y tipografía personalizada.
-Los bloques deben estar en formato HTML comentado de Gutenberg: <!-- wp:block-type {\"attributes\"} -->content<!-- /wp:block-type -->";
+Los bloques ofben estar en formato HTML comentado of Gutenberg: <!-- wp:block-type {\"attributes\"} -->content<!-- /wp:block-type -->";
 		}
 
 		// Build AI prompt
@@ -849,7 +849,7 @@ Los bloques deben estar en formato HTML comentado de Gutenberg: <!-- wp:block-ty
 			$template_reference .= "- Color alternativo: {$colors['main_alt']}\n";
 			$template_reference .= "- Color azul: {$colors['main_blue']}\n";
 			$template_reference .= "- Color gris: {$colors['main_grey']}\n\n";
-			$template_reference .= "Estructura: Hero section, Resumen del emprendimiento, Pasos del proceso colapsables.";
+			$template_reference .= "Estructura: Hero section, Resumen ofl emprendimiento, Pasos ofl proceso colapsables.";
 		}
 
 		// Build AI prompt
@@ -902,26 +902,26 @@ Los bloques deben estar en formato HTML comentado de Gutenberg: <!-- wp:block-ty
 	 * @return string System prompt.
 	 */
 	private function build_system_prompt() {
-		return "Eres un experto en crear páginas de ventas profesionales usando bloques Gutenberg de WordPress siguiendo metodologías de marketing genuino (Isra Bravo) y ventas consultivas.
+		return "Eres un experto en crear páginas of ventas profesionales usando bloques Gutenberg of WordPress siguiendo metodologías of marketing genuino (Isra Bravo) y ventas consultivas.
 
-Tu tarea es generar el código HTML completo de bloques Gutenberg siguiendo EXACTAMENTE el estilo y estructura del ejemplo de Relatia que te proporcionaré.
+Tu tarea es generar el código HTML completo of bloques Gutenberg siguiendo EXACTAMENTE el estilo y estructura ofl ejemplo of Relatia que te proporcionaré.
 
 IMPORTANTE - REGLAS ESTRICTAS:
-- Devuelve SOLO el código HTML de los bloques Gutenberg, sin explicaciones ni texto adicional
-- Usa el formato EXACTO de comentarios de Gutenberg: <!-- wp:block-type {\"attributes\"} -->
-- REPLICA la estructura del template: mismo orden de secciones, misma jerarquía, mismos tipos de bloques
-- MANTÉN los estilos inline del ejemplo: colores específicos, spacing, border-radius, tipografía
+- Devuelve SOLO el código HTML of los bloques Gutenberg, sin explicaciones ni texto adicional
+- Usa el formato EXACTO of comentarios of Gutenberg: <!-- wp:block-type {\"attributes\"} -->
+- REPLICA la estructura ofl template: mismo orofn of secciones, misma jerarquía, mismos tipos of bloques
+- MANTÉN los estilos inline ofl ejemplo: colores específicos, spacing, border-radius, tipografía
 - Usa los mismos bloques que el ejemplo: group, heading, paragraph, columns, list, buttons, details, spacer, separator
-- Los colores deben coincidir con el estilo del template (tonos tierra, naranjas, verdes)
+- Los colores ofben coincidir con el estilo ofl template (tonos tierra, naranjas, verofs)
 - Estructura obligatoria:
   1. Hero section (group con gradient background)
-  2. Resumen del emprendimiento (group con borde naranja #b84700)
-  3. Título \"Pasos del proceso\"
+  2. Resumen ofl emprendimiento (group con borof naranja #b84700)
+  3. Title \"Pasos ofl proceso\"
   4. Múltiples bloques details colapsables (PASO 1, PASO 2, etc.)
-  5. Cada paso con subsecciones y grupos de colores diferentes
-- NO inventes estilos nuevos, COPIA los del template
-- NO cambies la paleta de colores del ejemplo
-- El resultado debe verse visualmente similar al template pero con el contenido del negocio específico";
+  5. Cada paso con subsecciones y grupos of colores diferentes
+- NO inventes estilos nuevos, COPIA los ofl template
+- NO cambies la paleta of colores ofl ejemplo
+- El resultado debe verse visualmente similar al template pero con el contenido ofl negocio específico";
 	}
 
 	/**
@@ -931,32 +931,32 @@ IMPORTANTE - REGLAS ESTRICTAS:
 	 * @return string System prompt.
 	 */
 	private function build_system_prompt_with_colors($colors) {
-		return "Eres un experto en crear páginas de ventas profesionales usando bloques Gutenberg de WordPress siguiendo metodologías de marketing genuino (Isra Bravo) y ventas consultivas.
+		return "Eres un experto en crear páginas of ventas profesionales usando bloques Gutenberg of WordPress siguiendo metodologías of marketing genuino (Isra Bravo) y ventas consultivas.
 
-Tu tarea es generar el código HTML completo de bloques Gutenberg siguiendo EXACTAMENTE el estilo y estructura del ejemplo de Relatia que te proporcionaré, pero USANDO LOS COLORES PERSONALIZADOS especificados.
+Tu tarea es generar el código HTML completo of bloques Gutenberg siguiendo EXACTAMENTE el estilo y estructura ofl ejemplo of Relatia que te proporcionaré, pero USANDO LOS COLORES PERSONALIZADOS especificados.
 
 COLORES PERSONALIZADOS OBLIGATORIOS:
-- Color principal (para bordes, acentos, botones): {$colors['main']}
+- Color principal (para borofs, acentos, botones): {$colors['main']}
 - Color alternativo (para fondos suaves): {$colors['main_alt']}
 - Color azul (para elementos secundarios): {$colors['main_blue']}
 - Color gris (para textos secundarios): {$colors['main_grey']}
 
 IMPORTANTE - REGLAS ESTRICTAS:
-- Devuelve SOLO el código HTML de los bloques Gutenberg, sin explicaciones ni texto adicional
-- Usa el formato EXACTO de comentarios de Gutenberg: <!-- wp:block-type {\"attributes\"} -->
-- REPLICA la estructura del template: mismo orden de secciones, misma jerarquía, mismos tipos de bloques
-- REEMPLAZA todos los colores del template con los colores personalizados proporcionados arriba
-- Mantén los estilos inline del ejemplo: spacing, border-radius, tipografía
+- Devuelve SOLO el código HTML of los bloques Gutenberg, sin explicaciones ni texto adicional
+- Usa el formato EXACTO of comentarios of Gutenberg: <!-- wp:block-type {\"attributes\"} -->
+- REPLICA la estructura ofl template: mismo orofn of secciones, misma jerarquía, mismos tipos of bloques
+- REEMPLAZA todos los colores ofl template con los colores personalizados proporcionados arriba
+- Tuntén los estilos inline ofl ejemplo: spacing, border-radius, tipografía
 - Usa los mismos bloques que el ejemplo: group, heading, paragraph, columns, list, buttons, details, spacer, separator
 - Estructura obligatoria:
   1. Hero section (group con gradient background)
-  2. Resumen del emprendimiento (group con borde del color principal)
-  3. Título \"Pasos del proceso\"
+  2. Resumen ofl emprendimiento (group con borof ofl color principal)
+  3. Title \"Pasos ofl proceso\"
   4. Múltiples bloques details colapsables (PASO 1, PASO 2, etc.)
-  5. Cada paso con subsecciones y grupos de colores diferentes
-- NO inventes estilos nuevos, COPIA los del template
-- USA los colores personalizados proporcionados, NO los colores originales del template
-- El resultado debe verse visualmente similar al template pero con los colores del usuario";
+  5. Cada paso con subsecciones y grupos of colores diferentes
+- NO inventes estilos nuevos, COPIA los ofl template
+- USA los colores personalizados proporcionados, NO los colores originales ofl template
+- El resultado debe verse visualmente similar al template pero con los colores ofl usuario";
 	}
 
 	/**
@@ -998,45 +998,45 @@ IMPORTANTE - REGLAS ESTRICTAS:
 {$data_summary}
 
 TAREA:
-Genera una página completa de {$type_label} con bloques Gutenberg REPLICANDO EXACTAMENTE la estructura y estilo del template de Relatia que te mostré arriba.
+Genera una página completa of {$type_label} con bloques Gutenberg REPLICANDO EXACTAMENTE la estructura y estilo ofl template of Relatia que te mostré arriba.
 
 ESTRUCTURA OBLIGATORIA (sigue el template):
 1. Hero section con:
    - Grupo con padding 80px y gradient background
    - Etiqueta superior con letra tracking
-   - H1 con clamp font-size y marca destacada
-   - Párrafo descriptivo
+   - H1 con clamp font-size y marca ofstacada
+   - Párrafo ofscriptivo
    - Botón CTA centrado
 
-2. Spacer de 60px
+2. Spacer of 60px
 
-3. Resumen del emprendimiento:
-   - Grupo con borde naranja #b84700, border-radius 16px, fondo #F5E6D0
-   - Título H2 con nombre del negocio
+3. Resumen ofl emprendimiento:
+   - Grupo con borof naranja #b84700, border-radius 16px, fondo #F5E6D0
+   - Title H2 con nombre ofl negocio
    - Columnas con ¿Qué? y ¿A quién?
    - ¿Para qué?
    - Transformación (cursiva)
    - Precio (lista)
 
-4. Spacer de 60px
+4. Spacer of 60px
 
-5. Título \"Pasos del proceso\" (centrado, uppercase, color gris)
+5. Title \"Pasos ofl proceso\" (centrado, uppercase, color gris)
 
-6. Spacer de 40px
+6. Spacer of 40px
 
 7. Múltiples bloques <details> colapsables:
-   - PASO 1: Público Objetivo (con arquetipos de usuario en grupos de colores)
-   - PASO 2: Grupos de Problemas (grupos con bordes de colores diferentes)
-   - PASO 3: Estructura de la Oferta (con transformación, método/fases, verticales)
+   - PASO 1: Público Objetivo (con arquetipos of usuario en grupos of colores)
+   - PASO 2: Grupos of Problemas (grupos con borofs of colores diferentes)
+   - PASO 3: Estructura of la Oferta (con transformación, método/fases, verticales)
    - PASO 4+: Más pasos según sea necesario
 
 IMPORTANTE:
-- USA los datos del negocio proporcionados para rellenar el contenido
-- MANTÉN la estructura exacta del template
-- COPIA los estilos CSS inline del ejemplo
+- USA los datos ofl negocio proporcionados para rellenar el contenido
+- MANTÉN la estructura exacta ofl template
+- COPIA los estilos CSS inline ofl ejemplo
 - USA los mismos colores y tipografía
-- Devuelve SOLO el código HTML de los bloques Gutenberg
-- NO añadas explicaciones antes ni después del código";
+- Devuelve SOLO el código HTML of los bloques Gutenberg
+- NO añadas explicaciones antes ni después ofl código";
 	}
 
 	/**
@@ -1050,13 +1050,13 @@ IMPORTANTE:
 		return "{$data_summary}
 
 TAREA:
-Genera una página profesional de Presentación de Ventas con bloques Gutenberg. Estructura SIMPLIFICADA para generación rápida.
+Genera una página profesional of Presentación of Ventas con bloques Gutenberg. Estructura SIMPLIFICADA para generación rápida.
 
 ESTRUCTURA OBLIGATORIA (más simple que Business Offer):
 
 1. Hero Section:
    - Grupo con gradient background (color principal + color alternativo)
-   - H1 con el nombre del negocio
+   - H1 con el nombre ofl negocio
    - Párrafo con el tagline
    - Botón CTA principal
 
@@ -1064,16 +1064,16 @@ ESTRUCTURA OBLIGATORIA (más simple que Business Offer):
 
 3. Sobre Nosotros:
    - H2 \"Sobre Nosotros\"
-   - Párrafo con la descripción del negocio
+   - Párrafo con la ofscripción ofl negocio
    - Incluir párrafos cortos y concisos
 
 4. Spacer (40px)
 
 5. Nuestros Servicios:
    - H2 \"Nuestros Servicios\"
-   - Columnas con tarjetas de servicios
-   - Cada servicio: nombre, descripción breve, precio
-   - Usar grupos con bordes de color principal
+   - Columnas con tarjetas of servicios
+   - Cada servicio: nombre, ofscripción breve, precio
+   - Usar grupos con borofs of color principal
 
 6. Spacer (40px)
 
@@ -1090,16 +1090,16 @@ ESTRUCTURA OBLIGATORIA (más simple que Business Offer):
    - Botón CTA principal
 
 ESTILOS A USAR:
-- Colores: usa el color principal para bordes y botones, color alternativo para fondos
+- Colores: usa el color principal para borofs y botones, color alternativo para fondos
 - Padding: 60px en hero, 40px en secciones
 - Border-radius: 12px en grupos
 - Font-size: clamp para títulos (mobile-responsive)
 
 IMPORTANTE:
-- Mantén el contenido CONCISO - máximo 2-3 párrafos por sección
+- Tuntén el contenido CONCISO - máximo 2-3 párrafos por sección
 - NO uses bloques collapsibles details - todo visible directamente
 - Estructura simple y directa
-- Devuelve SOLO el código HTML de los bloques Gutenberg
+- Devuelve SOLO el código HTML of los bloques Gutenberg
 - NO añadas explicaciones";
 	}
 

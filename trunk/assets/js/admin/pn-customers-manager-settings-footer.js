@@ -19,32 +19,12 @@
     });
   }
 
-  /* Inject save-spinner keyframes */
-  var spinStyle = document.createElement('style');
-  spinStyle.textContent = '@keyframes pn-cm-save-spin{to{transform:rotate(360deg)}}';
-  document.head.appendChild(spinStyle);
-
-  /* Save — dispatch submit on the form */
+  // Save - trigger the existing form submit
   saveBtn.addEventListener('click', function () {
     var form = document.getElementById('pn-customers-manager-form-setting');
-    if (!form) return;
-
-    /* Show loader next to button */
-    saveBtn.disabled = true;
-    var prev = saveBtn.parentNode.querySelector('.pn-cm-save-loader');
-    if (prev) prev.remove();
-    var loader = document.createElement('span');
-    loader.className = 'pn-cm-save-loader';
-    loader.style.cssText = 'display:inline-block;width:18px;height:18px;margin-left:8px;vertical-align:middle;border:2px solid rgba(0,0,0,.15);border-top-color:currentColor;border-radius:50%;animation:pn-cm-save-spin .6s linear infinite;';
-    saveBtn.parentNode.insertBefore(loader, saveBtn.nextSibling);
-
-    /* Hide loader when AJAX completes */
-    jQuery(document).one('ajaxComplete', function () {
-      saveBtn.disabled = false;
-      if (loader.parentNode) loader.remove();
-    });
-
-    jQuery(form).trigger('submit');
+    if (form) {
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    }
   });
 
   // Hide banner image
@@ -307,7 +287,7 @@
     accountingTestBtn.addEventListener('click', function () {
       var resultDiv = document.getElementById('pn-cm-accounting-test-result');
       accountingTestBtn.disabled = true;
-      accountingTestBtn.textContent = 'Enviando...';
+      accountingTestBtn.textContent = 'Sending...';
 
       var fd = new FormData();
       fd.append('action', 'pn_customers_manager_ajax');
@@ -330,7 +310,7 @@
           accountingTestBtn.textContent = 'Send Test Email';
         })
         .catch(function () {
-          resultDiv.innerHTML = '<div style="background: #f8d7da; border: 1px solid #f5c6cb; padding: 10px; border-radius: 4px; margin-top: 10px;">❌ Error de red</div>';
+          resultDiv.innerHTML = '<div style="background: #f8d7da; border: 1px solid #f5c6cb; padding: 10px; border-radius: 4px; margin-top: 10px;">❌ Error of red</div>';
           accountingTestBtn.disabled = false;
           accountingTestBtn.textContent = 'Send Test Email';
         });

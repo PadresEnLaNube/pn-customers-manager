@@ -18,29 +18,29 @@ class PN_CUSTOMERS_MANAGER_Connector_Outlook extends PN_CUSTOMERS_MANAGER_Conver
 
 	const API_BASE = 'https://graph.microsoft.com/v1.0/me';
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function platform_slug() {
 		return 'outlook';
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function platform_label() {
 		return 'Outlook';
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function platform_icon() {
 		return 'mail_outline';
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function has_credentials() {
 		$client_id     = get_option( 'pn_customers_manager_outlook_client_id', '' );
 		$client_secret = get_option( 'pn_customers_manager_outlook_client_secret', '' );
 		return ! empty( $client_id ) && ! empty( $client_secret );
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function is_configured() {
 		return self::has_credentials() && ! empty( get_option( 'pn_customers_manager_outlook_access_token', '' ) );
 	}
@@ -294,7 +294,7 @@ class PN_CUSTOMERS_MANAGER_Connector_Outlook extends PN_CUSTOMERS_MANAGER_Conver
 
 	// ── Connector interface ──────────────────────────────────────────
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function test_connection() {
 		$result = self::api_get( '' );
 		if ( is_wp_error( $result ) ) {
@@ -306,7 +306,7 @@ class PN_CUSTOMERS_MANAGER_Connector_Outlook extends PN_CUSTOMERS_MANAGER_Conver
 		return [ 'success' => true, 'message' => sprintf( __( 'Connected as %s', 'pn-customers-manager' ), $display . ' (' . $mail . ')' ) ];
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function fetch_conversations( $email, $phone, $name ) {
 		if ( empty( $email ) ) {
 			return [];
@@ -341,7 +341,7 @@ class PN_CUSTOMERS_MANAGER_Connector_Outlook extends PN_CUSTOMERS_MANAGER_Conver
 		return array_values( $grouped );
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function fetch_messages( $external_id ) {
 		if ( empty( $external_id ) ) {
 			return [];

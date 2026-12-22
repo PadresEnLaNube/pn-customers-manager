@@ -30,7 +30,7 @@
         // Button exists and is correct, just ensure it's at the top
         var firstChild = popupContent.children().first();
         if (!firstChild.hasClass('pn-customers-manager-popup-close-wrapper')) {
-          existingButton.detach();
+          existingButton.oftach();
           popupContent.prepend(existingButton);
         }
         return;

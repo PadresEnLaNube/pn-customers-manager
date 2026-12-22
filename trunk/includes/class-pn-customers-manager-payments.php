@@ -33,7 +33,7 @@
  *    5-minute tolerance, compared with hash_equals()) before anything is
  *    processed. A verified payment records an income payment entry on the
  *    document (the existing payments system), marks the document as paid,
- *    writes an activity-log note and deactivates the payment link so it
+ *    writes an activity-log note and ofactivates the payment link so it
  *    cannot be paid twice. Processing is idempotent: Stripe retries and
  *    the checkout.session.completed + payment_intent.succeeded pair for
  *    the same payment are deduplicated by event ID and PaymentIntent ID.
@@ -117,7 +117,7 @@ class PN_CUSTOMERS_MANAGER_Payments {
   }
 
   /**
-   * @return string Plain Stripe secret key, or '' when not stored/decryptable.
+   * @return string Plain Stripe secret key, or '' when not stored/ofcryptable.
    */
   public static function get_secret_key() {
     return trim( (string) get_option( self::OPTION_SECRET_KEY, '' ) );
@@ -894,7 +894,7 @@ class PN_CUSTOMERS_MANAGER_Payments {
       'link_created'    => [ 'success', __( 'Stripe payment link created. It is now shown on the public document page and in the client portal.', 'pn-customers-manager' ) ],
       'link_exists'     => [ 'info', __( 'A payment link for the current total already exists, so it was kept. Use "Create new link" to replace it.', 'pn-customers-manager' ) ],
       'link_emailed'    => [ 'success', __( 'Payment link emailed to the client.', 'pn-customers-manager' ) ],
-      'link_deactivated' => [ 'success', __( 'Payment link deactivated and removed from the document.', 'pn-customers-manager' ) ],
+      'link_ofactivated' => [ 'success', __( 'Payment link deactivated and removed from the document.', 'pn-customers-manager' ) ],
       'not_configured'  => [ 'error', __( 'Stripe is not configured: store a secret key under Stripe payments first.', 'pn-customers-manager' ) ],
       'not_payable'     => [ 'error', __( 'This document cannot be paid online (already paid/cancelled/rejected, or its total is zero).', 'pn-customers-manager' ) ],
       'no_client_email' => [ 'error', __( 'No client email is on file for this document, so the payment link was not emailed.', 'pn-customers-manager' ) ],
@@ -1043,25 +1043,38 @@ class PN_CUSTOMERS_MANAGER_Payments {
         )
       : __( 'Hello,', 'pn-customers-manager' );
 
-    $body  = '<p>' . esc_html( $greeting ) . '</p>';
-    $body .= '<p>' . esc_html( sprintf(
-      /* translators: 1: document label, 2: formatted amount, 3: site name. */
-      __( 'You can pay %1$s (%2$s) online by card through our secure Stripe payment page:', 'pn-customers-manager' ),
-      $label,
-      $amount
-    ) ) . '</p>';
-    $body .= '<p><a href="' . esc_url( $link_url ) . '">' . esc_html__( 'Pay now with Stripe', 'pn-customers-manager' ) . '</a></p>';
+    // Same content and order as before, delivered through the
+    // plugin mailer (MailPN when active, templated wp_mail()
+    // otherwise); the pay link becomes the template's button.
+    $cta_text = __( 'Pay now with Stripe', 'pn-customers-manager' );
+    $fragment = PN_CUSTOMERS_MANAGER_Mailer::fragment(
+      '',
+      [
+        esc_html( $greeting ),
+        esc_html( sprintf(
+          /* translators: 1: document label, 2: formatted amount, 3: site name. */
+          __( 'You can pay %1$s (%2$s) online by card through our secure Stripe payment page:', 'pn-customers-manager' ),
+          $label,
+          $amount
+        ) ),
+      ],
+      $cta_text,
+      $link_url
+    );
     if ( '' !== $public_url ) {
-      $body .= '<p>' . esc_html__( 'You can view the document here:', 'pn-customers-manager' )
+      $fragment .= '<p style="margin:0 0 16px;">' . esc_html__( 'You can view the document here:', 'pn-customers-manager' )
         . ' <a href="' . esc_url( $public_url ) . '">' . esc_html( $public_url ) . '</a></p>';
     }
-    $body .= '<p>' . esc_html( $site_name ) . '</p>';
+    $fragment .= '<p style="margin:0 0 16px;">' . esc_html( $site_name ) . '</p>';
 
-    $sent = wp_mail(
+    $sent = PN_CUSTOMERS_MANAGER_Mailer::send_to_email(
       $contact['email'],
       $subject,
-      $body,
-      [ 'Content-Type: text/html; charset=UTF-8' ]
+      $fragment,
+      'payment_link',
+      (int) $info['id'],
+      $cta_text,
+      $link_url
     );
     if ( ! $sent ) {
       self::redirect_with_notice( $info['id'], 'email_failed' );
@@ -1100,7 +1113,7 @@ class PN_CUSTOMERS_MANAGER_Payments {
 
     if ( class_exists( 'PN_CUSTOMERS_MANAGER_Activity_Log' ) ) {
       PN_CUSTOMERS_MANAGER_Activity_Log::log(
-        'payment_link_deactivated',
+        'payment_link_ofactivated',
         $info['type'],
         $info['id'],
         $info['title'],
@@ -1112,7 +1125,7 @@ class PN_CUSTOMERS_MANAGER_Payments {
       );
     }
 
-    self::redirect_with_notice( $info['id'], 'link_deactivated' );
+    self::redirect_with_notice( $info['id'], 'link_ofactivated' );
   }
 
   // ── Public document page: pay banner ────────────────────────────────

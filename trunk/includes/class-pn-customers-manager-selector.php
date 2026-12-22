@@ -37,16 +37,16 @@ class PN_CUSTOMERS_MANAGER_Selector {
         }
         wp_enqueue_style(
             'pn-customers-manager-selector',
-            plugin_dir_url(__FILE__) . 'assets/css/pn-customers-manager-selector.css',
+            ( defined( 'PN_CUSTOMERS_MANAGER_URL' ) ? PN_CUSTOMERS_MANAGER_URL : plugin_dir_url( __FILE__ ) ) . 'assets/css/pn-customers-manager-selector.css',
             array(),
-            '1.0.0'
+            ( defined( 'PN_CUSTOMERS_MANAGER_DIR' ) && file_exists( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager-selector.css' ) ? filemtime( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager-selector.css' ) : ( '1.0.0' ) )
         );
 
         wp_enqueue_script(
             'pn-customers-manager-selector',
-            plugin_dir_url(__FILE__) . 'assets/js/pn-customers-manager-selector.js',
+            ( defined( 'PN_CUSTOMERS_MANAGER_URL' ) ? PN_CUSTOMERS_MANAGER_URL : plugin_dir_url( __FILE__ ) ) . 'assets/js/pn-customers-manager-selector.js',
             array('jquery'),
-            '1.0.0',
+            ( defined( 'PN_CUSTOMERS_MANAGER_DIR' ) && file_exists( PN_CUSTOMERS_MANAGER_DIR . 'assets/js/pn-customers-manager-selector.js' ) ? filemtime( PN_CUSTOMERS_MANAGER_DIR . 'assets/js/pn-customers-manager-selector.js' ) : ( '1.0.0' ) ),
             true
         );
 

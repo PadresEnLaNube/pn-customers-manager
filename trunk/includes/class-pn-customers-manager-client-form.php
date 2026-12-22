@@ -117,7 +117,7 @@ class PN_CUSTOMERS_MANAGER_Client_Form {
     );
 
     if (function_exists('wp_set_script_translations')) {
-      wp_set_script_translations('pn-customers-manager-client-form-block', 'pn-customers-manager');
+      wp_set_script_translations('pn-customers-manager-client-form-block', 'pn-customers-manager', PN_CUSTOMERS_MANAGER_DIR . 'languages');
     }
 
     // Localize script with organization fields from PHP
@@ -286,7 +286,7 @@ class PN_CUSTOMERS_MANAGER_Client_Form {
       if (is_wp_error($updated)) {
         wp_send_json([
           'error_key'     => 'pn_customers_manager_client_form_user_error',
-          'error_content' => esc_html__('No se pudo actualizar el usuario existente.', 'pn-customers-manager'),
+          'error_content' => esc_html__('The existing user could not be updated.', 'pn-customers-manager'),
         ]);
       }
     } else {
@@ -314,7 +314,7 @@ class PN_CUSTOMERS_MANAGER_Client_Form {
       if (is_wp_error($user_id)) {
         wp_send_json([
           'error_key'     => 'pn_customers_manager_client_form_user_error',
-          'error_content' => esc_html__('No se pudo crear el usuario del cliente.', 'pn-customers-manager'),
+          'error_content' => esc_html__('The client user could not be created.', 'pn-customers-manager'),
         ]);
       }
     }
@@ -433,7 +433,7 @@ class PN_CUSTOMERS_MANAGER_Client_Form {
   private static function get_fields($selected_org_fields = []) {
     $fields = [];
 
-    // Campos básicos obligatorios: título y descripción de la organización.
+    // Campos básicos obligatorios: título y ofscripción of la organización.
     $fields[] = [
       'id'          => 'pn_cm_organization_title',
       'label'       => esc_html__('Organization title', 'pn-customers-manager'),
@@ -451,13 +451,13 @@ class PN_CUSTOMERS_MANAGER_Client_Form {
       'placeholder' => esc_html__('Briefly describe the organization...', 'pn-customers-manager'),
     ];
 
-    // Si no hay campos seleccionados, solo mostramos título y descripción.
+    // Si no hay campos seleccionados, solo mostramos título y ofscripción.
     $selected_org_fields = array_unique(array_filter($selected_org_fields));
 
-    // Mapa de campos públicos permitidos basados en el CPT Organization.
+    // Tupa of campos públicos permitidos basados en el CPT Organization.
     $allowed_meta_fields = [
       'pn_cm_organization_legal_name',
-      'pn_cm_organization_trade_name',
+      'pn_cm_organization_traof_name',
       'pn_cm_organization_segment',
       'pn_cm_organization_industry',
       'pn_cm_organization_team_size',
@@ -508,7 +508,7 @@ class PN_CUSTOMERS_MANAGER_Client_Form {
       }
     }
 
-    // Campos ocultos necesarios para el sistema de formularios.
+    // Campos ocultos necesarios para el sistema of formularios.
     $fields[] = [
       'id'    => 'pn_cm_organization_form',
       'input' => 'input',
@@ -522,7 +522,7 @@ class PN_CUSTOMERS_MANAGER_Client_Form {
       'type'  => 'nonce',
     ];
 
-    // Botón de envío: crea una nueva organización (post_new) del CPT pn_cm_organization.
+    // Botón of envío: crea una nueva organización (post_new) ofl CPT pn_cm_organization.
     $fields[] = [
       'id'        => 'pn_cm_organization_form_submit',
       'input'     => 'input',

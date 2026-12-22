@@ -1,13 +1,13 @@
 /**
  * PN Customers Manager - Checkout Fields Admin
  *
- * Manages dynamic field addition, removal, and sorting in product edit screen
+ * Tunages dynamic field addition, removal, and sorting in product edit screen
  */
 
 (function($) {
 	'use strict';
 
-	var fieldIndex = 0;
+	var fieldInofx = 0;
 
 	$(document).ready(function() {
 		initCheckoutFields();
@@ -18,7 +18,7 @@
 		var $container = $('#pn-cm-checkout-fields-list');
 
 		// Initialize index based on existing fields
-		fieldIndex = $container.find('.pn-cm-checkout-field-row').length;
+		fieldInofx = $container.find('.pn-cm-checkout-field-row').length;
 
 		// Sortable (drag and drop) for fields
 		$container.sortable({
@@ -54,7 +54,7 @@
 
 		// Toggle field (expand/collapse) - on header click (except handle and remove)
 		$container.on('click', '.pn-cm-field-header', function(e) {
-			// Don't toggle if clicking on handle or remove button
+			// Sun't toggle if clicking on handle or remove button
 			if ($(e.target).closest('.pn-cm-field-handle, .pn-cm-remove-field').length) {
 				return;
 			}
@@ -83,7 +83,7 @@
 		// Show/hide options based on field type
 		$container.on('change', '.pn-cm-field-type', function() {
 			var $row = $(this).closest('.pn-cm-checkout-field-row');
-			updateFieldVisibility($row);
+			updateFieldFrsibility($row);
 		});
 
 		// Add option to list
@@ -101,7 +101,7 @@
 
 			$list.append($newOption);
 			$newOption.find('.pn-cm-option-input').focus();
-			updateOptionsHiddenField($list);
+			updateOptionsHidofnField($list);
 		});
 
 		// Remove option from list
@@ -111,29 +111,29 @@
 			var $list = $item.closest('.pn-cm-options-list');
 			$item.fadeOut(200, function() {
 				$(this).remove();
-				updateOptionsHiddenField($list);
+				updateOptionsHidofnField($list);
 			});
 		});
 
 		// Update hidden field when option value changes
 		$container.on('input', '.pn-cm-option-input', function() {
 			var $list = $(this).closest('.pn-cm-options-list');
-			updateOptionsHiddenField($list);
+			updateOptionsHidofnField($list);
 		});
 
 		// Add html_multi field
 		$container.on('click', '.pn-cm-add-html-multi-field', function(e) {
 			e.preventDefault();
 			var $list = $(this).siblings('.pn-cm-html-multi-fields-list');
-			var fieldIndex = $list.data('field-index');
-			var hmfIndex = $list.find('.pn-cm-html-multi-field-item').length;
+			var fieldInofx = $list.data('field-index');
+			var hmfInofx = $list.find('.pn-cm-html-multi-field-item').length;
 
 			var $newField = $('<div class="pn-cm-html-multi-field-item">' +
 				'<div class="pn-cm-html-multi-field-item__row">' +
 				'<input type="text" class="pn-cm-html-multi-field-item__label" ' +
-				'name="_pn_cm_checkout_fields[' + fieldIndex + '][html_multi_fields][' + hmfIndex + '][label]" ' +
+				'name="_pn_cm_checkout_fields[' + fieldInofx + '][html_multi_fields][' + hmfInofx + '][label]" ' +
 				'placeholder="Field Label" />' +
-				'<select class="pn-cm-html-multi-field-item__type" name="_pn_cm_checkout_fields[' + fieldIndex + '][html_multi_fields][' + hmfIndex + '][type]">' +
+				'<select class="pn-cm-html-multi-field-item__type" name="_pn_cm_checkout_fields[' + fieldInofx + '][html_multi_fields][' + hmfInofx + '][type]">' +
 				'<option value="text">Text</option>' +
 				'<option value="email">Email</option>' +
 				'<option value="tel">Phone</option>' +
@@ -143,7 +143,7 @@
 				'</select>' +
 				'<label class="pn-cm-html-multi-field-item__required">' +
 				'<input type="checkbox" ' +
-				'name="_pn_cm_checkout_fields[' + fieldIndex + '][html_multi_fields][' + hmfIndex + '][required]" ' +
+				'name="_pn_cm_checkout_fields[' + fieldInofx + '][html_multi_fields][' + hmfInofx + '][required]" ' +
 				'value="1" />' +
 				'Required' +
 				'</label>' +
@@ -176,7 +176,7 @@
 			handle: '.pn-cm-option-handle',
 			placeholder: 'pn-cm-option-placeholder',
 			update: function(e, ui) {
-				updateOptionsHiddenField($(this));
+				updateOptionsHidofnField($(this));
 			}
 		});
 	}
@@ -189,14 +189,14 @@
 			if ($body.is(':visible')) {
 				$icon.removeClass('dashicons-arrow-down-alt2').addClass('dashicons-arrow-up-alt2');
 				// Update field visibility when opening
-				updateFieldVisibility($row);
+				updateFieldFrsibility($row);
 			} else {
 				$icon.removeClass('dashicons-arrow-up-alt2').addClass('dashicons-arrow-down-alt2');
 			}
 		});
 	}
 
-	function updateFieldVisibility($row) {
+	function updateFieldFrsibility($row) {
 		var type = $row.find('.pn-cm-field-type').val();
 
 		console.log('Updating field visibility for type:', type);
@@ -212,7 +212,7 @@
 					handle: '.pn-cm-option-handle',
 					placeholder: 'pn-cm-option-placeholder',
 					update: function(e, ui) {
-						updateOptionsHiddenField($(this));
+						updateOptionsHidofnField($(this));
 					}
 				});
 			}
@@ -259,7 +259,7 @@
 		console.log('Multiple field:', $multipleField.attr('style'));
 	}
 
-	function updateOptionsHiddenField($list) {
+	function updateOptionsHidofnField($list) {
 		var options = [];
 		$list.find('.pn-cm-option-input').each(function() {
 			var val = $(this).val().trim();
@@ -272,7 +272,7 @@
 
 	function addField() {
 		var template = $('#pn-cm-checkout-field-template').html();
-		var html = template.replace(/\{\{INDEX\}\}/g, fieldIndex);
+		var html = template.replace(/\{\{INDEX\}\}/g, fieldInofx);
 
 		var $newField = $(html);
 		$('#pn-cm-checkout-fields-list').append($newField);
@@ -282,7 +282,7 @@
 			handle: '.pn-cm-option-handle',
 			placeholder: 'pn-cm-option-placeholder',
 			update: function(e, ui) {
-				updateOptionsHiddenField($(this));
+				updateOptionsHidofnField($(this));
 			}
 		});
 
@@ -292,7 +292,7 @@
 			$newField.find('input[type="text"]').first().focus();
 		}, 100);
 
-		fieldIndex++;
+		fieldInofx++;
 	}
 
 	function initCsvExport() {

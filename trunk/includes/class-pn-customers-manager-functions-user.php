@@ -37,6 +37,82 @@ class PN_CUSTOMERS_MANAGER_Functions_User {
     }
   }
 
+
+  /**
+   * Bounded, cached list of user select options (id => "Name (email)").
+   *
+   * Performance guard (1.2.260): the previous pattern - get_users() with
+   * limited fields followed by get_userdata()/get_user_meta() per user -
+   * produced an N+1 of hundreds/thousands of queries on the front end
+   * (True Atalaya audit: 40,944 queries on the home page). This helper:
+   *  - caps the result set (filter pn_customers_manager_user_options_limit),
+   *  - caches the built options in a transient for 5 minutes
+   *    (filter pn_customers_manager_user_options_ttl),
+   *  - loads users with 'all_with_meta' so WordPress primes the user meta
+   *    cache in bulk and labels need no extra query per user.
+   *
+   * @param array $args Optional. Supports: role, meta_key_exists, exclude, limit.
+   * @return array Map of user ID => label.
+   */
+  public static function pn_customers_manager_get_user_options($args = []) {
+    $limit = isset($args['limit']) ? absint($args['limit']) : 0;
+    if (!$limit) {
+      $limit = (int) apply_filters('pn_customers_manager_user_options_limit', 200);
+    }
+    if ($limit < 1) {
+      $limit = 200;
+    }
+
+    $cache_key = 'pn_cm_uopts_' . md5(wp_json_encode([
+      'role'            => isset($args['role']) ? (string) $args['role'] : '',
+      'meta_key_exists' => isset($args['meta_key_exists']) ? (string) $args['meta_key_exists'] : '',
+      'exclude'         => isset($args['exclude']) ? array_map('absint', (array) $args['exclude']) : [],
+      'limit'           => $limit,
+    ]));
+
+    $cached = get_transient($cache_key);
+    if (is_array($cached)) {
+      return $cached;
+    }
+
+    $query_args = [
+      'fields'  => 'all_with_meta',
+      'number'  => $limit,
+      'orderby' => 'display_name',
+      'order'   => 'ASC',
+    ];
+    if (!empty($args['role'])) {
+      $query_args['role'] = sanitize_key($args['role']);
+    }
+    if (!empty($args['meta_key_exists'])) {
+      // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+      $query_args['meta_key']     = sanitize_key($args['meta_key_exists']);
+      $query_args['meta_compare'] = 'EXISTS';
+    }
+    if (!empty($args['exclude'])) {
+      $query_args['exclude'] = array_map('absint', (array) $args['exclude']); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude
+    }
+
+    $options = [];
+    $users = get_users($query_args);
+    if (!empty($users)) {
+      foreach ($users as $user) {
+        $name = trim(((string) $user->first_name) . ' ' . ((string) $user->last_name));
+        if ($name === '') {
+          $name = !empty($user->display_name) ? $user->display_name : $user->user_email;
+        }
+        $options[(int) $user->ID] = $name . ' (' . $user->user_email . ')';
+      }
+    }
+
+    $ttl = (int) apply_filters('pn_customers_manager_user_options_ttl', 5 * MINUTE_IN_SECONDS);
+    if ($ttl > 0) {
+      set_transient($cache_key, $options, $ttl);
+    }
+
+    return $options;
+  }
+
   public static function pn_customers_manager_user_get_age($user_id) {
     // PN_CUSTOMERS_MANAGER_Functions_User::pn_customers_manager_user_get_age($user_id)
     $timestamp = get_user_meta($user_id, 'pn_customers_manager_child_birthdate', true);
@@ -159,16 +235,21 @@ class PN_CUSTOMERS_MANAGER_Functions_User {
       return true;
     }
 
-    // Check specific capabilities for the post type
+    // Check specific capabilities for the post type. Meta caps
+    // (edit_post/read_post/delete_post) must be checked against a
+    // specific post or WordPress triggers a map_meta_cap notice.
     $capability = 'read_' . $post_type;
-    if (current_user_can($capability)) {
+    if (current_user_can($capability, $post_id)) {
       return true;
     }
 
     // Check if user has any of the specific capabilities for this post type
     $capabilities = constant('PN_CUSTOMERS_MANAGER_ROLE_' . strtoupper($post_type) . '_CAPABILITIES');
     if ($capabilities) {
-      foreach ($capabilities as $cap) {
+      foreach ($capabilities as $cap_key => $cap) {
+        if (in_array($cap_key, ['edit_post', 'read_post', 'delete_post'], true)) {
+          continue;
+        }
         if (current_user_can($cap)) {
           return true;
         }

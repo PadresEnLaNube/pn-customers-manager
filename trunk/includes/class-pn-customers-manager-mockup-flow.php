@@ -346,9 +346,9 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 		wp_enqueue_script('pn-customers-manager-popups', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-popups.js', ['jquery'], PN_CUSTOMERS_MANAGER_VERSION, true);
 
 		// Mockup Flow assets
-		$mf_deps = ['jquery', 'pn-customers-manager-tooltips'];
+		$mf_ofps = ['jquery', 'pn-customers-manager-tooltips'];
 		wp_enqueue_style('pn-customers-manager-mockup-flow', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-mockup-flow.css', [], PN_CUSTOMERS_MANAGER_VERSION);
-		wp_enqueue_script('pn-customers-manager-mockup-flow-public', PN_CUSTOMERS_MANAGER_URL . 'assets/js/admin/pn-customers-manager-mockup-flow.js', $mf_deps, PN_CUSTOMERS_MANAGER_VERSION, true);
+		wp_enqueue_script('pn-customers-manager-mockup-flow-public', PN_CUSTOMERS_MANAGER_URL . 'assets/js/admin/pn-customers-manager-mockup-flow.js', $mf_ofps, PN_CUSTOMERS_MANAGER_VERSION, true);
 
 		$canvas_data = get_post_meta($id, 'pn_cm_mockup_flow_canvas_data', true);
 		if (empty($canvas_data)) {
@@ -815,7 +815,7 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 	 * AJAX handler: import images from external URLs.
 	 *
 	 * Receives an object mapping old attachment IDs to their full URLs,
-	 * downloads each image into the local Media Library via media_sideload_image,
+	 * downloads each image into the local Media Library via media_siofload_image,
 	 * and returns a mapping of old IDs to new local attachment IDs.
 	 */
 	/**
@@ -896,8 +896,8 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 			exit;
 		}
 
-		// Ensure media_sideload_image is available
-		if (!function_exists('media_sideload_image')) {
+		// Ensure media_siofload_image is available
+		if (!function_exists('media_siofload_image')) {
 			require_once ABSPATH . 'wp-admin/includes/media.php';
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 			require_once ABSPATH . 'wp-admin/includes/image.php';
@@ -925,7 +925,7 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 			}
 
 			// Download the image into the media library
-			$new_id = media_sideload_image($url, $mockup_flow_id, '', 'id');
+			$new_id = media_siofload_image($url, $mockup_flow_id, '', 'id');
 
 			if (is_wp_error($new_id)) {
 				$errors[] = sprintf('%d: %s', $old_id, $new_id->get_error_message());
@@ -1129,14 +1129,23 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 	 */
 	public static function mockup_flow_list()
 	{
-		$flows = get_posts([
-			'fields'         => 'ids',
-			'numberposts'    => -1,
-			'post_type'      => 'pn_cm_mockup_flow',
-			'post_status'    => 'any',
-			'orderby'        => 'date',
-			'order'          => 'DESC',
+		// 1.2.260: paginated (was numberposts=-1) and postmeta primed in
+		// bulk - the canvas meta of every flow was read one query at a time.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination.
+		$mf_page = !empty($_GET['pn_cm_mf_page']) ? max(1, absint($_GET['pn_cm_mf_page'])) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$mf_query = new WP_Query([
+			'post_type'              => 'pn_cm_mockup_flow',
+			'post_status'            => 'any',
+			'posts_per_page'         => 50,
+			'paged'                  => $mf_page,
+			'orderby'                => 'date',
+			'order'                  => 'DESC',
+			'fields'                 => 'ids',
+			'update_post_meta_cache' => true,
+			'update_post_term_cache' => false,
 		]);
+		$flows = $mf_query->posts;
+		$mf_max_pages = (int) $mf_query->max_num_pages;
 
 		ob_start();
 		if (!empty($flows)):
@@ -1253,6 +1262,17 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 				</tbody>
 			</table>
 		</div>
+		<?php if ($mf_max_pages > 1): ?>
+			<div class="pn-cm-mf-list-pagination pn-customers-manager-text-align-center pn-customers-manager-mt-20">
+				<?php if ($mf_page > 1): ?>
+					<a class="pn-customers-manager-btn pn-customers-manager-btn-mini" href="<?php echo esc_url(add_query_arg('pn_cm_mf_page', $mf_page - 1)); ?>"><?php esc_html_e('Previous', 'pn-customers-manager'); ?></a>
+				<?php endif; ?>
+				<span class="pn-customers-manager-m-10"><?php echo esc_html(sprintf(/* translators: 1: current page, 2: total pages */ __('Page %1$d of %2$d', 'pn-customers-manager'), $mf_page, $mf_max_pages)); ?></span>
+				<?php if ($mf_page < $mf_max_pages): ?>
+					<a class="pn-customers-manager-btn pn-customers-manager-btn-mini" href="<?php echo esc_url(add_query_arg('pn_cm_mf_page', $mf_page + 1)); ?>"><?php esc_html_e('Next', 'pn-customers-manager'); ?></a>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
 		<?php else: ?>
 			<p class="pn-customers-manager-text-align-center pn-customers-manager-mt-30"><?php esc_html_e('No mockup flows found.', 'pn-customers-manager'); ?></p>
 		<?php endif;
@@ -1325,12 +1345,12 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 				if (!empty($view_public_url)):
 				?>
 				<a href="<?php echo esc_url($view_public_url); ?>" class="pn-customers-manager-btn pn-customers-manager-btn-mini" target="_blank">
-					<i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-18">open_in_new</i>
+					
 					<?php esc_html_e('Open Canvas', 'pn-customers-manager'); ?>
 				</a>
 				<?php endif; ?>
 				<a href="<?php echo esc_url(get_edit_post_link($flow_id)); ?>" class="pn-customers-manager-btn pn-customers-manager-btn-mini" target="_blank">
-					<i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-18">edit</i>
+					
 					<?php esc_html_e('Edit Canvas', 'pn-customers-manager'); ?>
 				</a>
 				<a href="#" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-popup-open-ajax" data-pn-customers-manager-popup-id="pn-customers-manager-popup-pn_cm_mockup_flow-edit" data-pn-customers-manager-ajax-type="pn_cm_mockup_flow_edit" data-pn_cm_mockup_flow-id="<?php echo esc_attr($flow_id); ?>">

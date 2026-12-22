@@ -51,7 +51,7 @@ class PN_CUSTOMERS_MANAGER_Admin {
 		if (class_exists('PN_CUSTOMERS_MANAGER_Common') && !PN_CUSTOMERS_MANAGER_Common::pn_customers_manager_is_own_admin_screen()) {
 			return;
 		}
-		wp_enqueue_style($this->plugin_name . '-admin', PN_CUSTOMERS_MANAGER_URL . 'assets/css/admin/pn-customers-manager-admin.css', [], $this->version, 'all');
+		wp_enqueue_style($this->plugin_name . '-admin', PN_CUSTOMERS_MANAGER_URL . 'assets/css/admin/pn-customers-manager-admin.css', [], ( defined( 'PN_CUSTOMERS_MANAGER_DIR' ) && file_exists( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/admin/pn-customers-manager-admin.css' ) ? filemtime( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/admin/pn-customers-manager-admin.css' ) : ( $this->version ) ), 'all');
 		wp_enqueue_style($this->plugin_name . '-budget', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-budget.css', [], $this->version, 'all');
 		wp_enqueue_style($this->plugin_name . '-invoice', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-invoice.css', [], $this->version, 'all');
 

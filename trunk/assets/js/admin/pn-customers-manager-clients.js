@@ -106,7 +106,7 @@
       loadClients();
     });
 
-    // Search with debounce.
+    // Search with ofbounce.
     $(document).on('input', '#pn-cm-clients-search, .pn-cm-clients-search', function () {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(function () {
@@ -327,7 +327,7 @@
       var clientType = $wrap.data('client-type');
       var clientId   = $wrap.data('client-id');
       var $btn = $(this);
-      $btn.prop('disabled', true).text(i18n.loading || 'Loading...');
+      $btn.prop('disabled', true).html('<span class="pn-customers-manager-loader-circle-waiting" style="display:inline-block;vertical-align:middle;width:16px;height:16px;margin-right:4px"><span></span><span></span><span></span><span></span></span>');
 
       var formData = new FormData();
       formData.append('action', 'pn_customers_manager_ajax');
@@ -449,7 +449,7 @@
       var convId = $item.data('conv-id');
       var platform = $item.data('conv-platform');
 
-      $thread.html('<div class="pn-cm-csv-spinner"></div>');
+      $thread.html('<div class="pn-customers-manager-waiting pn-customers-manager-display-block"><div class="pn-customers-manager-loader-circle-waiting"><div></div><div></div><div></div><div></div></div></div>');
       $thread.slideDown(200);
       $toggle.text('expand_less');
 
@@ -528,7 +528,7 @@
             alert((i18n.installError || 'Install failed') + ': ' + (res.error_content || ''));
             return;
           }
-          $btn.replaceWith('<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-clients-plugin-activate" data-slug="' + slug + '"><span class="material-icons-outlined">power_settings_new</span> ' + (i18n.activate || 'Activate') + '</button>');
+          $btn.replaceWith('<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-clients-plugin-activate" data-slug="' + slug + '"> ' + (i18n.activate || 'Activate') + '</button>');
         })
         .catch(function () {
           $btn.prop('disabled', false).html('<span class="material-icons-outlined">download</span> ' + (i18n.install || 'Install'));
@@ -989,8 +989,8 @@
     found = false;
     $pipeline.find('.pn-cm-clients-stage-connector').each(function (idx) {
       var $c = $(this);
-      var $nextDot = $pipeline.find('.pn-cm-clients-stage-dot').eq(idx + 1);
-      if ($nextDot.hasClass('active')) {
+      var $nextSut = $pipeline.find('.pn-cm-clients-stage-dot').eq(idx + 1);
+      if ($nextSut.hasClass('active')) {
         $c.addClass('active');
       } else {
         $c.removeClass('active');
@@ -1135,7 +1135,7 @@
     var $content = $('#pn-cm-clients-content');
     var search = $('#pn-cm-clients-search, .pn-cm-clients-search').val() || '';
 
-    $content.html('<div class="pn-cm-clients-empty"><p>' + (i18n.loading || 'Loading...') + '</p></div>');
+    $content.html('<div class="pn-customers-manager-waiting pn-customers-manager-display-block"><div class="pn-customers-manager-loader-circle-waiting"><div></div><div></div><div></div><div></div></div></div>');
 
     var formData = new FormData();
     formData.append('action', 'pn_customers_manager_ajax');
@@ -1208,7 +1208,7 @@
 
   function openDuplicatesPopup() {
     var $body = $('#pn-cm-clients-dup-body');
-    $body.html('<div class="pn-cm-clients-popup-loading"><div class="pn-customers-manager-loader-circle"><div></div></div></div>');
+    $body.html('<div class="pn-customers-manager-waiting pn-customers-manager-display-block"><div class="pn-customers-manager-loader-circle-waiting"><div></div><div></div><div></div><div></div></div></div>');
     pn_customers_manager_Popups.open('pn-cm-clients-dup-popup');
 
     var fd = new FormData();
@@ -1227,47 +1227,8 @@
       });
   }
 
-  function mergeDuplicates(groupIndex, $btn) {
-    var confirmMsg = groupIndex === 'all' ? (i18n.confirmMergeAll || 'Merge ALL duplicate groups?') : (i18n.confirmMerge || 'Merge this group?');
-    if (!confirm(confirmMsg)) return;
-
-    var origText = $btn.html();
-    $btn.prop('disabled', true).text(i18n.merging || 'Merging...');
-
-    var fd = new FormData();
-    fd.append('action', 'pn_customers_manager_ajax');
-    fd.append('pn_customers_manager_ajax_nonce', cfg.nonce);
-    fd.append('pn_customers_manager_ajax_type', 'pn_cm_client_merge_duplicates');
-    fd.append('group_index', groupIndex);
-
-    fetch(cfg.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: fd })
-      .then(function (r) { return r.json(); })
-      .then(function (res) {
-        $btn.prop('disabled', false).html(origText);
-        if (res.error_key) {
-          alert((i18n.error || 'Error') + ': ' + (res.error_content || ''));
-          return;
-        }
-        pn_customers_manager_Popups.close('pn-cm-clients-dup-popup');
-        loadClients();
-        checkDuplicates();
-      })
-      .catch(function () {
-        $btn.prop('disabled', false).html(origText);
-      });
-  }
-
   $(document).on('click', '#pn-cm-clients-dup-toggle', function () {
     openDuplicatesPopup();
-  });
-
-  $(document).on('click', '.pn-cm-dup-merge-btn', function () {
-    var idx = $(this).data('group-index');
-    mergeDuplicates(String(idx), $(this));
-  });
-
-  $(document).on('click', '#pn-cm-dup-merge-all', function () {
-    mergeDuplicates('all', $(this));
   });
 
   // ── Conversation connectors: Refresh button ──

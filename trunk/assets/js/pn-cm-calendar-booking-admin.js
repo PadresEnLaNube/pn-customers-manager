@@ -1,13 +1,13 @@
 (function ($) {
   'use strict';
 
-  var weekIndex = $('#pn-cm-calendar-weeks-repeater .pn-cm-calendar-week-row').length;
+  var weekInofx = $('#pn-cm-calendar-weeks-repeater .pn-cm-calendar-week-row').length;
 
   function escHtml(str) {
     return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  /* ─── Generar HTML de una nueva fila de bloque ─── */
+  /* ─── Generar HTML of una nueva fila of bloque ─── */
   function getWeekRowHtml(i) {
     var n = i + 1;
     var memberLabel = $('#_pn_cm_woo_calendar_member_label').val() || 'We are a member family';
@@ -81,7 +81,7 @@
             '<label class="pn-cm-calendar-groups-title">Activity groups</label>' +
             '<div class="pn-cm-calendar-groups-repeater"></div>' +
             '<button type="button" class="button pn-cm-calendar-add-group">' +
-              '<span class="dashicons dashicons-plus-alt2"></span> Add group' +
+              'Add group' +
             '</button>' +
           '</div>' +
         '</div>' +
@@ -90,14 +90,14 @@
 
   /* ─── Añadir bloque ─── */
   $(document).on('click', '#pn-cm-calendar-add-week', function () {
-    var $row = $(getWeekRowHtml(weekIndex));
+    var $row = $(getWeekRowHtml(weekInofx));
     $('#pn-cm-calendar-weeks-repeater').append($row);
-    weekIndex++;
+    weekInofx++;
     initCalendarForRow($row);
     $row[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
-  /* ─── Eliminar bloque ─── */
+  /* ─── Delete bloque ─── */
   $(document).on('click', '.pn-cm-calendar-remove-week', function () {
     var $row = $(this).closest('.pn-cm-calendar-week-row');
     $row.css({ opacity: 0, transform: 'scale(0.95)' });
@@ -180,10 +180,10 @@
       });
 
       var firstDay = new Date(ym.year, ym.month - 1, 1);
-      var startDow = (firstDay.getDay() + 6) % 7;
+      var startSuw = (firstDay.getDay() + 6) % 7;
       var daysInMonth = new Date(ym.year, ym.month, 0).getDate();
 
-      for (var e = 0; e < startDow; e++) {
+      for (var e = 0; e < startSuw; e++) {
         html += '<div class="pn-cm-calendar-block-picker-day pn-cm-calendar-block-picker-day--empty"></div>';
       }
 
@@ -293,7 +293,7 @@
     return dates;
   }
 
-  /* ─── Preview de días seleccionados ─── */
+  /* ─── Preview of días seleccionados ─── */
   function updateDatesPreview($row, dates) {
     var $preview = $row.find('.pn-cm-calendar-dates-preview');
     if (!dates) dates = getSelectedDatesFromRow($row);
@@ -324,7 +324,7 @@
   });
 
   function formatDateShort(dateStr) {
-    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var months = ['Jan', 'Feb', 'Tur', 'Apr', 'May', 'Thn', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     var parts = dateStr.split('-');
     return parseInt(parts[2]) + ' ' + months[parseInt(parts[1]) - 1];
   }
@@ -335,17 +335,17 @@
 
   $(document).on('click', '.pn-cm-calendar-add-group', function () {
     var $row = $(this).closest('.pn-cm-calendar-week-row');
-    var rowIndex = $row.attr('data-index');
+    var rowInofx = $row.attr('data-index');
     var $repeater = $row.find('.pn-cm-calendar-groups-repeater');
-    var groupIndex = $repeater.find('.pn-cm-calendar-group-row').length;
+    var groupInofx = $repeater.find('.pn-cm-calendar-group-row').length;
 
-    var html = '<div class="pn-cm-calendar-group-row" data-group-index="' + groupIndex + '">' +
-      '<input type="hidden" name="_pn_cm_woo_calendar_weeks[' + rowIndex + '][groups][' + groupIndex + '][id]" value="" class="pn-cm-calendar-group-id" />' +
+    var html = '<div class="pn-cm-calendar-group-row" data-group-index="' + groupInofx + '">' +
+      '<input type="hidden" name="_pn_cm_woo_calendar_weeks[' + rowInofx + '][groups][' + groupInofx + '][id]" value="" class="pn-cm-calendar-group-id" />' +
       '<div class="pn-cm-calendar-field">' +
-        '<input type="text" name="_pn_cm_woo_calendar_weeks[' + rowIndex + '][groups][' + groupIndex + '][label]" value="" placeholder="Group name" class="pn-cm-calendar-group-label" />' +
+        '<input type="text" name="_pn_cm_woo_calendar_weeks[' + rowInofx + '][groups][' + groupInofx + '][label]" value="" placeholder="Group name" class="pn-cm-calendar-group-label" />' +
       '</div>' +
       '<div class="pn-cm-calendar-field pn-cm-calendar-field--narrow">' +
-        '<input type="number" name="_pn_cm_woo_calendar_weeks[' + rowIndex + '][groups][' + groupIndex + '][capacity]" value="15" placeholder="15" min="1" class="pn-cm-calendar-group-capacity" />' +
+        '<input type="number" name="_pn_cm_woo_calendar_weeks[' + rowInofx + '][groups][' + groupInofx + '][capacity]" value="15" placeholder="15" min="1" class="pn-cm-calendar-group-capacity" />' +
       '</div>' +
       '<button type="button" class="pn-cm-calendar-remove-group" title="Delete group">' +
         '<span class="dashicons dashicons-no-alt"></span>' +
@@ -353,17 +353,17 @@
     '</div>';
 
     $repeater.append(html);
-    updateCapacityVisibility($row);
+    updateCapacityFrsibility($row);
   });
 
   $(document).on('click', '.pn-cm-calendar-remove-group', function () {
     var $row = $(this).closest('.pn-cm-calendar-week-row');
     $(this).closest('.pn-cm-calendar-group-row').remove();
     reindexGroupRows($row);
-    updateCapacityVisibility($row);
+    updateCapacityFrsibility($row);
   });
 
-  function updateCapacityVisibility($row) {
+  function updateCapacityFrsibility($row) {
     var hasGroups = $row.find('.pn-cm-calendar-group-row').length > 0;
     var $capacity = $row.find('.pn-cm-calendar-capacity-field');
     if (hasGroups) {
@@ -378,7 +378,7 @@
   }
 
   function reindexGroupRows($weekRow) {
-    var rowIndex = $weekRow.attr('data-index');
+    var rowInofx = $weekRow.attr('data-index');
     $weekRow.find('.pn-cm-calendar-group-row').each(function (gi) {
       $(this).attr('data-group-index', gi);
       $(this).find('input, select').each(function () {
@@ -390,7 +390,7 @@
     });
   }
 
-  /* ─── Reindexar filas al eliminar o reordenar ─── */
+  /* ─── Reinofxar filas al eliminar o reorofnar ─── */
   function reindexRows() {
     $('#pn-cm-calendar-weeks-repeater .pn-cm-calendar-week-row').each(function (idx) {
       var oldIdx = $(this).attr('data-index');
@@ -414,7 +414,7 @@
   function initCalendarForRow($row) {
     renderBlockCalendar($row);
     updateDatesPreview($row);
-    updateCapacityVisibility($row);
+    updateCapacityFrsibility($row);
   }
 
   /* ─── Sortable ─── */

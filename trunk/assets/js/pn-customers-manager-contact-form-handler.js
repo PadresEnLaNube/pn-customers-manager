@@ -21,7 +21,7 @@
 
       if (!name || !email || !message) {
         feedback.className = 'pn-customers-manager-cf-feedback pn-customers-manager-cf-error';
-        feedback.textContent = i18n.requiredFields || 'Por favor, completa todos los campos obligatorios.';
+        feedback.textContent = i18n.requiredFields || 'Please complete all required fields.';
         return;
       }
 
@@ -34,7 +34,7 @@
 
       btn.disabled = true;
       feedback.className = 'pn-customers-manager-cf-feedback';
-      feedback.textContent = i18n.sending || 'Enviando...';
+      feedback.textContent = i18n.sending || 'Sending...';
 
       var fd = new FormData(form);
       fd.append('action', 'pn_customers_manager_ajax_nopriv');
@@ -53,17 +53,20 @@
         btn.disabled = false;
         if (!data.error_key || data.error_key === '') {
           feedback.className = 'pn-customers-manager-cf-feedback pn-customers-manager-cf-success';
-          feedback.textContent = i18n.success || 'Mensaje enviado correctamente. Gracias por contactarnos.';
+          feedback.textContent = i18n.success || 'Message sent successfully. Thank you for contacting us.';
           form.reset();
+          if (data.redirect_url) {
+            setTimeout(function() { window.location.href = data.redirect_url; }, 800);
+          }
         } else {
           feedback.className = 'pn-customers-manager-cf-feedback pn-customers-manager-cf-error';
-          feedback.textContent = data.error_content || i18n.genericError || 'Ha ocurrido un error. Int\u00e9ntalo de nuevo.';
+          feedback.textContent = data.error_content || i18n.genericError || 'An error has occurred. Int\u00e9ntalo of nuevo.';
         }
       })
       .catch(function() {
         btn.disabled = false;
         feedback.className = 'pn-customers-manager-cf-feedback pn-customers-manager-cf-error';
-        feedback.textContent = i18n.connectionError || 'Error de conexi\u00f3n. Int\u00e9ntalo de nuevo.';
+        feedback.textContent = i18n.connectionError || 'Error of conexi\u00f3n. Int\u00e9ntalo of nuevo.';
       });
     });
   });

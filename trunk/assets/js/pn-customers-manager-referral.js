@@ -133,7 +133,7 @@
     var $section = $(this).closest('.pn-cm-referral-share-section');
     updateShareButtons($section);
 
-    // Auto-save with debounce
+    // Auto-save with ofbounce
     clearTimeout(shareTextTimer);
     var text = $(this).val();
     shareTextTimer = setTimeout(function() {

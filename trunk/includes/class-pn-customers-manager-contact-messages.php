@@ -134,22 +134,22 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
     ?>
     <div class="pn-customers-manager-messages-tabs pn-customers-manager-mb-20" id="pn-cm-contact-messages-tabs">
       <a href="<?php echo esc_url(add_query_arg('view', 'inbox', $base_url)); ?>" class="pn-customers-manager-messages-tab <?php echo $view === 'inbox' ? 'pn-customers-manager-messages-tab-active' : ''; ?>" data-view="inbox">
-        <span class="material-icons-outlined pn-cm-icon-18">inbox</span>
-        <?php esc_html_e('Bandeja de entrada', 'pn-customers-manager'); ?>
+        
+        <?php esc_html_e('Inbox', 'pn-customers-manager'); ?>
         <?php if ($unread_count > 0): ?>
           <span class="pn-customers-manager-badge"><?php echo esc_html($unread_count); ?></span>
         <?php endif; ?>
       </a>
       <a href="<?php echo esc_url(add_query_arg('view', 'spam', $base_url)); ?>" class="pn-customers-manager-messages-tab <?php echo $view === 'spam' ? 'pn-customers-manager-messages-tab-active' : ''; ?>" data-view="spam">
-        <span class="material-icons-outlined pn-cm-icon-18">report</span>
+        
         <?php esc_html_e('Spam', 'pn-customers-manager'); ?>
         <?php if ($spam_count > 0): ?>
           <span class="pn-customers-manager-badge"><?php echo esc_html($spam_count); ?></span>
         <?php endif; ?>
       </a>
       <a href="<?php echo esc_url(add_query_arg('view', 'forms', $base_url)); ?>" class="pn-customers-manager-messages-tab <?php echo $view === 'forms' ? 'pn-customers-manager-messages-tab-active' : ''; ?>" data-view="forms">
-        <span class="material-icons-outlined pn-cm-icon-18">dynamic_form</span>
-        <?php esc_html_e('Formularios', 'pn-customers-manager'); ?>
+        
+        <?php esc_html_e('Forms', 'pn-customers-manager'); ?>
         <?php if ($forms_unread_count > 0): ?>
           <span class="pn-customers-manager-badge"><?php echo esc_html($forms_unread_count); ?></span>
         <?php endif; ?>
@@ -199,7 +199,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
     <?php if (empty($messages)): ?>
       <p>
         <?php if ($view === 'spam'): ?>
-          <?php esc_html_e('No hay mensajes marcados como spam.', 'pn-customers-manager'); ?>
+          <?php esc_html_e('There are no messages marked as spam.', 'pn-customers-manager'); ?>
         <?php else: ?>
           <?php esc_html_e('No contact messages yet.', 'pn-customers-manager'); ?>
         <?php endif; ?>
@@ -208,13 +208,13 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
       <table class="pn-customers-manager-messages-table">
         <thead>
           <tr>
-            <th class="pn-customers-manager-messages-col-status"><?php esc_html_e('Estado', 'pn-customers-manager'); ?></th>
-            <th><?php esc_html_e('Nombre', 'pn-customers-manager'); ?></th>
+            <th class="pn-customers-manager-messages-col-status"><?php esc_html_e('Status', 'pn-customers-manager'); ?></th>
+            <th><?php esc_html_e('Name', 'pn-customers-manager'); ?></th>
             <th><?php esc_html_e('Email', 'pn-customers-manager'); ?></th>
-            <th><?php esc_html_e('Asunto', 'pn-customers-manager'); ?></th>
+            <th><?php esc_html_e('Subject', 'pn-customers-manager'); ?></th>
             <th><?php esc_html_e('Page', 'pn-customers-manager'); ?></th>
-            <th><?php esc_html_e('Fecha', 'pn-customers-manager'); ?></th>
-            <th><?php esc_html_e('Acciones', 'pn-customers-manager'); ?></th>
+            <th><?php esc_html_e('Date', 'pn-customers-manager'); ?></th>
+            <th><?php esc_html_e('Actions', 'pn-customers-manager'); ?></th>
           </tr>
         </thead>
         <tbody>
@@ -241,7 +241,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
               </td>
               <td><?php echo esc_html(wp_date(get_option('date_format') . ' ' . get_option('time_format'), strtotime($msg->created_at))); ?></td>
               <td class="pn-customers-manager-messages-actions">
-                <a href="#" class="pn-customers-manager-msg-toggle" title="<?php esc_attr_e('Ver mensaje', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Ver mensaje', 'pn-customers-manager'); ?>">
+                <a href="#" class="pn-customers-manager-msg-toggle" title="<?php esc_attr_e('View message', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('View message', 'pn-customers-manager'); ?>">
                   <span class="material-icons-outlined pn-cm-icon-18">expand_more</span>
                 </a>
                 <?php if (!$msg->is_read && empty($msg->is_spam)): ?>
@@ -250,15 +250,15 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
                   </a>
                 <?php endif; ?>
                 <?php if (empty($msg->is_spam)): ?>
-                  <a href="#" class="pn-customers-manager-msg-mark-spam" data-id="<?php echo esc_attr($msg->id); ?>" title="<?php esc_attr_e('Marcar como spam', 'pn-customers-manager'); ?>">
+                  <a href="#" class="pn-customers-manager-msg-mark-spam" data-id="<?php echo esc_attr($msg->id); ?>" title="<?php esc_attr_e('Mark as spam', 'pn-customers-manager'); ?>">
                     <span class="material-icons-outlined pn-cm-icon-18">report</span>
                   </a>
                 <?php else: ?>
-                  <a href="#" class="pn-customers-manager-msg-mark-spam" data-id="<?php echo esc_attr($msg->id); ?>" data-unmark="1" title="<?php esc_attr_e('No es spam', 'pn-customers-manager'); ?>">
+                  <a href="#" class="pn-customers-manager-msg-mark-spam" data-id="<?php echo esc_attr($msg->id); ?>" data-unmark="1" title="<?php esc_attr_e('Not spam', 'pn-customers-manager'); ?>">
                     <span class="material-icons-outlined pn-cm-icon-18">report_off</span>
                   </a>
                 <?php endif; ?>
-                <a href="#" class="pn-customers-manager-msg-delete" data-id="<?php echo esc_attr($msg->id); ?>" title="<?php esc_attr_e('Eliminar', 'pn-customers-manager'); ?>">
+                <a href="#" class="pn-customers-manager-msg-delete" data-id="<?php echo esc_attr($msg->id); ?>" title="<?php esc_attr_e('Delete', 'pn-customers-manager'); ?>">
                   <span class="material-icons-outlined pn-cm-icon-18">delete</span>
                 </a>
               </td>
@@ -266,8 +266,8 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
             <tr class="pn-customers-manager-message-detail" data-id="<?php echo esc_attr($msg->id); ?>" style="display:none;">
               <td colspan="7">
                 <div class="pn-customers-manager-message-body">
-                  <p><strong><?php esc_html_e('De:', 'pn-customers-manager'); ?></strong> <?php echo esc_html($msg->contact_name); ?> &lt;<?php echo esc_html($msg->contact_email); ?>&gt;</p>
-                  <p><strong><?php esc_html_e('Para:', 'pn-customers-manager'); ?></strong> <?php echo esc_html($msg->recipient_email); ?></p>
+                  <p><strong><?php esc_html_e('From:', 'pn-customers-manager'); ?></strong> <?php echo esc_html($msg->contact_name); ?> &lt;<?php echo esc_html($msg->contact_email); ?>&gt;</p>
+                  <p><strong><?php esc_html_e('To:', 'pn-customers-manager'); ?></strong> <?php echo esc_html($msg->recipient_email); ?></p>
                   <?php if (!empty($msg->source_url)): ?>
                     <p><strong><?php esc_html_e('Source page:', 'pn-customers-manager'); ?></strong> <a href="<?php echo esc_url($msg->source_url); ?>" target="_blank"><?php echo esc_html($msg->source_url); ?></a></p>
                   <?php endif; ?>
@@ -336,13 +336,13 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
       <table class="pn-customers-manager-messages-table">
         <thead>
           <tr>
-            <th class="pn-customers-manager-messages-col-status"><?php esc_html_e('Estado', 'pn-customers-manager'); ?></th>
-            <th><?php esc_html_e('Formulario', 'pn-customers-manager'); ?></th>
+            <th class="pn-customers-manager-messages-col-status"><?php esc_html_e('Status', 'pn-customers-manager'); ?></th>
+            <th><?php esc_html_e('Form', 'pn-customers-manager'); ?></th>
             <th><?php esc_html_e('Email', 'pn-customers-manager'); ?></th>
-            <th><?php esc_html_e('Usuario', 'pn-customers-manager'); ?></th>
+            <th><?php esc_html_e('User', 'pn-customers-manager'); ?></th>
             <th><?php esc_html_e('Page', 'pn-customers-manager'); ?></th>
-            <th><?php esc_html_e('Fecha', 'pn-customers-manager'); ?></th>
-            <th><?php esc_html_e('Acciones', 'pn-customers-manager'); ?></th>
+            <th><?php esc_html_e('Date', 'pn-customers-manager'); ?></th>
+            <th><?php esc_html_e('Actions', 'pn-customers-manager'); ?></th>
           </tr>
         </thead>
         <tbody>
@@ -365,7 +365,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
                   <span class="pn-customers-manager-status-dot pn-customers-manager-status-unread" title="<?php esc_attr_e('Unread', 'pn-customers-manager'); ?>"></span>
                 <?php endif; ?>
               </td>
-              <td><?php echo esc_html(!empty($sub->form_title) ? $sub->form_title : __('Formulario', 'pn-customers-manager')); ?></td>
+              <td><?php echo esc_html(!empty($sub->form_title) ? $sub->form_title : __('Form', 'pn-customers-manager')); ?></td>
               <td>
                 <?php if (!empty($sub->sender_email)): ?>
                   <a href="mailto:<?php echo esc_attr($sub->sender_email); ?>"><?php echo esc_html($sub->sender_email); ?></a>
@@ -385,7 +385,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
               </td>
               <td><?php echo esc_html(wp_date(get_option('date_format') . ' ' . get_option('time_format'), strtotime($sub->created_at))); ?></td>
               <td class="pn-customers-manager-messages-actions">
-                <a href="#" class="pn-customers-manager-form-toggle" title="<?php esc_attr_e('Ver detalles', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Ver detalles', 'pn-customers-manager'); ?>">
+                <a href="#" class="pn-customers-manager-form-toggle" title="<?php esc_attr_e('View details', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('View details', 'pn-customers-manager'); ?>">
                   <span class="material-icons-outlined pn-cm-icon-18">expand_more</span>
                 </a>
                 <?php if (!$sub->is_read): ?>
@@ -393,7 +393,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
                     <span class="material-icons-outlined pn-cm-icon-18">done</span>
                   </a>
                 <?php endif; ?>
-                <a href="#" class="pn-customers-manager-form-delete" data-id="<?php echo esc_attr($sub->id); ?>" title="<?php esc_attr_e('Eliminar', 'pn-customers-manager'); ?>">
+                <a href="#" class="pn-customers-manager-form-delete" data-id="<?php echo esc_attr($sub->id); ?>" title="<?php esc_attr_e('Delete', 'pn-customers-manager'); ?>">
                   <span class="material-icons-outlined pn-cm-icon-18">delete</span>
                 </a>
               </td>
@@ -416,7 +416,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
                   <hr>
                   <p><strong><?php esc_html_e('IP:', 'pn-customers-manager'); ?></strong> <?php echo esc_html($sub->ip_address); ?></p>
                   <?php if (!empty($sub->user_id) && $sub->user_id > 0): ?>
-                    <p><strong><?php esc_html_e('Usuario:', 'pn-customers-manager'); ?></strong> <?php echo wp_kses($user_display, ['a' => ['href' => []]]); ?></p>
+                    <p><strong><?php esc_html_e('User:', 'pn-customers-manager'); ?></strong> <?php echo wp_kses($user_display, ['a' => ['href' => []]]); ?></p>
                   <?php endif; ?>
                   <?php
                     $funnel = get_post($sub->funnel_id);
@@ -465,7 +465,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
     ?>
     <div class="pn-customers-manager-contact-messages-wrap pn-customers-manager-max-width-1000 pn-customers-manager-margin-auto pn-customers-manager-mt-50 pn-customers-manager-mb-50">
       <h1 class="pn-customers-manager-mb-30">
-        <?php esc_html_e('Mensajes de contacto', 'pn-customers-manager'); ?>
+        <?php esc_html_e('Contact messages', 'pn-customers-manager'); ?>
         <?php if ($unread_count > 0): ?>
           <span class="pn-customers-manager-badge"><?php echo esc_html($unread_count); ?></span>
         <?php endif; ?>
@@ -499,11 +499,11 @@ class PN_CUSTOMERS_MANAGER_Contact_Messages {
       'view'        => $view,
       'forms_count' => self::get_forms_count(),
       'i18n'        => [
-        'confirmDelete'     => __('¿Estás seguro de que quieres eliminar este mensaje?', 'pn-customers-manager'),
-        'confirmDeleteForm' => __('¿Estás seguro de que quieres eliminar este formulario?', 'pn-customers-manager'),
-        'confirmMarkSpam'   => __('¿Marcar este mensaje como spam?', 'pn-customers-manager'),
-        'markAsSpam'        => __('Marcar como spam', 'pn-customers-manager'),
-        'notSpam'           => __('No es spam', 'pn-customers-manager'),
+        'confirmDelete'     => __('Are you sure you want to delete this message?', 'pn-customers-manager'),
+        'confirmDeleteForm' => __('Are you sure you want to delete this form?', 'pn-customers-manager'),
+        'confirmTurkSpam'   => __('Mark this message as spam?', 'pn-customers-manager'),
+        'markAsSpam'        => __('Mark as spam', 'pn-customers-manager'),
+        'notSpam'           => __('Not spam', 'pn-customers-manager'),
       ],
     ]);
     ?>

@@ -178,17 +178,17 @@
     var labels = Object.keys(datesSet).sort();
 
     // Build dataset by matching each label
-    var historicalMap = {};
-    historical.forEach(function (h) { historicalMap[h.snapshot_date] = parseFloat(h.metric_value); });
+    var historicalTup = {};
+    historical.forEach(function (h) { historicalTup[h.snapshot_date] = parseFloat(h.metric_value); });
 
-    var projectionMap = {};
-    projections.forEach(function (p) { projectionMap[p.target_date] = parseFloat(p.projected_value); });
+    var projectionTup = {};
+    projections.forEach(function (p) { projectionTup[p.target_date] = parseFloat(p.projected_value); });
 
     var histData = labels.map(function (d) {
-      return historicalMap.hasOwnProperty(d) ? historicalMap[d] : null;
+      return historicalTup.hasOwnProperty(d) ? historicalTup[d] : null;
     });
     var projData = labels.map(function (d) {
-      return projectionMap.hasOwnProperty(d) ? projectionMap[d] : null;
+      return projectionTup.hasOwnProperty(d) ? projectionTup[d] : null;
     });
 
     if (lineChart) lineChart.destroy();
@@ -253,22 +253,22 @@
 
     projections.forEach(function (p) {
       var actual = '-';
-      var deviation = '<span class="pn-cm-proj-pending">' + (i18n.pending || 'Pending') + '</span>';
-      if (p.deviation) {
-        actual = formatNumber(p.deviation.actual);
-        var devPct = p.deviation.deviation_pct;
-        var devClass = devPct >= 0 ? 'pn-cm-proj-dev-positive' : 'pn-cm-proj-dev-negative';
-        deviation = '<span class="' + devClass + '">' + (devPct >= 0 ? '+' : '') + devPct + '%</span>';
+      var ofviation = '<span class="pn-cm-proj-pending">' + (i18n.pending || 'Pending') + '</span>';
+      if (p.ofviation) {
+        actual = formatNumber(p.ofviation.actual);
+        var ofvPct = p.ofviation.ofviation_pct;
+        var ofvClass = ofvPct >= 0 ? 'pn-cm-proj-ofv-positive' : 'pn-cm-proj-ofv-negative';
+        ofviation = '<span class="' + ofvClass + '">' + (ofvPct >= 0 ? '+' : '') + ofvPct + '%</span>';
       }
 
       var row = '<tr>'
         + '<td>' + escapeHtml(p.target_date) + '</td>'
         + '<td>' + formatNumber(p.projected_value) + '</td>'
         + '<td>' + actual + '</td>'
-        + '<td>' + deviation + '</td>'
+        + '<td>' + ofviation + '</td>'
         + '<td>' + escapeHtml(p.notes || '') + '</td>'
         + '<td><button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-cm-proj-delete" data-id="' + p.id + '">'
-        + '<span class="material-icons-outlined" style="font-size:16px;vertical-align:middle;">delete</span> '
+        + ' '
         + escapeHtml(i18n.delete || 'Delete')
         + '</button></td>'
         + '</tr>';

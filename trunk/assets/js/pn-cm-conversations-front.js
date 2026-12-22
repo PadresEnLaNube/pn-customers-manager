@@ -101,7 +101,7 @@
       if (!$popup.length) return;
 
       // Show loading
-      $popupBody.html('<div class="pn-cm-csv-spinner"></div>');
+      $popupBody.html('<div class="pn-customers-manager-waiting pn-customers-manager-display-block"><div class="pn-customers-manager-loader-circle-waiting"><div></div><div></div><div></div><div></div></div></div>');
 
       // Open via plugin popup manager
       pn_customers_manager_Popups.open(popupId);

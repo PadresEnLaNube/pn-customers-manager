@@ -20,27 +20,27 @@ class PN_CUSTOMERS_MANAGER_Connector_Telegram extends PN_CUSTOMERS_MANAGER_Conve
 
 	const API_BASE = 'https://api.telegram.org/bot';
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function platform_slug() {
 		return 'telegram';
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function platform_label() {
 		return 'Telegram';
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function platform_icon() {
 		return 'send';
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function has_credentials() {
 		return ! empty( get_option( 'pn_customers_manager_telegram_bot_token', '' ) );
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function is_configured() {
 		return self::has_credentials();
 	}
@@ -90,7 +90,7 @@ class PN_CUSTOMERS_MANAGER_Connector_Telegram extends PN_CUSTOMERS_MANAGER_Conve
 
 	// ── Connector interface ──────────────────────────────────────────
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function test_connection() {
 		$result = self::api_request( 'getMe' );
 		if ( is_wp_error( $result ) ) {
@@ -109,7 +109,7 @@ class PN_CUSTOMERS_MANAGER_Connector_Telegram extends PN_CUSTOMERS_MANAGER_Conve
 	 * stored conversations. Messages arrive via webhook and are stored
 	 * in the pn_cm_conversations table.
 	 *
-	 * @inheritDoc
+	 * @inheritSuc
 	 */
 	public static function fetch_conversations( $email, $phone, $name ) {
 		// Telegram conversations are populated via webhook, not on-demand fetch.
@@ -123,7 +123,7 @@ class PN_CUSTOMERS_MANAGER_Connector_Telegram extends PN_CUSTOMERS_MANAGER_Conve
 	 * Since messages are stored locally via the webhook, we read from DB.
 	 * Optionally, we could use getUpdates as a fallback.
 	 *
-	 * @inheritDoc
+	 * @inheritSuc
 	 */
 	public static function fetch_messages( $external_id ) {
 		// Messages are stored locally via webhook. Return empty to use cached data.

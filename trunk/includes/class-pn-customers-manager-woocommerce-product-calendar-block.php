@@ -119,14 +119,14 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Product_Calendar_Block
 		wp_localize_script('pn-customers-manager-product-calendar-block', 'pnCmProductCalendarBlock', [
 			'products' => $calendar_products,
 			'i18n'     => [
-				'title'           => __('Calendario de producto', 'pn-customers-manager'),
-				'selectProducts'  => __('Seleccionar productos a mostrar', 'pn-customers-manager'),
-				'noProductsFound' => __('No hay productos con Calendario de producto activado.', 'pn-customers-manager'),
-				'heading'         => __('Título del bloque', 'pn-customers-manager'),
-				'buttonText'      => __('Texto del botón CTA', 'pn-customers-manager'),
-				'defaultBtnText'  => __('Comprar producto', 'pn-customers-manager'),
-				'selectAll'       => __('Seleccionar todos', 'pn-customers-manager'),
-				'deselectAll'     => __('Deseleccionar todos', 'pn-customers-manager'),
+				'title'           => __('Product Calendar', 'pn-customers-manager'),
+				'selectProducts'  => __('Select products to display', 'pn-customers-manager'),
+				'noProductsFound' => __('There are no products with Product Calendar enabled.', 'pn-customers-manager'),
+				'heading'         => __('Block title', 'pn-customers-manager'),
+				'buttonText'      => __('CTA button text', 'pn-customers-manager'),
+				'defaultBtnText'  => __('Buy product', 'pn-customers-manager'),
+				'selectAll'       => __('Select all', 'pn-customers-manager'),
+				'deselectAll'     => __('Deselect all', 'pn-customers-manager'),
 			]
 		]);
 
@@ -146,7 +146,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Product_Calendar_Block
 				],
 				'buttonText' => [
 					'type'    => 'string',
-					'default' => 'Comprar producto',
+					'default' => 'Buy product',
 				],
 			],
 		]);
@@ -160,7 +160,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Product_Calendar_Block
 		$atts = shortcode_atts([
 			'products'    => '',
 			'heading'     => '',
-			'button_text' => 'Comprar producto',
+			'button_text' => 'Buy product',
 		], $atts, 'pn-customers-manager-product-calendar');
 
 		$selected_products = null;
@@ -190,7 +190,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Product_Calendar_Block
 		wp_enqueue_script('pn-customers-manager-product-calendar-frontend');
 
 		$heading     = !empty($attributes['heading']) ? sanitize_text_field($attributes['heading']) : '';
-		$button_text = !empty($attributes['buttonText']) ? sanitize_text_field($attributes['buttonText']) : __('Comprar producto', 'pn-customers-manager');
+		$button_text = !empty($attributes['buttonText']) ? sanitize_text_field($attributes['buttonText']) : __('Buy product', 'pn-customers-manager');
 
 		// Resolve selected products
 		if (!array_key_exists('selectedProducts', $attributes) || is_null($attributes['selectedProducts'])) {
@@ -341,28 +341,28 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Product_Calendar_Block
 		}
 
 		$months_es = [
-			1 => __('Enero', 'pn-customers-manager'),
-			2 => __('Febrero', 'pn-customers-manager'),
-			3 => __('Marzo', 'pn-customers-manager'),
-			4 => __('Abril', 'pn-customers-manager'),
-			5 => __('Mayo', 'pn-customers-manager'),
-			6 => __('Junio', 'pn-customers-manager'),
-			7 => __('Julio', 'pn-customers-manager'),
-			8 => __('Agosto', 'pn-customers-manager'),
-			9 => __('Septiembre', 'pn-customers-manager'),
-			10 => __('Octubre', 'pn-customers-manager'),
-			11 => __('Noviembre', 'pn-customers-manager'),
-			12 => __('Diciembre', 'pn-customers-manager'),
+			1 => __('January', 'pn-customers-manager'),
+			2 => __('February', 'pn-customers-manager'),
+			3 => __('March', 'pn-customers-manager'),
+			4 => __('April', 'pn-customers-manager'),
+			5 => __('May', 'pn-customers-manager'),
+			6 => __('June', 'pn-customers-manager'),
+			7 => __('July', 'pn-customers-manager'),
+			8 => __('August', 'pn-customers-manager'),
+			9 => __('September', 'pn-customers-manager'),
+			10 => __('October', 'pn-customers-manager'),
+			11 => __('November', 'pn-customers-manager'),
+			12 => __('December', 'pn-customers-manager'),
 		];
 
 		$weekdays_es = [
-			__('Lu', 'pn-customers-manager'),
-			__('Ma', 'pn-customers-manager'),
-			__('Mi', 'pn-customers-manager'),
-			__('Ju', 'pn-customers-manager'),
-			__('Vi', 'pn-customers-manager'),
-			__('Sá', 'pn-customers-manager'),
-			__('Do', 'pn-customers-manager'),
+			__('Mo', 'pn-customers-manager'),
+			__('Tu', 'pn-customers-manager'),
+			__('We', 'pn-customers-manager'),
+			__('Th', 'pn-customers-manager'),
+			__('Fr', 'pn-customers-manager'),
+			__('Sa', 'pn-customers-manager'),
+			__('Su', 'pn-customers-manager'),
 		];
 
 		$unique_id = 'pn-cm-product-cal-' . wp_rand(1000, 9999);
@@ -385,7 +385,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Product_Calendar_Block
 				<h3 class="pn-cm-product-calendar-heading"><?php echo esc_html($heading); ?></h3>
 			<?php endif; ?>
 
-			<!-- Calendario de 1 mes centrado con navegación de Material Icons -->
+			<!-- Calendario of 1 mes centrado con navegación of Material Icons -->
 			<div class="pn-cm-calendar-months-nav-wrap">
 				<div class="pn-cm-calendar-months">
 					<div class="pn-cm-calendar-month">
@@ -436,7 +436,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Product_Calendar_Block
 				</div>
 			</div>
 
-			<!-- Lista de extractos de productos ordenados por cercanía en el tiempo -->
+			<!-- Lista of extractos of productos orofnados por cercanía en el tiempo -->
 			<div class="pn-cm-product-calendar-excerpts">
 				<?php foreach ($products_data as $p): ?>
 					<div class="pn-cm-product-excerpt-card" data-product-id="<?php echo esc_attr($p['id']); ?>">

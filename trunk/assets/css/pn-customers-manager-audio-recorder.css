@@ -1,0 +1,81 @@
+/**
+ * PN Customers Manager — Audio recorder field styles.
+ *
+ * Styles the markup rendered by the Forms class for the
+ * 'audio_recorder' field type (record / stop / play controls,
+ * visualizer canvas, timer and transcription area).
+ *
+ * @since 1.2.267 (file restored: it was enqueued by the Forms class
+ *        but never shipped in the package.)
+ */
+
+.pn-customers-manager-audio-recorder-status {
+  margin-bottom: 10px;
+}
+
+.pn-customers-manager-recording-status {
+  margin: 0;
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.pn-customers-manager-audio-recorder-wrapper {
+  display: block;
+  width: 100%;
+}
+
+.pn-customers-manager-audio-recorder-controls {
+  margin-bottom: 10px;
+}
+
+.pn-customers-manager-audio-recorder-visualizer {
+  margin: 10px 0;
+  text-align: center;
+}
+
+.pn-customers-manager-audio-canvas {
+  max-width: 100%;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.pn-customers-manager-audio-recorder-timer {
+  margin: 6px 0 10px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  color: #b91c1c;
+  font-variant-numeric: tabular-nums;
+}
+
+.pn-customers-manager-audio-transcription-loading {
+  display: none;
+  text-align: center;
+  margin: 10px 0;
+}
+
+.pn-customers-manager-audio-transcription-result .pn-customers-manager-transcription-textarea {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.pn-customers-manager-audio-transcription-error {
+  margin-top: 10px;
+}
+
+.pn-customers-manager-audio-transcription-error .pn-customers-manager-error-message {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+.pn-customers-manager-audio-transcription-success {
+  margin-top: 10px;
+}
+
+.pn-customers-manager-audio-transcription-success .pn-customers-manager-success-message {
+  margin: 0;
+  color: #15803d;
+  font-size: 14px;
+}

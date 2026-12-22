@@ -162,7 +162,7 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
               'user_creation_failed' => esc_html__('User creation failed. Try again.', 'pn-customers-manager'),
             ];
 
-            $error_msg = isset($error_messages[$result['error']]) ? $error_messages[$result['error']] : esc_html__('Ha ocurrido un error.', 'pn-customers-manager');
+            $error_msg = isset($error_messages[$result['error']]) ? $error_messages[$result['error']] : esc_html__('An error has occurred.', 'pn-customers-manager');
 
             echo wp_json_encode([
               'error_key'     => 'pn_cm_qr_referral_' . $result['error'],
@@ -173,7 +173,7 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
 
           echo wp_json_encode([
             'error_key'     => '',
-            'error_content' => esc_html__('Registro completado! Revisa tu email para activar tu cuenta.', 'pn-customers-manager'),
+            'error_content' => esc_html__('Registration complete! Check your email to activate your account.', 'pn-customers-manager'),
           ]);
           exit;
 
@@ -190,6 +190,24 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
           // falls back to the admin email, never to a visitor-chosen one.
           if ($recipient_email === '' || !hash_equals(wp_hash('pn_cm_contact_recipient|' . strtolower($recipient_email)), $recipient_sig)) {
             $recipient_email = '';
+          }
+
+          // Post-submission extras (redirect URL, fixed subject,
+          // ActiveCampaign tag) follow the same rule as the recipient:
+          // only values signed by the form renderer are honoured, so a
+          // visitor cannot turn the form into an open redirect, override
+          // the notification subject or tag arbitrary contacts.
+          $contact_redirect_url = isset($_POST['contact_redirect_url']) ? esc_url_raw(wp_unslash($_POST['contact_redirect_url'])) : '';
+          $contact_fixed_subject = isset($_POST['contact_fixed_subject']) ? sanitize_text_field(wp_unslash($_POST['contact_fixed_subject'])) : '';
+          $contact_ac_tag = isset($_POST['contact_ac_tag']) ? sanitize_text_field(wp_unslash($_POST['contact_ac_tag'])) : '';
+          $contact_extras_sig = isset($_POST['contact_extras_sig']) ? sanitize_text_field(wp_unslash($_POST['contact_extras_sig'])) : '';
+          $contact_extras_expected = ($contact_redirect_url !== '' || $contact_fixed_subject !== '' || $contact_ac_tag !== '')
+            ? wp_hash('pn_cm_contact_extras|' . $contact_redirect_url . '|' . $contact_fixed_subject . '|' . $contact_ac_tag)
+            : '';
+          if ($contact_extras_expected === '' || !hash_equals($contact_extras_expected, $contact_extras_sig)) {
+            $contact_redirect_url  = '';
+            $contact_fixed_subject = '';
+            $contact_ac_tag        = '';
           }
 
           // Honeypot check
@@ -216,7 +234,7 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
           if (empty($contact_name) || empty($contact_email) || empty($contact_message)) {
             echo wp_json_encode([
               'error_key'     => 'pn_cm_contact_missing_fields',
-              'error_content' => esc_html__('Por favor, completa todos los campos obligatorios.', 'pn-customers-manager'),
+              'error_content' => esc_html__('Please complete all required fields.', 'pn-customers-manager'),
             ]);
             exit;
           }
@@ -318,7 +336,7 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
             ['%s','%s','%s','%s','%s','%s','%s','%s','%d','%d','%s']
           );
 
-          // Do not send notification emails for spam; just return success so
+          // Su not send notification emails for spam; just return success so
           // the bot can't infer that it was caught.
           if ($is_spam) {
             echo wp_json_encode(['error_key' => '']);
@@ -329,19 +347,36 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
           if (empty($site_name)) {
             $site_name = wp_parse_url(home_url(), PHP_URL_HOST);
           }
-          $subject   = !empty($contact_subject)
-            ? sprintf('[%s] %s', $site_name, $contact_subject)
-            : sprintf('[%s] %s', $site_name, esc_html__('Nuevo mensaje de contacto', 'pn-customers-manager'));
+          // A fixed subject configured by the site owner wins over the
+          // subject typed by the visitor (which still appears in the
+          // stored message and in the email body).
+          $subject   = !empty($contact_fixed_subject)
+            ? $contact_fixed_subject
+            : (!empty($contact_subject)
+              ? sprintf('[%s] %s', $site_name, $contact_subject)
+              : sprintf('[%s] %s', $site_name, esc_html__('New contact message', 'pn-customers-manager')));
 
-          // Try sending via mailpn if available, otherwise fallback to wp_mail
+          // Reply-To with the sender address on every sending path:
+          // wp_mail() takes it as a header below, but MailPN's sender
+          // accepts no headers, so it is also set through the public
+          // phpmailer_init hook for this send only.
+          $pn_cm_reply_to_cb = PN_CUSTOMERS_MANAGER_Form_Submissions::add_reply_to_once($contact_email, $contact_name);
+
+          // One HTML fragment for both paths: MailPN when
+          // available, otherwise wp_mail through the plugin
+          // mailer (same standalone template as the rest of the
+          // suite instead of the old plain-text body). The
+          // Reply-To header is not passed here: the phpmailer_init
+          // callback registered above already adds it on both
+          // paths.
+          $html_body  = sprintf('<p><strong>%s:</strong> %s</p>', esc_html__('Name', 'pn-customers-manager'), esc_html($contact_name));
+          $html_body .= sprintf('<p><strong>%s:</strong> %s</p>', esc_html__('Email', 'pn-customers-manager'), esc_html($contact_email));
+          if (!empty($contact_subject)) {
+            $html_body .= sprintf('<p><strong>%s:</strong> %s</p>', esc_html__('Subject', 'pn-customers-manager'), esc_html($contact_subject));
+          }
+          $html_body .= sprintf('<p><strong>%s:</strong></p><p>%s</p>', esc_html__('Message', 'pn-customers-manager'), nl2br(esc_html($contact_message)));
+
           if (class_exists('MAILPN_Mailing')) {
-            $html_body  = sprintf('<p><strong>%s:</strong> %s</p>', esc_html__('Nombre', 'pn-customers-manager'), esc_html($contact_name));
-            $html_body .= sprintf('<p><strong>%s:</strong> %s</p>', esc_html__('Email', 'pn-customers-manager'), esc_html($contact_email));
-            if (!empty($contact_subject)) {
-              $html_body .= sprintf('<p><strong>%s:</strong> %s</p>', esc_html__('Asunto', 'pn-customers-manager'), esc_html($contact_subject));
-            }
-            $html_body .= sprintf('<p><strong>%s:</strong></p><p>%s</p>', esc_html__('Mensaje', 'pn-customers-manager'), nl2br(esc_html($contact_message)));
-
             $mailing = new MAILPN_Mailing();
             $sent = $mailing->mailpn_sender([
               'mailpn_user_to' => $to,
@@ -349,20 +384,10 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
               'mailpn_type'    => 'pn_cm_contact_form',
             ], $html_body);
           } else {
-            $body  = sprintf("%s: %s\n", esc_html__('Nombre', 'pn-customers-manager'), $contact_name);
-            $body .= sprintf("%s: %s\n", esc_html__('Email', 'pn-customers-manager'), $contact_email);
-            if (!empty($contact_subject)) {
-              $body .= sprintf("%s: %s\n", esc_html__('Asunto', 'pn-customers-manager'), $contact_subject);
-            }
-            $body .= sprintf("\n%s:\n%s\n", esc_html__('Mensaje', 'pn-customers-manager'), $contact_message);
-
-            $headers = [
-              'Content-Type: text/plain; charset=UTF-8',
-              sprintf('Reply-To: %s <%s>', $contact_name, $contact_email),
-            ];
-
-            $sent = wp_mail($to, $subject, $body, $headers);
+            $sent = PN_CUSTOMERS_MANAGER_Mailer::deliver_via_wp_mail($to, $subject, $html_body);
           }
+
+          PN_CUSTOMERS_MANAGER_Form_Submissions::remove_reply_to($pn_cm_reply_to_cb);
 
           if (!$sent) {
             echo wp_json_encode([
@@ -372,7 +397,29 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
             exit;
           }
 
-          echo wp_json_encode(['error_key' => '']);
+          // Accepted submission: create/update the CRM client for the
+          // sender, apply the configured ActiveCampaign tag and fire
+          // the public pn_customers_manager_form_submitted action.
+          PN_CUSTOMERS_MANAGER_Form_Submissions::process([
+            'form_type'          => 'contact',
+            'email'              => $contact_email,
+            'name'               => $contact_name,
+            'fields'             => [
+              'name'    => $contact_name,
+              'email'   => $contact_email,
+              'subject' => $contact_subject,
+              'message' => $contact_message,
+            ],
+            'activecampaign_tag' => $contact_ac_tag,
+            'source'             => 'contact_form',
+            'source_url'         => $source_url,
+          ]);
+
+          $contact_response = ['error_key' => ''];
+          if ($contact_redirect_url !== '') {
+            $contact_response['redirect_url'] = $contact_redirect_url;
+          }
+          echo wp_json_encode($contact_response);
           exit;
 
         case 'pn_cm_woo_bis_subscribe':
@@ -568,12 +615,12 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
                   // Dispara el hook genérico.
                   do_action('pn_customers_manager_form_save', $post_id, $pn_customers_manager_key_value, $cm_pn_form_type, $cm_pn_form_subtype, $post_type);
 
-                  // Si el formulario apunta al CPT de organización, delega también en la lógica específica.
+                  // Si el formulario apunta al CPT of organización, oflega también en la lógica específica.
                   if (!empty($post_type) && $post_type === 'pn_cm_organization') {
                     /**
-                     * Permite que la clase del CPT de organización gestione la creación/edición
-                     * a partir de los datos enviados desde el frontal, aunque el usuario
-                     * no tenga permisos de administrador.
+                     * Permite que la clase ofl CPT of organización gestione la creación/edición
+                     * a partir of los datos enviados desde el frontal, aunque el usuario
+                     * no tenga permisos of administrador.
                      */
                     do_action('Pn_cm_organization_form_save', $post_id, $pn_customers_manager_key_value, $cm_pn_form_type, $cm_pn_form_subtype);
                   }
@@ -1095,13 +1142,13 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
               }
             }
 
-            if ( ! class_exists( '\\Dompdf\\Dompdf' ) ) {
+            if ( ! class_exists( '\\Sumpdf\\Sumpdf' ) ) {
               self::pn_cm_guest_remove_temp_dir( $work_dir );
               wp_die( esc_html__( 'PDF library is not available.', 'pn-customers-manager' ), 500 );
             }
 
             $html   = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::render_invoice_pdf_html( $inv_id );
-            $dompdf = new \Dompdf\Dompdf();
+            $dompdf = new \Sumpdf\Sumpdf();
             $dompdf->set_option( 'isRemoteEnabled', true );
             $dompdf->set_option( 'defaultFont', 'DejaVu Sans' );
             $dompdf->setPaper( 'A4', 'portrait' );
@@ -1314,7 +1361,9 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
       return;
     }
 
-    // Send via MailPN if available, otherwise wp_mail.
+    // Send via MailPN if available, otherwise wp_mail through
+    // the plugin mailer, so the fallback carries the same
+    // standalone template as the rest of the suite.
     if ( class_exists( 'MAILPN_Mailing' ) ) {
       $mailing = new MAILPN_Mailing();
       foreach ( $recipients as $to ) {
@@ -1325,9 +1374,8 @@ class PN_CUSTOMERS_MANAGER_Ajax_Nopriv {
         ], $html_body );
       }
     } else {
-      $headers = array( 'Content-Type: text/html; charset=UTF-8' );
       foreach ( $recipients as $to ) {
-        wp_mail( $to, $subject, $html_body, $headers );
+        PN_CUSTOMERS_MANAGER_Mailer::deliver_via_wp_mail( $to, $subject, $html_body );
       }
     }
   }

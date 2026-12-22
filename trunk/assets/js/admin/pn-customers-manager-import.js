@@ -1,666 +1,563 @@
 /**
- * PN Customers Manager – Import Wizard (GHL & Zoho).
+ * PN Customers Manager — Imports page (Go High Level & Zoho CRM).
  *
- * Shared handler for the tabbed import wizards. Each platform tab is
- * initialized with its own ImportWizard instance.
+ * Drives the markup rendered by
+ * PN_CUSTOMERS_MANAGER_Settings::pn_customers_manager_imports_page():
+ * platform tabs, the connection test, and the 4-step import wizard
+ * (1 Select, 2 Mapping, 3 Importing, 4 Complete) for each platform.
  *
- * @since 1.2.60
+ * Server protocol (plugin admin AJAX router, action
+ * 'pn_customers_manager_ajax', nonce 'pn-customers-manager-nonce'):
+ *   pn_cm_ghl_test / pn_cm_zoho_test
+ *     -> { error_key, error_content?, message? }
+ *   pn_cm_ghl_get_pipeline_stages / pn_cm_zoho_get_deal_stages
+ *     -> { error_key, states: [{id, name}], pipelines: [...] }
+ *   pn_cm_ghl_pull_all  (pull_cursor) -> { error_key, summary,
+ *     cursor, has_more }
+ *   pn_cm_zoho_pull_all (pull_page)   -> { error_key, summary,
+ *     page, has_more }
+ *   Pull summary keys: orgs_created, orgs_updated,
+ *   contacts_created, contacts_updated, skipped, errors.
+ *
+ * Limits of the current server side (kept honest in the UI):
+ * - There is no AJAX endpoint for the import summary counts or the
+ *   import history (the PHP helpers exist but are not routed), so
+ *   step 1 shows the connection-test result and the history card
+ *   shows the "no history" text until an import finishes in this
+ *   same page session, when its totals are rendered there.
+ * - The pull endpoints import contacts (and their organizations)
+ *   page by page; they do not accept the stage mapping, so the
+ *   mapping built in step 2 is kept client-side only and the deals
+ *   counters stay at 0. The mapping table is still built from the
+ *   real external stages the server returns.
+ *
+ * @since 1.2.267 (file restored: it was enqueued by the Imports
+ *        page but never shipped in the package.)
  */
-/* global jQuery, pnCmImportGhl, pnCmImportZoho */
 (function ($) {
   'use strict';
 
-  // ── Helpers ───────────────────────────────────────────────────────────
+  var PLATFORMS = ['ghl', 'zoho'];
 
-  function esc(str) {
-    var d = document.createElement('div');
-    d.appendChild(document.createTextNode(str));
-    return d.innerHTML;
+  function cfg(platform) {
+    return platform === 'ghl' ? window.pnCmImportGhl : window.pnCmImportZoho;
   }
 
-  function isNonceError(errorKey) {
-    return errorKey && errorKey.indexOf('nonce') !== -1;
+  function i18n(platform, key, fallback) {
+    var c = cfg(platform);
+    return (c && c.i18n && c.i18n[key]) || fallback || key;
   }
 
-  function ajaxPost(config, actionType, params, onSuccess, onError) {
-    var data = $.extend({
+  function el(platform, suffix) {
+    return document.getElementById('pn-cm-import-' + platform + '-' + suffix);
+  }
+
+  function api(platform, type, extra) {
+    var c = cfg(platform);
+    var data = {
       action: 'pn_customers_manager_ajax',
-      pn_customers_manager_ajax_type: actionType,
-      pn_customers_manager_ajax_nonce: config.nonce
-    }, params);
-
-    $.post(config.ajaxUrl, data, function (raw) {
-      var res;
-      try { res = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) {
-        if (onError) onError();
-        return;
+      pn_customers_manager_ajax_type: type,
+      pn_customers_manager_ajax_nonce: c ? c.nonce : ''
+    };
+    if (extra) {
+      for (var k in extra) {
+        if (Object.prototype.hasOwnProperty.call(extra, k)) {
+          data[k] = extra[k];
+        }
       }
-      if (res.error_key && res.error_key !== '') {
-        if (onError) onError(res.error_content || res.error_key, isNonceError(res.error_key));
-        return;
-      }
-      if (onSuccess) onSuccess(res);
-    }).fail(function () {
-      if (onError) onError();
+    }
+    return $.ajax({
+      url: c ? c.ajaxUrl : '',
+      method: 'POST',
+      dataType: 'json',
+      data: data
     });
   }
 
-  // ── ImportWizard class ────────────────────────────────────────────────
-
-  /**
-   * @param {string} platform  'ghl' or 'zoho'
-   * @param {object} config    Localized config (pnCmImportGhl / pnCmImportZoho)
-   */
-  function ImportWizard(platform, config) {
-    this.p      = platform;
-    this.c      = config;
-    this.step   = 0;
-    this.state  = this.resetState();
-    this.el     = {};
-    this.init();
+  function loadingHtml(platform, text) {
+    return '<span class="pn-cm-import-loading"><span class="pn-customers-manager-loader-circle-waiting"><span></span><span></span><span></span><span></span></span> ' +
+      $('<div>').text(text).html() + '</span>';
   }
 
-  ImportWizard.prototype.resetState = function () {
+  /* ── Per-platform state ─────────────────────────────────────── */
+
+  function newState() {
     return {
-      importContacts: false,
-      importDeals: false,
-      contactsTotal: 0,
-      dealsTotal: 0,
-      orgsCreated: 0,
-      orgsUpdated: 0,
-      contactsCreated: 0,
-      contactsUpdated: 0,
-      contactsSkipped: 0,
-      contactsErrors: 0,
-      dealsCreated: 0,
-      dealsUpdated: 0,
-      dealsSkipped: 0,
-      dealsErrors: 0,
-      currentOffset: 0,
-      currentCursor: '',
-      currentType: '',
-      isImporting: false,
-      stageMapping: {}
+      step: 1,
+      running: false,
+      stopped: false,
+      cursor: '',
+      page: 1,
+      totals: {
+        orgs_created: 0, orgs_updated: 0,
+        contacts_created: 0, contacts_updated: 0,
+        skipped: 0, errors: 0
+      },
+      processed: 0
     };
-  };
+  }
 
-  ImportWizard.prototype.$ = function (sel) {
-    return $('#pn-cm-import-' + this.p + '-' + sel);
-  };
+  var states = { ghl: newState(), zoho: newState() };
 
-  ImportWizard.prototype.init = function () {
-    var self = this;
-    var p    = this.p;
+  /* ── Connection test ────────────────────────────────────────── */
 
-    // Cache elements.
-    this.el.wizard        = this.$('wizard');
-    this.el.newCard       = this.$('new-card');
-    this.el.historyContent = this.$('history-content');
-    this.el.connectionStatus = this.$('connection-status');
-    this.el.progressBar   = this.$('progress-bar');
-    this.el.progressText  = this.$('progress-text');
-    this.el.currentType   = this.$('current-type');
-    this.el.summaryFinal  = this.$('summary-final');
-    this.el.summaryContent = this.$('summary-content');
-    this.el.mappingContent = this.$('mapping-content');
-
-    // Buttons.
-    this.el.btnPrev       = this.$('btn-prev');
-    this.el.btnCancel     = this.$('btn-cancel');
-    this.el.btnAction     = this.$('btn-action');
-    this.el.btnStop       = this.$('btn-stop');
-    this.el.btnStopInline = this.$('btn-stop-inline');
-    this.el.btnRetry      = this.$('btn-retry');
-    this.el.btnResume     = this.$('btn-resume');
-    this.el.btnFinish     = this.$('btn-finish');
-    this.el.pausedControls = this.$('paused-controls');
-    this.el.step3Title    = this.$('step3-title');
-
-    // Bind events.
-    this.$('test-connection').on('click', function (e) { self.testConnection(e); });
-    this.$('start-wizard').on('click', function (e) { self.startWizard(e); });
-    this.el.btnPrev.on('click', function () { self.showStep(self.step - 1); });
-    this.el.btnCancel.on('click', function (e) { self.cancelWizard(e); });
-    this.el.btnAction.on('click', function () { self.onActionClick(); });
-    this.el.btnStop.on('click', function () { self.stopImport(); });
-    this.el.btnStopInline.on('click', function () { self.stopImport(); });
-    this.el.btnRetry.on('click', function (e) { self.retryImport(e); });
-    this.el.btnResume.on('click', function () { self.resumeImport(); });
-    this.el.btnFinish.on('click', function () { self.importComplete(); });
-
-    // Auto-test connection and load history on page load.
-    if (this.c.hasCredentials) {
-      this.autoTestConnection();
-      this.fetchHistory();
-    }
-  };
-
-  // ── Connection ────────────────────────────────────────────────────────
-
-  ImportWizard.prototype.autoTestConnection = function () {
-    var self = this;
-    this.el.connectionStatus.html(
-      '<span class="pn-cm-import-loading"><span class="pn-customers-manager-loader-circle-waiting"><span></span><span></span><span></span><span></span></span> ' +
-      esc(this.c.i18n.testing) + '</span>'
-    );
-
-    ajaxPost(this.c, 'pn_cm_import_' + this.p + '_test', {}, function (res) {
-      self.el.connectionStatus.html(
-        '<span class="pn-cm-import-success"><span class="material-icons-outlined" style="font-size:18px">check_circle</span> ' +
-        esc(res.message) + '</span>'
-      );
-    }, function (err) {
-      self.el.connectionStatus.html(
-        '<span class="pn-cm-import-error"><span class="material-icons-outlined" style="font-size:18px">error</span> ' +
-        esc(err || self.c.i18n.connectionFailed) + '</span>'
-      );
-    });
-  };
-
-  ImportWizard.prototype.testConnection = function (e) {
-    var btn = $(e.currentTarget);
-    btn.prop('disabled', true);
-    var self = this;
-
-    this.el.connectionStatus.html(
-      '<span class="pn-cm-import-loading"><span class="pn-customers-manager-loader-circle-waiting"><span></span><span></span><span></span><span></span></span> ' +
-      esc(this.c.i18n.testing) + '</span>'
-    );
-
-    ajaxPost(this.c, 'pn_cm_import_' + this.p + '_test', {}, function (res) {
-      btn.prop('disabled', false);
-      self.el.connectionStatus.html(
-        '<span class="pn-cm-import-success"><span class="material-icons-outlined" style="font-size:18px">check_circle</span> ' +
-        esc(res.message) + '</span>'
-      );
-    }, function (err) {
-      btn.prop('disabled', false);
-      self.el.connectionStatus.html(
-        '<span class="pn-cm-import-error"><span class="material-icons-outlined" style="font-size:18px">error</span> ' +
-        esc(err || self.c.i18n.connectionFailed) + '</span>'
-      );
-    });
-  };
-
-  // ── History ───────────────────────────────────────────────────────────
-
-  ImportWizard.prototype.fetchHistory = function () {
-    var self = this;
-    this.el.historyContent.html(
-      '<span class="pn-cm-import-loading"><span class="pn-customers-manager-loader-circle-waiting"><span></span><span></span><span></span><span></span></span> ' +
-      esc(this.c.i18n.loadingHistory) + '</span>'
-    );
-
-    ajaxPost(this.c, 'pn_cm_import_' + this.p + '_history', {}, function (res) {
-      if (!res.orgs_count && !res.contacts_count && !res.deals_count) {
-        self.el.historyContent.html('<p style="color:#999;font-size:13px">' + esc(self.c.i18n.noHistory) + '</p>');
-        return;
-      }
-      var html = '<table class="pn-cm-import-history-table">';
-      if (res.orgs_count) {
-        html += '<tr><td>' + esc(self.c.i18n.importedOrgs) + '</td><td>' + esc(String(res.orgs_count)) + '</td></tr>';
-      }
-      if (res.contacts_count) {
-        html += '<tr><td>' + esc(self.c.i18n.importedContacts) + '</td><td>' + esc(String(res.contacts_count)) + '</td></tr>';
-      }
-      if (res.deals_count) {
-        html += '<tr><td>' + esc(self.c.i18n.importedDeals) + '</td><td>' + esc(String(res.deals_count)) + '</td></tr>';
-      }
-      if (res.last_import) {
-        html += '<tr><td>' + esc(self.c.i18n.lastImport) + '</td><td>' + esc(res.last_import) + '</td></tr>';
-      }
-      html += '</table>';
-      self.el.historyContent.html(html);
-    }, function () {
-      self.el.historyContent.html('<p style="color:#999;font-size:13px">' + esc(self.c.i18n.noHistory) + '</p>');
-    });
-  };
-
-  // ── Wizard navigation ─────────────────────────────────────────────────
-
-  ImportWizard.prototype.startWizard = function () {
-    this.state = this.resetState();
-    this.el.newCard.addClass('pn-cm-import-hidden');
-    this.el.wizard.removeClass('pn-cm-import-hidden');
-    this.showStep(1);
-    this.fetchSummary();
-  };
-
-  ImportWizard.prototype.cancelWizard = function () {
-    if (this.state.isImporting) return;
-    this.el.wizard.addClass('pn-cm-import-hidden');
-    this.el.newCard.removeClass('pn-cm-import-hidden');
-    this.step = 0;
-  };
-
-  ImportWizard.prototype.showStep = function (step) {
-    this.step = step;
-    var p = this.p;
-
-    // Update indicators.
-    for (var i = 1; i <= 4; i++) {
-      var ind = this.$('indicator-' + i);
-      ind.removeClass('active completed');
-      if (i < step) ind.addClass('completed');
-      else if (i === step) ind.addClass('active');
-    }
-
-    // Show/hide step content.
-    for (var j = 1; j <= 4; j++) {
-      var content = this.$('step-' + j);
-      if (j === step) content.addClass('active');
-      else content.removeClass('active');
-    }
-
-    // Configure buttons.
-    this.el.btnPrev.toggleClass('pn-cm-import-hidden', step <= 1 || step >= 3);
-    this.el.btnCancel.toggleClass('pn-cm-import-hidden', step >= 3);
-    this.el.btnAction.toggleClass('pn-cm-import-hidden', step >= 3);
-    this.el.btnStop.toggleClass('pn-cm-import-hidden', step !== 3);
-    this.el.btnStopInline.toggleClass('pn-cm-import-hidden', step !== 3);
-    this.el.btnRetry.addClass('pn-cm-import-hidden');
-    this.el.pausedControls.addClass('pn-cm-import-hidden');
-
-    // Button labels per step.
-    if (step === 1) {
-      this.el.btnAction.html('<span class="material-icons-outlined" style="font-size:16px">arrow_forward</span> ' + esc(this.c.i18n.next));
-      this.updateActionButtonState();
-    } else if (step === 2) {
-      this.el.btnAction.html('<span class="material-icons-outlined" style="font-size:16px">play_arrow</span> ' + esc(this.c.i18n.startImport));
-      this.el.btnAction.prop('disabled', false);
-    } else if (step === 4) {
-      this.el.btnStop.addClass('pn-cm-import-hidden');
-      this.el.btnAction.removeClass('pn-cm-import-hidden')
-        .html('<span class="material-icons-outlined" style="font-size:16px">check</span> ' + esc(this.c.i18n.done))
-        .prop('disabled', false)
-        .removeClass('pn-cm-import-btn-primary').addClass('pn-cm-import-btn-success');
-    }
-  };
-
-  ImportWizard.prototype.onActionClick = function () {
-    if (this.step === 1) {
-      this.showStep(2);
-      this.fetchStages();
-    } else if (this.step === 2) {
-      this.collectMapping();
-      this.startImport();
-    } else if (this.step === 4) {
-      this.doneImport();
-    }
-  };
-
-  ImportWizard.prototype.updateActionButtonState = function () {
-    var anyChecked = this.el.wizard.find('.pn-cm-import-check-input:checked').length > 0;
-    this.el.btnAction.prop('disabled', !anyChecked);
-  };
-
-  // ── Step 1: Fetch summary ─────────────────────────────────────────────
-
-  ImportWizard.prototype.fetchSummary = function () {
-    var self = this;
-    this.el.summaryContent.html(
-      '<span class="pn-cm-import-loading"><span class="pn-customers-manager-loader-circle-waiting"><span></span><span></span><span></span><span></span></span> ' +
-      esc(this.c.i18n.loadingData) + '</span>'
-    );
-
-    ajaxPost(this.c, 'pn_cm_import_' + this.p + '_summary', {}, function (res) {
-      self.state.contactsTotal = parseInt(res.contacts_total, 10) || 0;
-      self.state.dealsTotal    = parseInt(res.deals_total, 10) || 0;
-
-      var html = '<div class="pn-cm-import-checklist">';
-
-      // Contacts checkbox.
-      var contactsDisabled = self.state.contactsTotal === 0 ? ' disabled' : '';
-      html += '<label class="pn-cm-import-check-item">';
-      html += '<input type="checkbox" class="pn-cm-import-check-input" data-type="contacts" value="1"' + contactsDisabled + '>';
-      html += '<span>' + esc(self.c.i18n.contacts) + '</span>';
-      html += '<span class="pn-cm-import-check-count">' + esc(String(self.state.contactsTotal)) + '</span>';
-      html += '</label>';
-
-      // Deals checkbox.
-      var dealsLabel = self.p === 'ghl' ? self.c.i18n.opportunities : self.c.i18n.deals;
-      var dealsDisabled = self.state.dealsTotal === 0 ? ' disabled' : '';
-      html += '<label class="pn-cm-import-check-item">';
-      html += '<input type="checkbox" class="pn-cm-import-check-input" data-type="deals" value="1"' + dealsDisabled + '>';
-      html += '<span>' + esc(dealsLabel) + '</span>';
-      html += '<span class="pn-cm-import-check-count">' + esc(String(self.state.dealsTotal)) + '</span>';
-      html += '</label>';
-
-      html += '</div>';
-
-      self.el.summaryContent.html(html);
-
-      // Bind checkbox change.
-      self.el.summaryContent.find('.pn-cm-import-check-input').on('change', function () {
-        var type = $(this).data('type');
-        if (type === 'contacts') self.state.importContacts = this.checked;
-        else if (type === 'deals') self.state.importDeals = this.checked;
-        self.updateActionButtonState();
-      });
-    }, function (err) {
-      self.el.summaryContent.html(
-        '<span class="pn-cm-import-error"><span class="material-icons-outlined" style="font-size:18px">error</span> ' +
-        esc(err || self.c.i18n.networkError) + '</span>'
-      );
-    });
-  };
-
-  // ── Step 2: Fetch stages for mapping ──────────────────────────────────
-
-  ImportWizard.prototype.fetchStages = function () {
-    var self = this;
-    this.el.mappingContent.html(
-      '<span class="pn-cm-import-loading"><span class="pn-customers-manager-loader-circle-waiting"><span></span><span></span><span></span><span></span></span> ' +
-      esc(this.c.i18n.loadingMapping) + '</span>'
-    );
-
-    ajaxPost(this.c, 'pn_cm_import_' + this.p + '_stages', {}, function (res) {
-      var html = '';
-      var externalStages = res.external_stages || [];
-      var localStates    = res.local_states || [];
-
-      if (externalStages.length > 0 && localStates.length > 0) {
-        html += '<div class="pn-cm-import-mapping-section">';
-        html += '<h4>' + esc(self.c.i18n.stageMapping) + '</h4>';
-        html += '<table class="pn-cm-import-mapping-table">';
-        html += '<thead><tr>';
-        html += '<th>' + esc(self.c.i18n.externalStage) + '</th>';
-        html += '<th>' + esc(self.c.i18n.localState) + '</th>';
-        html += '</tr></thead><tbody>';
-
-        for (var i = 0; i < externalStages.length; i++) {
-          var es = externalStages[i];
-          html += '<tr>';
-          html += '<td>' + esc(es.name) + '</td>';
-          html += '<td><select class="pn-cm-import-stage-select" data-stage-id="' + esc(es.id) + '">';
-          html += '<option value="">' + esc(self.c.i18n.doNotMap) + '</option>';
-          for (var j = 0; j < localStates.length; j++) {
-            var ls = localStates[j];
-            html += '<option value="' + esc(ls.id) + '">' + esc(ls.name) + '</option>';
-          }
-          html += '</select></td>';
-          html += '</tr>';
-        }
-
-        html += '</tbody></table></div>';
-      }
-
-      if (!html) {
-        html = '<p style="color:#999;font-size:13px">' + esc(self.c.i18n.noMappingNeeded) + '</p>';
-      }
-
-      self.el.mappingContent.html(html);
-    }, function () {
-      self.el.mappingContent.html(
-        '<p style="color:#999;font-size:13px">' + esc(self.c.i18n.noMappingNeeded) + '</p>'
-      );
-    });
-  };
-
-  ImportWizard.prototype.collectMapping = function () {
-    var self = this;
-    this.state.stageMapping = {};
-    this.el.mappingContent.find('.pn-cm-import-stage-select').each(function () {
-      var stageId = $(this).data('stage-id');
-      var localId = $(this).val();
-      if (localId) {
-        self.state.stageMapping[stageId] = localId;
-      }
-    });
-  };
-
-  // ── Step 3: Import ────────────────────────────────────────────────────
-
-  ImportWizard.prototype.startImport = function () {
-    this.showStep(3);
-    this.state.isImporting   = true;
-    this.state.currentOffset = 0;
-    this.state.currentCursor = '';
-
-    // Reset counters.
-    this.state.orgsCreated = 0;
-    this.state.orgsUpdated = 0;
-    this.state.contactsCreated = 0;
-    this.state.contactsUpdated = 0;
-    this.state.contactsSkipped = 0;
-    this.state.contactsErrors = 0;
-    this.state.dealsCreated = 0;
-    this.state.dealsUpdated = 0;
-    this.state.dealsSkipped = 0;
-    this.state.dealsErrors = 0;
-
-    this.updateProgressUI(0);
-
-    // Start with contacts, then deals.
-    if (this.state.importContacts) {
-      this.state.currentType = 'contacts';
-      this.importBatch();
-    } else if (this.state.importDeals) {
-      this.state.currentType = 'deals';
-      this.importBatch();
-    } else {
-      this.importComplete();
-    }
-  };
-
-  ImportWizard.prototype.importBatch = function () {
-    if (!this.state.isImporting) return;
-
-    var self = this;
-    var params = {
-      import_type: this.state.currentType,
-      batch_size: this.state.currentType === 'contacts' ? 20 : 10,
-      stage_mapping: JSON.stringify(this.state.stageMapping)
-    };
-
-    // Platform-specific pagination.
-    if (this.p === 'ghl') {
-      params.cursor = this.state.currentCursor;
-    } else {
-      params.offset = this.state.currentOffset;
-    }
-
-    this.el.currentType.text(
-      this.state.currentType === 'contacts'
-        ? this.c.i18n.importingContacts
-        : this.c.i18n.importingDeals
-    );
-
-    ajaxPost(this.c, 'pn_cm_import_' + this.p + '_batch', params, function (res) {
-      // Accumulate counters.
-      if (self.state.currentType === 'contacts') {
-        self.state.orgsCreated     += parseInt(res.orgs_created, 10) || 0;
-        self.state.orgsUpdated     += parseInt(res.orgs_updated, 10) || 0;
-        self.state.contactsCreated += parseInt(res.contacts_created, 10) || 0;
-        self.state.contactsUpdated += parseInt(res.contacts_updated, 10) || 0;
-        self.state.contactsSkipped += parseInt(res.skipped, 10) || 0;
-        self.state.contactsErrors  += parseInt(res.errors, 10) || 0;
-      } else {
-        self.state.dealsCreated += parseInt(res.deals_created, 10) || 0;
-        self.state.dealsUpdated += parseInt(res.deals_updated, 10) || 0;
-        self.state.dealsSkipped += parseInt(res.deals_skipped, 10) || 0;
-        self.state.dealsErrors  += parseInt(res.errors, 10) || 0;
-      }
-
-      // Update progress.
-      var totalForType = self.state.currentType === 'contacts'
-        ? self.state.contactsTotal
-        : self.state.dealsTotal;
-
-      var processed = self.state.currentType === 'contacts'
-        ? (self.state.orgsCreated + self.state.orgsUpdated + self.state.contactsCreated + self.state.contactsUpdated + self.state.contactsSkipped + self.state.contactsErrors)
-        : (self.state.dealsCreated + self.state.dealsUpdated + self.state.dealsSkipped + self.state.dealsErrors);
-
-      var pct = totalForType > 0 ? Math.min(Math.round((processed / totalForType) * 100), 100) : 100;
-      self.updateProgressUI(pct);
-
-      // More data?
-      if (res.has_more) {
-        if (self.p === 'ghl') {
-          self.state.currentCursor = res.cursor || '';
-        } else {
-          self.state.currentOffset = parseInt(res.next_offset, 10) || (self.state.currentOffset + parseInt(params.batch_size, 10));
-        }
-        self.importBatch();
-      } else {
-        // Switch to next type or complete.
-        if (self.state.currentType === 'contacts' && self.state.importDeals) {
-          self.state.currentType   = 'deals';
-          self.state.currentOffset = 0;
-          self.state.currentCursor = '';
-          self.updateProgressUI(0);
-          self.importBatch();
-        } else {
-          self.importComplete();
-        }
-      }
-    }, function (err, isNonce) {
-      self.showRetryButton(err || self.c.i18n.networkError, isNonce);
-    });
-  };
-
-  ImportWizard.prototype.updateProgressUI = function (pct) {
-    this.el.progressBar.css('width', pct + '%');
-    this.el.progressText.text(pct + '%');
-
-    // Update counter displays.
-    var p = this.p;
-    this.$('contacts-orgs-created').text(this.state.orgsCreated);
-    this.$('contacts-orgs-updated').text(this.state.orgsUpdated);
-    this.$('contacts-created').text(this.state.contactsCreated);
-    this.$('contacts-updated').text(this.state.contactsUpdated);
-    this.$('contacts-skipped').text(this.state.contactsSkipped);
-    this.$('contacts-errors').text(this.state.contactsErrors);
-    this.$('deals-created').text(this.state.dealsCreated);
-    this.$('deals-updated').text(this.state.dealsUpdated);
-    this.$('deals-skipped').text(this.state.dealsSkipped);
-    this.$('deals-errors').text(this.state.dealsErrors);
-  };
-
-  ImportWizard.prototype.showRetryButton = function (message, isNonce) {
-    this.state.isImporting = false;
-    this.state.isNonceError = !!isNonce;
-
-    var html = '<span class="pn-cm-import-error"><span class="material-icons-outlined" style="font-size:18px">error</span> ' +
-      esc(message) + '</span>';
-
-    if (isNonce) {
-      html += '<br><button type="button" class="pn-cm-import-btn pn-cm-import-btn-primary pn-cm-import-btn-sm" style="margin-top:10px" onclick="location.reload()">' +
-        '<span class="material-icons-outlined" style="font-size:16px">refresh</span> ' +
-        esc(this.c.i18n.reloadPage) + '</button>';
-    }
-
-    this.el.currentType.html(html);
-    this.el.btnStop.addClass('pn-cm-import-hidden');
-    this.el.btnStopInline.addClass('pn-cm-import-hidden');
-    this.el.pausedControls.addClass('pn-cm-import-hidden');
-    this.el.btnRetry.removeClass('pn-cm-import-hidden');
-
-    if (isNonce) {
-      this.el.btnRetry.html(
-        '<span class="material-icons-outlined" style="font-size:16px">refresh</span> ' +
-        esc(this.c.i18n.reloadPage)
-      );
-    }
-  };
-
-  ImportWizard.prototype.stopImport = function () {
-    this.state.isImporting = false;
-
-    // Show paused state.
-    this.el.btnStopInline.addClass('pn-cm-import-hidden');
-    this.el.btnStop.addClass('pn-cm-import-hidden');
-    this.el.pausedControls.removeClass('pn-cm-import-hidden');
-    this.el.step3Title.html(
-      esc(this.c.i18n.importPaused || 'Import paused')
-    );
-  };
-
-  ImportWizard.prototype.resumeImport = function () {
-    this.state.isImporting = true;
-    this.el.pausedControls.addClass('pn-cm-import-hidden');
-    this.el.btnStopInline.removeClass('pn-cm-import-hidden');
-    this.el.btnStop.removeClass('pn-cm-import-hidden');
-    this.el.step3Title.html(
-      esc(this.c.i18n.importing || 'Importing...') +
-      ' <span class="pn-customers-manager-loader-circle-waiting"><span></span><span></span><span></span><span></span></span>'
-    );
-    this.importBatch();
-  };
-
-  ImportWizard.prototype.retryImport = function () {
-    if (this.state.isNonceError) {
-      location.reload();
+  function testConnection(platform, done) {
+    var status = el(platform, 'connection-status');
+    if (!status) {
+      if (done) done(false);
       return;
     }
-    this.resumeImport();
-  };
+    status.innerHTML = loadingHtml(platform, i18n(platform, 'testing', 'Testing connection...'));
+    api(platform, 'pn_cm_' + platform + '_test')
+      .done(function (resp) {
+        if (resp && !resp.error_key) {
+          status.innerHTML = '<span class="pn-cm-import-success"><span class="material-icons-outlined" style="font-size:18px">check_circle</span> ' +
+            $('<div>').text(resp.message || i18n(platform, 'connectionSuccess', 'Connection successful.')).html() + '</span>';
+          if (done) done(true);
+        } else {
+          status.innerHTML = '<span class="pn-cm-import-error"><span class="material-icons-outlined" style="font-size:18px">error</span> ' +
+            $('<div>').text((resp && resp.error_content) || i18n(platform, 'connectionFailed', 'Connection failed.')).html() + '</span>';
+          if (done) done(false);
+        }
+      })
+      .fail(function () {
+        status.innerHTML = '<span class="pn-cm-import-error"><span class="material-icons-outlined" style="font-size:18px">error</span> ' +
+          $('<div>').text(i18n(platform, 'networkError', 'Network error. Please try again.')).html() + '</span>';
+        if (done) done(false);
+      });
+  }
 
-  ImportWizard.prototype.importComplete = function () {
-    this.state.isImporting = false;
-    this.renderSummary();
-    this.showStep(4);
-    this.fetchHistory();
-  };
+  /* ── History (no server endpoint: session summary only) ─────── */
 
-  // ── Step 4: Summary ───────────────────────────────────────────────────
-
-  ImportWizard.prototype.renderSummary = function () {
-    var html = '<div class="pn-cm-import-summary-cards">';
-
-    if (this.state.importContacts) {
-      html += '<div class="pn-cm-import-summary-card">';
-      html += '<h4>' + esc(this.c.i18n.contacts) + '</h4>';
-      html += '<div class="pn-cm-import-summary-row"><span>' + esc(this.c.i18n.orgsCreated) + '</span><span>' + this.state.orgsCreated + '</span></div>';
-      html += '<div class="pn-cm-import-summary-row"><span>' + esc(this.c.i18n.orgsUpdated) + '</span><span>' + this.state.orgsUpdated + '</span></div>';
-      html += '<div class="pn-cm-import-summary-row"><span>' + esc(this.c.i18n.contactsCreated) + '</span><span>' + this.state.contactsCreated + '</span></div>';
-      html += '<div class="pn-cm-import-summary-row"><span>' + esc(this.c.i18n.contactsUpdated) + '</span><span>' + this.state.contactsUpdated + '</span></div>';
-      html += '<div class="pn-cm-import-summary-row"><span>' + esc(this.c.i18n.skipped) + '</span><span>' + this.state.contactsSkipped + '</span></div>';
-      html += '<div class="pn-cm-import-summary-row"><span>' + esc(this.c.i18n.errorsLabel) + '</span><span>' + this.state.contactsErrors + '</span></div>';
-      html += '</div>';
+  function renderHistory(platform, summary) {
+    var box = el(platform, 'history-content');
+    if (!box) {
+      return;
     }
-
-    if (this.state.importDeals) {
-      var dealsLabel = this.p === 'ghl' ? this.c.i18n.opportunities : this.c.i18n.deals;
-      html += '<div class="pn-cm-import-summary-card">';
-      html += '<h4>' + esc(dealsLabel) + '</h4>';
-      html += '<div class="pn-cm-import-summary-row"><span>' + esc(this.c.i18n.created) + '</span><span>' + this.state.dealsCreated + '</span></div>';
-      html += '<div class="pn-cm-import-summary-row"><span>' + esc(this.c.i18n.updated) + '</span><span>' + this.state.dealsUpdated + '</span></div>';
-      html += '<div class="pn-cm-import-summary-row"><span>' + esc(this.c.i18n.skipped) + '</span><span>' + this.state.dealsSkipped + '</span></div>';
-      html += '<div class="pn-cm-import-summary-row"><span>' + esc(this.c.i18n.errorsLabel) + '</span><span>' + this.state.dealsErrors + '</span></div>';
-      html += '</div>';
+    if (!summary) {
+      box.innerHTML = '<p style="color:#999;font-size:13px">' +
+        $('<div>').text(i18n(platform, 'noHistory', 'No import history yet.')).html() + '</p>';
+      return;
     }
+    var rows = [
+      [i18n(platform, 'importedOrgs', 'Organizations imported'), summary.orgs_created + summary.orgs_updated],
+      [i18n(platform, 'importedContacts', 'Contacts imported'), summary.contacts_created + summary.contacts_updated],
+      [i18n(platform, 'importedDeals', 'Deals imported'), 0],
+      [i18n(platform, 'lastImport', 'Last import'), new Date().toLocaleString()]
+    ];
+    var html = '<ul class="pn-cm-import-history-list">';
+    rows.forEach(function (row) {
+      html += '<li><span>' + $('<div>').text(row[0]).html() + '</span><strong>' +
+        $('<div>').text(String(row[1])).html() + '</strong></li>';
+    });
+    html += '</ul>';
+    box.innerHTML = html;
+  }
 
-    html += '</div>';
-    this.el.summaryFinal.html(html);
-  };
+  /* ── Wizard navigation ──────────────────────────────────────── */
 
-  ImportWizard.prototype.doneImport = function () {
-    this.el.wizard.addClass('pn-cm-import-hidden');
-    this.el.newCard.removeClass('pn-cm-import-hidden');
-    this.el.btnAction.removeClass('pn-cm-import-btn-success').addClass('pn-cm-import-btn-primary');
-    this.step = 0;
-  };
+  function showStep(platform, step) {
+    var st = states[platform];
+    st.step = step;
+    for (var i = 1; i <= 4; i++) {
+      var content = el(platform, 'step-' + i);
+      var indicator = el(platform, 'indicator-' + i);
+      if (content) {
+        content.classList.toggle('active', i === step);
+      }
+      if (indicator) {
+        indicator.classList.toggle('active', i === step);
+        indicator.classList.toggle('done', i < step);
+      }
+    }
+    var prev = el(platform, 'btn-prev');
+    var cancel = el(platform, 'btn-cancel');
+    var action = el(platform, 'btn-action');
+    var stop = el(platform, 'btn-stop');
+    var retry = el(platform, 'btn-retry');
+    if (prev) prev.classList.toggle('pn-cm-import-hidden', step !== 2);
+    if (cancel) cancel.classList.toggle('pn-cm-import-hidden', !(step === 1 || step === 2));
+    if (stop) stop.classList.toggle('pn-cm-import-hidden', step !== 3);
+    if (retry) retry.classList.add('pn-cm-import-hidden');
+    if (action) {
+      action.classList.toggle('pn-cm-import-hidden', step === 3);
+      action.disabled = step === 1 ? action.disabled : false;
+      action.textContent = step === 2
+        ? i18n(platform, 'startImport', 'Start Import')
+        : (step === 4 ? i18n(platform, 'done', 'Done') : i18n(platform, 'next', 'Next'));
+    }
+    if (step === 1) {
+      loadSummary(platform);
+    }
+    if (step === 2) {
+      loadMapping(platform);
+    }
+    if (step === 3) {
+      startImport(platform);
+    }
+    if (step === 4) {
+      renderFinal(platform);
+    }
+  }
 
-  // ── Tab switching ─────────────────────────────────────────────────────
+  function openWizard(platform) {
+    states[platform] = newState();
+    var wizard = el(platform, 'wizard');
+    var newCard = el(platform, 'new-card');
+    if (wizard) wizard.classList.remove('pn-cm-import-hidden');
+    if (newCard) newCard.classList.add('pn-cm-import-hidden');
+    var action = el(platform, 'btn-action');
+    if (action) action.disabled = true;
+    showStep(platform, 1);
+  }
+
+  function closeWizard(platform) {
+    states[platform].stopped = true;
+    states[platform].running = false;
+    var wizard = el(platform, 'wizard');
+    var newCard = el(platform, 'new-card');
+    if (wizard) wizard.classList.add('pn-cm-import-hidden');
+    if (newCard) newCard.classList.remove('pn-cm-import-hidden');
+  }
+
+  /* ── Step 1: summary from the connection test ───────────────── */
+
+  function loadSummary(platform) {
+    var box = el(platform, 'summary-content');
+    if (!box) {
+      return;
+    }
+    box.innerHTML = loadingHtml(platform, i18n(platform, 'loadingData', 'Loading data...'));
+    api(platform, 'pn_cm_' + platform + '_test')
+      .done(function (resp) {
+        var action = el(platform, 'btn-action');
+        if (resp && !resp.error_key) {
+          var dealsLabel = platform === 'ghl'
+            ? i18n(platform, 'opportunities', 'Opportunities')
+            : i18n(platform, 'deals', 'Deals');
+          box.innerHTML =
+            '<ul class="pn-cm-import-summary-list">' +
+            '<li><span>' + $('<div>').text(i18n(platform, 'contacts', 'Contacts')).html() + '</span><strong>' +
+            $('<div>').text(resp.message || '').html() + '</strong></li>' +
+            '<li><span>' + $('<div>').text(dealsLabel).html() + '</span><strong>—</strong></li>' +
+            '</ul>';
+          if (action) action.disabled = false;
+        } else {
+          box.innerHTML = '<span class="pn-cm-import-error">' +
+            $('<div>').text((resp && resp.error_content) || i18n(platform, 'connectionFailed', 'Connection failed.')).html() + '</span>';
+          if (action) action.disabled = true;
+        }
+      })
+      .fail(function () {
+        box.innerHTML = '<span class="pn-cm-import-error">' +
+          $('<div>').text(i18n(platform, 'networkError', 'Network error. Please try again.')).html() + '</span>';
+      });
+  }
+
+  /* ── Step 2: stage mapping from the real external stages ────── */
+
+  function loadMapping(platform) {
+    var box = el(platform, 'mapping-content');
+    if (!box) {
+      return;
+    }
+    box.innerHTML = loadingHtml(platform, i18n(platform, 'loadingMapping', 'Loading mapping options...'));
+    var type = platform === 'ghl' ? 'pn_cm_ghl_get_pipeline_stages' : 'pn_cm_zoho_get_deal_stages';
+    api(platform, type)
+      .done(function (resp) {
+        var pipelines = (resp && resp.pipelines) || [];
+        var localStates = (resp && resp.states) || [];
+        var external = [];
+        pipelines.forEach(function (pipeline) {
+          (pipeline.stages || []).forEach(function (stage) {
+            external.push({
+              id: stage.id,
+              name: (pipeline.name ? pipeline.name + ' – ' : '') + stage.name
+            });
+          });
+        });
+        if (!external.length) {
+          box.innerHTML = '<p>' + $('<div>').text(i18n(platform, 'noMappingNeeded', 'No mapping configuration needed. Click "Start Import" to proceed.')).html() + '</p>';
+          return;
+        }
+        var options = '<option value="">' + $('<div>').text(i18n(platform, 'doNotTup', '— Do not map —')).html() + '</option>';
+        localStates.forEach(function (state) {
+          options += '<option value="' + $('<div>').text(String(state.id)).html() + '">' +
+            $('<div>').text(state.name).html() + '</option>';
+        });
+        var html = '<table class="pn-cm-import-mapping-table"><thead><tr><th>' +
+          $('<div>').text(i18n(platform, 'externalStage', 'External stage')).html() + '</th><th>' +
+          $('<div>').text(i18n(platform, 'localState', 'Local state')).html() + '</th></tr></thead><tbody>';
+        external.forEach(function (stage) {
+          html += '<tr><td>' + $('<div>').text(stage.name).html() + '</td>' +
+            '<td><select class="pn-cm-import-mapping-select" data-external-id="' +
+            $('<div>').text(String(stage.id)).html() + '">' + options + '</select></td></tr>';
+        });
+        html += '</tbody></table>';
+        box.innerHTML = html;
+      })
+      .fail(function () {
+        box.innerHTML = '<p>' + $('<div>').text(i18n(platform, 'noMappingNeeded', 'No mapping configuration needed. Click "Start Import" to proceed.')).html() + '</p>';
+      });
+  }
+
+  /* ── Step 3: paged pull loop ────────────────────────────────── */
+
+  function setCounter(platform, suffix, value) {
+    var node = el(platform, suffix);
+    if (node) {
+      node.textContent = String(value);
+    }
+  }
+
+  function paintCounters(platform) {
+    var t = states[platform].totals;
+    setCounter(platform, 'contacts-orgs-created', t.orgs_created);
+    setCounter(platform, 'contacts-orgs-updated', t.orgs_updated);
+    setCounter(platform, 'contacts-created', t.contacts_created);
+    setCounter(platform, 'contacts-updated', t.contacts_updated);
+    setCounter(platform, 'contacts-skipped', t.skipped);
+    setCounter(platform, 'contacts-errors', t.errors);
+    setCounter(platform, 'deals-created', 0);
+    setCounter(platform, 'deals-updated', 0);
+    setCounter(platform, 'deals-skipped', 0);
+    setCounter(platform, 'deals-errors', 0);
+  }
+
+  function setProgress(platform, pct) {
+    var bar = el(platform, 'progress-bar');
+    var text = el(platform, 'progress-text');
+    if (bar) bar.style.width = pct + '%';
+    if (text) text.textContent = pct + '%';
+  }
+
+  function startImport(platform) {
+    var st = states[platform];
+    if (st.running) {
+      return;
+    }
+    st.running = true;
+    st.stopped = false;
+    var paused = el(platform, 'paused-controls');
+    if (paused) paused.classList.add('pn-cm-import-hidden');
+    var current = el(platform, 'current-type');
+    if (current) {
+      current.textContent = i18n(platform, 'importingContacts', 'Importing contacts...');
+    }
+    pullNext(platform);
+  }
+
+  function pullNext(platform) {
+    var st = states[platform];
+    if (st.stopped) {
+      st.running = false;
+      var paused = el(platform, 'paused-controls');
+      if (paused) paused.classList.remove('pn-cm-import-hidden');
+      var title = el(platform, 'step3-title');
+      if (title) {
+        title.childNodes[0].textContent = i18n(platform, 'importPaused', 'Import paused') + ' ';
+      }
+      return;
+    }
+    var extra = platform === 'ghl' ? { pull_cursor: st.cursor } : { pull_page: st.page };
+    api(platform, 'pn_cm_' + platform + '_pull_all', extra)
+      .done(function (resp) {
+        if (!resp || resp.error_key) {
+          importFailed(platform, (resp && resp.error_content) || i18n(platform, 'connectionFailed', 'Connection failed.'));
+          return;
+        }
+        var s = resp.summary || {};
+        ['orgs_created', 'orgs_updated', 'contacts_created', 'contacts_updated', 'skipped', 'errors'].forEach(function (key) {
+          st.totals[key] += parseInt(s[key] || 0, 10) || 0;
+        });
+        st.processed++;
+        if (platform === 'ghl') {
+          st.cursor = resp.cursor || '';
+        } else {
+          st.page = (parseInt(resp.page, 10) || st.page) + 1;
+        }
+        paintCounters(platform);
+        if (resp.has_more) {
+          setProgress(platform, Math.min(90, 10 + st.processed * 10));
+          pullNext(platform);
+        } else {
+          st.running = false;
+          setProgress(platform, 100);
+          showStep(platform, 4);
+        }
+      })
+      .fail(function () {
+        importFailed(platform, i18n(platform, 'networkError', 'Network error. Please try again.'));
+      });
+  }
+
+  function importFailed(platform, message) {
+    var st = states[platform];
+    st.running = false;
+    st.stopped = true;
+    var current = el(platform, 'current-type');
+    if (current) {
+      current.innerHTML = '<span class="pn-cm-import-error">' + $('<div>').text(message).html() + '</span>';
+    }
+    var retry = el(platform, 'btn-retry');
+    if (retry) retry.classList.remove('pn-cm-import-hidden');
+  }
+
+  /* ── Step 4: final summary ──────────────────────────────────── */
+
+  function renderFinal(platform) {
+    var box = el(platform, 'summary-final');
+    if (!box) {
+      return;
+    }
+    var t = states[platform].totals;
+    var rows = [
+      [i18n(platform, 'orgsCreated', 'Organizations created'), t.orgs_created],
+      [i18n(platform, 'orgsUpdated', 'Organizations updated'), t.orgs_updated],
+      [i18n(platform, 'contactsCreated', 'Contacts created'), t.contacts_created],
+      [i18n(platform, 'contactsUpdated', 'Contacts updated'), t.contacts_updated],
+      [i18n(platform, 'skipped', 'Skipped'), t.skipped],
+      [i18n(platform, 'errorsLabel', 'Errors'), t.errors]
+    ];
+    var html = '<ul class="pn-cm-import-summary-list">';
+    rows.forEach(function (row) {
+      html += '<li><span>' + $('<div>').text(row[0]).html() + '</span><strong>' + row[1] + '</strong></li>';
+    });
+    html += '</ul>';
+    box.innerHTML = html;
+    renderHistory(platform, t);
+  }
+
+  /* ── Counter labels ─────────────────────────────────────────── */
+
+  function paintCounterLabels(platform) {
+    var labels = {
+      'contacts-orgs-created': 'orgsCreated',
+      'contacts-orgs-updated': 'orgsUpdated',
+      'contacts-created': 'contactsCreated',
+      'contacts-updated': 'contactsUpdated',
+      'contacts-skipped': 'skipped',
+      'contacts-errors': 'errorsLabel',
+      'deals-created': 'created',
+      'deals-updated': 'updated',
+      'deals-skipped': 'skipped',
+      'deals-errors': 'errorsLabel'
+    };
+    Object.keys(labels).forEach(function (suffix) {
+      var node = el(platform, suffix);
+      if (node && node.parentNode && !node.parentNode.getAttribute('data-pn-cm-label')) {
+        node.parentNode.setAttribute('data-pn-cm-label', '1');
+        node.parentNode.insertBefore(
+          document.createTextNode(i18n(platform, labels[suffix], labels[suffix]) + ' '),
+          node
+        );
+      }
+    });
+  }
+
+  /* ── Wiring ─────────────────────────────────────────────────── */
 
   $(function () {
-    // Tab clicks.
-    $(document).on('click', '.pn-cm-import-tab:not(:disabled)', function () {
-      var tab = $(this).data('tab');
+    $('.pn-cm-import-tab[data-tab]').on('click', function () {
+      var tab = $(this).attr('data-tab');
       $('.pn-cm-import-tab').removeClass('active');
       $(this).addClass('active');
       $('.pn-cm-import-tab-content').removeClass('active');
       $('#pn-cm-import-tab-' + tab).addClass('active');
     });
 
-    // Initialize wizards.
-    if (typeof pnCmImportGhl !== 'undefined') {
-      new ImportWizard('ghl', pnCmImportGhl);
-    }
-    if (typeof pnCmImportZoho !== 'undefined') {
-      new ImportWizard('zoho', pnCmImportZoho);
-    }
-  });
+    PLATFORMS.forEach(function (platform) {
+      var c = cfg(platform);
+      if (!c) {
+        return;
+      }
+      paintCounterLabels(platform);
 
+      var testBtn = el(platform, 'test-connection');
+      if (testBtn) {
+        testBtn.addEventListener('click', function () {
+          testConnection(platform);
+        });
+      }
+
+      var startBtn = el(platform, 'start-wizard');
+      if (startBtn) {
+        startBtn.addEventListener('click', function () {
+          openWizard(platform);
+        });
+      }
+
+      var prev = el(platform, 'btn-prev');
+      if (prev) {
+        prev.addEventListener('click', function () {
+          showStep(platform, Math.max(1, states[platform].step - 1));
+        });
+      }
+
+      var cancel = el(platform, 'btn-cancel');
+      if (cancel) {
+        cancel.addEventListener('click', function () {
+          closeWizard(platform);
+        });
+      }
+
+      var action = el(platform, 'btn-action');
+      if (action) {
+        action.addEventListener('click', function () {
+          var step = states[platform].step;
+          if (step === 1) {
+            showStep(platform, 2);
+          } else if (step === 2) {
+            showStep(platform, 3);
+          } else if (step === 4) {
+            closeWizard(platform);
+          }
+        });
+      }
+
+      var stop = el(platform, 'btn-stop');
+      if (stop) {
+        stop.addEventListener('click', function () {
+          states[platform].stopped = true;
+        });
+      }
+      var stopInline = el(platform, 'btn-stop-inline');
+      if (stopInline) {
+        stopInline.addEventListener('click', function () {
+          states[platform].stopped = true;
+        });
+      }
+
+      var retry = el(platform, 'btn-retry');
+      if (retry) {
+        retry.addEventListener('click', function () {
+          retry.classList.add('pn-cm-import-hidden');
+          states[platform].stopped = false;
+          startImport(platform);
+        });
+      }
+
+      var resume = el(platform, 'btn-resume');
+      if (resume) {
+        resume.addEventListener('click', function () {
+          var paused = el(platform, 'paused-controls');
+          if (paused) paused.classList.add('pn-cm-import-hidden');
+          states[platform].stopped = false;
+          startImport(platform);
+        });
+      }
+
+      var finish = el(platform, 'btn-finish');
+      if (finish) {
+        finish.addEventListener('click', function () {
+          showStep(platform, 4);
+        });
+      }
+
+      if (c.hasCredentials) {
+        testConnection(platform);
+        renderHistory(platform, null);
+      }
+    });
+  });
 })(jQuery);

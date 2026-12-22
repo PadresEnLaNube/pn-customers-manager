@@ -18,27 +18,27 @@ class PN_CUSTOMERS_MANAGER_Connector_Slack extends PN_CUSTOMERS_MANAGER_Conversa
 
 	const API_BASE = 'https://slack.com/api/';
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function platform_slug() {
 		return 'slack';
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function platform_label() {
 		return 'Slack';
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function platform_icon() {
 		return 'tag';
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function has_credentials() {
 		return ! empty( get_option( 'pn_customers_manager_slack_bot_token', '' ) );
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function is_configured() {
 		return self::has_credentials();
 	}
@@ -92,7 +92,7 @@ class PN_CUSTOMERS_MANAGER_Connector_Slack extends PN_CUSTOMERS_MANAGER_Conversa
 
 	// ── Connector interface ──────────────────────────────────────────
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function test_connection() {
 		$result = self::api_request( 'auth.test' );
 		if ( is_wp_error( $result ) ) {
@@ -104,7 +104,7 @@ class PN_CUSTOMERS_MANAGER_Connector_Slack extends PN_CUSTOMERS_MANAGER_Conversa
 		return [ 'success' => true, 'message' => sprintf( __( 'Connected as %1$s in %2$s', 'pn-customers-manager' ), $user, $team ) ];
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function fetch_conversations( $email, $phone, $name ) {
 		if ( empty( $email ) ) {
 			return [];
@@ -137,7 +137,7 @@ class PN_CUSTOMERS_MANAGER_Connector_Slack extends PN_CUSTOMERS_MANAGER_Conversa
 		];
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function fetch_messages( $external_id ) {
 		if ( empty( $external_id ) ) {
 			return [];

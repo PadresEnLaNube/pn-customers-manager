@@ -7,7 +7,7 @@
 
   registerBlockType('pn-customers-manager/contact-form', {
     apiVersion: 3,
-    title: __('Formulario de contacto pn-customers-manager', 'pn-customers-manager'),
+    title: __('Contact Form pn-customers-manager', 'pn-customers-manager'),
     icon: 'email',
     category: 'widgets',
     attributes: {
@@ -24,6 +24,18 @@
         default: '',
       },
       recipientEmail: {
+        type: 'string',
+        default: '',
+      },
+      redirectUrl: {
+        type: 'string',
+        default: '',
+      },
+      fixedSubject: {
+        type: 'string',
+        default: '',
+      },
+      activecampaignTag: {
         type: 'string',
         default: '',
       },
@@ -65,6 +77,25 @@
                 onChange: function(value) { setAttributes({ recipientEmail: value }); },
                 help: __('Leave empty to use the site administrator email.', 'pn-customers-manager'),
                 placeholder: 'admin@example.com',
+              }),
+              element.createElement(TextControl, {
+                label: __('Redirect URL', 'pn-customers-manager'),
+                value: attributes.redirectUrl,
+                onChange: function(value) { setAttributes({ redirectUrl: value }); },
+                help: __('Page shown after a successful submission, e.g. a thank-you page. Leave empty to show the success message on this page.', 'pn-customers-manager'),
+                placeholder: 'https://',
+              }),
+              element.createElement(TextControl, {
+                label: __('Fixed subject', 'pn-customers-manager'),
+                value: attributes.fixedSubject,
+                onChange: function(value) { setAttributes({ fixedSubject: value }); },
+                help: __('Subject used for the notification email instead of the one typed by the visitor. Leave empty to use the visitor subject.', 'pn-customers-manager'),
+              }),
+              element.createElement(TextControl, {
+                label: __('ActiveCampaign tag', 'pn-customers-manager'),
+                value: attributes.activecampaignTag,
+                onChange: function(value) { setAttributes({ activecampaignTag: value }); },
+                help: __('Optional. Tag applied to the contact in ActiveCampaign after the submission, when the official ActiveCampaign plugin is connected.', 'pn-customers-manager'),
               })
             )
           ),

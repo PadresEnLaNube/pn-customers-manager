@@ -4,7 +4,7 @@
 
   registerBlockType('pn-customers-manager/commercial-panel', {
     apiVersion: 3,
-    title: __('Panel Comercial pn-customers-manager', 'pn-customers-manager'),
+    title: __('Commercial Panel pn-customers-manager', 'pn-customers-manager'),
     icon: 'businessperson',
     category: 'widgets',
     attributes: {},

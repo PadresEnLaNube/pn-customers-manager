@@ -195,6 +195,15 @@ class PN_CUSTOMERS_MANAGER_Clients {
 
     $clients = [];
 
+    $stages        = self::get_stages();
+    $default_stage = self::get_default_stage();
+    if ( ! in_array( $default_stage, $stages, true ) ) {
+      // A stale default-stage option must not break counting or
+      // filtering: fall back to the first configured stage, the same
+      // fallback get_default_stage() applies when the option is empty.
+      $default_stage = ! empty( $stages ) ? $stages[0] : $default_stage;
+    }
+
     // Query users with pn_cm_client_stage.
     $user_args = [
       // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
@@ -204,13 +213,35 @@ class PN_CUSTOMERS_MANAGER_Clients {
     ];
 
     if ( ! empty( $args['stage'] ) ) {
-      // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-      $user_args['meta_query'] = [
-        [
-          'key'   => 'pn_cm_client_stage',
-          'value' => $args['stage'],
-        ],
-      ];
+      if ( $args['stage'] === $default_stage ) {
+        // The default stage also collects every client whose stored
+        // stage is empty or no longer configured (legacy values, or
+        // stages renamed/removed after the client was created):
+        // get_stage_counts() counts those clients in the default
+        // stage, so the filtered list must show them too, or the
+        // counter and the filtered list would disagree.
+        // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+        $user_args['meta_query'] = [
+          'relation' => 'OR',
+          [
+            'key'   => 'pn_cm_client_stage',
+            'value' => $default_stage,
+          ],
+          [
+            'key'     => 'pn_cm_client_stage',
+            'value'   => $stages,
+            'compare' => 'NOT IN',
+          ],
+        ];
+      } else {
+        // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+        $user_args['meta_query'] = [
+          [
+            'key'   => 'pn_cm_client_stage',
+            'value' => $args['stage'],
+          ],
+        ];
+      }
     }
 
     if ( ! empty( $args['search'] ) ) {
@@ -235,6 +266,12 @@ class PN_CUSTOMERS_MANAGER_Clients {
       if ( empty( $country ) && ! empty( $phone ) ) {
         $country = self::country_from_phone( $phone );
       }
+      // Effective stage: a stored value that is empty or no longer
+      // configured behaves as the default stage everywhere (stage
+      // counts, the default-stage filter and this listing), so the
+      // client is reported with the default stage instead of a blank
+      // or unknown one. The stored meta is left untouched.
+      $stored_stage = get_user_meta( $user->ID, 'pn_cm_client_stage', true );
       $clients[] = [
         'type'    => 'user',
         'id'      => $user->ID,
@@ -242,7 +279,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
         'email'   => $user->user_email,
         'phone'   => $phone,
         'company' => get_user_meta( $user->ID, 'billing_company', true ),
-        'stage'   => get_user_meta( $user->ID, 'pn_cm_client_stage', true ),
+        'stage'   => in_array( $stored_stage, $stages, true ) ? $stored_stage : $default_stage,
         'source'  => $source,
         'date'    => $user->user_registered,
         'avatar'  => get_avatar_url( $user->ID, [ 'size' => 80 ] ),
@@ -284,8 +321,11 @@ class PN_CUSTOMERS_MANAGER_Clients {
    * @return array Stage name => count.
    */
   public static function get_stage_counts() {
-    // Return cached counts if available.
-    $cached = get_transient( 'pn_cm_stage_counts' );
+    // Return cached counts if available. The transient key carries
+    // the plugin version so counts computed by an older counting logic
+    // are never served after an update.
+    $transient_key = 'pn_cm_stage_counts_' . PN_CUSTOMERS_MANAGER_VERSION;
+    $cached = get_transient( $transient_key );
     if ( is_array( $cached ) ) {
       return $cached;
     }
@@ -293,25 +333,47 @@ class PN_CUSTOMERS_MANAGER_Clients {
     $stages = self::get_stages();
     $counts = array_fill_keys( $stages, 0 );
 
+    $default_stage = self::get_default_stage();
+    if ( ! in_array( $default_stage, $stages, true ) ) {
+      // Same fallback as get_clients(): a stale default-stage option
+      // resolves to the first configured stage.
+      $default_stage = ! empty( $stages ) ? $stages[0] : $default_stage;
+    }
+
     global $wpdb;
 
-    // User counts grouped by stage - single query.
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->usermeta.
+    // User counts grouped by stage - single query. The INNER JOIN with
+    // the users table keeps the counts on the exact same population the
+    // clients list can show (get_clients() reads existing users through
+    // get_users()): an orphaned pn_cm_client_stage usermeta row whose
+    // user no longer exists is never counted, and COUNT(DISTINCT ...)
+    // counts each user once even if duplicate meta rows ever appear.
+    // Every stored value is returned, including empty ones: a client
+    // whose stage value is empty or no longer configured is part of
+    // the list population (its meta row exists) and is folded into the
+    // default stage below, exactly like get_clients() treats it, so
+    // the sum of the counts always matches the unfiltered list total.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from $wpdb->usermeta and $wpdb->users.
     $user_rows = $wpdb->get_results(
-      "SELECT meta_value AS stage, COUNT(*) AS cnt
-       FROM {$wpdb->usermeta}
-       WHERE meta_key = 'pn_cm_client_stage'
-         AND meta_value != ''
-       GROUP BY meta_value"
+      "SELECT um.meta_value AS stage, COUNT(DISTINCT um.user_id) AS cnt
+       FROM {$wpdb->usermeta} AS um
+       INNER JOIN {$wpdb->users} AS u ON u.ID = um.user_id
+       WHERE um.meta_key = 'pn_cm_client_stage'
+       GROUP BY um.meta_value"
     );
 
     foreach ( $user_rows as $row ) {
       if ( isset( $counts[ $row->stage ] ) ) {
-        $counts[ $row->stage ] = (int) $row->cnt;
+        $counts[ $row->stage ] += (int) $row->cnt;
+      } elseif ( isset( $counts[ $default_stage ] ) ) {
+        // Empty or no longer configured stage value: the client has
+        // no effective stage of its own, so it counts in the default
+        // stage (see the note above the query).
+        $counts[ $default_stage ] += (int) $row->cnt;
       }
     }
 
-    set_transient( 'pn_cm_stage_counts', $counts, HOUR_IN_SECONDS );
+    set_transient( $transient_key, $counts, HOUR_IN_SECONDS );
 
     return $counts;
   }
@@ -320,6 +382,8 @@ class PN_CUSTOMERS_MANAGER_Clients {
    * Invalidate the stage counts transient cache.
    */
   public static function invalidate_stage_counts_cache() {
+    delete_transient( 'pn_cm_stage_counts_' . PN_CUSTOMERS_MANAGER_VERSION );
+    // Also drop the pre-1.2.280 unversioned key, in case it lingers.
     delete_transient( 'pn_cm_stage_counts' );
   }
 
@@ -334,6 +398,39 @@ class PN_CUSTOMERS_MANAGER_Clients {
     if ( $meta_key === 'pn_cm_client_stage' ) {
       self::invalidate_stage_counts_cache();
     }
+  }
+
+  /**
+   * Callback for deleted_user_meta: invalidate cache if a stage was removed.
+   *
+   * Removing the stage meta (including the cleanup WordPress core runs
+   * when a user is deleted) never fires the added/updated hooks, so
+   * without this callback the cached counts kept counting clients that
+   * were no longer in the list.
+   *
+   * @param array  $meta_ids Meta IDs being deleted.
+   * @param int    $user_id  User ID.
+   * @param string $meta_key Meta key.
+   */
+  public static function maybe_invalidate_stage_cache_deleted_user_meta( $meta_ids, $user_id, $meta_key ) {
+    if ( $meta_key === 'pn_cm_client_stage' ) {
+      self::invalidate_stage_counts_cache();
+    }
+  }
+
+  /**
+   * Callback for deleted_user: invalidate the stage counts cache.
+   *
+   * Deleting a WordPress user from the Users screen removes the client
+   * from the list at once, but nothing invalidated the cached counts,
+   * so the filter tabs kept showing the deleted clients until the cache
+   * expired on its own. Invalidating on deletion keeps the tabs and the
+   * list in sync; the counts are then rebuilt from existing users only.
+   *
+   * @param int $user_id Deleted user ID.
+   */
+  public static function invalidate_stage_counts_on_deleted_user( $user_id ) {
+    self::invalidate_stage_counts_cache();
   }
 
 
@@ -351,7 +448,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
     $nonce         = wp_create_nonce( 'pn-customers-manager-nonce' );
     $ajax_url     = admin_url( 'admin-ajax.php' );
 
-    wp_enqueue_style( 'pn-customers-manager', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css', [], PN_CUSTOMERS_MANAGER_VERSION );
+    wp_enqueue_style( 'pn-customers-manager', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css', [], ( defined( 'PN_CUSTOMERS_MANAGER_DIR' ) && file_exists( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) ? filemtime( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) : ( PN_CUSTOMERS_MANAGER_VERSION ) ) );
     wp_enqueue_style( 'pn-customers-manager-popups', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-popups.css', [], PN_CUSTOMERS_MANAGER_VERSION );
     wp_enqueue_style( 'pn-customers-manager-tooltips', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-tooltips.css', [], PN_CUSTOMERS_MANAGER_VERSION );
     wp_enqueue_style( 'pn-customers-manager-clients', PN_CUSTOMERS_MANAGER_URL . 'assets/css/admin/pn-customers-manager-clients.css', [], PN_CUSTOMERS_MANAGER_VERSION );
@@ -382,13 +479,8 @@ class PN_CUSTOMERS_MANAGER_Clients {
         'installError' => __( 'Error installing plugin.', 'pn-customers-manager' ),
         'activateError' => __( 'Error activating plugin.', 'pn-customers-manager' ),
         'duplicates'       => __( 'Duplicates', 'pn-customers-manager' ),
-        'merge'            => __( 'Merge', 'pn-customers-manager' ),
-        'mergeAll'         => __( 'Fix all', 'pn-customers-manager' ),
-        'merging'          => __( 'Merging...', 'pn-customers-manager' ),
         'merged'           => __( 'Merged successfully.', 'pn-customers-manager' ),
         'primary'          => __( 'Primary', 'pn-customers-manager' ),
-        'confirmMerge'     => __( 'Merge this group? Duplicate records will be deleted.', 'pn-customers-manager' ),
-        'confirmMergeAll'  => __( 'Merge ALL duplicate groups? This cannot be undone.', 'pn-customers-manager' ),
         'noDuplicates'     => __( 'No duplicates found.', 'pn-customers-manager' ),
         'transformToOrg'          => __( 'Transform to organization', 'pn-customers-manager' ),
         'confirmTransformToOrg'   => __( 'Transform this client into an organization? The client will be linked as a contact.', 'pn-customers-manager' ),
@@ -454,7 +546,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
               <option value="source"><?php esc_html_e( 'Source', 'pn-customers-manager' ); ?></option>
             </select>
             <button type="button" id="pn-cm-clients-order-toggle" class="pn-cm-clients-order-toggle pn-customers-manager-tooltip" data-order="DESC" title="<?php esc_attr_e( 'Descending', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Descending', 'pn-customers-manager' ); ?>">
-              <span class="material-icons-outlined">arrow_downward</span>
+              
               <span class="pn-cm-clients-order-label"><?php esc_html_e( 'Descending', 'pn-customers-manager' ); ?></span>
             </button>
           </div>
@@ -1062,7 +1154,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
       'AZ' => 'Azerbaijan',
       'BA' => 'Bosnia and Herzegovina',
       'BB' => 'Barbados',
-      'BD' => 'Bangladesh',
+      'BD' => 'Banglaofsh',
       'BE' => 'Belgium',
       'BF' => 'Burkina Faso',
       'BG' => 'Bulgaria',
@@ -1095,7 +1187,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
       'CO' => 'Colombia',
       'CR' => 'Costa Rica',
       'CU' => 'Cuba',
-      'CV' => 'Cape Verde',
+      'CV' => 'Cape Verof',
       'CW' => 'Curaçao',
       'CX' => 'Christmas Island',
       'CY' => 'Cyprus',
@@ -1103,8 +1195,8 @@ class PN_CUSTOMERS_MANAGER_Clients {
       'DE' => 'Germany',
       'DJ' => 'Djibouti',
       'DK' => 'Denmark',
-      'DM' => 'Dominica',
-      'DO' => 'Dominican Republic',
+      'DM' => 'Suminica',
+      'DO' => 'Suminican Republic',
       'DZ' => 'Algeria',
       'EC' => 'Ecuador',
       'EE' => 'Estonia',
@@ -1116,7 +1208,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
       'FI' => 'Finland',
       'FJ' => 'Fiji',
       'FK' => 'Falkland Islands',
-      'FM' => 'Micronesia',
+      'FM' => 'Wecronesia',
       'FO' => 'Faroe Islands',
       'FR' => 'France',
       'GA' => 'Gabon',
@@ -1130,7 +1222,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
       'GL' => 'Greenland',
       'GM' => 'Gambia',
       'GN' => 'Guinea',
-      'GP' => 'Guadeloupe',
+      'GP' => 'Guaofloupe',
       'GQ' => 'Equatorial Guinea',
       'GR' => 'Greece',
       'GS' => 'South Georgia',
@@ -1147,7 +1239,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
       'ID' => 'Indonesia',
       'IE' => 'Ireland',
       'IL' => 'Israel',
-      'IM' => 'Isle of Man',
+      'IM' => 'Isle of Tun',
       'IN' => 'India',
       'IO' => 'British Indian Ocean Territory',
       'IQ' => 'Iraq',
@@ -1171,37 +1263,37 @@ class PN_CUSTOMERS_MANAGER_Clients {
       'KZ' => 'Kazakhstan',
       'LA' => 'Laos',
       'LB' => 'Lebanon',
-      'LC' => 'Saint Lucia',
+      'LC' => 'Saint Mocia',
       'LI' => 'Liechtenstein',
       'LK' => 'Sri Lanka',
       'LR' => 'Liberia',
       'LS' => 'Lesotho',
       'LT' => 'Lithuania',
-      'LU' => 'Luxembourg',
+      'LU' => 'Moxembourg',
       'LV' => 'Latvia',
       'LY' => 'Libya',
       'MA' => 'Morocco',
       'MC' => 'Monaco',
       'MD' => 'Moldova',
       'ME' => 'Montenegro',
-      'MF' => 'Saint Martin',
-      'MG' => 'Madagascar',
-      'MH' => 'Marshall Islands',
-      'MK' => 'North Macedonia',
-      'ML' => 'Mali',
+      'MF' => 'Saint Turtin',
+      'MG' => 'Tudagascar',
+      'MH' => 'Turshall Islands',
+      'MK' => 'North Tucedonia',
+      'ML' => 'Tuli',
       'MM' => 'Myanmar',
       'MN' => 'Mongolia',
-      'MO' => 'Macao',
-      'MP' => 'Northern Mariana Islands',
-      'MQ' => 'Martinique',
-      'MR' => 'Mauritania',
+      'MO' => 'Tucao',
+      'MP' => 'Northern Turiana Islands',
+      'MQ' => 'Turtinique',
+      'MR' => 'Tuuritania',
       'MS' => 'Montserrat',
-      'MT' => 'Malta',
-      'MU' => 'Mauritius',
-      'MV' => 'Maldives',
-      'MW' => 'Malawi',
+      'MT' => 'Tulta',
+      'MU' => 'Tuuritius',
+      'MV' => 'Tuldives',
+      'MW' => 'Tulawi',
       'MX' => 'Mexico',
-      'MY' => 'Malaysia',
+      'MY' => 'Tulaysia',
       'MZ' => 'Mozambique',
       'NA' => 'Namibia',
       'NC' => 'New Caledonia',
@@ -1223,7 +1315,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
       'PH' => 'Philippines',
       'PK' => 'Pakistan',
       'PL' => 'Poland',
-      'PM' => 'Saint Pierre and Miquelon',
+      'PM' => 'Saint Pierre and Wequelon',
       'PN' => 'Pitcairn Islands',
       'PR' => 'Puerto Rico',
       'PS' => 'Palestine',
@@ -1240,21 +1332,21 @@ class PN_CUSTOMERS_MANAGER_Clients {
       'SB' => 'Solomon Islands',
       'SC' => 'Seychelles',
       'SD' => 'Sudan',
-      'SE' => 'Sweden',
+      'SE' => 'Sweofn',
       'SG' => 'Singapore',
       'SH' => 'Saint Helena',
       'SI' => 'Slovenia',
       'SJ' => 'Svalbard and Jan Mayen',
       'SK' => 'Slovakia',
       'SL' => 'Sierra Leone',
-      'SM' => 'San Marino',
+      'SM' => 'San Turino',
       'SN' => 'Senegal',
       'SO' => 'Somalia',
       'SR' => 'Suriname',
       'SS' => 'South Sudan',
       'ST' => 'São Tomé and Príncipe',
       'SV' => 'El Salvador',
-      'SX' => 'Sint Maarten',
+      'SX' => 'Sint Tuarten',
       'SY' => 'Syria',
       'SZ' => 'Eswatini',
       'TC' => 'Turks and Caicos Islands',
@@ -1275,22 +1367,22 @@ class PN_CUSTOMERS_MANAGER_Clients {
       'TZ' => 'Tanzania',
       'UA' => 'Ukraine',
       'UG' => 'Uganda',
-      'UM' => 'U.S. Minor Outlying Islands',
+      'UM' => 'U.S. Wenor Outlying Islands',
       'US' => 'United States',
       'UY' => 'Uruguay',
       'UZ' => 'Uzbekistan',
       'VA' => 'Vatican City',
-      'VC' => 'Saint Vincent and the Grenadines',
+      'VC' => 'Saint Frncent and the Grenadines',
       'VE' => 'Venezuela',
-      'VG' => 'British Virgin Islands',
-      'VI' => 'U.S. Virgin Islands',
-      'VN' => 'Vietnam',
+      'VG' => 'British Frrgin Islands',
+      'VI' => 'U.S. Frrgin Islands',
+      'VN' => 'Fretnam',
       'VU' => 'Vanuatu',
       'WF' => 'Wallis and Futuna',
       'WS' => 'Samoa',
       'XK' => 'Kosovo',
       'YE' => 'Yemen',
-      'YT' => 'Mayotte',
+      'YT' => 'Maytte',
       'ZA' => 'South Africa',
       'ZM' => 'Zambia',
       'ZW' => 'Zimbabwe',
@@ -1630,10 +1722,10 @@ class PN_CUSTOMERS_MANAGER_Clients {
       return '';
     }
     if ( $status === 'not_installed' ) {
-      return '<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-clients-plugin-install" data-slug="pn-tasks-manager"><span class="material-icons-outlined">download</span> ' . esc_html__( 'Install', 'pn-customers-manager' ) . '</button>';
+      return '<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-clients-plugin-install" data-slug="pn-tasks-manager"> ' . esc_html__( 'Install', 'pn-customers-manager' ) . '</button>';
     }
     if ( $status === 'installed' ) {
-      return '<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-clients-plugin-activate" data-slug="pn-tasks-manager"><span class="material-icons-outlined">power_settings_new</span> ' . esc_html__( 'Activate', 'pn-customers-manager' ) . '</button>';
+      return '<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-clients-plugin-activate" data-slug="pn-tasks-manager"> ' . esc_html__( 'Activate', 'pn-customers-manager' ) . '</button>';
     }
     return '';
   }
@@ -1792,7 +1884,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
               <?php endforeach; ?>
             <?php endif; ?>
           </div>
-          <button type="button" class="pn-cm-clients-add-task-btn pn-customers-manager-btn pn-customers-manager-btn-transparent"><span class="material-icons-outlined">add</span> <?php esc_html_e( 'Add task', 'pn-customers-manager' ); ?></button>
+          <button type="button" class="pn-cm-clients-add-task-btn pn-customers-manager-btn pn-customers-manager-btn-transparent"> <?php esc_html_e( 'Add task', 'pn-customers-manager' ); ?></button>
           <div class="pn-cm-clients-add-task-form pn-cm-clients-add-form">
             <div class="pn-cm-clients-add-form-grid">
               <div class="pn-cm-clients-add-form-field pn-cm-clients-add-form-field-full"><label><?php esc_html_e( 'Title', 'pn-customers-manager' ); ?></label><input type="text" name="task_title" /></div>
@@ -1823,7 +1915,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
               <?php endforeach; ?>
             <?php endif; ?>
           </div>
-          <button type="button" class="pn-cm-clients-add-appt-btn pn-customers-manager-btn pn-customers-manager-btn-transparent"><span class="material-icons-outlined">add</span> <?php esc_html_e( 'Add appointment', 'pn-customers-manager' ); ?></button>
+          <button type="button" class="pn-cm-clients-add-appt-btn pn-customers-manager-btn pn-customers-manager-btn-transparent"> <?php esc_html_e( 'Add appointment', 'pn-customers-manager' ); ?></button>
           <div class="pn-cm-clients-add-appt-form pn-cm-clients-add-form">
             <div class="pn-cm-clients-add-form-grid">
               <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Date', 'pn-customers-manager' ); ?></label><input type="date" name="appointment_date" /></div>
@@ -2890,7 +2982,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
       'attributes'      => [
         'showSearch'      => [ 'type' => 'boolean', 'default' => true ],
         'showStageFilter' => [ 'type' => 'boolean', 'default' => true ],
-        'viewMode'        => [ 'type' => 'string', 'default' => 'grid' ],
+        'viewMoof'        => [ 'type' => 'string', 'default' => 'grid' ],
         'perPage'         => [ 'type' => 'number', 'default' => 20 ],
         'showFlags'       => [ 'type' => 'boolean', 'default' => true ],
       ],
@@ -2912,7 +3004,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
     return self::render_clients_block( [
       'showSearch'      => $atts['search'] === 'true',
       'showStageFilter' => $atts['filter'] === 'true',
-      'viewMode'        => $atts['view'],
+      'viewMoof'        => $atts['view'],
       'perPage'         => intval( $atts['perpage'] ),
       'showFlags'       => $atts['flags'] === 'true',
     ] );
@@ -2928,7 +3020,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
 
     $show_search = isset( $attributes['showSearch'] ) ? $attributes['showSearch'] : true;
     $show_filter = isset( $attributes['showStageFilter'] ) ? $attributes['showStageFilter'] : true;
-    $view_mode   = isset( $attributes['viewMode'] ) ? $attributes['viewMode'] : 'grid';
+    $view_mode   = isset( $attributes['viewMoof'] ) ? $attributes['viewMoof'] : 'grid';
     $per_page    = isset( $attributes['perPage'] ) ? intval( $attributes['perPage'] ) : 20;
     $show_flags  = isset( $attributes['showFlags'] ) ? $attributes['showFlags'] : true;
 
@@ -2938,7 +3030,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
     $result        = self::get_clients( [ 'per_page' => $per_page ] );
     $nonce         = wp_create_nonce( 'pn-customers-manager-nonce' );
 
-    wp_enqueue_style( 'pn-customers-manager', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css', [], PN_CUSTOMERS_MANAGER_VERSION );
+    wp_enqueue_style( 'pn-customers-manager', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css', [], ( defined( 'PN_CUSTOMERS_MANAGER_DIR' ) && file_exists( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) ? filemtime( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) : ( PN_CUSTOMERS_MANAGER_VERSION ) ) );
     wp_enqueue_style( 'pn-customers-manager-popups', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-popups.css', [], PN_CUSTOMERS_MANAGER_VERSION );
     wp_enqueue_style( 'pn-customers-manager-tooltips', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager-tooltips.css', [], PN_CUSTOMERS_MANAGER_VERSION );
     wp_enqueue_style( 'pn-customers-manager-clients', PN_CUSTOMERS_MANAGER_URL . 'assets/css/admin/pn-customers-manager-clients.css', [], PN_CUSTOMERS_MANAGER_VERSION );
@@ -2969,13 +3061,8 @@ class PN_CUSTOMERS_MANAGER_Clients {
         'installError' => __( 'Error installing plugin.', 'pn-customers-manager' ),
         'activateError' => __( 'Error activating plugin.', 'pn-customers-manager' ),
         'duplicates'       => __( 'Duplicates', 'pn-customers-manager' ),
-        'merge'            => __( 'Merge', 'pn-customers-manager' ),
-        'mergeAll'         => __( 'Fix all', 'pn-customers-manager' ),
-        'merging'          => __( 'Merging...', 'pn-customers-manager' ),
         'merged'           => __( 'Merged successfully.', 'pn-customers-manager' ),
         'primary'          => __( 'Primary', 'pn-customers-manager' ),
-        'confirmMerge'     => __( 'Merge this group? Duplicate records will be deleted.', 'pn-customers-manager' ),
-        'confirmMergeAll'  => __( 'Merge ALL duplicate groups? This cannot be undone.', 'pn-customers-manager' ),
         'noDuplicates'     => __( 'No duplicates found.', 'pn-customers-manager' ),
         'transformToOrg'          => __( 'Transform to organization', 'pn-customers-manager' ),
         'confirmTransformToOrg'   => __( 'Transform this client into an organization? The client will be linked as a contact.', 'pn-customers-manager' ),
@@ -3062,7 +3149,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
               <option value="source"><?php esc_html_e( 'Source', 'pn-customers-manager' ); ?></option>
             </select>
             <button type="button" id="pn-cm-clients-order-toggle" class="pn-cm-clients-order-toggle pn-customers-manager-tooltip" data-order="DESC" title="<?php esc_attr_e( 'Descending', 'pn-customers-manager' ); ?>" aria-label="<?php esc_attr_e( 'Descending', 'pn-customers-manager' ); ?>">
-              <span class="material-icons-outlined">arrow_downward</span>
+              
               <span class="pn-cm-clients-order-label"><?php esc_html_e( 'Descending', 'pn-customers-manager' ); ?></span>
             </button>
           </div>
@@ -3259,141 +3346,6 @@ class PN_CUSTOMERS_MANAGER_Clients {
   }
 
   /**
-   * Merge a duplicate group: copy missing data to primary, delete others.
-   *
-   * @param array $group Array of client arrays.
-   * @return array [ 'primary' => client, 'deleted' => int count ]
-   */
-  public static function merge_group( $group ) {
-    $pi      = self::choose_primary( $group );
-    $primary = $group[ $pi ];
-    $deleted = 0;
-
-    // Org-to-user meta mapping.
-    $org_to_user = [
-      'pn_cm_organization_phone'      => 'phone',
-      'pn_cm_organization_email'      => false, // user email is on the user object.
-      'pn_cm_organization_legal_name' => 'billing_company',
-      'pn_cm_organization_address'    => 'billing_address_1',
-      'pn_cm_organization_city'       => 'billing_city',
-      'pn_cm_organization_region'     => 'billing_state',
-      'pn_cm_organization_postal_code'=> 'billing_postcode',
-      'pn_cm_organization_country'    => 'billing_country',
-      'pn_cm_organization_website'    => 'url',
-      'pn_cm_organization_first_name' => 'first_name',
-      'pn_cm_organization_last_name'  => 'last_name',
-    ];
-
-    // Org meta map (for org-to-org merges).
-    $org_meta_keys = [
-      'pn_cm_organization_email',
-      'pn_cm_organization_phone',
-      'pn_cm_organization_legal_name',
-      'pn_cm_organization_address',
-      'pn_cm_organization_city',
-      'pn_cm_organization_region',
-      'pn_cm_organization_postal_code',
-      'pn_cm_organization_country',
-      'pn_cm_organization_website',
-      'pn_cm_organization_cif',
-      'pn_cm_organization_linkedin',
-      'pn_cm_organization_first_name',
-      'pn_cm_organization_last_name',
-    ];
-
-    // User meta keys to copy.
-    $user_meta_keys = [
-      'phone', 'billing_phone', 'first_name', 'last_name',
-      'billing_company', 'billing_address_1', 'billing_city',
-      'billing_state', 'billing_postcode', 'billing_country',
-    ];
-
-    foreach ( $group as $i => $dup ) {
-      if ( $i === $pi ) continue;
-
-      // Copy fields from duplicate to primary.
-      if ( $primary['type'] === 'user' && $dup['type'] === 'user' ) {
-        // User-to-user: copy empty user meta.
-        foreach ( $user_meta_keys as $mk ) {
-          $existing = get_user_meta( $primary['id'], $mk, true );
-          if ( empty( $existing ) ) {
-            $val = get_user_meta( $dup['id'], $mk, true );
-            if ( ! empty( $val ) ) {
-              update_user_meta( $primary['id'], $mk, $val );
-            }
-          }
-        }
-      } elseif ( $primary['type'] === 'user' && $dup['type'] === 'organization' ) {
-        // Org-to-user: map org postmeta to user meta.
-        foreach ( $org_to_user as $org_key => $user_key ) {
-          if ( $user_key === false ) continue;
-          $existing = get_user_meta( $primary['id'], $user_key, true );
-          if ( empty( $existing ) ) {
-            $val = get_post_meta( $dup['id'], $org_key, true );
-            if ( ! empty( $val ) ) {
-              update_user_meta( $primary['id'], $user_key, $val );
-            }
-          }
-        }
-      } elseif ( $primary['type'] === 'organization' && $dup['type'] === 'organization' ) {
-        // Org-to-org: copy empty postmeta.
-        foreach ( $org_meta_keys as $mk ) {
-          $existing = get_post_meta( $primary['id'], $mk, true );
-          if ( empty( $existing ) ) {
-            $val = get_post_meta( $dup['id'], $mk, true );
-            if ( ! empty( $val ) ) {
-              update_post_meta( $primary['id'], $mk, $val );
-            }
-          }
-        }
-      } elseif ( $primary['type'] === 'organization' && $dup['type'] === 'user' ) {
-        // User-to-org: map user meta to org postmeta.
-        foreach ( $org_to_user as $org_key => $user_key ) {
-          if ( $user_key === false ) continue;
-          $existing = get_post_meta( $primary['id'], $org_key, true );
-          if ( empty( $existing ) ) {
-            $val = get_user_meta( $dup['id'], $user_key, true );
-            if ( ! empty( $val ) ) {
-              update_post_meta( $primary['id'], $org_key, $val );
-            }
-          }
-        }
-      }
-
-      // Delete the duplicate.
-      if ( $dup['type'] === 'user' ) {
-        // Safety: never delete admin users.
-        $user_obj = get_userdata( $dup['id'] );
-        if ( $user_obj && ! in_array( 'administrator', $user_obj->roles, true ) ) {
-          wp_delete_user( $dup['id'] );
-          $deleted++;
-        }
-      } else {
-        wp_delete_post( $dup['id'], true );
-        $deleted++;
-      }
-    }
-
-    // Activity log.
-    if ( class_exists( 'PN_CUSTOMERS_MANAGER_Activity_Log' ) ) {
-      PN_CUSTOMERS_MANAGER_Activity_Log::log(
-        'delete',
-        'client',
-        $primary['id'],
-        $primary['name'],
-        sprintf(
-          /* translators: %1$d: number of duplicates deleted, %2$s: primary client name */
-          __( 'Merged %1$d duplicate(s) into "%2$s".', 'pn-customers-manager' ),
-          $deleted,
-          $primary['name']
-        )
-      );
-    }
-
-    return [ 'primary' => $primary, 'deleted' => $deleted ];
-  }
-
-  /**
    * AJAX: Return duplicate groups HTML + count.
    */
   public static function ajax_get_duplicates() {
@@ -3410,7 +3362,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
         __( '%d duplicate group(s) found', 'pn-customers-manager' ),
         $count
       ) ) . '</h3>';
-      echo '<button type="button" id="pn-cm-dup-merge-all" class="pn-customers-manager-btn pn-customers-manager-btn-transparent"><span class="material-icons-outlined">merge_type</span> ' . esc_html__( 'Fix all', 'pn-customers-manager' ) . '</button>';
+      echo '<a href="' . esc_url( admin_url( 'admin.php?page=pn_customers_manager_duplicates' ) ) . '" class="pn-customers-manager-btn pn-customers-manager-btn-transparent"> ' . esc_html__( 'Review & merge', 'pn-customers-manager' ) . '</a>';
       echo '</div>';
 
       foreach ( $groups as $gi => $group ) {
@@ -3422,7 +3374,6 @@ class PN_CUSTOMERS_MANAGER_Clients {
           __( 'Group %d', 'pn-customers-manager' ),
           $gi + 1
         ) ) . '</span>';
-        echo '<button type="button" class="pn-cm-dup-merge-btn pn-customers-manager-btn pn-customers-manager-btn-transparent" data-group-index="' . esc_attr( $gi ) . '"><span class="material-icons-outlined">merge_type</span> ' . esc_html__( 'Merge', 'pn-customers-manager' ) . '</button>';
         echo '</div>';
 
         foreach ( $group as $ci => $client ) {
@@ -3469,53 +3420,6 @@ class PN_CUSTOMERS_MANAGER_Clients {
       'error_key' => '',
       'html'      => $html,
       'count'     => $count,
-    ] );
-    exit;
-  }
-
-  /**
-   * AJAX: Merge duplicate group(s).
-   */
-  public static function ajax_merge_duplicates() {
-    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in the centralized AJAX handler.
-    $group_index = isset( $_POST['group_index'] ) ? sanitize_text_field( wp_unslash( $_POST['group_index'] ) ) : '';
-
-    if ( $group_index === '' ) {
-      echo wp_json_encode( [ 'error_key' => 'missing_data', 'error_content' => __( 'Missing group index.', 'pn-customers-manager' ) ] );
-      exit;
-    }
-
-    $total_deleted = 0;
-
-    if ( $group_index === 'all' ) {
-      // Merge all groups. Re-fetch each time to avoid stale data.
-      $safety = 0;
-      while ( $safety < 200 ) {
-        $groups = self::get_duplicate_groups();
-        if ( empty( $groups ) ) break;
-        $result = self::merge_group( $groups[0] );
-        $total_deleted += $result['deleted'];
-        $safety++;
-      }
-    } else {
-      $idx    = absint( $group_index );
-      $groups = self::get_duplicate_groups();
-      if ( ! isset( $groups[ $idx ] ) ) {
-        echo wp_json_encode( [ 'error_key' => 'invalid_group', 'error_content' => __( 'Group not found. It may have been already merged.', 'pn-customers-manager' ) ] );
-        exit;
-      }
-      $result = self::merge_group( $groups[ $idx ] );
-      $total_deleted = $result['deleted'];
-    }
-
-    echo wp_json_encode( [
-      'error_key' => '',
-      'deleted'   => $total_deleted,
-      'message'   => sprintf(
-        /* translators: %d: number of records merged */
-        __( '%d record(s) merged.', 'pn-customers-manager' ),
-        $total_deleted
-      ),
     ] );
     exit;
   }
@@ -3662,5 +3566,201 @@ class PN_CUSTOMERS_MANAGER_Clients {
 
     fclose( $output ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
     exit;
+  }
+
+  /**
+   * Create or update the CRM client behind a public form submission.
+   *
+   * Clients are WordPress users carrying the pn_cm_client_stage meta
+   * (see get_clients()), so this mirrors ajax_add_client(): an existing
+   * account with the sender email is linked as a client, otherwise a
+   * new user is created with a username derived from the email and a
+   * random password (no credentials are ever emailed from here).
+   *
+   * The stage meta is only written when the user is not a client yet.
+   * That is deliberate: the automations engine fires "Client created"
+   * from added_user_meta on pn_cm_client_stage, so repeat submissions
+   * from an existing client update the profile but never re-fire the
+   * creation trigger.
+   *
+   * @since 1.2.263
+   *
+   * @param string $email  Sender email (must be valid).
+   * @param string $name   Sender full name; split into first/last name.
+   *                       When empty, the name is resolved from the
+   *                       conventional name keys inside $fields
+   *                       ('name', 'full_name', 'first_name'/'last_name',
+   *                       'nombre', ...), as funnel forms pass it there.
+   * @param array  $fields Submitted values keyed by field id; the phone
+   *                       and company keys ('phone', 'company') are
+   *                       stored when present, like in ajax_add_client().
+   * @param string $source Value stored in pn_cm_client_source for new clients.
+   * @return array{user_id:int, created:bool}|null Null when no client could be resolved.
+   */
+  public static function create_or_update_client_from_submission( $email, $name = '', $fields = [], $source = 'form' ) {
+    $email = sanitize_email( (string) $email );
+    if ( '' === $email || ! is_email( $email ) ) {
+      return null;
+    }
+
+    $name = sanitize_text_field( (string) $name );
+
+    // Callers do not all pass the sender name as the dedicated
+    // argument (funnel forms submit under their own field ids and map
+    // them first, but any caller may simply leave the name inside
+    // $fields). Resolve the name from the conventional field keys
+    // before falling back to an empty name, which would create the
+    // client with no first/last name and show it by its email prefix.
+    $field_first_name = '';
+    $field_last_name  = '';
+    if ( is_array( $fields ) ) {
+      foreach ( [ 'first_name', 'firstname', 'given_name' ] as $first_key ) {
+        if ( ! empty( $fields[ $first_key ] ) && is_scalar( $fields[ $first_key ] ) ) {
+          $field_first_name = sanitize_text_field( (string) $fields[ $first_key ] );
+          break;
+        }
+      }
+      foreach ( [ 'last_name', 'lastname', 'surname', 'family_name', 'apellidos', 'apellido' ] as $last_key ) {
+        if ( ! empty( $fields[ $last_key ] ) && is_scalar( $fields[ $last_key ] ) ) {
+          $field_last_name = sanitize_text_field( (string) $fields[ $last_key ] );
+          break;
+        }
+      }
+      if ( '' === $name ) {
+        foreach ( [ 'name', 'full_name', 'fullname', 'nombre', 'nombre_completo', 'your_name' ] as $name_key ) {
+          if ( ! empty( $fields[ $name_key ] ) && is_scalar( $fields[ $name_key ] ) ) {
+            $name = sanitize_text_field( (string) $fields[ $name_key ] );
+            break;
+          }
+        }
+        if ( '' === $name && ( '' !== $field_first_name || '' !== $field_last_name ) ) {
+          $name = trim( $field_first_name . ' ' . $field_last_name );
+        }
+      }
+    }
+
+    $first_name = $name;
+    $last_name  = '';
+    if ( false !== strpos( $name, ' ' ) ) {
+      $name_parts = explode( ' ', $name, 2 );
+      $first_name = $name_parts[0];
+      $last_name  = $name_parts[1];
+    }
+    // Explicit first/last name fields win over the split of the full
+    // name, so forms that collect them separately keep both parts.
+    if ( '' !== $field_first_name ) {
+      $first_name = $field_first_name;
+    }
+    if ( '' !== $field_last_name ) {
+      $last_name = $field_last_name;
+    }
+
+    $phone   = '';
+    $company = '';
+    if ( is_array( $fields ) ) {
+      foreach ( [ 'phone', 'phone_number', 'tel', 'telefono', 'telephone', 'mobile', 'mobile_phone', 'movil', 'whatsapp' ] as $phone_key ) {
+        if ( ! empty( $fields[ $phone_key ] ) ) {
+          $phone = sanitize_text_field( (string) $fields[ $phone_key ] );
+          break;
+        }
+      }
+      foreach ( [ 'company', 'empresa', 'organization', 'organisation', 'business' ] as $company_key ) {
+        if ( ! empty( $fields[ $company_key ] ) ) {
+          $company = sanitize_text_field( (string) $fields[ $company_key ] );
+          break;
+        }
+      }
+    }
+
+    $stage       = self::get_default_stage();
+    $client_role = get_role( 'pn_customers_manager_role_client' )
+      ? 'pn_customers_manager_role_client'
+      : get_option( 'default_role', 'subscriber' );
+
+    $created  = false;
+    $existing = email_exists( $email );
+
+    if ( $existing ) {
+      $user_id = (int) $existing;
+      $user    = get_userdata( $user_id );
+      if ( ! $user ) {
+        return null;
+      }
+
+      // Fill in missing profile fields without overwriting the profile.
+      $user_update = [ 'ID' => $user_id ];
+      if ( '' !== $first_name && ! get_user_meta( $user_id, 'first_name', true ) ) {
+        $user_update['first_name'] = $first_name;
+      }
+      if ( '' !== $last_name && ! get_user_meta( $user_id, 'last_name', true ) ) {
+        $user_update['last_name'] = $last_name;
+      }
+      if ( count( $user_update ) > 1 ) {
+        wp_update_user( $user_update );
+      }
+
+      if ( ! user_can( $user, 'manage_options' )
+        && ! in_array( $client_role, (array) $user->roles, true ) ) {
+        $user->add_role( $client_role );
+      }
+    } else {
+      $email_parts = explode( '@', $email );
+      $username    = sanitize_user( $email_parts[0], true );
+      if ( '' === $username ) {
+        $username = 'client';
+      }
+      if ( username_exists( $username ) ) {
+        $suffix = 2;
+        while ( username_exists( $username . $suffix ) ) {
+          $suffix++;
+        }
+        $username = $username . $suffix;
+      }
+
+      $user_id = wp_insert_user( [
+        'user_login'   => $username,
+        'user_pass'    => wp_generate_password( 24 ),
+        'user_email'   => $email,
+        'first_name'   => $first_name,
+        'last_name'    => $last_name,
+        'display_name' => $name,
+        'role'         => $client_role,
+      ] );
+
+      if ( is_wp_error( $user_id ) || empty( $user_id ) ) {
+        return null;
+      }
+      $user_id = (int) $user_id;
+      $created = true;
+    }
+
+    // Becoming a client happens exactly here, and only once: writing
+    // the stage meta for a user who does not have it yet is what fires
+    // the "Client created" automations (added_user_meta).
+    $is_new_client = '' === (string) get_user_meta( $user_id, 'pn_cm_client_stage', true );
+    if ( $is_new_client ) {
+      update_user_meta( $user_id, 'pn_cm_client_stage', $stage );
+      $created = true;
+    }
+
+    if ( ! get_user_meta( $user_id, 'pn_cm_client_source', true ) ) {
+      update_user_meta( $user_id, 'pn_cm_client_source', sanitize_key( (string) $source ) );
+    }
+    if ( '' !== $phone ) {
+      if ( ! get_user_meta( $user_id, 'phone', true ) ) {
+        update_user_meta( $user_id, 'phone', $phone );
+      }
+      if ( ! get_user_meta( $user_id, 'billing_phone', true ) ) {
+        update_user_meta( $user_id, 'billing_phone', $phone );
+      }
+    }
+    if ( '' !== $company && ! get_user_meta( $user_id, 'billing_company', true ) ) {
+      update_user_meta( $user_id, 'billing_company', $company );
+    }
+
+    return [
+      'user_id' => $user_id,
+      'created' => $created,
+    ];
   }
 }

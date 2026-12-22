@@ -354,7 +354,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 				</div>
 				<div style="text-align: center;">
 					<button id="pn-cm-qr-switch-camera" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent" style="margin: 10px auto; display: none;">
-						<i class="material-icons-outlined">switch_camera</i>
+						
 						<?php esc_html_e('Switch Camera', 'pn-customers-manager'); ?>
 					</button>
 				</div>
@@ -477,15 +477,15 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 			<span class="pn-cm-qr-bulk-selected">0 <?php esc_html_e('selected', 'pn-customers-manager'); ?></span>
 			<div class="pn-cm-qr-bulk-buttons">
 				<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-success" id="pn-cm-qr-bulk-process">
-					<i class="material-icons-outlined">check_circle</i>
+					
 					<?php esc_html_e('Mark as Processed', 'pn-customers-manager'); ?>
 				</button>
 				<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-warning" id="pn-cm-qr-bulk-pending">
-					<i class="material-icons-outlined">schedule</i>
+					
 					<?php esc_html_e('Mark as Pending', 'pn-customers-manager'); ?>
 				</button>
 				<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-danger" id="pn-cm-qr-bulk-delete">
-					<i class="material-icons-outlined">delete</i>
+					
 					<?php esc_html_e('Delete', 'pn-customers-manager'); ?>
 				</button>
 			</div>
@@ -1082,7 +1082,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 	 *
 	 * The code itself is the element text, so it survives wp_kses_post()
 	 * (which strips data-* attributes) and stays readable if JavaScript
-	 * is unavailable. Do not use this in email/PDF output, where JS does
+	 * is unavailable. Su not use this in email/PDF output, where JS does
 	 * not run; there the plain code is printed instead.
 	 */
 	private function generate_qr_svg($data, $size = 150) {
@@ -1644,7 +1644,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 		], $atts, 'pn_qr_manager');
 
 		// Enqueue necessary scripts and styles
-		wp_enqueue_style('pn-customers-manager', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css', [], PN_CUSTOMERS_MANAGER_VERSION);
+		wp_enqueue_style('pn-customers-manager', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css', [], ( defined( 'PN_CUSTOMERS_MANAGER_DIR' ) && file_exists( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) ? filemtime( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) : ( PN_CUSTOMERS_MANAGER_VERSION ) ));
 		wp_enqueue_style('wph-material-icons-outlined', PN_CUSTOMERS_MANAGER_URL . 'assets/css/material-icons-outlined.min.css', [], PN_CUSTOMERS_MANAGER_VERSION);
 
 		// Enqueue popup CSS (required for popup system)
@@ -1829,7 +1829,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 				</div>
 				<div style="text-align: center;">
 					<button id="pn-cm-qr-switch-camera" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent" style="margin: 10px auto; display: none;">
-						<i class="material-icons-outlined">switch_camera</i>
+						
 						<?php esc_html_e('Switch Camera', 'pn-customers-manager'); ?>
 					</button>
 				</div>
@@ -1879,7 +1879,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 		}
 
 		// Enqueue main plugin styles for button classes
-		wp_enqueue_style('pn-customers-manager', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css', [], PN_CUSTOMERS_MANAGER_VERSION);
+		wp_enqueue_style('pn-customers-manager', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css', [], ( defined( 'PN_CUSTOMERS_MANAGER_DIR' ) && file_exists( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) ? filemtime( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) : ( PN_CUSTOMERS_MANAGER_VERSION ) ));
 		wp_enqueue_style('wph-material-icons-outlined', PN_CUSTOMERS_MANAGER_URL . 'assets/css/material-icons-outlined.min.css', [], PN_CUSTOMERS_MANAGER_VERSION);
 
 		wp_enqueue_style(
@@ -1987,7 +1987,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 		);
 
 		// Enqueue main plugin styles for icons
-		wp_enqueue_style('pn-customers-manager', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css', [], PN_CUSTOMERS_MANAGER_VERSION);
+		wp_enqueue_style('pn-customers-manager', PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css', [], ( defined( 'PN_CUSTOMERS_MANAGER_DIR' ) && file_exists( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) ? filemtime( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) : ( PN_CUSTOMERS_MANAGER_VERSION ) ));
 		wp_enqueue_style('wph-material-icons-outlined', PN_CUSTOMERS_MANAGER_URL . 'assets/css/material-icons-outlined.min.css', [], PN_CUSTOMERS_MANAGER_VERSION);
 
 		// Enqueue main pn-customers-manager script (required for main_message function)

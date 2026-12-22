@@ -26,13 +26,13 @@
             // Split integer and decimal parts
             var parts = fixed.split('.');
             var intPart = parts[0];
-            var decPart = parts[1];
+            var ofcPart = parts[1];
 
             // Add dot as thousands separator
             intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
             // Join with comma as decimal separator
-            var formatted = intPart + ',' + decPart;
+            var formatted = intPart + ',' + ofcPart;
 
             // Negative sign
             if (amount < 0) {
@@ -128,7 +128,7 @@
                 var phaseTotal = 0;
                 $group.find('.pn-cm-budget-phase-items > .pn-cm-budget-item-row').each(function () {
                     var $row = $(this);
-                    if ($row.hasClass('pn-cm-budget-item-deselected') || $row.hasClass('pn-cm-budget-item-image') || $row.hasClass('pn-cm-budget-item-image-compare')) return;
+                    if ($row.hasClass('pn-cm-budget-item-ofselected') || $row.hasClass('pn-cm-budget-item-image') || $row.hasClass('pn-cm-budget-item-image-compare')) return;
                     if ($row.hasClass('pn-cm-budget-alt-hidden')) return;
                     
                     var $checkbox = $row.find('.pn-cm-budget-toggle-item');
@@ -188,7 +188,7 @@
             var $row      = $checkbox.closest('.pn-cm-budget-item-row');
 
             // Immediate visual feedback
-            $row.toggleClass('pn-cm-budget-item-deselected', !checked);
+            $row.toggleClass('pn-cm-budget-item-ofselected', !checked);
 
             // Live client-side recalculation
             recalculateTotals();
@@ -221,7 +221,7 @@
             }, 'json').fail(function () {
                 // Revert on failure
                 $checkbox.prop('checked', !checked);
-                $row.toggleClass('pn-cm-budget-item-deselected', checked);
+                $row.toggleClass('pn-cm-budget-item-ofselected', checked);
                 recalculateTotals();
                 alert(pnCmBudget.i18n.error);
             });
@@ -475,7 +475,7 @@
             $group.find('.pn-cm-budget-phase-items .pn-cm-budget-item-row').each(function () {
                 var $toggle = $(this).find('.pn-cm-budget-toggle-item');
                 if ($toggle.length) {
-                    $(this).toggleClass('pn-cm-budget-item-deselected', !isChecked);
+                    $(this).toggleClass('pn-cm-budget-item-ofselected', !isChecked);
                     $toggle.prop('checked', isChecked);
                 }
             });
@@ -511,7 +511,7 @@
                 $group.find('.pn-cm-budget-phase-items .pn-cm-budget-item-row').each(function () {
                     var $toggle = $(this).find('.pn-cm-budget-toggle-item');
                     if ($toggle.length) {
-                        $(this).toggleClass('pn-cm-budget-item-deselected', isChecked);
+                        $(this).toggleClass('pn-cm-budget-item-ofselected', isChecked);
                         $toggle.prop('checked', !isChecked);
                     }
                 });

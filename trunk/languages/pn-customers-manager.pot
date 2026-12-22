@@ -1,3 +1,4 @@
+#
 #, fuzzy
 msgid ""
 msgstr ""
@@ -8,13 +9,13 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: \n"
 "Language: \n"
-"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+"X-Domain: crmpn\n"
 "X-Generator: Loco https://localise.biz/\n"
 "X-Loco-Version: 2.5.2; wp-5.7.1\n"
-"X-Domain: crmpn"
 
 #. %1$s is the sub-field label, %2$d is the group number
 #: includes/class-pn-customers-manager-woocommerce-checkout-fields.php:1198
@@ -22,7 +23,8 @@ msgstr ""
 msgid "\"%1$s\" in Group %2$d must be a valid email"
 msgstr ""
 
-#. %1$s is the sub-field label, %2$d is the group number, %3$s is the parent field label
+#. %1$s is the sub-field label, %2$d is the group number, %3$s is the parent
+#. field label
 #: includes/class-pn-customers-manager-woocommerce-checkout-fields.php:1184
 #, php-format
 msgid "\"%1$s\" is required in Group %2$d of %3$s"
@@ -98,11 +100,6 @@ msgstr ""
 msgid "%d QR codes marked as processed"
 msgstr ""
 
-#. %d: number of records merged
-#: includes/class-pn-customers-manager-clients.php:3307
-msgid "%d record(s) merged."
-msgstr ""
-
 #. %d: number of users
 #: includes/class-pn-customers-manager-ajax.php:1236
 msgid "%d user(s) assigned the role successfully."
@@ -151,8 +148,8 @@ msgstr ""
 #: includes/class-pn-customers-manager-marketing.php:1639
 #, php-format
 msgid ""
-"%s API key is not configured. Please go to Settings > PN Customers Manager > "
-"API Configuration > AI Providers and configure your API key."
+"%s API key is not configured. Please go to Settings > PN Customers Manager >"
+" API Configuration > AI Providers and configure your API key."
 msgstr ""
 
 #. %s: provider name
@@ -203,7 +200,7 @@ msgstr ""
 #. %s: referrer name
 #: includes/class-pn-customers-manager-referral.php:158
 #, php-format
-msgid "%s te ha invitado!"
+msgid "%s has invited you!"
 msgstr ""
 
 #. %s: number of hours
@@ -227,7 +224,7 @@ msgid "- Select country -"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:401
-msgid "-- Seleccionar frase --"
+msgid "-- Select a phrase --"
 msgstr ""
 
 #: includes/class-pn-customers-manager-marketing.php:119
@@ -322,18 +319,19 @@ msgstr ""
 #: includes/class-pn-customers-manager-settings.php:1751
 msgid ""
 "<strong>How to configure it:</strong><br>1. Create any secret string (e.g.: "
-"<code>my_ig_token_2024</code>) and type it here.<br>2. Save the settings.<br>"
-"3. When configuring the webhook on Meta, use exactly the same string as the "
-"&laquo;Verify Token&raquo;."
+"<code>my_ig_token_2024</code>) and type it here.<br>2. Save the "
+"settings.<br>3. When configuring the webhook on Meta, use exactly the same "
+"string as the &laquo;Verify Token&raquo;."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1549
 msgid ""
 "<strong>How to configure it:</strong><br>1. Create any secret string (e.g.: "
-"<code>my_secure_token_2024</code>) and type it here.<br>2. Save the settings."
-"<br>3. When configuring the webhook on Meta (below), you will be asked for a "
-"&laquo;Verify Token&raquo;: use exactly the same string.<br>Meta will send a "
-"GET request with this token to verify that the webhook is yours."
+"<code>my_secure_token_2024</code>) and type it here.<br>2. Save the "
+"settings.<br>3. When configuring the webhook on Meta (below), you will be "
+"asked for a &laquo;Verify Token&raquo;: use exactly the same string.<br>Meta"
+" will send a GET request with this token to verify that the webhook is "
+"yours."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1762
@@ -341,10 +339,10 @@ msgid ""
 "<strong>How to configure the webhook on Meta:</strong><br>1. Copy the URL "
 "shown above.<br>2. Go to <a href=\"https://developers.facebook.com/apps/\" "
 "target=\"_blank\">Meta for Developers</a> &gt; your app &gt; Instagram &gt; "
-"Webhooks.<br>3. Paste the URL in the &laquo;Callback URL&raquo; field.<br>4. "
-"In &laquo;Verify Token&raquo; type the same token you configured above.<br>5."
-" Click &laquo;Verify and Save&raquo;.<br>6. Subscribe to the <code>"
-"messages</code> webhook field."
+"Webhooks.<br>3. Paste the URL in the &laquo;Callback URL&raquo; field.<br>4."
+" In &laquo;Verify Token&raquo; type the same token you configured "
+"above.<br>5. Click &laquo;Verify and Save&raquo;.<br>6. Subscribe to the "
+"<code>messages</code> webhook field."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1560
@@ -352,11 +350,11 @@ msgid ""
 "<strong>How to configure the webhook on Meta:</strong><br>1. Copy the URL "
 "shown above.<br>2. Go to <a href=\"https://developers.facebook.com/apps/\" "
 "target=\"_blank\">Meta for Developers</a> &gt; your app &gt; WhatsApp &gt; "
-"Configuration.<br>3. In the &laquo;Webhook&raquo; section, click &laquo;"
-"Edit&raquo;.<br>4. Paste the URL in the &laquo;Callback URL&raquo; field.<br>"
-"5. In &laquo;Verify Token&raquo; type the same token you configured above."
-"<br>6. Click &laquo;Verify and Save&raquo;.<br>7. In &laquo;Webhook "
-"fields&raquo;, subscribe to the <code>messages</code> field."
+"Configuration.<br>3. In the &laquo;Webhook&raquo; section, click "
+"&laquo;Edit&raquo;.<br>4. Paste the URL in the &laquo;Callback URL&raquo; "
+"field.<br>5. In &laquo;Verify Token&raquo; type the same token you "
+"configured above.<br>6. Click &laquo;Verify and Save&raquo;.<br>7. In "
+"&laquo;Webhook fields&raquo;, subscribe to the <code>messages</code> field."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1531
@@ -364,73 +362,80 @@ msgid ""
 "<strong>How to get it (temporary token):</strong><br>1. Go to <a "
 "href=\"https://developers.facebook.com/apps/\" target=\"_blank\">Meta for "
 "Developers</a> &gt; your app &gt; WhatsApp &gt; API Setup.<br>2. In the "
-"&laquo;Temporary access token&raquo; section, click <strong>Generate</strong>"
-" and copy the token. <em>Expires in ~24 hours.</em><br><br><strong>Permanent "
-"token (recommended for production):</strong><br>1. Go to <a href=\"https:"
-"//business.facebook.com/settings/\" target=\"_blank\">Meta Business Suite</a>"
-" &gt; Settings &gt; Business settings.<br>2. Under <strong>Users &gt; System "
-"Users</strong>, create a System User of type <em>Admin</em>.<br>3. Assign "
-"the WhatsApp App asset to it.<br>4. Generate a token with the <code>"
-"whatsapp_business_messaging</code> permission.<br>5. This token does not "
-"expire and does not need renewal."
+"&laquo;Temporary access token&raquo; section, click "
+"<strong>Generate</strong> and copy the token. <em>Expires in ~24 "
+"hours.</em><br><br><strong>Permanent token (recommended for "
+"production):</strong><br>1. Go to <a "
+"href=\"https://business.facebook.com/settings/\" target=\"_blank\">Meta "
+"Business Suite</a> &gt; Settings &gt; Business settings.<br>2. Under "
+"<strong>Users &gt; System Users</strong>, create a System User of type "
+"<em>Admin</em>.<br>3. Assign the WhatsApp App asset to it.<br>4. Generate a "
+"token with the <code>whatsapp_business_messaging</code> permission.<br>5. "
+"This token does not expire and does not need renewal."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1326
 msgid ""
-"<strong>How to get it:</strong><br>1. Go to <a href=\"https://dashscope."
-"console.aliyun.com/apiKey\" target=\"_blank\">DashScope Console</a>.<br>2. "
-"Create a new API key and paste it here."
+"<strong>How to get it:</strong><br>1. Go to <a "
+"href=\"https://dashscope.console.aliyun.com/apiKey\" "
+"target=\"_blank\">DashScope Console</a>.<br>2. Create a new API key and "
+"paste it here."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1742
 msgid ""
-"<strong>How to get it:</strong><br>1. Go to <a href=\"https://developers."
-"facebook.com/apps/\" target=\"_blank\">Meta for Developers</a> &gt; your app "
-"&gt; Instagram &gt; API Setup.<br>2. Copy the Instagram-scoped Page ID "
-"(numeric ID) and paste it here."
+"<strong>How to get it:</strong><br>1. Go to <a "
+"href=\"https://developers.facebook.com/apps/\" target=\"_blank\">Meta for "
+"Developers</a> &gt; your app &gt; Instagram &gt; API Setup.<br>2. Copy the "
+"Instagram-scoped Page ID (numeric ID) and paste it here."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1733
 msgid ""
-"<strong>How to get it:</strong><br>1. Go to <a href=\"https://developers."
-"facebook.com/apps/\" target=\"_blank\">Meta for Developers</a> &gt; your app "
-"&gt; Instagram &gt; API Setup.<br>2. Generate an access token with <code>"
-"instagram_manage_messages</code> permission.<br><br><strong>Permanent token "
-"(recommended):</strong><br>Use a System User token from <a href=\"https:"
-"//business.facebook.com/settings/\" target=\"_blank\">Meta Business Suite</a>"
-" with <code>instagram_manage_messages</code> permission."
+"<strong>How to get it:</strong><br>1. Go to <a "
+"href=\"https://developers.facebook.com/apps/\" target=\"_blank\">Meta for "
+"Developers</a> &gt; your app &gt; Instagram &gt; API Setup.<br>2. Generate "
+"an access token with <code>instagram_manage_messages</code> "
+"permission.<br><br><strong>Permanent token (recommended):</strong><br>Use a "
+"System User token from <a href=\"https://business.facebook.com/settings/\" "
+"target=\"_blank\">Meta Business Suite</a> with "
+"<code>instagram_manage_messages</code> permission."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1540
 msgid ""
-"<strong>How to get it:</strong><br>1. Go to <a href=\"https://developers."
-"facebook.com/apps/\" target=\"_blank\">Meta for Developers</a> &gt; your app "
-"&gt; WhatsApp &gt; API Setup.<br>2. In the &laquo;From&raquo; section your "
-"phone number appears with its <strong>Phone number ID</strong> below.<br>3. "
-"Copy the numeric ID (e.g.: <code>123456789012345</code>) and paste it here."
+"<strong>How to get it:</strong><br>1. Go to <a "
+"href=\"https://developers.facebook.com/apps/\" target=\"_blank\">Meta for "
+"Developers</a> &gt; your app &gt; WhatsApp &gt; API Setup.<br>2. In the "
+"&laquo;From&raquo; section your phone number appears with its <strong>Phone "
+"number ID</strong> below.<br>3. Copy the numeric ID (e.g.: "
+"<code>123456789012345</code>) and paste it here."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1317
 msgid ""
-"<strong>How to get it:</strong><br>1. Go to <a href=\"https://platform."
-"deepseek.com/api_keys\" target=\"_blank\">platform.deepseek.com/api_keys</a>."
-"<br>2. Create a new API key and paste it here."
+"<strong>How to get it:</strong><br>1. Go to <a "
+"href=\"https://platform.deepseek.com/api_keys\" "
+"target=\"_blank\">platform.deepseek.com/api_keys</a>.<br>2. Create a new API"
+" key and paste it here."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1335
 msgid ""
-"<strong>How to get it:</strong><br>1. Go to <a href=\"https://platform."
-"moonshot.cn/console/api-keys\" target=\"_blank\">Moonshot Platform</a>.<br>2."
-" Create a new API key and paste it here."
+"<strong>How to get it:</strong><br>1. Go to <a "
+"href=\"https://platform.moonshot.cn/console/api-keys\" "
+"target=\"_blank\">Moonshot Platform</a>.<br>2. Create a new API key and "
+"paste it here."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1308
 #: includes/class-pn-customers-manager-settings.php:1425
 msgid ""
-"<strong>How to get it:</strong><br>1. Go to <a href=\"https://platform."
-"openai.com/api-keys\" target=\"_blank\">platform.openai.com/api-keys</a>.<br>"
-"2. Click &laquo;Create new secret key&raquo;.<br>3. Copy the generated key "
-"(starts with <code>sk-</code>) and paste it here."
+"<strong>How to get it:</strong><br>1. Go to <a "
+"href=\"https://platform.openai.com/api-keys\" "
+"target=\"_blank\">platform.openai.com/api-keys</a>.<br>2. Click "
+"&laquo;Create new secret key&raquo;.<br>3. Copy the generated key (starts "
+"with <code>sk-</code>) and paste it here."
 msgstr ""
 
 #. 1: site name, 2: platform name, 3: situation title
@@ -465,11 +470,12 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:617
 msgid ""
-"A Figma-style flow viewer for mockup screens. Clients can review and comment "
-"on project screens before development."
+"A Figma-style flow viewer for mockup screens. Clients can review and comment"
+" on project screens before development."
 msgstr ""
 
-#. %1$s is the contact name, %2$s is the company name, %3$s is the email address, %4$s is the phone number.
+#. %1$s is the contact name, %2$s is the company name, %3$s is the email
+#. address, %4$s is the phone number.
 #: includes/class-pn-customers-manager-ghl.php:1127
 #, php-format
 msgid ""
@@ -481,7 +487,8 @@ msgid ""
 "Phone: %4$s"
 msgstr ""
 
-#. %1$s is the contact name, %2$s is the company name, %3$s is the email address, %4$s is the phone number.
+#. %1$s is the contact name, %2$s is the company name, %3$s is the email
+#. address, %4$s is the phone number.
 #: includes/class-pn-customers-manager-zoho.php:1010
 #, php-format
 msgid ""
@@ -495,8 +502,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1837
 msgid ""
-"A Page Access Token with <code>pages_read_engagement</code> and <code>"
-"read_insights</code> permissions."
+"A Page Access Token with <code>pages_read_engagement</code> and "
+"<code>read_insights</code> permissions."
 msgstr ""
 
 #. Description of the plugin
@@ -511,7 +518,7 @@ msgid "A user with this email already exists."
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:345
-msgid "Abril"
+msgid "April"
 msgstr ""
 
 #: templates/public/single-pn_cm_budget.php:1231
@@ -594,7 +601,7 @@ msgstr ""
 #: includes/class-pn-customers-manager-contact-messages.php:211
 #: includes/class-pn-customers-manager-contact-messages.php:337
 #: includes/class-pn-customers-manager-commercial.php:395
-msgid "Acciones"
+msgid "Actions"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:831
@@ -610,7 +617,7 @@ msgid "Accounting"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:295
-msgid "Acercar"
+msgid "Zoom in"
 msgstr ""
 
 #: includes/class-pn-customers-manager-whatsapp-ai.php:3792
@@ -628,11 +635,11 @@ msgid "Actions"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:444
-msgid "Activar calendario de productos"
+msgid "Enable product calendar"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:454
-msgid "Activar tarifa / descuento especial"
+msgid "Enable special rate / discount"
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:3476
@@ -743,15 +750,15 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-social-media.php:121
 msgid ""
-"Add custom links that will appear as large buttons at the top of your social "
-"media page."
+"Add custom links that will appear as large buttons at the top of your social"
+" media page."
 msgstr ""
 
 #: includes/class-pn-customers-manager-social-media.php:114
 msgid ""
 "Add custom links that will appear as large buttons. Format: One link per "
-"line as JSON: {\"title\":\"My Link\",\"url\":\"https://...\",\"description\":"
-"\"Optional\"}"
+"line as JSON: {\"title\":\"My "
+"Link\",\"url\":\"https://...\",\"description\":\"Optional\"}"
 msgstr ""
 
 #: includes/class-pn-customers-manager-forms.php:593
@@ -1031,8 +1038,8 @@ msgstr ""
 #: includes/class-pn-customers-manager-funnel-builder.php:1927
 #: includes/class-pn-customers-manager-funnel-builder.php:2467
 msgid ""
-"Adds all variations with their attributes, prices and direct purchase links. "
-"Warning: this can significantly increase AI API call costs."
+"Adds all variations with their attributes, prices and direct purchase links."
+" Warning: this can significantly increase AI API call costs."
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:1957
@@ -1087,7 +1094,7 @@ msgid "ago"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:349
-msgid "Agosto"
+msgid "August"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-invoice.php:2037
@@ -1168,11 +1175,11 @@ msgid "Akismet status"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:293
-msgid "Alejar"
+msgid "Zoom out"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:147
-msgid "Alguien"
+msgid "Someone"
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:1255
@@ -1297,8 +1304,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:841
 msgid ""
-"Allows a solidarity purchase system on products. Buyers can leave their name "
-"visible on the product page. Stock is not reduced."
+"Allows a solidarity purchase system on products. Buyers can leave their name"
+" visible on the product page. Stock is not reduced."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:702
@@ -1316,8 +1323,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:730
 msgid ""
-"Allows products to generate unique QR codes as tickets for physical delivery "
-"validation. Administrators can scan QR codes to mark orders as processed."
+"Allows products to generate unique QR codes as tickets for physical delivery"
+" validation. Administrators can scan QR codes to mark orders as processed."
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-budget.php:999
@@ -1344,7 +1351,8 @@ msgid "Alternative border color (default: #232323)"
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:248
-msgid "Alternative color for text, backgrounds, and borders (default: #232323)"
+msgid ""
+"Alternative color for text, backgrounds, and borders (default: #232323)"
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:196
@@ -1509,11 +1517,11 @@ msgstr ""
 #: includes/class-pn-customers-manager-post-type-budget.php:943
 #: templates/public/single-pn_cm_budget.php:1079
 #: templates/public/single-pn_cm_budget.php:1081
-msgid "Antes"
+msgid "Before"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:301
-msgid "Anverso"
+msgid "Front side"
 msgstr ""
 
 #: includes/class-pn-customers-manager-offer-page-generator.php:236
@@ -1529,7 +1537,7 @@ msgid ""
 msgstr ""
 
 #: includes/class-pn-customers-manager-commercial.php:55
-msgid "Apellidos"
+msgid "Last name"
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1280
@@ -1548,7 +1556,8 @@ msgstr ""
 msgid "API not configured"
 msgstr ""
 
-#: devtools/loader.php:214 includes/class-pn-customers-manager-openspecs.php:98
+#: devtools/loader.php:214
+#: includes/class-pn-customers-manager-openspecs.php:98
 msgid "API Specifications Overview"
 msgstr ""
 
@@ -1590,15 +1599,15 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-common.php:342
 #: includes/class-pn-customers-manager-commercial.php:423
-msgid "Aprobado"
+msgid "Approved"
 msgstr ""
 
 #: includes/class-pn-customers-manager-commercial.php:382
-msgid "Aprobados"
+msgid "Approved"
 msgstr ""
 
 #: includes/class-pn-customers-manager-commercial.php:433
-msgid "Aprobar"
+msgid "Approve"
 msgstr ""
 
 #: devtools/loader.php:430
@@ -1739,7 +1748,8 @@ msgid "Are you sure you want to send this budget?"
 msgstr ""
 
 #: includes/class-pn-customers-manager-common.php:347
-msgid "Are you sure you want to send this campaign to the selected recipients?"
+msgid ""
+"Are you sure you want to send this campaign to the selected recipients?"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-invoice.php:2031
@@ -1785,11 +1795,11 @@ msgstr ""
 #: includes/class-pn-customers-manager-ajax-nopriv.php:316
 #: includes/class-pn-customers-manager-ajax-nopriv.php:330
 #: includes/class-pn-customers-manager-contact-form.php:124
-msgid "Asunto"
+msgid "Subject"
 msgstr ""
 
 #: includes/class-pn-customers-manager-contact-form.php:128
-msgid "Asunto del mensaje"
+msgid "Message subject"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:835
@@ -1809,7 +1819,7 @@ msgid "Atleast 8 Character"
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-form.php:216
-msgid "Atrás"
+msgid "Back"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-checkout-fields.php:426
@@ -1878,7 +1888,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:1697
 #: includes/class-pn-customers-manager-funnel-builder.php:2233
-msgid "Automatically transcribe voice notes and process them as text messages."
+msgid ""
+"Automatically transcribe voice notes and process them as text messages."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1399
@@ -1921,8 +1932,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:2233
 msgid ""
-"Azure AD Tenant ID. Use \"common\" for multi-tenant, or your specific tenant "
-"ID for single-tenant apps. Default: common."
+"Azure AD Tenant ID. Use \"common\" for multi-tenant, or your specific tenant"
+" ID for single-tenant apps. Default: common."
 msgstr ""
 
 #: includes/class-pn-customers-manager-ai-offer-generator.php:176
@@ -1949,7 +1960,7 @@ msgid "Balance"
 msgstr ""
 
 #: includes/class-pn-customers-manager-contact-messages.php:134
-msgid "Bandeja de entrada"
+msgid "Inbox"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-budget.php:2800
@@ -1986,8 +1997,8 @@ msgstr ""
 #: includes/class-pn-customers-manager-settings.php:1855
 msgid ""
 "Bearer Token from your Twitter/X Developer App. Generate it at <a "
-"href=\"https://developer.twitter.com/en/portal/dashboard\" target=\"_blank\">"
-"developer.twitter.com</a>."
+"href=\"https://developer.twitter.com/en/portal/dashboard\" "
+"target=\"_blank\">developer.twitter.com</a>."
 msgstr ""
 
 #: includes/class-pn-customers-manager-ai-offer-generator.php:727
@@ -2065,7 +2076,7 @@ msgid "Bloques"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:2270
-msgid "Bloques:"
+msgid "Blocks:"
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:278
@@ -2082,8 +2093,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-shortcodes.php:450
 msgid ""
-"Body text - This is regular paragraph text at 1rem with a line height of 1.6 "
-"for optimal readability. Use this for all body content, descriptions, and "
+"Body text - This is regular paragraph text at 1rem with a line height of 1.6"
+" for optimal readability. Use this for all body content, descriptions, and "
 "general text."
 msgstr ""
 
@@ -2269,7 +2280,7 @@ msgid "budgets created successfully."
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:313
-msgid "Buscar usuario..."
+msgid "Search user..."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:491
@@ -2379,8 +2390,8 @@ msgstr ""
 #: includes/class-pn-customers-manager-woocommerce-fila-cero.php:113
 #: includes/class-pn-customers-manager-woocommerce-fila-cero.php:179
 msgid ""
-"Buy this product as a solidarity gesture. Your name will appear on this page."
-" Stock is not reduced."
+"Buy this product as a solidarity gesture. Your name will appear on this "
+"page. Stock is not reduced."
 msgstr ""
 
 #. %s is the name of the user who processed the QR code
@@ -2423,11 +2434,11 @@ msgid "Calendar booking products for services"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:121
-msgid "Calendario de producto"
+msgid "Product Calendar"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:414
-msgid "Calendario de Productos"
+msgid "Product Calendar"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:881
@@ -2481,7 +2492,7 @@ msgid "Cancel"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1951
-msgid "Cancelar"
+msgid "Cancel"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-expense.php:90
@@ -2514,7 +2525,7 @@ msgid "Card"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:375
-msgid "Cargo"
+msgid "Job title"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-budget.php:2799
@@ -2550,7 +2561,7 @@ msgid "Center"
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-form.php:218
-msgid "Cerrar"
+msgid "Close"
 msgstr ""
 
 #: includes/class-pn-customers-manager-projections.php:773
@@ -2590,8 +2601,8 @@ msgstr ""
 #: includes/class-pn-customers-manager-settings.php:1071
 msgid ""
 "Choose the numbering pattern for new invoices. Spanish law (RD 1619/2012) "
-"requires correlative numbering without gaps within each series. <strong>Once "
-"invoices have been issued, changing this format will affect only new "
+"requires correlative numbering without gaps within each series. <strong>Once"
+" invoices have been issued, changing this format will affect only new "
 "invoices - existing numbers are never modified.</strong> If you use a year-"
 "based format, the counter resets automatically on January 1st."
 msgstr ""
@@ -2972,17 +2983,17 @@ msgid "Company name"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:234
-msgid "Comparte tu enlace de referido"
+msgid "Share your referral link"
 msgstr ""
 
 #: includes/class-pn-customers-manager-social-media.php:802
-msgid "Compartir"
+msgid "Share"
 msgstr ""
 
 #: includes/class-pn-customers-manager-commercial.php:46
 msgid ""
-"Completa el siguiente formulario para solicitar acceso como agente comercial."
-" Revisaremos tu solicitud y te notificaremos."
+"Complete the following form to request access as a commercial agent. We will"
+" review your application and notify you."
 msgstr ""
 
 #: includes/class-pn-customers-manager-clients.php:1401
@@ -3024,7 +3035,7 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:126
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:192
-msgid "Comprar producto"
+msgid "Buy product"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-budget.php:2832
@@ -3074,13 +3085,14 @@ msgid ""
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:901
-msgid "Configure default values and company information for budget generation."
+msgid ""
+"Configure default values and company information for budget generation."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:651
 msgid ""
-"Configure how often the system collects automatic snapshots of your business "
-"metrics. These snapshots build the historical evolution chart that you can "
+"Configure how often the system collects automatic snapshots of your business"
+" metrics. These snapshots build the historical evolution chart that you can "
 "compare against manual projections."
 msgstr ""
 
@@ -3110,14 +3122,14 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:406
 msgid ""
-"Configure social media, email campaigns, referrals, projections, and call to "
-"action."
+"Configure social media, email campaigns, referrals, projections, and call to"
+" action."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1281
 msgid ""
-"Configure the keys and credentials of external APIs used by the plugin. Each "
-"service has its own subsection with detailed instructions."
+"Configure the keys and credentials of external APIs used by the plugin. Each"
+" service has its own subsection with detailed instructions."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:2404
@@ -3127,8 +3139,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:1651
 msgid ""
-"Configure the variables for this template. The order matters: variables will "
-"be sent to Meta in the order shown below."
+"Configure the variables for this template. The order matters: variables will"
+" be sent to Meta in the order shown below."
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:1441
@@ -3361,7 +3373,7 @@ msgid "Context"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:930
-msgid "Contexto adicional para el equipo comercial."
+msgid "Additional context for the commercial team."
 msgstr ""
 
 #: includes/class-pn-customers-manager-ai-offer-generator.php:142
@@ -3373,8 +3385,8 @@ msgstr ""
 #: includes/class-pn-customers-manager-settings.php:1371
 msgid ""
 "Controls the creativity of AI responses. <strong>0</strong> = deterministic "
-"and precise. <strong>1</strong> = balanced (recommended). <strong>2</strong> "
-"= very creative and varied. Default: <code>0.7</code>."
+"and precise. <strong>1</strong> = balanced (recommended). <strong>2</strong>"
+" = very creative and varied. Default: <code>0.7</code>."
 msgstr ""
 
 #: includes/trait-pn-customers-manager-ai-chat-common.php:3561
@@ -3439,7 +3451,7 @@ msgid "Cookie consent and GDPR compliance."
 msgstr ""
 
 #: includes/class-pn-customers-manager-social-media.php:838
-msgid "Copiar enlace"
+msgid "Copy link"
 msgstr ""
 
 #: includes/class-pn-customers-manager-common.php:301
@@ -3510,7 +3522,8 @@ msgstr ""
 #: includes/class-pn-customers-manager-post-type-invoice.php:3928
 #, php-format
 msgid ""
-"Could not convert PDF to image: %s. Please upload a JPG or PNG image instead."
+"Could not convert PDF to image: %s. Please upload a JPG or PNG image "
+"instead."
 msgstr ""
 
 #: includes/class-pn-customers-manager-common.php:329
@@ -3767,7 +3780,7 @@ msgid "CTA content for %s. Leave empty to use the default CTA content."
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:360
-msgid "Cuadrada (774x774)"
+msgid "Square (774x774)"
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:979
@@ -3988,11 +4001,11 @@ msgid "Days"
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-form.php:217
-msgid "de"
+msgid "of"
 msgstr ""
 
 #: includes/class-pn-customers-manager-contact-messages.php:263
-msgid "De:"
+msgid "From:"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:964
@@ -4015,8 +4028,8 @@ msgstr ""
 #: includes/class-pn-customers-manager-settings.php:1299
 msgid ""
 "Default AI model to use. The corresponding API key field will appear below. "
-"<code>gpt-4o-mini</code> is the most economical and recommended for most use "
-"cases."
+"<code>gpt-4o-mini</code> is the most economical and recommended for most use"
+" cases."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:892
@@ -4057,14 +4070,14 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:893
 msgid ""
-"Default notes visible to the client, pre-filled on new budgets and invoices. "
-"Can be overridden per document."
+"Default notes visible to the client, pre-filled on new budgets and invoices."
+" Can be overridden per document."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:877
 msgid ""
-"Default payment information (bank account, IBAN, payment instructions, etc.) "
-"shown on budgets and invoices. Can be overridden per document."
+"Default payment information (bank account, IBAN, payment instructions, etc.)"
+" shown on budgets and invoices. Can be overridden per document."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:2461
@@ -4106,9 +4119,9 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:449
 msgid ""
-"Default text that accompanies the referral link when sharing on social media."
-" The link is automatically added at the end. Users can customize their own "
-"text from their panel."
+"Default text that accompanies the referral link when sharing on social "
+"media. The link is automatically added at the end. Users can customize their"
+" own text from their panel."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:947
@@ -4122,15 +4135,16 @@ msgstr ""
 #: includes/class-pn-customers-manager-settings.php:1343
 msgid ""
 "Define how the assistant behaves: its tone, emotional style, language "
-"register, and personality traits. For example: friendly and warm, formal and "
-"professional, playful and casual, etc. This personality is applied globally "
-"and can be overridden per node in the Funnel Builder."
+"register, and personality traits. For example: friendly and warm, formal and"
+" professional, playful and casual, etc. This personality is applied globally"
+" and can be overridden per node in the Funnel Builder."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1625
 msgid ""
 "Define situations where the AI should escalate to human support. The title "
-"is a short label and the description helps the AI understand when to trigger."
+"is a short label and the description helps the AI understand when to "
+"trigger."
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-checkout-fields.php:275
@@ -4139,8 +4153,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-checkout-fields.php:138
 msgid ""
-"Define the fields that will be displayed at checkout when customers purchase "
-"this product."
+"Define the fields that will be displayed at checkout when customers purchase"
+" this product."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:2915
@@ -4151,8 +4165,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:2811
 msgid ""
-"Define the pipeline stages for the Clients dashboard. Each stage has a name, "
-"color, and optional description shown as tooltip."
+"Define the pipeline stages for the Clients dashboard. Each stage has a name,"
+" color, and optional description shown as tooltip."
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:1673
@@ -4274,16 +4288,16 @@ msgid "Deliverables"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:420
-msgid "Descargar anverso"
+msgid "Download front"
 msgstr ""
 
 #: includes/class-pn-customers-manager-common.php:332
 #: includes/class-pn-customers-manager-referral.php:269
-msgid "Descargar QR"
+msgid "Download QR"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:421
-msgid "Descargar reverso"
+msgid "Download back"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:1379
@@ -4315,7 +4329,7 @@ msgid "Describe a specific problem..."
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:893
-msgid "Describe el siguiente hito o compromiso."
+msgid "Describe the next milestone or commitment."
 msgstr ""
 
 #: includes/class-pn-customers-manager-offer-page-generator.php:411
@@ -4363,8 +4377,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1638
 msgid ""
-"Description for the AI (e.g. The customer expresses dissatisfaction or makes "
-"a complaint about a product or service)"
+"Description for the AI (e.g. The customer expresses dissatisfaction or makes"
+" a complaint about a product or service)"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:749
@@ -4372,7 +4386,7 @@ msgid "Description of the company's corporate purpose"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:128
-msgid "Deseleccionar todos"
+msgid "Deselect all"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-qr.php:1703
@@ -4405,7 +4419,8 @@ msgstr ""
 msgid "Details"
 msgstr ""
 
-#: devtools/loader.php:162 includes/class-pn-customers-manager-openspecs.php:67
+#: devtools/loader.php:162
+#: includes/class-pn-customers-manager-openspecs.php:67
 msgid ""
 "Development API documentation viewer. Only visible when WP_DEBUG is enabled."
 msgstr ""
@@ -4415,7 +4430,7 @@ msgid "Deviation %"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:353
-msgid "Diciembre"
+msgid "December"
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:1936
@@ -4510,7 +4525,7 @@ msgid "Distribute spots"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:363
-msgid "Do"
+msgid "Su"
 msgstr ""
 
 #: devtools/loader.php:460
@@ -4661,7 +4676,7 @@ msgid "Días"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:2292
-msgid "Días sueltos:"
+msgid "Individual days:"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:438
@@ -4945,7 +4960,7 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1871
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1943
-msgid "Editar Fechas"
+msgid "Edit dates"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:1824
@@ -4960,13 +4975,13 @@ msgid "Education"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1093
-msgid "El grupo seleccionado no es válido."
+msgid "The selected group is not valid."
 msgstr ""
 
 #: includes/class-pn-customers-manager-contact-messages.php:255
 #: includes/class-pn-customers-manager-contact-messages.php:388
 #: includes/class-pn-customers-manager-referral.php:332
-msgid "Eliminar"
+msgid "Delete"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:880
@@ -5068,7 +5083,7 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-commercial.php:73
 #: includes/class-pn-customers-manager-commercial.php:392
-msgid "Empresa"
+msgid "Company"
 msgstr ""
 
 #: includes/class-pn-customers-manager-ajax.php:2431
@@ -5137,11 +5152,11 @@ msgid "Enable debug log"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-fila-cero.php:98
-msgid "Enable Fila Cero"
+msgid "Enable Row Zero"
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:840
-msgid "Enable Fila Cero (Solidarity Purchases)"
+msgid "Enable Row Zero (Solidarity Purchases)"
 msgstr ""
 
 #: includes/class-pn-customers-manager-financial.php:851
@@ -5182,8 +5197,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1190
 msgid ""
-"Enable IRPF withholding tax on invoices. Common in Spain for freelancers and "
-"professionals."
+"Enable IRPF withholding tax on invoices. Common in Spain for freelancers and"
+" professionals."
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:1820
@@ -5279,7 +5294,7 @@ msgid "Endpoints"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:342
-msgid "Enero"
+msgid "January"
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:3454
@@ -5341,9 +5356,9 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1945
 msgid ""
-"Enter your Go High Level Private Integration API Key. You can find it in GHL "
-"under Settings &gt; Business Profile &gt; Integrations, or create a Private "
-"Integration App in the Marketplace."
+"Enter your Go High Level Private Integration API Key. You can find it in GHL"
+" under Settings &gt; Business Profile &gt; Integrations, or create a Private"
+" Integration App in the Marketplace."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:2158
@@ -5359,8 +5374,8 @@ msgstr ""
 #: includes/class-pn-customers-manager-settings.php:2320
 msgid ""
 "Enter your Slack Bot User OAuth Token (xoxb-...). Create a Slack App, add "
-"the users:read.email, im:history, and im:read scopes, and install it to your "
-"workspace."
+"the users:read.email, im:history, and im:read scopes, and install it to your"
+" workspace."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:2282
@@ -5371,8 +5386,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:2053
 msgid ""
-"Enter your Zoho API Client ID. Create a Server-based Application in the Zoho "
-"API Console at api-console.zoho.com."
+"Enter your Zoho API Client ID. Create a Server-based Application in the Zoho"
+" API Console at api-console.zoho.com."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:2062
@@ -5393,15 +5408,15 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-form.php:211
 #: includes/class-pn-customers-manager-contact-form.php:232
-msgid "Enviando..."
+msgid "Sending..."
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-form.php:116
-msgid "Enviar"
+msgid "Send"
 msgstr ""
 
 #: includes/class-pn-customers-manager-contact-form.php:211
-msgid "Enviar mensaje"
+msgid "Send message"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:1354
@@ -5429,7 +5444,7 @@ msgid "Error adding transaction"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1946
-msgid "Error al actualizar fechas"
+msgid "Error updating dates"
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:642
@@ -5438,7 +5453,7 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-form.php:214
 #: includes/class-pn-customers-manager-contact-form.php:235
-msgid "Error de conexión. Inténtalo de nuevo."
+msgid "Connection error. Please try again."
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:648
@@ -5577,7 +5592,7 @@ msgid "Escalation situations"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:410
-msgid "Escribe tu mensaje para el reverso..."
+msgid "Write your message for the back..."
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:347
@@ -5587,27 +5602,27 @@ msgstr ""
 #: includes/class-pn-customers-manager-contact-messages.php:205
 #: includes/class-pn-customers-manager-contact-messages.php:331
 #: includes/class-pn-customers-manager-commercial.php:394
-msgid "Estado"
+msgid "Status"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:359
-msgid "Estandar (1012x654)"
+msgid "Standard (1012x654)"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:2011
-msgid "Este no es un producto de calendario"
+msgid "This is not a calendar product"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1884
-msgid "Este pedido no contiene productos de calendario."
+msgid "This order does not contain any calendar products."
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:471
-msgid "Etiqueta de la opción especial"
+msgid "Special option label"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:921
-msgid "Etiquetas"
+msgid "Tags"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:778
@@ -5843,7 +5858,7 @@ msgid "Feature 1, Feature 2..."
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:343
-msgid "Febrero"
+msgid "February"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:961
@@ -5853,20 +5868,20 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-contact-messages.php:210
 #: includes/class-pn-customers-manager-contact-messages.php:336
-msgid "Fecha"
+msgid "Date"
 msgstr ""
 
 #: includes/class-pn-customers-manager-commercial.php:393
-msgid "Fecha solicitud"
+msgid "Application date"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1948
-msgid "Fechas actuales"
+msgid "Current dates"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1945
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:2105
-msgid "Fechas actualizadas correctamente"
+msgid "Dates updated successfully"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1379
@@ -5874,16 +5889,17 @@ msgstr ""
 msgid "Fechas calendario de productos"
 msgstr ""
 
-#. %1$s is the user display name, %2$s is the old dates, %3$s is the new dates, %4$s is the new price
+#. %1$s is the user display name, %2$s is the old dates, %3$s is the new
+#. dates, %4$s is the new price
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:2093
 #, php-format
 msgid ""
-"Fechas de calendario actualizadas por %1$s. Fechas anteriores: %2$s. Nuevas "
-"fechas: %3$s. Nuevo precio: %4$s"
+"Calendar dates updated by %1$s. Previous dates: %2$s. New dates: %3$s. New "
+"price: %4$s"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1800
-msgid "Fechas de Calendario de Productos"
+msgid "Product Calendar Dates"
 msgstr ""
 
 #: includes/class-pn-customers-manager-marketing.php:121
@@ -5904,17 +5920,17 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-fila-cero.php:67
 #: includes/class-pn-customers-manager-woocommerce-fila-cero.php:470
-msgid "Fila Cero"
+msgid "Row Zero"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-fila-cero.php:258
-msgid "Fila Cero - Admin"
+msgid "Row Zero - Admin"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-fila-cero.php:106
 #: includes/class-pn-customers-manager-woocommerce-fila-cero.php:178
 #: includes/class-pn-customers-manager-woocommerce-fila-cero.php:349
-msgid "Fila Cero - Solidarity Purchase"
+msgid "Row Zero - Solidarity Purchase"
 msgstr ""
 
 #: devtools/loader.php:217
@@ -6026,12 +6042,6 @@ msgstr ""
 msgid "Fiscal identifier"
 msgstr ""
 
-#: includes/class-pn-customers-manager-clients.php:382
-#: includes/class-pn-customers-manager-clients.php:2765
-#: includes/class-pn-customers-manager-clients.php:3205
-msgid "Fix all"
-msgstr ""
-
 #: includes/class-pn-customers-manager-post-type-invoice.php:918
 #: includes/class-pn-customers-manager-post-type-invoice.php:3265
 #: includes/class-pn-customers-manager-post-type-invoice.php:3330
@@ -6139,29 +6149,30 @@ msgid "Form title"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:357
-msgid "Formato"
+msgid "Format"
 msgstr ""
 
-#: devtools/loader.php:186 includes/class-pn-customers-manager-openspecs.php:86
+#: devtools/loader.php:186
+#: includes/class-pn-customers-manager-openspecs.php:86
 msgid "Formats:"
 msgstr ""
 
 #: includes/class-pn-customers-manager-contact-messages.php:332
 #: includes/class-pn-customers-manager-contact-messages.php:360
-msgid "Formulario"
+msgid "Form"
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-form.php:117
 #: includes/class-pn-customers-manager-funnel-form.php:212
-msgid "Formulario enviado correctamente. Gracias."
+msgid "Form submitted successfully. Thank you."
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-form.php:374
-msgid "Formulario no encontrado."
+msgid "Form not found."
 msgstr ""
 
 #: includes/class-pn-customers-manager-contact-messages.php:148
-msgid "Formularios"
+msgid "Forms"
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:2073
@@ -6170,7 +6181,7 @@ msgid "Forward special orders by email"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:399
-msgid "Frases predefinidas"
+msgid "Preset phrases"
 msgstr ""
 
 #: includes/trait-pn-customers-manager-ai-chat-common.php:3290
@@ -6379,11 +6390,11 @@ msgid "General Settings"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:309
-msgid "Generar como usuario"
+msgid "Generate as user"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:281
-msgid "Generar tarjeta de visita"
+msgid "Generate business card"
 msgstr ""
 
 #: includes/class-pn-customers-manager-tutorial.php:226
@@ -6567,35 +6578,30 @@ msgstr ""
 msgid "Group name"
 msgstr ""
 
-#: includes/class-pn-customers-manager-clients.php:3295
-msgid "Group not found. It may have been already merged."
-msgstr ""
-
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1944
-msgid "Guardando cambios..."
+msgid "Saving changes..."
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1950
-msgid "Guardar Cambios"
+msgid "Save Changes"
 msgstr ""
 
 #: includes/class-pn-customers-manager-ajax-nopriv.php:162
-msgid "Ha ocurrido un error."
+msgid "An error has occurred."
 msgstr ""
 
 #: includes/class-pn-customers-manager-common.php:335
 #: includes/class-pn-customers-manager-funnel-form.php:213
 #: includes/class-pn-customers-manager-contact-form.php:234
-msgid "Ha ocurrido un error. Inténtalo de nuevo."
+msgid "An error has occurred. Please try again."
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:455
-msgid "Habilitar precio especial para familias asociadas, socios o colectivos."
+msgid "Enable special pricing for member families, partners or groups."
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:445
-msgid ""
-"Habilitar sistema de reserva de calendario de productos para este producto"
+msgid "Enable the product calendar booking system for this product"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-fila-cero.php:105
@@ -6626,7 +6632,8 @@ msgstr ""
 msgid "Healthy / growing"
 msgstr ""
 
-#. %1$s is a line break, %2$s is the sentence about which invoices were generated.
+#. %1$s is a line break, %2$s is the sentence about which invoices were
+#. generated.
 #: includes/class-pn-customers-manager-post-type-invoice.php:3546
 #, php-format
 msgid "Hello,%1$s%2$s"
@@ -6693,8 +6700,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:587
 msgid ""
-"HTML content to inject. You can use any HTML including links, images, forms, "
-"etc."
+"HTML content to inject. You can use any HTML including links, images, forms,"
+" etc."
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:454
@@ -6751,8 +6758,8 @@ msgstr ""
 #: includes/class-pn-customers-manager-settings.php:1923
 msgid ""
 "If Akismet returns <code>discard</code> (highest spam confidence), reject "
-"the submission without saving it to the database. If this option is disabled,"
-" the message is still stored but marked as spam."
+"the submission without saving it to the database. If this option is "
+"disabled, the message is still stored but marked as spam."
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-budget.php:349
@@ -6786,7 +6793,7 @@ msgid "Image Upload"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:327
-msgid "Imagen de fondo"
+msgid "Background image"
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:1662
@@ -6924,11 +6931,11 @@ msgid "Includes titles and excerpts of published posts."
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:367
-msgid "Incluir codigo QR"
+msgid "Include QR code"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:415
-msgid "Incluir codigo QR en reverso"
+msgid "Include QR code on the back"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-invoice.php:71
@@ -7049,11 +7056,11 @@ msgid ""
 "Instagram Messenger API (Meta) integration to automatically receive and "
 "respond to DMs with AI.<br><br><strong>Prerequisites:</strong><br>1. Create "
 "a <a href=\"https://business.facebook.com/\" target=\"_blank\">Meta "
-"Business</a> account.<br>2. Create an app at <a href=\"https://developers."
-"facebook.com/apps/\" target=\"_blank\">Meta for Developers</a> with "
-"Instagram product.<br>3. Configure the Instagram account in your Meta app."
-"<br>4. The OpenAI API Key is shared with the WhatsApp AI section above - "
-"configure it there."
+"Business</a> account.<br>2. Create an app at <a "
+"href=\"https://developers.facebook.com/apps/\" target=\"_blank\">Meta for "
+"Developers</a> with Instagram product.<br>3. Configure the Instagram account"
+" in your Meta app.<br>4. The OpenAI API Key is shared with the WhatsApp AI "
+"section above - configure it there."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1741
@@ -7115,8 +7122,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1896
 msgid ""
-"Integration with the Akismet plugin to automatically detect bots and spam in "
-"the contact form.<br><br><strong>Prerequisites:</strong><br>1. Install and "
+"Integration with the Akismet plugin to automatically detect bots and spam in"
+" the contact form.<br><br><strong>Prerequisites:</strong><br>1. Install and "
 "activate the <a href=\"https://wordpress.org/plugins/akismet/\" "
 "target=\"_blank\">Akismet Anti-Spam</a> plugin.<br>2. Sign up at <a "
 "href=\"https://akismet.com/\" target=\"_blank\">akismet.com</a> and "
@@ -7155,16 +7162,16 @@ msgid "Interval of days between each reminder sent to pending referrals."
 msgstr ""
 
 #: includes/class-pn-customers-manager-common.php:333
-msgid "Introduce tu correo electrónico."
+msgid "Enter your email address."
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:161
-msgid "Introduce tu email para completar el registro."
+msgid "Enter your email to complete your registration."
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-form.php:210
 #: includes/class-pn-customers-manager-contact-form.php:231
-msgid "Introduce un correo electrónico válido."
+msgid "Enter a valid email address."
 msgstr ""
 
 #: includes/class-pn-customers-manager-marketing.php:1725
@@ -7503,12 +7510,12 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1458
 msgid ""
-"ISO 639-1 language code (e.g. <code>es</code>, <code>en</code>, <code>"
-"fr</code>). Optional - improves transcription accuracy."
+"ISO 639-1 language code (e.g. <code>es</code>, <code>en</code>, "
+"<code>fr</code>). Optional - improves transcription accuracy."
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:2006
-msgid "Item no encontrado"
+msgid "Item not found"
 msgstr ""
 
 #: includes/class-pn-customers-manager-ajax-nopriv.php:675
@@ -7557,11 +7564,11 @@ msgid "JSON, YAML"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:360
-msgid "Ju"
+msgid "Th"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:348
-msgid "Julio"
+msgid "July"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:963
@@ -7575,7 +7582,7 @@ msgid "June"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:347
-msgid "Junio"
+msgid "June"
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:1786
@@ -7584,26 +7591,26 @@ msgid "Knowledge base"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1034
-msgid "La cantidad máxima de plazas es 100."
+msgid "The maximum number of spots is 100."
 msgstr ""
 
 #. %s is the booking date that has no available spots
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:2033
 #, php-format
-msgid "La fecha %s no tiene suficientes plazas disponibles"
+msgid "The date %s does not have enough spots available"
 msgstr ""
 
 #. %s is the booking date that has no available spots in the selected group
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1140
 #, php-format
 msgid ""
-"La fecha %s no tiene suficientes plazas disponibles en el grupo seleccionado."
+"The date %s does not have enough spots available in the selected group."
 msgstr ""
 
 #. %s is the booking date that has no available spots
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1118
 #, php-format
-msgid "La fecha %s no tiene suficientes plazas disponibles."
+msgid "The date %s does not have enough spots available."
 msgstr ""
 
 #: devtools/loader.php:430
@@ -7756,8 +7763,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-tutorial.php:98
 msgid ""
-"Let us guide you through the main features of this powerful CRM and customer "
-"management plugin."
+"Let us guide you through the main features of this powerful CRM and customer"
+" management plugin."
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:789
@@ -7861,9 +7868,7 @@ msgid "Live chat"
 msgstr ""
 
 #: includes/trait-pn-customers-manager-ai-chat-common.php:201
-msgid ""
-"Lo siento, en este momento no puedo responder. Por favor, inténtalo de nuevo "
-"más tarde."
+msgid "Sorry, I can't reply right now. Please try again later."
 msgstr ""
 
 #: includes/class-pn-customers-manager-activity-log.php:214
@@ -7952,8 +7957,8 @@ msgstr ""
 #: includes/class-pn-customers-manager-settings.php:1605
 msgid ""
 "Logs detailed image pipeline diagnostics to <code>wp-content/uploads/pn-"
-"customers-manager-logs/whatsapp-ai.log</code> (tagged <code>[IMG-DEBUG]"
-"</code>). Traces the entire flow: raw AI response, &lt;think&gt; tag "
+"customers-manager-logs/whatsapp-ai.log</code> (tagged <code>[IMG-"
+"DEBUG]</code>). Traces the entire flow: raw AI response, &lt;think&gt; tag "
 "stripping, hallucinated URL removal, auto-injection, image extraction, and "
 "WhatsApp media upload. Works independently of WP_DEBUG. <strong>Disable "
 "after diagnosing.</strong>"
@@ -7965,8 +7970,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1819
 msgid ""
-"Long-lived token with <code>instagram_basic</code> and <code>"
-"instagram_manage_insights</code> permissions. Generate it from <a "
+"Long-lived token with <code>instagram_basic</code> and "
+"<code>instagram_manage_insights</code> permissions. Generate it from <a "
 "href=\"https://developers.facebook.com/apps/\" target=\"_blank\">Meta for "
 "Developers</a>."
 msgstr ""
@@ -7986,7 +7991,7 @@ msgid "Lowercase & Uppercase"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:357
-msgid "Lu"
+msgid "Mo"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:967
@@ -7995,7 +8000,7 @@ msgid "M"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:358
-msgid "Ma"
+msgid "Tu"
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:2674
@@ -8074,7 +8079,7 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-contact-messages.php:247
 #: includes/class-pn-customers-manager-contact-messages.php:495
-msgid "Marcar como spam"
+msgid "Mark as spam"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:961
@@ -8132,7 +8137,7 @@ msgid "Marketing qualified (MQL)"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:344
-msgid "Marzo"
+msgid "March"
 msgstr ""
 
 #: includes/class-pn-customers-manager-marketing.php:349
@@ -8154,9 +8159,10 @@ msgstr ""
 #: includes/class-pn-customers-manager-settings.php:1381
 msgid ""
 "Maximum number of recent messages to send to the AI model as context. "
-"<strong>0</strong> = unlimited (sends all conversation history). <strong>20-"
-"50</strong> = recommended for balancing context and cost. Higher values = "
-"more context but higher API costs. Default: <code>0</code> (unlimited)."
+"<strong>0</strong> = unlimited (sends all conversation history). "
+"<strong>20-50</strong> = recommended for balancing context and cost. Higher "
+"values = more context but higher API costs. Default: <code>0</code> "
+"(unlimited)."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:467
@@ -8175,7 +8181,7 @@ msgid "May"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:346
-msgid "Mayo"
+msgid "May"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:823
@@ -8204,47 +8210,20 @@ msgstr ""
 #: includes/class-pn-customers-manager-ajax-nopriv.php:318
 #: includes/class-pn-customers-manager-ajax-nopriv.php:332
 #: includes/class-pn-customers-manager-contact-form.php:133
-msgid "Mensaje"
+msgid "Message"
 msgstr ""
 
 #: includes/class-pn-customers-manager-contact-form.php:233
-msgid "Mensaje enviado correctamente. Gracias por contactarnos."
+msgid "Message sent successfully. Thank you for contacting us."
 msgstr ""
 
 #: includes/class-pn-customers-manager-contact-messages.php:458
-msgid "Mensajes de contacto"
-msgstr ""
-
-#: includes/class-pn-customers-manager-clients.php:381
-#: includes/class-pn-customers-manager-clients.php:2764
-#: includes/class-pn-customers-manager-clients.php:3217
-msgid "Merge"
-msgstr ""
-
-#: includes/class-pn-customers-manager-clients.php:387
-#: includes/class-pn-customers-manager-clients.php:2770
-msgid "Merge ALL duplicate groups? This cannot be undone."
-msgstr ""
-
-#: includes/class-pn-customers-manager-clients.php:386
-#: includes/class-pn-customers-manager-clients.php:2769
-msgid "Merge this group? Duplicate records will be deleted."
-msgstr ""
-
-#. %1$d: number of duplicates deleted, %2$s: primary client name
-#: includes/class-pn-customers-manager-clients.php:3178
-#, php-format
-msgid "Merged %1$d duplicate(s) into \"%2$s\"."
+msgid "Contact messages"
 msgstr ""
 
 #: includes/class-pn-customers-manager-clients.php:384
 #: includes/class-pn-customers-manager-clients.php:2767
 msgid "Merged successfully."
-msgstr ""
-
-#: includes/class-pn-customers-manager-clients.php:383
-#: includes/class-pn-customers-manager-clients.php:2766
-msgid "Merging..."
 msgstr ""
 
 #: includes/class-pn-customers-manager-commercial.php:80
@@ -8327,7 +8306,7 @@ msgid "Metric:"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:359
-msgid "Mi"
+msgid "We"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-migration.php:29
@@ -8374,10 +8353,6 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-clients.php:3320
 msgid "Missing client ID."
-msgstr ""
-
-#: includes/class-pn-customers-manager-clients.php:3275
-msgid "Missing group index."
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:2390
@@ -8553,11 +8528,11 @@ msgid "Most Aware (ready to buy)"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:449
-msgid "Mostrar plazas"
+msgid "Show spots"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:450
-msgid "Mostrar plazas restantes en cada día del calendario"
+msgid "Show remaining spots on each calendar day"
 msgstr ""
 
 #: includes/class-pn-customers-manager-forms.php:195
@@ -8908,7 +8883,7 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-contact-messages.php:251
 #: includes/class-pn-customers-manager-contact-messages.php:496
-msgid "No es spam"
+msgid "Not spam"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-expense.php:244
@@ -8962,15 +8937,15 @@ msgid "No global terms configured. Set defaults in Settings > Budgets."
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1956
-msgid "No hay disponibilidad para las fechas seleccionadas"
+msgid "There is no availability for the selected dates"
 msgstr ""
 
 #: includes/class-pn-customers-manager-contact-messages.php:196
-msgid "No hay mensajes marcados como spam."
+msgid "There are no messages marked as spam."
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:123
-msgid "No hay productos con Calendario de producto activado."
+msgid "There are no products with Product Calendar enabled."
 msgstr ""
 
 #: includes/class-pn-customers-manager-mockup-flow.php:736
@@ -9101,7 +9076,7 @@ msgid "No products with QR enabled found"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1043
-msgid "No puedes reservar fechas pasadas."
+msgid "You cannot book past dates."
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-qr.php:1269
@@ -9135,15 +9110,15 @@ msgid "No schemas defined in this spec."
 msgstr ""
 
 #: includes/class-pn-customers-manager-commercial.php:401
-msgid "No se encontraron agentes comerciales."
+msgid "No commercial agents found."
 msgstr ""
 
 #: includes/class-pn-customers-manager-client-form.php:230
-msgid "No se pudo actualizar el usuario existente."
+msgid "The existing user could not be updated."
 msgstr ""
 
 #: includes/class-pn-customers-manager-client-form.php:258
-msgid "No se pudo crear el usuario del cliente."
+msgid "The client user could not be created."
 msgstr ""
 
 #: includes/trait-pn-customers-manager-ai-chat-common.php:3557
@@ -9195,7 +9170,7 @@ msgstr ""
 #: includes/class-pn-customers-manager-ajax.php:1263
 #: includes/class-pn-customers-manager-ajax.php:1276
 #: includes/class-pn-customers-manager-ajax.php:1289
-msgid "No tienes permiso para realizar esta acciÃ³n."
+msgid "You do not have permission to perform this action."
 msgstr ""
 
 #: includes/class-pn-customers-manager-ajax.php:239
@@ -9207,11 +9182,11 @@ msgstr ""
 #: includes/class-pn-customers-manager-ajax.php:308
 #: includes/class-pn-customers-manager-ajax.php:325
 #: includes/class-pn-customers-manager-ajax.php:332
-msgid "No tienes permiso."
+msgid "You do not have permission."
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1984
-msgid "No tienes permisos para realizar esta acción"
+msgid "You do not have permission to perform this action"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-budget.php:1170
@@ -9262,7 +9237,7 @@ msgstr ""
 #: includes/class-pn-customers-manager-contact-form.php:104
 #: includes/class-pn-customers-manager-commercial.php:51
 #: includes/class-pn-customers-manager-commercial.php:389
-msgid "Nombre"
+msgid "Name"
 msgstr ""
 
 #: includes/class-pn-customers-manager-marketing.php:373
@@ -9334,7 +9309,7 @@ msgid "Not started"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:929
-msgid "Notas internas"
+msgid "Internal notes"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:2701
@@ -9401,7 +9376,7 @@ msgid "November"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:352
-msgid "Noviembre"
+msgid "November"
 msgstr ""
 
 #: includes/class-pn-customers-manager-mockup-flow.php:120
@@ -9410,15 +9385,15 @@ msgid "Now click on the target mockup"
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-form.php:626
-msgid "Nueva entrada de formulario"
+msgid "New form submission"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1949
-msgid "Nuevas fechas"
+msgid "New dates"
 msgstr ""
 
 #: includes/class-pn-customers-manager-ajax-nopriv.php:309
-msgid "Nuevo mensaje de contacto"
+msgid "New contact message"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-invoice.php:1914
@@ -9466,8 +9441,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:2480
 msgid ""
-"Number of days to keep activity log entries. Older entries are automatically "
-"deleted daily. Set to 0 to disable pruning. Default: 90."
+"Number of days to keep activity log entries. Older entries are automatically"
+" deleted daily. Set to 0 to disable pruning. Default: 90."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1170
@@ -9503,7 +9478,7 @@ msgid "October"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:351
-msgid "Octubre"
+msgid "October"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:2303
@@ -9974,7 +9949,7 @@ msgid "Paid on %s."
 msgstr ""
 
 #: includes/class-pn-customers-manager-contact-messages.php:264
-msgid "Para:"
+msgid "To:"
 msgstr ""
 
 #: devtools/loader.php:310
@@ -10019,7 +9994,7 @@ msgid "Partner"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1996
-msgid "Parámetros inválidos"
+msgid "Invalid parameters"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-invoice.php:2455
@@ -10092,15 +10067,15 @@ msgid "PDF, JPG or PNG - max 10 MB"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:2001
-msgid "Pedido no encontrado"
+msgid "Order not found"
 msgstr ""
 
 #: includes/class-pn-customers-manager-commercial.php:422
-msgid "Pendiente"
+msgid "Pending"
 msgstr ""
 
 #: includes/class-pn-customers-manager-commercial.php:381
-msgid "Pendientes"
+msgid "Pending"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:441
@@ -10195,7 +10170,7 @@ msgid "Personal information"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:242
-msgid "Personaliza tu mensaje:"
+msgid "Customize your message:"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-invoice.php:3331
@@ -10397,15 +10372,15 @@ msgid "Please upload a PDF, JPG, or PNG file."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1889
-msgid "Plugin Akismet activo y configurado."
+msgid "Akismet plugin is active and configured."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1887
-msgid "Plugin Akismet activo, pero sin clave de API configurada."
+msgid "Akismet plugin is active, but no API key is configured."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1885
-msgid "Plugin Akismet no instalado o no activo."
+msgid "Akismet plugin is not installed or not active."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:3226
@@ -10427,8 +10402,8 @@ msgstr ""
 #: includes/class-pn-customers-manager.php:599
 #, php-format
 msgid ""
-"PN Customers Manager needs to update the database from version %1$s to %2$s. "
-"This process runs in the background."
+"PN Customers Manager needs to update the database from version %1$s to %2$s."
+" This process runs in the background."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:3232
@@ -10470,11 +10445,11 @@ msgstr ""
 #: includes/class-pn-customers-manager-funnel-form.php:508
 #: includes/class-pn-customers-manager-ajax-nopriv.php:195
 #: includes/class-pn-customers-manager-contact-form.php:230
-msgid "Por favor, completa todos los campos obligatorios."
+msgid "Please complete all required fields."
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1025
-msgid "Por favor, selecciona al menos un día del calendario de productos."
+msgid "Please select at least one day from the product calendar."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:560
@@ -10564,7 +10539,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:492
 msgid ""
-"Predefined phrases that users can select for the back of their business card."
+"Predefined phrases that users can select for the back of their business "
+"card."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:927
@@ -10573,8 +10549,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1090
 msgid ""
-"Prefix for auto-generated invoice numbers. Only used by formats that include "
-"PREFIX."
+"Prefix for auto-generated invoice numbers. Only used by formats that include"
+" PREFIX."
 msgstr ""
 
 #: includes/class-pn-customers-manager-csv-import.php:717
@@ -10788,7 +10764,7 @@ msgid "Product not found."
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1833
-msgid "Producto"
+msgid "Product"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-qr.php:489
@@ -10901,8 +10877,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1991
 msgid ""
-"Pull all contacts from Go High Level into WordPress. Contacts with a company "
-"name will be created as organizations, others as WordPress users."
+"Pull all contacts from Go High Level into WordPress. Contacts with a company"
+" name will be created as organizations, others as WordPress users."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:2117
@@ -10953,7 +10929,8 @@ msgstr ""
 msgid "Push all to Zoho"
 msgstr ""
 
-#. %1$d is organizations pushed, %2$d is organization errors, %3$d is contacts pushed, %4$d is contact errors.
+#. %1$d is organizations pushed, %2$d is organization errors, %3$d is contacts
+#. pushed, %4$d is contact errors.
 #: includes/class-pn-customers-manager-zoho.php:1449
 #: includes/class-pn-customers-manager-ghl.php:1635
 #, php-format
@@ -10976,7 +10953,7 @@ msgid "Push only (WP → Zoho)"
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-form.php:648
-msgid "Página"
+msgid "Page"
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:69
@@ -11083,7 +11060,8 @@ msgstr ""
 msgid "Queued"
 msgstr ""
 
-#: devtools/loader.php:184 includes/class-pn-customers-manager-openspecs.php:86
+#: devtools/loader.php:184
+#: includes/class-pn-customers-manager-openspecs.php:86
 msgid "Quick Info"
 msgstr ""
 
@@ -11130,15 +11108,15 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-common.php:343
 #: includes/class-pn-customers-manager-commercial.php:424
-msgid "Rechazado"
+msgid "Rejected"
 msgstr ""
 
 #: includes/class-pn-customers-manager-commercial.php:383
-msgid "Rechazados"
+msgid "Rejected"
 msgstr ""
 
 #: includes/class-pn-customers-manager-commercial.php:436
-msgid "Rechazar"
+msgid "Reject"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-budget.php:2835
@@ -11286,7 +11264,7 @@ msgid "Registered office"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:164
-msgid "Registrarme"
+msgid "Sign up"
 msgstr ""
 
 #: includes/class-pn-customers-manager-clients.php:446
@@ -11296,7 +11274,7 @@ msgid "Registration date"
 msgstr ""
 
 #: includes/class-pn-customers-manager-ajax-nopriv.php:173
-msgid "Registro completado! Revisa tu email para activar tu cuenta."
+msgid "Registration complete! Check your email to activate your account."
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-budget.php:289
@@ -11461,8 +11439,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:2020
 msgid ""
-"Required for conversation sync. Go to marketplace.gohighlevel.com, open your "
-"App, create a Conversation Provider, and copy the generated ID."
+"Required for conversation sync. Go to marketplace.gohighlevel.com, open your"
+" App, create a Conversation Provider, and copy the generated ID."
 msgstr ""
 
 #: includes/class-pn-customers-manager-whatsapp-ai.php:3769
@@ -11480,7 +11458,8 @@ msgid "Reset counter to 1"
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:3752
-msgid "Reset the invoice counter to 1? This does not affect existing invoices."
+msgid ""
+"Reset the invoice counter to 1? This does not affect existing invoices."
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:640
@@ -11520,7 +11499,7 @@ msgid "Responses"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:296
-msgid "Restablecer"
+msgid "Reset"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-budget.php:2896
@@ -11545,7 +11524,7 @@ msgid "Revenue by Payment Method"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:302
-msgid "Reverso"
+msgid "Back side"
 msgstr ""
 
 #: includes/class-pn-customers-manager-offer-page-generator.php:207
@@ -11911,9 +11890,9 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:2136
 msgid ""
-"Secret token to validate incoming Zoho webhook requests. If set, the webhook "
-"must include this token as an X-Webhook-Secret header or ?token= parameter. "
-"Leave empty to accept all requests (not recommended)."
+"Secret token to validate incoming Zoho webhook requests. If set, the webhook"
+" must include this token as an X-Webhook-Secret header or ?token= parameter."
+" Leave empty to accept all requests (not recommended)."
 msgstr ""
 
 #: includes/class-pn-customers-manager-ajax.php:1158
@@ -11947,23 +11926,23 @@ msgid "Segment"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1957
-msgid "Selecciona al menos una fecha"
+msgid "Select at least one date"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1947
-msgid "Selecciona las nuevas fechas"
+msgid "Select the new dates"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:329
-msgid "Seleccionar imagen"
+msgid "Select image"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:122
-msgid "Seleccionar productos a mostrar"
+msgid "Select products to display"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:127
-msgid "Seleccionar todos"
+msgid "Select all"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-checkout-fields.php:414
@@ -12053,8 +12032,8 @@ msgstr ""
 
 #: devtools/loader.php:215
 msgid ""
-"Select a spec file from the sidebar to view its contents, or see the summary "
-"below."
+"Select a spec file from the sidebar to view its contents, or see the summary"
+" below."
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:50
@@ -12074,8 +12053,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:457
 msgid ""
-"Select an image to display in the center of the QR code. Recommended: square,"
-" minimum 80x80px."
+"Select an image to display in the center of the QR code. Recommended: "
+"square, minimum 80x80px."
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:393
@@ -12178,8 +12157,8 @@ msgstr ""
 #: includes/class-pn-customers-manager-funnel-builder.php:2096
 #: includes/class-pn-customers-manager-funnel-builder.php:2562
 msgid ""
-"Select platform users who will receive special order notifications by email. "
-"Leave empty to use only external emails or the site admin email."
+"Select platform users who will receive special order notifications by email."
+" Leave empty to use only external emails or the site admin email."
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:2680
@@ -12189,8 +12168,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1479
 msgid ""
-"Select the AI provider for image-based invoice analysis. Only providers with "
-"vision-capable models are listed."
+"Select the AI provider for image-based invoice analysis. Only providers with"
+" vision-capable models are listed."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:545
@@ -12352,8 +12331,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1578
 msgid ""
-"Sends a test message to the number above to verify that the Access Token and "
-"Phone Number ID are correct. <strong>Save settings before testing.</strong>"
+"Sends a test message to the number above to verify that the Access Token and"
+" Phone Number ID are correct. <strong>Save settings before testing.</strong>"
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1389
@@ -12415,7 +12394,7 @@ msgid "Sent emails"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:923
-msgid "Separa las etiquetas con comas."
+msgid "Separate tags with commas."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1099
@@ -12428,7 +12407,7 @@ msgid "September"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:350
-msgid "Septiembre"
+msgid "September"
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:1391
@@ -12627,11 +12606,11 @@ msgid "Signed by"
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-form.php:215
-msgid "Siguiente"
+msgid "Next"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:2245
-msgid "Sin fechas"
+msgid "No dates"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:504
@@ -12678,14 +12657,16 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:917
 msgid ""
-"Slug used in the public budget URL (e.g. yoursite.com/<strong>budget</strong>"
-"/token). Save and flush permalinks after changing."
+"Slug used in the public budget URL (e.g. "
+"yoursite.com/<strong>budget</strong>/token). Save and flush permalinks after"
+" changing."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1060
 msgid ""
-"Slug used in the public invoice URL (e.g. yoursite.com/<strong>"
-"invoice</strong>/token). Save and flush permalinks after changing."
+"Slug used in the public invoice URL (e.g. "
+"yoursite.com/<strong>invoice</strong>/token). Save and flush permalinks "
+"after changing."
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:1245
@@ -12737,7 +12718,7 @@ msgid "Software / SaaS"
 msgstr ""
 
 #: includes/class-pn-customers-manager-commercial.php:45
-msgid "Solicitud de Agente Comercial"
+msgid "Commercial Agent Application"
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:1219
@@ -12839,11 +12820,13 @@ msgstr ""
 msgid "Spam"
 msgstr ""
 
-#: devtools/loader.php:195 includes/class-pn-customers-manager-openspecs.php:89
+#: devtools/loader.php:195
+#: includes/class-pn-customers-manager-openspecs.php:89
 msgid "Spec file not found."
 msgstr ""
 
-#: devtools/loader.php:169 includes/class-pn-customers-manager-openspecs.php:74
+#: devtools/loader.php:169
+#: includes/class-pn-customers-manager-openspecs.php:74
 msgid "Spec Files"
 msgstr ""
 
@@ -12867,7 +12850,8 @@ msgstr ""
 msgid "Special order request via %s"
 msgstr ""
 
-#: devtools/loader.php:185 includes/class-pn-customers-manager-openspecs.php:86
+#: devtools/loader.php:185
+#: includes/class-pn-customers-manager-openspecs.php:86
 msgid "Specs dir:"
 msgstr ""
 
@@ -13207,9 +13191,9 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:2001
 msgid ""
-"Sync funnel status with GHL opportunities. When an opportunity stage changes "
-"in GHL, the local funnel status updates. When funnel status changes locally, "
-"the GHL opportunity stage updates."
+"Sync funnel status with GHL opportunities. When an opportunity stage changes"
+" in GHL, the local funnel status updates. When funnel status changes "
+"locally, the GHL opportunity stage updates."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:2127
@@ -13263,7 +13247,7 @@ msgid "System prompt"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:362
-msgid "Sá"
+msgid "Sa"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:967
@@ -13315,7 +13299,7 @@ msgid "Target date"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:1217
-msgid "Tarifa"
+msgid "Rate"
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:3398
@@ -13403,8 +13387,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:227
 msgid ""
-"Te invito a unirte! Registrate con mi enlace y empieza a disfrutar de todas "
-"las ventajas:"
+"I invite you to join! Sign up with my link and start enjoying all the "
+"benefits:"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:408
@@ -13415,7 +13399,7 @@ msgid "Team size"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:379
-msgid "Telefono"
+msgid "Phone"
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:2272
@@ -13635,12 +13619,12 @@ msgid "Textarea"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:125
-msgid "Texto del botón CTA"
+msgid "CTA button text"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-calendar-booking.php:473
 msgid ""
-"Texto que se mostrará junto a la casilla para activar esta tarifa especial."
+"Text that will be shown next to the checkbox to enable this special rate."
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:187
@@ -13699,8 +13683,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-forms.php:1369
 msgid ""
-"The following plugin pages have not been detected. You can create them below "
-"or assign them manually in the Pages section."
+"The following plugin pages have not been detected. You can create them below"
+" or assign them manually in the Pages section."
 msgstr ""
 
 #. %s is the current date.
@@ -13735,8 +13719,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1828
 msgid ""
-"The numeric Instagram Business or Creator account ID. Found in the Graph API "
-"Explorer or your Meta app dashboard."
+"The numeric Instagram Business or Creator account ID. Found in the Graph API"
+" Explorer or your Meta app dashboard."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1864
@@ -13893,8 +13877,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:2882
 msgid ""
-"Times are in the contact's local timezone, inferred from their phone country "
-"code."
+"Times are in the contact's local timezone, inferred from their phone country"
+" code."
 msgstr ""
 
 #: includes/class-pn-customers-manager-tutorial.php:168
@@ -13904,7 +13888,7 @@ msgstr ""
 #. %s: accepted file types
 #: includes/class-pn-customers-manager-funnel-form.php:448
 #, php-format
-msgid "Tipo de archivo no permitido. Tipos aceptados: %s"
+msgid "File type not allowed. Accepted types: %s"
 msgstr ""
 
 #: devtools/loader.php:217
@@ -13953,7 +13937,7 @@ msgid "Today"
 msgstr ""
 
 #: includes/class-pn-customers-manager-commercial.php:380
-msgid "Todos"
+msgid "All"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-budget.php:1033
@@ -14241,19 +14225,19 @@ msgid "Try to load images from Open Graph meta tags of linked pages."
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:263
-msgid "Tu codigo QR de referido"
+msgid "Your referral QR code"
 msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:162
-msgid "Tu email"
+msgid "Your email"
 msgstr ""
 
 #: includes/class-pn-customers-manager-contact-form.php:109
-msgid "Tu nombre"
+msgid "Your name"
 msgstr ""
 
 #: includes/class-pn-customers-manager-common.php:338
-msgid "Tu solicitud ha sido enviada correctamente. Te notificaremos pronto."
+msgid "Your application has been sent successfully. We will notify you soon."
 msgstr ""
 
 #: includes/class-pn-customers-manager-contact-form.php:119
@@ -14316,7 +14300,7 @@ msgid "Typography"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:124
-msgid "Título del bloque"
+msgid "Block title"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-fila-cero.php:507
@@ -14569,11 +14553,11 @@ msgid "Users with %s Role"
 msgstr ""
 
 #: includes/class-pn-customers-manager-contact-messages.php:334
-msgid "Usuario"
+msgid "User"
 msgstr ""
 
 #: includes/class-pn-customers-manager-contact-messages.php:411
-msgid "Usuario:"
+msgid "User:"
 msgstr ""
 
 #: includes/class-pn-customers-manager-financial.php:297
@@ -14625,36 +14609,36 @@ msgid "Variation no longer available"
 msgstr ""
 
 #: includes/class-pn-customers-manager-contact-messages.php:380
-msgid "Ver detalles"
+msgid "View details"
 msgstr ""
 
 #: includes/class-pn-customers-manager-contact-messages.php:238
-msgid "Ver mensaje"
+msgid "View message"
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1787
 msgid ""
 "Verifies that the webhook is correctly configured and your server can "
-"receive Instagram DMs.<br><strong>Instructions:</strong><br>1. Configure the "
-"<strong>Webhook URL</strong> and <strong>Verify Token</strong> in your Meta "
-"app.<br>2. Subscribe to the <strong>&laquo;messages&raquo;</strong> webhook "
-"field.<br>3. Click &laquo;Listen for messages&raquo;.<br>4. Send a DM to "
-"your Instagram account.<br>5. If everything is set up correctly, the message "
-"will appear here within seconds."
+"receive Instagram DMs.<br><strong>Instructions:</strong><br>1. Configure the"
+" <strong>Webhook URL</strong> and <strong>Verify Token</strong> in your Meta"
+" app.<br>2. Subscribe to the <strong>&laquo;messages&raquo;</strong> webhook"
+" field.<br>3. Click &laquo;Listen for messages&raquo;.<br>4. Send a DM to "
+"your Instagram account.<br>5. If everything is set up correctly, the message"
+" will appear here within seconds."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1586
 msgid ""
 "Verifies that the webhook is correctly configured and your server can "
-"receive WhatsApp messages.<br><strong>Instructions:</strong><br>1. In <em>"
-"Meta Developers &gt; Your App &gt; WhatsApp &gt; Configuration</em>, "
+"receive WhatsApp messages.<br><strong>Instructions:</strong><br>1. In "
+"<em>Meta Developers &gt; Your App &gt; WhatsApp &gt; Configuration</em>, "
 "configure the <strong>Webhook URL</strong> with the address shown above and "
 "the <strong>Verify Token</strong>.<br>2. In the <strong>Webhook "
 "fields</strong> table, enable the <strong>&laquo;messages&raquo;</strong> "
-"field. Without this, Meta will not send incoming messages to your server.<br>"
-"3. Click &laquo;Listen for messages&raquo;.<br>4. Send a WhatsApp message to "
-"your business number.<br>5. If everything is set up correctly, the message "
-"will appear here within seconds."
+"field. Without this, Meta will not send incoming messages to your "
+"server.<br>3. Click &laquo;Listen for messages&raquo;.<br>4. Send a WhatsApp"
+" message to your business number.<br>5. If everything is set up correctly, "
+"the message will appear here within seconds."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1548
@@ -14671,7 +14655,7 @@ msgid "Version"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-product-calendar-block.php:361
-msgid "Vi"
+msgid "Fr"
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:263
@@ -14812,14 +14796,15 @@ msgstr ""
 msgid "W"
 msgstr ""
 
-#. %1$s is the invoice number, %2$s is the existing invoice title, %3$d is the existing invoice ID.
+#. %1$s is the invoice number, %2$s is the existing invoice title, %3$d is the
+#. existing invoice ID.
 #: includes/class-pn-customers-manager-ajax.php:3706
 #, php-format
-msgid ""
-"Warning: An invoice with number %1$s already exists: \"%2$s\" (ID %3$d)."
+msgid "Warning: An invoice with number %1$s already exists: \"%2$s\" (ID %3$d)."
 msgstr ""
 
-#. %1$s is the supplier invoice number, %2$s is the existing invoice title, %3$d is the existing invoice ID.
+#. %1$s is the supplier invoice number, %2$s is the existing invoice title,
+#. %3$d is the existing invoice ID.
 #: includes/class-pn-customers-manager-ajax.php:3506
 #, php-format
 msgid ""
@@ -14981,9 +14966,10 @@ msgid ""
 "WhatsApp Business Platform (Meta) integration to automatically receive and "
 "respond to messages with AI.<br><br><strong>Prerequisites:</strong><br>1. "
 "Create a <a href=\"https://business.facebook.com/\" target=\"_blank\">Meta "
-"Business</a> account.<br>2. Create an app at <a href=\"https://developers."
-"facebook.com/apps/\" target=\"_blank\">Meta for Developers</a> with WhatsApp "
-"product.<br>3. Configure a phone number in the WhatsApp section of your app."
+"Business</a> account.<br>2. Create an app at <a "
+"href=\"https://developers.facebook.com/apps/\" target=\"_blank\">Meta for "
+"Developers</a> with WhatsApp product.<br>3. Configure a phone number in the "
+"WhatsApp section of your app."
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:428
@@ -15009,12 +14995,12 @@ msgstr ""
 #: includes/class-pn-customers-manager-funnel-builder.php:2592
 msgid ""
 "When a customer asks about shipping and provides a postal code, the plugin "
-"bypasses the AI model and uses WooCommerce's own shipping functions to match "
-"the correct zone and calculate the available methods and prices. The "
+"bypasses the AI model and uses WooCommerce's own shipping functions to match"
+" the correct zone and calculate the available methods and prices. The "
 "response is sent directly to the customer, ensuring accurate rates and "
-"preventing the model from picking the wrong zone or re-asking for the postal "
-"code. Configured shipping zones are also passed to the AI model as fallback "
-"context for any other shipping-related questions."
+"preventing the model from picking the wrong zone or re-asking for the postal"
+" code. Configured shipping zones are also passed to the AI model as fallback"
+" context for any other shipping-related questions."
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:2064
@@ -15027,8 +15013,8 @@ msgstr ""
 #: includes/class-pn-customers-manager-post-type-invoice.php:302
 msgid ""
 "When enabled, a new invoice will be automatically generated with the same "
-"items and amounts according to the selected frequency. An email notification "
-"will be sent to the administrator."
+"items and amounts according to the selected frequency. An email notification"
+" will be sent to the administrator."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1797
@@ -15042,8 +15028,8 @@ msgstr ""
 #: includes/class-pn-customers-manager-settings.php:1596
 msgid ""
 "When enabled, all WhatsApp AI activity is logged to <code>wp-"
-"content/uploads/pn-customers-manager-logs/whatsapp-ai.log</code>. Useful for "
-"debugging webhook and AI issues. <strong>Disable in production</strong> to "
+"content/uploads/pn-customers-manager-logs/whatsapp-ai.log</code>. Useful for"
+" debugging webhook and AI issues. <strong>Disable in production</strong> to "
 "avoid unnecessary disk usage."
 msgstr ""
 
@@ -15061,8 +15047,8 @@ msgstr ""
 #: includes/class-pn-customers-manager-funnel-builder.php:1821
 msgid ""
 "When enabled, bot messages will only be sent during the configured time "
-"windows. Messages outside these windows are queued and delivered at the next "
-"allowed slot."
+"windows. Messages outside these windows are queued and delivered at the next"
+" allowed slot."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1914
@@ -15082,25 +15068,25 @@ msgstr ""
 msgid ""
 "When enabled, the AI invoice recognition process writes a detailed log file "
 "at <code>wp-content/uploads/pn-cm-invoice-files/ai-vision-debug.log</code>. "
-"Includes: AI provider/model, file details, API request/response, token usage,"
-" parsed data, organization resolution, and items saved. Disable when not "
-"debugging."
+"Includes: AI provider/model, file details, API request/response, token "
+"usage, parsed data, organization resolution, and items saved. Disable when "
+"not debugging."
 msgstr ""
 
 #: includes/class-pn-customers-manager-settings.php:1711
 msgid ""
 "When enabled, the AI will autonomously detect customer commitments and "
 "pending actions in conversations (e.g. \"I will send you the document "
-"tomorrow\") and automatically create follow-up reminder tasks in the CRM. No "
-"manual listener configuration is needed - the AI decides what to track and "
+"tomorrow\") and automatically create follow-up reminder tasks in the CRM. No"
+" manual listener configuration is needed - the AI decides what to track and "
 "when."
 msgstr ""
 
 #: includes/class-pn-customers-manager-funnel-builder.php:1857
 #: includes/class-pn-customers-manager-funnel-builder.php:2397
 msgid ""
-"When enabled, the bot responds normally outside scheduled hours if it is the "
-"client who initiates the conversation. Mutually exclusive with the custom "
+"When enabled, the bot responds normally outside scheduled hours if it is the"
+" client who initiates the conversation. Mutually exclusive with the custom "
 "off-hours message option."
 msgstr ""
 
@@ -15223,7 +15209,7 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-referral.php:311
 #: includes/class-pn-customers-manager-referral.php:315
-msgid "yo"
+msgid "me"
 msgstr ""
 
 #: includes/class-pn-customers-manager-woo-back-in-stock.php:517
@@ -15238,8 +15224,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-invoice.php:3569
 msgid ""
-"You can review and modify these invoices in the WordPress admin panel before "
-"sending them to clients."
+"You can review and modify these invoices in the WordPress admin panel before"
+" sending them to clients."
 msgstr ""
 
 # ── WhatsApp AI ──
@@ -15496,8 +15482,8 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-commercial.php:101
 msgid ""
-"Your application as a commercial agent is being reviewed. We will notify you "
-"when there is an update."
+"Your application as a commercial agent is being reviewed. We will notify you"
+" when there is an update."
 msgstr ""
 
 #: includes/class-pn-customers-manager-marketing.php:89
@@ -15590,7 +15576,8 @@ msgstr ""
 msgid "Zoho refresh token is not available. Please reconnect."
 msgstr ""
 
-#. %s is the error returned by Zoho when exchanging the authorization code for a token.
+#. %s is the error returned by Zoho when exchanging the authorization code for
+#. a token.
 #: includes/class-pn-customers-manager-zoho.php:91
 #, php-format
 msgid "Zoho token error: %s"
@@ -15617,31 +15604,31 @@ msgid "Zoom out"
 msgstr ""
 
 #: includes/class-pn-customers-manager-social-media.php:1322
-msgid "¡Copiado!"
+msgid "Copied!"
 msgstr ""
 
 #: includes/class-pn-customers-manager-common.php:334
-msgid "¡Registro completado! Revisa tu email para activar tu cuenta."
+msgid "Registration complete! Check your email to activate your account."
 msgstr ""
 
 #: includes/class-pn-customers-manager-contact-messages.php:493
-msgid "¿Estás seguro de que quieres eliminar este formulario?"
+msgid "Are you sure you want to delete this form?"
 msgstr ""
 
 #: includes/class-pn-customers-manager-contact-messages.php:492
-msgid "¿Estás seguro de que quieres eliminar este mensaje?"
+msgid "Are you sure you want to delete this message?"
 msgstr ""
 
 #: includes/class-pn-customers-manager-contact-messages.php:494
-msgid "¿Marcar este mensaje como spam?"
+msgid "Mark this message as spam?"
 msgstr ""
 
 #: includes/class-pn-customers-manager-common.php:340
-msgid "¿Seguro que quieres aprobar a este agente comercial?"
+msgid "Are you sure you want to approve this commercial agent?"
 msgstr ""
 
 #: includes/class-pn-customers-manager-common.php:341
-msgid "¿Seguro que quieres rechazar a este agente comercial?"
+msgid "Are you sure you want to reject this commercial agent?"
 msgstr ""
 
 #: includes/class-pn-customers-manager-post-type-organization.php:427
@@ -15666,4 +15653,367 @@ msgstr ""
 
 #: includes/class-pn-customers-manager-woocommerce-qr.php:932
 msgid "✓ Processed"
+msgstr ""
+
+msgid "Chatbot access days"
+msgstr ""
+
+msgid "Days of chatbot access granted by buying this product. Leave empty or 0 for unlimited access. Access starts when the order is completed (or paid, while it is processing) and each renewal or extra unit adds its days to any time still remaining. Changing this also applies to past purchases, counted from their order date."
+msgstr ""
+
+msgid "Fallback used when a product in this category has no chatbot access days of its own. Leave empty or 0 for unlimited access."
+msgstr ""
+
+msgid "Default chatbot access days"
+msgstr ""
+
+msgid "Fallback for WooCommerce access when neither the product nor its category sets chatbot access days. Leave empty or 0 for unlimited access. Renewals add days to any time still remaining."
+msgstr ""
+
+msgid "User must have purchased at least one of these products. Access lasts for the days set on the product (Chatbot tab), its category or the default below; empty at every level means unlimited."
+msgstr ""
+
+msgid "User must have purchased at least one product from these categories. Access lasts for the days set on the product (Chatbot tab), its category or the default below; empty at every level means unlimited."
+msgstr ""
+
+msgid "Enable Chatbot Product Access"
+msgstr ""
+
+msgid "Buying a product can grant access to a funnel chatbot for a number of days. Configure it in the product Chatbot tab (funnel, chatbot and days) or by choosing required products in the chatbot node; both sides stay in sync and turning this on is automatic when you configure either side. Repurchases add days to any time still remaining, and customers can see their remaining time in My Account and in the chatbot."
+msgstr ""
+
+msgid "Chatbot product access is enabled in Settings > WooCommerce Integration."
+msgstr ""
+
+msgid "Enable chatbot product access when saving this product"
+msgstr ""
+
+msgid "Choose which funnel chatbot buying this product unlocks, and for how many days (empty or 0 = unlimited). Saving adds this product to that chatbot's required products and switches it to buyers of specific products; removing a row removes it there too. Repurchases add days to any time still remaining."
+msgstr ""
+
+msgid "Funnel chatbot"
+msgstr ""
+
+msgid "Do not grant chatbot access"
+msgstr ""
+
+msgid "Add chatbot"
+msgstr ""
+
+msgid "No funnel chatbot found yet. Create a chatbot node in a funnel first, or choose required products in the chatbot node and it will appear here."
+msgstr ""
+
+msgid "Default days for other WooCommerce modes"
+msgstr ""
+
+msgid "Fallback days when access comes from any purchase or a product category instead of a funnel chatbot row above. Empty or 0 = unlimited."
+msgstr ""
+
+msgid "How product access works: choosing required products here automatically enables Settings > WooCommerce Integration > Chatbot Product Access and creates the matching row in each product's Chatbot tab (funnel, chatbot and days). Editing that row, or removing it, updates this list too. Buying grants the days set on the product, repurchases add days to any time still remaining, and customers see their remaining time in My Account and in the chatbot."
+msgstr ""
+
+msgid "Chatbot access"
+msgstr ""
+
+msgid "You do not have chatbot access from a purchase yet."
+msgstr ""
+
+msgid "Unlimited access"
+msgstr ""
+
+msgid "Expired on %s"
+msgstr ""
+
+msgid "%1$d days remaining (until %2$s)"
+msgstr ""
+
+msgid "1 day remaining (until %s)"
+msgstr ""
+
+msgid "Chatbot access: %s"
+msgstr ""
+
+msgid "unlimited"
+msgstr ""
+
+msgid "%d days remaining"
+msgstr ""
+
+msgid "1 day remaining"
+msgstr ""
+
+msgid "Active chatbot subscriptions by product"
+msgstr ""
+
+msgid "Active subscriptions"
+msgstr ""
+
+msgid "Expiring in 7 days"
+msgstr ""
+
+msgid "Expiring in 30 days"
+msgstr ""
+
+msgid "Average days remaining"
+msgstr ""
+
+msgid "Next expiry"
+msgstr ""
+
+msgid "Subscriber"
+msgstr ""
+
+msgid "Days remaining"
+msgstr ""
+
+msgid "No active chatbot subscriptions for this funnel yet."
+msgstr ""
+
+msgid "Choose which funnel chatbot buying this product unlocks, and for how many days (empty or 0 = unlimited). Saving adds this product to that chatbot's required products and switches it to buyers of specific products; removing a row removes it there too. Repurchases add days to any time still remaining. Days are counted from the purchase date and changing them recalculates previous buyers retroactively, adjusting their remaining time."
+msgstr ""
+
+msgid "How product access works: choosing required products here automatically enables Settings > WooCommerce Integration > Chatbot Product Access and creates the matching row in each product's Chatbot tab (funnel, chatbot and days). Editing that row, or removing it, updates this list too. Buying grants the days set on the product, repurchases add days to any time still remaining, and customers see their remaining time in My Account and in the chatbot. Days count from the purchase date; changing the days (here or on the product) recalculates previous buyers retroactively and adjusts their remaining membership time."
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:1435
+#: assets/js/blocks/pn-customers-manager-contact-form.js:82
+msgid "Redirect URL"
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:1436
+msgid "Page shown after a successful submission. Leave empty to use the connected Thank you node page, or show the success message when there is none."
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:1443
+#: assets/js/blocks/pn-customers-manager-contact-form.js:95
+msgid "ActiveCampaign tag"
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:1444
+#: assets/js/blocks/pn-customers-manager-contact-form.js:98
+msgid "Optional. Tag applied to the contact in ActiveCampaign after the submission, when the official ActiveCampaign plugin is connected."
+msgstr ""
+
+#: assets/js/blocks/pn-customers-manager-contact-form.js:85
+msgid "Page shown after a successful submission, e.g. a thank-you page. Leave empty to show the success message on this page."
+msgstr ""
+
+#: assets/js/blocks/pn-customers-manager-contact-form.js:89
+msgid "Fixed subject"
+msgstr ""
+
+#: assets/js/blocks/pn-customers-manager-contact-form.js:92
+msgid "Subject used for the notification email instead of the one typed by the visitor. Leave empty to use the visitor subject."
+msgstr ""
+
+#: includes/class-pn-customers-manager-chatbot.php:1542
+msgid "Thanks, saved."
+msgstr ""
+
+#: includes/class-pn-customers-manager-chatbot.php:1580
+msgid "Before we start, I would like to complete your profile so I can help you better."
+msgstr ""
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php:321
+msgid "Please provide a value."
+msgstr ""
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php:339
+msgid "Please choose from: %s (separated by commas)."
+msgstr ""
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php:358
+msgid "Please choose one of: %s."
+msgstr ""
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php:376
+msgid "Please answer yes or no."
+msgstr ""
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php:383
+msgid "Please provide a valid email address."
+msgstr ""
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php:390
+msgid "Please provide a number."
+msgstr ""
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php:398
+msgid "Please provide a valid date (YYYY-MM-DD)."
+msgstr ""
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php:405
+msgid "Please provide a valid URL."
+msgstr ""
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php:546
+msgid "What is your %s?"
+msgstr ""
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php:553
+msgid "Options: %s."
+msgstr ""
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php:557
+msgid "You can choose more than one, separated by commas."
+msgstr ""
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php:560
+msgid "(Format: YYYY-MM-DD)"
+msgstr ""
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php:564
+msgid "You can type \"skip\" if you prefer not to answer."
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:3179
+msgid "UsersPN profile"
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:3180
+msgid "The chatbot can complete the visitor's UsersPN profile during the conversation. Answers are stored in the user profile, and the known profile data is sent to the AI at the start of every conversation so it is never asked twice."
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:3187
+msgid "Collect the UsersPN profile in the chat"
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:3188
+msgid "At the start of a conversation, logged-in users are asked for the profile fields they have not filled yet. Only applies to logged-in users; anonymous visitors chat as usual."
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:3203
+msgid "Profile fields"
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:3204
+msgid "Fields the chatbot will ask for and send as context. Leave empty to use every UsersPN profile field, grouped by its profile section."
+msgstr ""
+
+#: assets/js/blocks/pn-customers-manager-chatbot.js:61
+msgid "Chatbot settings"
+msgstr ""
+
+#: assets/js/blocks/pn-customers-manager-chatbot.js:44
+msgid "-- Select chatbot --"
+msgstr ""
+
+#: assets/js/blocks/pn-customers-manager-chatbot.js:105
+msgid "Select a funnel and chatbot in the block settings."
+msgstr ""
+
+#: assets/js/blocks/pn-customers-manager-chatbot.js:58
+msgid "AI chatbot defined in the Funnel Builder."
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:157
+msgid "Backups"
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:589
+#: includes/class-pn-customers-manager-funnel-builder.php:804
+msgid "Funnel backups"
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:593
+msgid "A backup of the previous configuration is saved automatically before every save. Restoring a backup also saves a backup of the current configuration first."
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:805
+msgid "No backups yet. A backup is created automatically the next time this funnel is saved."
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:806
+msgid "Error loading backups."
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:807
+msgid "Restore"
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:808
+msgid "nodes"
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:809
+msgid "by"
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:810
+msgid "Restore this backup? The current configuration will be backed up first, and any unsaved changes will be lost."
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:811
+msgid "Backup restored."
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:812
+msgid "Error restoring backup."
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:813
+msgid "This save would replace the current funnel configuration with an empty canvas. Continue?"
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:1085
+msgid "Backup not found."
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:1114
+msgid "Failed to restore backup."
+msgstr ""
+
+#: includes/class-pn-customers-manager-funnel-builder.php:1194
+msgid "This save would replace the current funnel configuration with an empty canvas."
+msgstr ""
+
+msgid "Log in to use this chatbot"
+msgstr ""
+
+msgid "Access is included with %s."
+msgstr ""
+
+msgid "Access is included with products from the %s category."
+msgstr ""
+
+msgid "Access is included with any purchase."
+msgstr ""
+
+msgid "View category"
+msgstr ""
+
+msgid "Controls who can interact with the chatbot. Users who do not meet the criteria see a notice explaining what they need to use it instead of the chat."
+msgstr ""
+
+msgid "Message shown to guests in the access notice. Leave empty to show the default notice with its call to action."
+msgstr ""
+
+msgid "Message shown to users without the required role in the access notice. Leave empty to show the default notice with its call to action."
+msgstr ""
+
+msgid "Message shown to users not in the allowed list in the access notice. Leave empty to show the default notice with its call to action."
+msgstr ""
+
+msgid "Message shown to users without any completed order in the access notice. Leave empty to show the default notice with its call to action."
+msgstr ""
+
+msgid "Message shown to users who have not purchased the required product in the access notice. Leave empty to show the default notice with its call to action."
+msgstr ""
+
+msgid "Message shown to users who have not purchased from the required categories in the access notice. Leave empty to show the default notice with its call to action."
+msgstr ""
+
+msgid "Review & merge"
+msgstr ""
+
+#: includes/class-pn-customers-manager-chatbot.php
+msgid "No problem, we will leave that one for now. You can complete it whenever you want from your profile."
+msgstr ""
+
+#: includes/class-pn-customers-manager-chatbot.php
+msgid "This question is about your \"%s\"."
+msgstr ""
+
+#: includes/class-pn-customers-manager-chatbot.php
+msgid "If you do not know yours yet, you can find it in your Human Design chart; or you can skip this question and complete it later from your profile."
 msgstr ""

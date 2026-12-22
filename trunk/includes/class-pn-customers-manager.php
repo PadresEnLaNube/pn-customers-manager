@@ -282,11 +282,14 @@ class PN_CUSTOMERS_MANAGER
 		 * Funnel form helper.
 		 */
 		require_once PN_CUSTOMERS_MANAGER_DIR . 'includes/class-pn-customers-manager-funnel-form.php';
+		require_once PN_CUSTOMERS_MANAGER_DIR . 'includes/class-pn-customers-manager-funnel-clicks.php';
+		require_once PN_CUSTOMERS_MANAGER_DIR . 'includes/class-pn-customers-manager-form-submissions.php';
 
 		/**
 		 * Chatbot helper.
 		 */
 		require_once PN_CUSTOMERS_MANAGER_DIR . 'includes/class-pn-customers-manager-chatbot.php';
+		require_once PN_CUSTOMERS_MANAGER_DIR . 'includes/class-pn-customers-manager-chatbot-userspn.php';
 
 		/**
 		 * The class responsible for popups functionality.
@@ -437,7 +440,11 @@ class PN_CUSTOMERS_MANAGER
 	private function pn_customers_manager_load_i18n()
 	{
 		$plugin_i18n = new PN_CUSTOMERS_MANAGER_i18n();
-		$this->pn_customers_manager_loader->pn_customers_manager_add_action('after_setup_theme', $plugin_i18n, 'pn_customers_manager_load_plugin_textdomain');
+		// Load the text domain directly: this class is constructed
+		// on 'init', after 'after_setup_theme' has already fired,
+		// so a callback hooked there would never run and the
+		// bundled translations would never be registered.
+		$plugin_i18n->pn_customers_manager_load_plugin_textdomain();
 
 		if (class_exists('Polylang')) {
 			$this->pn_customers_manager_loader->pn_customers_manager_add_filter('pll_get_post_types', $plugin_i18n, 'pn_customers_manager_pll_get_post_types', 10, 2);
@@ -536,7 +543,7 @@ class PN_CUSTOMERS_MANAGER
 	 * Enqueue block editor preview styles inside the editor iframe.
 	 *
 	 * Uses enqueue_block_assets so the CSS loads inside the WP 6.x+ editor
-	 * iframe. Guarded with is_admin() to avoid loading on the frontend.
+	 * iframe. Guarofd with is_admin() to avoid loading on the frontend.
 	 *
 	 * @since 1.2.49
 	 */
@@ -602,6 +609,11 @@ class PN_CUSTOMERS_MANAGER
 		.pn-cm-db-notice .pn-cm-db-progress-bar { height:100%; width:0%; background:var(--pn-cm-main-color,#0000aa); }
 		.pn-cm-db-notice .pn-cm-db-notice-success { display:none; padding:24px 28px; text-align:center; }
 		.pn-cm-db-notice .pn-cm-db-notice-success svg { width:40px; height:40px; fill:#00a32a; }
+		/* Official Forms button class (.pn-customers-manager-btn), mirrored here
+		   because the plugin admin stylesheet is not enqueued on every screen. */
+		.pn-cm-db-notice .pn-customers-manager-btn { display:inline-block; background:var(--pn-cm-main-color,#0000aa); color:#fff; border:none; border-radius:4px; padding:10px 28px; font-size:14px; font-weight:600; line-height:1.4; cursor:pointer; text-decoration:none; transition:background .2s; }
+		.pn-cm-db-notice .pn-customers-manager-btn:hover { opacity:.85; }
+		.pn-cm-db-notice .pn-customers-manager-btn:disabled { opacity:.5; cursor:not-allowed; }
 		</style>
 		<div class="notice pn-cm-db-notice" id="pn-cm-db-update-notice">
 			<div class="pn-cm-db-notice-inner" id="pn-cm-db-main">
@@ -615,17 +627,14 @@ class PN_CUSTOMERS_MANAGER
 							printf(
 								/* translators: 1: installed DB version, 2: required DB version */
 								esc_html__('PN Customers Manager needs to update the database from version %1$s to %2$s. This process runs in the background.', 'pn-customers-manager'),
-								'<code>' . esc_html($installed_version) . '</code>',
-								'<code>' . esc_html(PN_CUSTOMERS_MANAGER_DB_VERSION) . '</code>'
+								esc_html($installed_version),
+								esc_html(PN_CUSTOMERS_MANAGER_DB_VERSION)
 							);
 						?>
 					</p>
 				</div>
 				<div class="pn-cm-db-notice-action">
-					<button type="button" id="pn-cm-db-update-btn">
-						<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
-						<?php esc_html_e('Update database', 'pn-customers-manager'); ?>
-					</button>
+					<button type="button" id="pn-cm-db-update-btn" class="pn-customers-manager-btn"><?php esc_html_e('Update database', 'pn-customers-manager'); ?></button>
 				</div>
 			</div>
 			<div class="pn-cm-db-progress-wrap" id="pn-cm-db-progress">
@@ -1113,6 +1122,7 @@ class PN_CUSTOMERS_MANAGER
 	{
 		$funnel_form = new PN_CUSTOMERS_MANAGER_Funnel_Form(self::pn_customers_manager_get_plugin_name(), self::pn_customers_manager_get_version());
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('init', $funnel_form, 'register_block');
+		PN_CUSTOMERS_MANAGER_Funnel_Clicks::register();
 	}
 
 	/**
@@ -1212,6 +1222,36 @@ class PN_CUSTOMERS_MANAGER
 			}
 			if ($manager instanceof \WP_Role && !$manager->has_cap($manage_cap)) {
 				$manager->add_cap($manage_cap);
+			}
+		}
+
+		// Plural primitives (edit_<cpt>s / delete_<cpt>s, added in
+		// 1.2.244): grant them to any role that holds the old singular
+		// cap, so custom roles keep working without reactivation.
+		global $wp_roles;
+		if (isset($wp_roles) && $wp_roles instanceof \WP_Roles) {
+			foreach (array_keys($wp_roles->roles) as $role_name) {
+				$role = get_role($role_name);
+				if (!$role instanceof \WP_Role) {
+					continue;
+				}
+				foreach (array_keys(PN_CUSTOMERS_MANAGER_CPTS) as $cpt_key) {
+					foreach (['edit_', 'delete_'] as $prefix) {
+						if ($role->has_cap($prefix . $cpt_key) && !$role->has_cap($prefix . $cpt_key . 's')) {
+							$role->add_cap($prefix . $cpt_key . 's');
+						}
+					}
+				}
+			}
+		}
+		$user = wp_get_current_user();
+		if ($user && $user->exists() && user_can($user, 'manage_options')) {
+			foreach (array_keys(PN_CUSTOMERS_MANAGER_CPTS) as $cpt_key) {
+				foreach (['edit_', 'delete_'] as $prefix) {
+					if (!$user->has_cap($prefix . $cpt_key . 's')) {
+						$user->add_cap($prefix . $cpt_key . 's');
+					}
+				}
 			}
 		}
 	}
@@ -1410,6 +1450,10 @@ class PN_CUSTOMERS_MANAGER
 		// Invalidate stage counts cache when a user meta or post meta changes.
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('updated_user_meta', 'PN_CUSTOMERS_MANAGER_Clients', 'maybe_invalidate_stage_cache_user', 10, 3);
 		$this->pn_customers_manager_loader->pn_customers_manager_add_action('added_user_meta', 'PN_CUSTOMERS_MANAGER_Clients', 'maybe_invalidate_stage_cache_user', 10, 3);
+		// Also invalidate when the stage meta is removed or the user is
+		// deleted, so the counts never keep deleted clients (1.2.278).
+		$this->pn_customers_manager_loader->pn_customers_manager_add_action('deleted_user_meta', 'PN_CUSTOMERS_MANAGER_Clients', 'maybe_invalidate_stage_cache_deleted_user_meta', 10, 3);
+		$this->pn_customers_manager_loader->pn_customers_manager_add_action('deleted_user', 'PN_CUSTOMERS_MANAGER_Clients', 'invalidate_stage_counts_on_deleted_user', 10, 1);
 	}
 
 	/**

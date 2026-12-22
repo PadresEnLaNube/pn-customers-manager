@@ -14,10 +14,10 @@
 
   registerBlockType('pn-customers-manager/product-calendar', {
     apiVersion: 3,
-    title: labels.title || __('Calendario de producto', 'pn-customers-manager'),
+    title: labels.title || __('Product Calendar', 'pn-customers-manager'),
     icon: 'calendar-alt',
     category: 'widgets',
-    description: __('Bloque para mostrar un calendario centrado y extractos con CTA de los productos con Calendario de producto seleccionados.', 'pn-customers-manager'),
+    description: __('Block to display a centered calendar and excerpts with a CTA for the selected Product Calendar products.', 'pn-customers-manager'),
     attributes: {
       selectedProducts: {
         type: 'array',
@@ -29,7 +29,7 @@
       },
       buttonText: {
         type: 'string',
-        default: labels.defaultBtnText || 'Comprar producto'
+        default: labels.defaultBtnText || 'Buy product'
       }
     },
 
@@ -79,37 +79,37 @@
           null,
           element.createElement(
             PanelBody,
-            { title: __('Ajustes del Calendario de producto', 'pn-customers-manager'), initialOpen: true },
+            { title: __('Product calendar settings', 'pn-customers-manager'), initialOpen: true },
             element.createElement(TextControl, {
-              label: labels.heading || __('Título del bloque', 'pn-customers-manager'),
+              label: labels.heading || __('Block title', 'pn-customers-manager'),
               value: attributes.heading,
               onChange: function(val) { setAttributes({ heading: val }); }
             }),
             element.createElement(TextControl, {
-              label: labels.buttonText || __('Texto del botón CTA', 'pn-customers-manager'),
+              label: labels.buttonText || __('CTA button text', 'pn-customers-manager'),
               value: attributes.buttonText,
               onChange: function(val) { setAttributes({ buttonText: val }); }
             }),
             element.createElement('div', { style: { marginTop: '20px' } },
               element.createElement('label', {
                 style: { display: 'block', fontWeight: '700', marginBottom: '8px', fontSize: '13px' }
-              }, labels.selectProducts || __('Productos a mostrar en el bloque', 'pn-customers-manager')),
+              }, labels.selectProducts || __('Products to display in the block', 'pn-customers-manager')),
 
               products.length > 0 ? element.createElement('div', { style: { display: 'flex', gap: '8px', marginBottom: '12px' } },
                 element.createElement(Button, {
                   isSecondary: true,
                   isSmall: true,
                   onClick: selectAll
-                }, labels.selectAll || __('Seleccionar todos', 'pn-customers-manager')),
+                }, labels.selectAll || __('Select all', 'pn-customers-manager')),
                 element.createElement(Button, {
                   isSecondary: true,
                   isSmall: true,
                   onClick: deselectAll
-                }, labels.deselectAll || __('Deseleccionar todos', 'pn-customers-manager'))
+                }, labels.deselectAll || __('Deselect all', 'pn-customers-manager'))
               ) : null,
 
               products.length === 0
-                ? element.createElement('p', { style: { color: '#888', fontSize: '13px' } }, labels.noProductsFound || __('No hay productos con Calendario de producto activado.', 'pn-customers-manager'))
+                ? element.createElement('p', { style: { color: '#888', fontSize: '13px' } }, labels.noProductsFound || __('There are no products with Product Calendar enabled.', 'pn-customers-manager'))
                 : products.map(function(p) {
                     var isChecked = selected.indexOf(p.id) !== -1;
                     return element.createElement(CheckboxControl, {

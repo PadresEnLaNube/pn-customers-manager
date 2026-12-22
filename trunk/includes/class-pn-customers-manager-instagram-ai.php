@@ -38,8 +38,8 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
   protected static function get_formatting_rules() {
     return "FORMATTING RULES: You are responding via Instagram DMs. "
       . "Use plain text only. Instagram DMs do NOT support bold, italic or any special formatting.\n"
-      . "- Do NOT use Markdown syntax (no **, no _, no #, no ```).\n"
-      . "- Do NOT use WhatsApp formatting (no *bold*, no _italic_).\n"
+      . "- Su NOT use Markdown syntax (no **, no _, no #, no ```).\n"
+      . "- Su NOT use WhatsApp formatting (no *bold*, no _italic_).\n"
       . "- Links: paste the plain URL directly (e.g. https://example.com). "
       . "NEVER use Markdown link syntax like [text](url).\n"
       . "CRITICAL: ALWAYS copy URLs exactly as they appear in the product catalog or reference data. "
@@ -211,7 +211,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
         }
 
         foreach ($pending_messages as $msg) {
-          PN_CUSTOMERS_MANAGER_Instagram_AI::deferred_process_message(
+          PN_CUSTOMERS_MANAGER_Instagram_AI::offerred_process_message(
             $msg['sender_id'],
             $msg['text'],
             !empty($msg['audio_url']) ? $msg['audio_url'] : '',
@@ -224,7 +224,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     return new WP_REST_Response(['status' => 'ok'], 200);
   }
 
-  public static function deferred_process_message($sender_id, $text, $audio_url = '', $audio_mime = '') {
+  public static function offerred_process_message($sender_id, $text, $audio_url = '', $audio_mime = '') {
     self::process_incoming_message($sender_id, $text, $audio_url, $audio_mime);
   }
 
@@ -323,7 +323,7 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     // If this is the first user message, it's just a simple greeting, and welcome was already sent
     if ($user_message_count === 1 && $has_assistant_message) {
       $normalized_text = mb_strtolower(trim($text));
-      $simple_greetings = ['hola', 'holi', 'hi', 'hello', 'hey', 'buenos días', 'buenas tardes', 'buenas noches', 'buenos dias', 'buenas', 'saludos'];
+      $simple_greetings = ['hola', 'holi', 'hi', 'hello', 'hey', 'buenos días', 'buenas tarofs', 'buenas noches', 'buenos dias', 'buenas', 'saludos'];
 
       if (in_array($normalized_text, $simple_greetings, true)) {
         // Just a greeting - welcome message already sent, so don't respond again
@@ -789,16 +789,16 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     <div class="pn-cm-wa-conv-actions">
       <?php if ($conv->status === 'active'): ?>
         <button type="button" class="pn-cm-wa-action-btn" data-action="close" data-conv-id="<?php echo esc_attr($conv->id); ?>">
-          <span class="material-icons-outlined pn-cm-icon-16">close</span>
+          
           <?php esc_html_e('Close conversation', 'pn-customers-manager'); ?>
         </button>
       <?php endif; ?>
       <button type="button" class="pn-cm-wa-action-btn" data-action="reset" data-conv-id="<?php echo esc_attr($conv->id); ?>">
-        <span class="material-icons-outlined pn-cm-icon-16">restart_alt</span>
+        
         <?php esc_html_e('Reset', 'pn-customers-manager'); ?>
       </button>
       <button type="button" class="pn-cm-wa-action-btn pn-cm-wa-btn-delete" data-action="delete" data-conv-id="<?php echo esc_attr($conv->id); ?>">
-        <span class="material-icons-outlined pn-cm-icon-16">delete</span>
+        
         <?php esc_html_e('Delete', 'pn-customers-manager'); ?>
       </button>
     </div>
@@ -1028,14 +1028,14 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
       <div class="pn-cm-ig-conv-actions">
         <?php if ($conv->status === 'active'): ?>
           <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=pn_customers_manager_instagram_ai&action=close&conv_id=' . $conv->id), 'pn_cm_ig_action')); ?>" class="button">
-            <span class="material-icons-outlined pn-cm-icon-16">close</span>
+            
             <?php esc_html_e('Close conversation', 'pn-customers-manager'); ?>
           </a>
         <?php endif; ?>
         <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=pn_customers_manager_instagram_ai&action=delete&conv_id=' . $conv->id), 'pn_cm_ig_action')); ?>"
            class="button pn-cm-ig-btn-delete"
            onclick="return confirm('<?php echo esc_js(__('Delete this conversation?', 'pn-customers-manager')); ?>');">
-          <span class="material-icons-outlined pn-cm-icon-16">delete</span>
+          
           <?php esc_html_e('Delete', 'pn-customers-manager'); ?>
         </a>
       </div>

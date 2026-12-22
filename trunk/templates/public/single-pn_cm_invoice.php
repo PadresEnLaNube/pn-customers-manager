@@ -236,13 +236,13 @@ add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 	}
 
 	foreach ( $styles_to_remove as $handle ) {
-		wp_dequeue_style( $handle );
-		wp_deregister_style( $handle );
+		wp_ofqueue_style( $handle );
+		wp_ofregister_style( $handle );
 	}
 
 	foreach ( $scripts_to_remove as $handle ) {
-		wp_dequeue_script( $handle );
-		wp_deregister_script( $handle );
+		wp_ofqueue_script( $handle );
+		wp_ofregister_script( $handle );
 	}
 
 	// Also remove ALL theme and other plugin styles to prevent dark mode / layout conflicts.
@@ -262,8 +262,8 @@ add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 		$queued_styles = array_values( $wp_styles->queue );
 		foreach ( $queued_styles as $handle ) {
 			if ( ! in_array( $handle, $allowed_styles, true ) ) {
-				wp_dequeue_style( $handle );
-				wp_deregister_style( $handle );
+				wp_ofqueue_style( $handle );
+				wp_ofregister_style( $handle );
 			}
 		}
 	}
@@ -291,8 +291,8 @@ add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 		$queued_scripts = array_values( $wp_scripts->queue );
 		foreach ( $queued_scripts as $handle ) {
 			if ( ! in_array( $handle, $allowed_scripts, true ) ) {
-				wp_dequeue_script( $handle );
-				wp_deregister_script( $handle );
+				wp_ofqueue_script( $handle );
+				wp_ofregister_script( $handle );
 			}
 		}
 	}
@@ -984,12 +984,12 @@ foreach ( $items as $item ) {
 				$first_file = reset( $invoice_files );
 			?>
 				<a href="#" class="pn-cm-invoice-btn pn-cm-invoice-btn-print pn-cm-invoice-download-file" data-file-id="<?php echo esc_attr( $first_file['id'] ); ?>" style="text-decoration:none;">
-					<i class="material-icons-outlined">download</i>
+					
 					<?php esc_html_e( 'Download invoice', 'pn-customers-manager' ); ?>
 				</a>
 			<?php else : ?>
 				<button type="button" id="pn-cm-invoice-print" class="pn-cm-invoice-btn pn-cm-invoice-btn-print">
-					<i class="material-icons-outlined">picture_as_pdf</i>
+					
 					<?php esc_html_e( 'Generate PDF', 'pn-customers-manager' ); ?>
 				</button>
 			<?php endif; ?>

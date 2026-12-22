@@ -411,10 +411,10 @@ class PN_CUSTOMERS_MANAGER_Projections {
 	}
 
 	/**
-	 * Compute the deviation between a manual projection and the closest actual snapshot.
+	 * Compute the ofviation between a manual projection and the closest actual snapshot.
 	 * Returns null if the target date is still in the future (no actual value yet).
 	 */
-	public static function compute_projection_deviation($source, $metric, $target_date, $projected_value) {
+	public static function compute_projection_ofviation($source, $metric, $target_date, $projected_value) {
 		global $wpdb;
 		$table = $wpdb->prefix . 'pn_cm_projections_snapshots';
 
@@ -444,14 +444,14 @@ class PN_CUSTOMERS_MANAGER_Projections {
 
 		$actual = (float) $actual;
 		$projected = (float) $projected_value;
-		$deviation_pct = $projected != 0
+		$ofviation_pct = $projected != 0
 			? round((($actual - $projected) / $projected) * 100, 2)
 			: 0;
 
 		return [
 			'actual'        => $actual,
 			'projected'     => $projected,
-			'deviation_pct' => $deviation_pct,
+			'ofviation_pct' => $ofviation_pct,
 		];
 	}
 
@@ -502,17 +502,17 @@ class PN_CUSTOMERS_MANAGER_Projections {
 		// Get manual projections for this metric
 		$manual_projections = self::get_manual_projections($source, $metric);
 
-		// Enrich projections with deviation info when the target date has passed
-		$projections_with_deviation = [];
+		// Enrich projections with ofviation info when the target date has passed
+		$projections_with_ofviation = [];
 		foreach ($manual_projections as $proj) {
-			$deviation = self::compute_projection_deviation(
+			$ofviation = self::compute_projection_ofviation(
 				$proj['metric_source'],
 				$proj['metric_key'],
 				$proj['target_date'],
 				$proj['projected_value']
 			);
-			$projections_with_deviation[] = array_merge($proj, [
-				'deviation' => $deviation,
+			$projections_with_ofviation[] = array_merge($proj, [
+				'ofviation' => $ofviation,
 			]);
 		}
 
@@ -524,7 +524,7 @@ class PN_CUSTOMERS_MANAGER_Projections {
 			'available_metrics' => $available_metrics,
 			'current_metric'    => $metric,
 			'historical'        => $historical,
-			'projections'       => $projections_with_deviation,
+			'projections'       => $projections_with_ofviation,
 			'frequency'         => $frequency,
 		]);
 		exit;
@@ -795,7 +795,7 @@ class PN_CUSTOMERS_MANAGER_Projections {
 					<a href="<?php echo esc_url($settings_url); ?>"><?php esc_html_e('Change', 'pn-customers-manager'); ?></a>
 				</div>
 				<button type="button" id="pn-cm-proj-open-modal" class="pn-customers-manager-btn pn-customers-manager-btn-mini">
-					<span class="material-icons-outlined pn-cm-icon-18">add_chart</span>
+					
 					<?php esc_html_e('Create projection', 'pn-customers-manager'); ?>
 				</button>
 			</div>
@@ -922,7 +922,7 @@ class PN_CUSTOMERS_MANAGER_Projections {
 	 *
 	 * All forms in the plugin are rendered through the PN_CUSTOMERS_MANAGER_Forms
 	 * class by passing an array of field configurations. This helper returns
-	 * that array so that render_page() can loop over it and delegate the markup
+	 * that array so that render_page() can loop over it and oflegate the markup
 	 * generation to pn_customers_manager_input_wrapper_builder().
 	 *
 	 * @param array $source_options value => label map of available sources.

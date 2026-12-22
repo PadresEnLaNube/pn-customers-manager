@@ -109,12 +109,10 @@ class PN_CUSTOMERS_MANAGER_Tutorial
       <div class="pn-customers-manager-tutorial-content">
         <p><?php esc_html_e('Let us guide you through the main features of this powerful CRM and customer management plugin.', 'pn-customers-manager'); ?></p>
         <ul class="pn-customers-manager-tutorial-features">
-          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('Manage organizations, budgets and invoices', 'pn-customers-manager'); ?></li>
-          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('AI-powered WhatsApp, Instagram, Gmail, Outlook, Telegram and Slack integration', 'pn-customers-manager'); ?></li>
-          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('AI chatbot, conversation connectors and client portal', 'pn-customers-manager'); ?></li>
-          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('Lead scoring, Stripe payments and automation engine', 'pn-customers-manager'); ?></li>
-          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('Referral system with tracking and rewards', 'pn-customers-manager'); ?></li>
-          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('Sales projections and business analytics', 'pn-customers-manager'); ?></li>
+          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('AI chatbots for your website, WhatsApp and Instagram', 'pn-customers-manager'); ?></li>
+          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('Sales pipeline with automations and lead scoring', 'pn-customers-manager'); ?></li>
+          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('Budgets and invoices with Stripe payment links', 'pn-customers-manager'); ?></li>
+          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('Client portal, conversation connectors and CRM integrations', 'pn-customers-manager'); ?></li>
         </ul>
       </div>
       <div class="pn-customers-manager-tutorial-footer">
@@ -238,8 +236,7 @@ class PN_CUSTOMERS_MANAGER_Tutorial
           <li><i class="material-icons-outlined">business</i> <?php esc_html_e('Create organizations and contacts', 'pn-customers-manager'); ?></li>
           <li><i class="material-icons-outlined">filter_alt</i> <?php esc_html_e('Set up sales funnels to track progress', 'pn-customers-manager'); ?></li>
           <li><i class="material-icons-outlined">receipt</i> <?php esc_html_e('Generate budgets and invoices', 'pn-customers-manager'); ?></li>
-          <li><i class="material-icons-outlined">chat</i> <?php esc_html_e('Connect WhatsApp, Instagram, Gmail, Outlook, Telegram and Slack', 'pn-customers-manager'); ?></li>
-          <li><i class="material-icons-outlined">person</i> <?php esc_html_e('Bill individual clients directly on budgets and invoices', 'pn-customers-manager'); ?></li>
+          <li><i class="material-icons-outlined">chat</i> <?php esc_html_e('Connect WhatsApp and Instagram chats', 'pn-customers-manager'); ?></li>
         </ul>
         <p class="pn-customers-manager-tutorial-tip">
           <i class="material-icons-outlined">help_outline</i>
@@ -258,7 +255,7 @@ class PN_CUSTOMERS_MANAGER_Tutorial
         <?php self::render_progress(5, 5); ?>
         <div class="pn-customers-manager-tutorial-navigation">
           <button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent pn-customers-manager-tutorial-prev">
-            <i class="material-icons-outlined">arrow_back</i> <?php esc_html_e('Back', 'pn-customers-manager'); ?>
+             <?php esc_html_e('Back', 'pn-customers-manager'); ?>
           </button>
           <button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-tutorial-finish">
             <?php esc_html_e('Finish Tutorial', 'pn-customers-manager'); ?> <i class="material-icons-outlined">done</i>
@@ -300,7 +297,7 @@ class PN_CUSTOMERS_MANAGER_Tutorial
     ?>
     <div class="pn-customers-manager-tutorial-navigation">
       <button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent pn-customers-manager-tutorial-prev">
-        <i class="material-icons-outlined">arrow_back</i> <?php esc_html_e('Back', 'pn-customers-manager'); ?>
+         <?php esc_html_e('Back', 'pn-customers-manager'); ?>
       </button>
       <button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-tutorial-next">
         <?php esc_html_e('Next', 'pn-customers-manager'); ?> <i class="material-icons-outlined">arrow_forward</i>

@@ -1,3 +1,17 @@
+/**
+ * PN Customers Manager — Chatbot Gutenberg block (editor).
+ *
+ * Registers 'pn-customers-manager/chatbot' in the editor. The block
+ * is dynamic: PHP renders the widget through
+ * PN_CUSTOMERS_MANAGER_Chatbot::render_block(), so save() is null
+ * and the editor shows funnel/chatbot selectors plus the shared
+ * block preview. The funnel list comes from the localized
+ * pnCmChatbotBlock.funnels object
+ * (PN_CUSTOMERS_MANAGER_Funnel_Builder::get_funnels_with_chatbots()).
+ *
+ * @since 1.2.267 (file restored: it was registered as the block's
+ *        editor_script but never shipped in the package.)
+ */
 (function(blocks, element, i18n, blockEditor, components) {
   var registerBlockType = blocks.registerBlockType;
   var Fragment = element.Fragment;
@@ -42,6 +56,7 @@
     title: __('Chatbot', 'pn-customers-manager'),
     icon: 'format-chat',
     category: 'widgets',
+    description: __('AI chatbot defined in the Funnel Builder.', 'pn-customers-manager'),
     attributes: {
       funnelId: {
         type: 'number',

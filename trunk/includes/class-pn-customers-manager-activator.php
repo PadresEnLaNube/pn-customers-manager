@@ -344,27 +344,6 @@ class PN_CUSTOMERS_MANAGER_Activator {
       KEY created_at (created_at)
     ) {$charset_collate};";
 
-    $table_chatbot_conversations = $wpdb->prefix . 'pn_cm_chatbot_conversations';
-
-    $sql .= "\nCREATE TABLE {$table_chatbot_conversations} (
-      id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-      funnel_id BIGINT(20) UNSIGNED NOT NULL,
-      node_id VARCHAR(100) NOT NULL,
-      session_id VARCHAR(100) NOT NULL,
-      user_id BIGINT(20) UNSIGNED DEFAULT NULL,
-      source_url TEXT DEFAULT NULL,
-      source_title VARCHAR(255) DEFAULT NULL,
-      messages LONGTEXT NOT NULL,
-      message_count INT UNSIGNED DEFAULT 0,
-      status VARCHAR(20) DEFAULT 'active',
-      created_at DATETIME NOT NULL,
-      updated_at DATETIME NOT NULL,
-      PRIMARY KEY  (id),
-      UNIQUE KEY idx_session_funnel_node (session_id, funnel_id, node_id),
-      KEY idx_funnel_node (funnel_id, node_id),
-      KEY idx_updated (updated_at)
-    ) {$charset_collate};";
-
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
     dbDelta($sql);
 

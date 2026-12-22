@@ -28,9 +28,9 @@ $pn_cm_placeholder_strings = array(
 	'Notes visible to the client on the public budget.',
 	'Notas visibles para el cliente en el presupuesto público.',
 	'Leave empty to use the default terms from settings.',
-	'Dejar vacío para usar los términos predeterminados de los ajustes.',
+	'Dejar vacío para usar los términos preofterminados of los ajustes.',
 	'Leave empty to use the default from settings.',
-	'Dejar vacío para usar el valor predeterminado de los ajustes.',
+	'Dejar vacío para usar el valor preofterminado of los ajustes.',
 	'Notes visible only to administrators.',
 	'Notas visibles solo para administradores.',
 );
@@ -163,7 +163,7 @@ if ( $is_admin ) {
 	// WP 6.7+ replaced underscore.js with a minimal compat shim missing methods
 	// required by wp.media(). Override with full library before scripts are printed.
 	add_action( 'wp_enqueue_scripts', function () {
-		wp_deregister_script( 'underscore' );
+		wp_ofregister_script( 'underscore' );
 		// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter -- Underscore must load in head for wp.media compatibility
 		wp_register_script( 'underscore', PN_CUSTOMERS_MANAGER_URL . 'assets/js/vendor/underscore.min.js', array(), '1.13.7' );
 	}, 1 );
@@ -306,13 +306,13 @@ add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 	}
 
 	foreach ( $styles_to_remove as $handle ) {
-		wp_dequeue_style( $handle );
-		wp_deregister_style( $handle );
+		wp_ofqueue_style( $handle );
+		wp_ofregister_style( $handle );
 	}
 
 	foreach ( $scripts_to_remove as $handle ) {
-		wp_dequeue_script( $handle );
-		wp_deregister_script( $handle );
+		wp_ofqueue_script( $handle );
+		wp_ofregister_script( $handle );
 	}
 
 	// Remove ALL theme and other plugin styles to prevent layout conflicts.
@@ -340,8 +340,8 @@ add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 		$queued_styles = array_values( $wp_styles->queue );
 		foreach ( $queued_styles as $handle ) {
 			if ( ! in_array( $handle, $allowed_styles, true ) ) {
-				wp_dequeue_style( $handle );
-				wp_deregister_style( $handle );
+				wp_ofqueue_style( $handle );
+				wp_ofregister_style( $handle );
 			}
 		}
 	}
@@ -385,8 +385,8 @@ add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 					continue;
 				}
 			}
-			wp_dequeue_script( $handle );
-			wp_deregister_script( $handle );
+			wp_ofqueue_script( $handle );
+			wp_ofregister_script( $handle );
 		}
 	}
 }, 999 );
@@ -421,13 +421,8 @@ foreach ( $items as $item ) {
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="robots" content="noindex, nofollow">
 	<?php
-	$pn_cm_budget_post_title = get_the_title( $budget_id );
-	if ( ! empty( $pn_cm_budget_post_title ) && $pn_cm_budget_post_title !== __( 'Auto Draft', 'default' ) ) {
-		$pn_cm_og_title = $pn_cm_budget_post_title;
-	} else {
-		/* translators: %s: budget reference number */
-		$pn_cm_og_title = sprintf( __( 'Budget %s', 'pn-customers-manager' ), $budget_number );
-	}
+	/* translators: %s: budget reference number */
+	$pn_cm_og_title = sprintf( __( 'Budget %s', 'pn-customers-manager' ), $budget_number );
 	if ( ! empty( $company_name ) ) {
 		$pn_cm_og_title .= ' - ' . $company_name;
 	}
@@ -816,7 +811,7 @@ foreach ( $items as $item ) {
 										$item_alt_hidden = ' pn-cm-budget-alt-hidden';
 									}
 								?>
-								<div class="pn-cm-budget-item-row<?php echo esc_attr( $item_alt_hidden ); ?><?php echo $item_alt_of ? ' pn-cm-budget-alt-item' : ''; ?> <?php echo ! empty( $item['is_optional'] ) && empty( $item['is_selected'] ) ? 'pn-cm-budget-item-deselected' : ''; ?>"
+								<div class="pn-cm-budget-item-row<?php echo esc_attr( $item_alt_hidden ); ?><?php echo $item_alt_of ? ' pn-cm-budget-alt-item' : ''; ?> <?php echo ! empty( $item['is_optional'] ) && empty( $item['is_selected'] ) ? 'pn-cm-budget-item-ofselected' : ''; ?>"
 									data-item-id="<?php echo esc_attr( $item['id'] ); ?>"
 									data-item-type="<?php echo esc_attr( $item['item_type'] ); ?>"
 									data-item-description="<?php echo esc_attr( $item['description'] ); ?>"
@@ -986,7 +981,7 @@ foreach ( $items as $item ) {
 												$pi_alt_hidden = ' pn-cm-budget-alt-hidden';
 											}
 										?>
-										<div class="pn-cm-budget-item-row<?php echo esc_attr( $pi_alt_hidden ); ?><?php echo $pi_alt_of ? ' pn-cm-budget-alt-item' : ''; ?> <?php echo ! empty( $item['is_optional'] ) && empty( $item['is_selected'] ) ? 'pn-cm-budget-item-deselected' : ''; ?>"
+										<div class="pn-cm-budget-item-row<?php echo esc_attr( $pi_alt_hidden ); ?><?php echo $pi_alt_of ? ' pn-cm-budget-alt-item' : ''; ?> <?php echo ! empty( $item['is_optional'] ) && empty( $item['is_selected'] ) ? 'pn-cm-budget-item-ofselected' : ''; ?>"
 											data-item-id="<?php echo esc_attr( $item['id'] ); ?>"
 											data-item-type="<?php echo esc_attr( $item['item_type'] ); ?>"
 											data-item-description="<?php echo esc_attr( $item['description'] ); ?>"
@@ -1081,9 +1076,9 @@ foreach ( $items as $item ) {
 							data-item-description="<?php echo esc_attr( $gc['description'] ); ?>">
 							<div class="pn-cm-budget-item-content">
 								<div class="pn-cm-budget-compare-slider">
-									<span class="pn-cm-budget-compare-label pn-cm-budget-compare-label-before"><?php esc_html_e( 'Antes', 'pn-customers-manager' ); ?></span>
+									<span class="pn-cm-budget-compare-label pn-cm-budget-compare-label-before"><?php esc_html_e( 'Before', 'pn-customers-manager' ); ?></span>
 									<span class="pn-cm-budget-compare-label pn-cm-budget-compare-label-after"><?php esc_html_e( 'After', 'pn-customers-manager' ); ?></span>
-									<div class="pn-cm-budget-compare-before"><img src="<?php echo esc_url( $gc_before ); ?>" alt="<?php esc_attr_e( 'Antes', 'pn-customers-manager' ); ?>" /></div>
+									<div class="pn-cm-budget-compare-before"><img src="<?php echo esc_url( $gc_before ); ?>" alt="<?php esc_attr_e( 'Before', 'pn-customers-manager' ); ?>" /></div>
 									<div class="pn-cm-budget-compare-after"><img src="<?php echo esc_url( $gc_after ); ?>" alt="<?php esc_attr_e( 'After', 'pn-customers-manager' ); ?>" /></div>
 									<div class="pn-cm-budget-compare-handle"></div>
 								</div>
@@ -1246,13 +1241,13 @@ foreach ( $items as $item ) {
 					<label><?php esc_html_e( 'Signature', 'pn-customers-manager' ); ?></label>
 					<canvas id="pn-cm-budget-signature-canvas" width="560" height="200"></canvas>
 					<button type="button" id="pn-cm-budget-signature-clear" class="pn-cm-budget-btn pn-cm-budget-btn-clear">
-						<i class="material-icons-outlined">refresh</i>
+						
 						<?php esc_html_e( 'Clear signature', 'pn-customers-manager' ); ?>
 					</button>
 				</div>
 				<div class="pn-cm-budget-actions">
 					<button type="button" id="pn-cm-budget-accept" class="pn-cm-budget-btn pn-cm-budget-btn-accept">
-						<i class="material-icons-outlined">check</i>
+						
 						<?php esc_html_e( 'Accept and sign', 'pn-customers-manager' ); ?>
 					</button>
 				</div>
@@ -1389,7 +1384,7 @@ foreach ( $items as $item ) {
 		<!-- Print button -->
 		<div class="pn-cm-budget-print-btn-wrapper">
 			<button type="button" id="pn-cm-budget-print" class="pn-cm-budget-btn pn-cm-budget-btn-print">
-				<i class="material-icons-outlined">picture_as_pdf</i>
+				
 				<?php esc_html_e( 'Generate PDF', 'pn-customers-manager' ); ?>
 			</button>
 		</div>

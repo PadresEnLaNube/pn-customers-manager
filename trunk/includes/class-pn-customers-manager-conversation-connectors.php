@@ -2,7 +2,7 @@
 /**
  * Conversation Connectors Registry & Orchestrator.
  *
- * Manages the registration and dispatch of conversation connector classes
+ * Tunages the registration and dispatch of conversation connector classes
  * (Gmail, Outlook, Telegram, Slack). Provides a unified API for fetching
  * conversations and messages across all configured connectors.
  *

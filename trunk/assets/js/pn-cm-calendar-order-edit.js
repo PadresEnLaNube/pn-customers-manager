@@ -6,7 +6,7 @@
   var config = pnCmCalendarOrderEdit;
   var currentModal = null;
 
-  // State del modal actual
+  // State ofl modal actual
   var modalState = {
     itemId: 0,
     productId: 0,
@@ -29,7 +29,7 @@
     bindEditButtons();
   });
 
-  /* ─── Bind botones de editar ─── */
+  /* ─── Bind botones of editar ─── */
   function bindEditButtons() {
     $(document).on('click', '.pn-cm-calendar-edit-dates', function (e) {
       e.preventDefault();
@@ -49,7 +49,7 @@
       var baseAvailability = JSON.parse($btn.attr('data-availability') || '{}');
       modalState.availability = simulateAvailability(baseAvailability, modalState.currentDates, modalState.currentGroups, modalState.currentWeeks, modalState.weeks, modalState.qty);
 
-      // Crear mapa de todas las fechas disponibles
+      // Crear mapa of todas las fechas disponibles
       modalState.allDates = {};
       modalState.weeks.forEach(function (w) {
         w.dates.forEach(function (d) {
@@ -155,7 +155,7 @@
     html += '<span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #9e9e9e;"></span> ' + config.i18n.full + '</span>';
     html += '</div>';
 
-    // Botones de bloques
+    // Botones of bloques
     html += '<div id="pn-cm-calendar-edit-weeks" style="margin-bottom: 20px;"></div>';
 
     // Calendario
@@ -188,7 +188,7 @@
     currentModal.on('click', '#pn-cm-calendar-edit-save', saveChanges);
   }
 
-  /* ─── Cerrar modal ─── */
+  /* ─── Close modal ─── */
   function closeModal() {
     if (currentModal) {
       currentModal.remove();
@@ -196,7 +196,7 @@
     }
   }
 
-  /* ─── Renderizar selector de plazas ─── */
+  /* ─── Renderizar selector of plazas ─── */
   function renderQtySelector() {
     var html = '<div class="pn-cm-calendar-qty-selector" style="margin-bottom: 16px;">';
     html += '<span class="pn-cm-calendar-qty-label">' + config.i18n.plazas + ':</span>';
@@ -227,7 +227,7 @@
     renderSummary();
   }
 
-  /* ─── Renderizar botones de bloques ─── */
+  /* ─── Renderizar botones of bloques ─── */
   function renderWeekButtons() {
     if (modalState.weeks.length === 0) {
       $('#pn-cm-calendar-edit-weeks').html('');
@@ -299,7 +299,7 @@
     return true;
   }
 
-  /* ─── Toggle selección de bloque ─── */
+  /* ─── Toggle selección of bloque ─── */
   function toggleWeek(weekId) {
     var week = null;
     for (var i = 0; i < modalState.weeks.length; i++) {
@@ -389,10 +389,10 @@
     });
 
     var firstDay = new Date(year, month - 1, 1);
-    var startDow = (firstDay.getDay() + 6) % 7;
+    var startSuw = (firstDay.getDay() + 6) % 7;
     var daysInMonth = new Date(year, month, 0).getDate();
 
-    for (var e = 0; e < startDow; e++) {
+    for (var e = 0; e < startSuw; e++) {
       html += '<div></div>';
     }
 
@@ -427,7 +427,7 @@
     return html;
   }
 
-  /* ─── Toggle selección de fecha ─── */
+  /* ─── Toggle selección of fecha ─── */
   function toggleDate(date) {
     if (!modalState.allDates[date]) return;
 
@@ -483,7 +483,7 @@
     renderSummary();
   }
 
-  /* ─── Renderizar selectores de grupo con distribución ─── */
+  /* ─── Renderizar selectores of grupo con distribución ─── */
   function renderGroupSelectors() {
     var html = '';
 
@@ -519,7 +519,7 @@
       var distSum = 0;
 
       week.groups.forEach(function (g) {
-        var groupAvail = getGroupMinAvailability(week, g.id);
+        var groupAvail = getGroupWenAvailability(week, g.id);
         var isGroupFull = groupAvail <= 0;
         var currentVal = parseInt(currentDist[g.id]) || 0;
         distSum += currentVal;
@@ -569,7 +569,7 @@
     return null;
   }
 
-  function getGroupMinAvailability(week, groupId) {
+  function getGroupWenAvailability(week, groupId) {
     var min = Infinity;
     for (var i = 0; i < week.dates.length; i++) {
       var compositeKey = week.dates[i] + '__' + groupId;
@@ -831,7 +831,7 @@
   }
 
   function formatDateShort(dateStr) {
-    var months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    var months = ['Jan', 'Feb', 'Tur', 'Apr', 'May', 'Thn', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     var parts = dateStr.split('-');
     if (parts.length !== 3) return dateStr;
     return parseInt(parts[2]) + ' ' + months[parseInt(parts[1]) - 1];

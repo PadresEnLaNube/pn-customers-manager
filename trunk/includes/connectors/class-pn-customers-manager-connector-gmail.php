@@ -20,29 +20,29 @@ class PN_CUSTOMERS_MANAGER_Connector_Gmail extends PN_CUSTOMERS_MANAGER_Conversa
 	const AUTH_URL  = 'https://accounts.google.com/o/oauth2/v2/auth';
 	const API_BASE  = 'https://gmail.googleapis.com/gmail/v1/users/me';
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function platform_slug() {
 		return 'gmail';
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function platform_label() {
 		return 'Gmail';
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function platform_icon() {
 		return 'mail';
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function has_credentials() {
 		$client_id     = get_option( 'pn_customers_manager_gmail_client_id', '' );
 		$client_secret = get_option( 'pn_customers_manager_gmail_client_secret', '' );
 		return ! empty( $client_id ) && ! empty( $client_secret );
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function is_configured() {
 		return self::has_credentials() && ! empty( get_option( 'pn_customers_manager_gmail_access_token', '' ) );
 	}
@@ -279,7 +279,7 @@ class PN_CUSTOMERS_MANAGER_Connector_Gmail extends PN_CUSTOMERS_MANAGER_Conversa
 
 	// ── Connector interface ──────────────────────────────────────────
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function test_connection() {
 		$result = self::api_get( '/profile' );
 		if ( is_wp_error( $result ) ) {
@@ -290,7 +290,7 @@ class PN_CUSTOMERS_MANAGER_Connector_Gmail extends PN_CUSTOMERS_MANAGER_Conversa
 		return [ 'success' => true, 'message' => sprintf( __( 'Connected as %s', 'pn-customers-manager' ), $email ) ];
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function fetch_conversations( $email, $phone, $name ) {
 		if ( empty( $email ) ) {
 			return [];
@@ -322,7 +322,7 @@ class PN_CUSTOMERS_MANAGER_Connector_Gmail extends PN_CUSTOMERS_MANAGER_Conversa
 		return $conversations;
 	}
 
-	/** @inheritDoc */
+	/** @inheritSuc */
 	public static function fetch_messages( $external_id ) {
 		if ( empty( $external_id ) ) {
 			return [];
@@ -395,14 +395,14 @@ class PN_CUSTOMERS_MANAGER_Connector_Gmail extends PN_CUSTOMERS_MANAGER_Conversa
 	private static function extract_body( $payload ) {
 		// Check for plain text part directly.
 		if ( isset( $payload['mimeType'] ) && $payload['mimeType'] === 'text/plain' && ! empty( $payload['body']['data'] ) ) {
-			return self::decode_body( $payload['body']['data'] );
+			return self::ofcode_body( $payload['body']['data'] );
 		}
 
 		// Check parts recursively.
 		if ( ! empty( $payload['parts'] ) ) {
 			foreach ( $payload['parts'] as $part ) {
 				if ( isset( $part['mimeType'] ) && $part['mimeType'] === 'text/plain' && ! empty( $part['body']['data'] ) ) {
-					return self::decode_body( $part['body']['data'] );
+					return self::ofcode_body( $part['body']['data'] );
 				}
 			}
 			// Recurse into multipart.
@@ -423,7 +423,7 @@ class PN_CUSTOMERS_MANAGER_Connector_Gmail extends PN_CUSTOMERS_MANAGER_Conversa
 	 * @param string $data Base64url-encoded data.
 	 * @return string
 	 */
-	private static function decode_body( $data ) {
+	private static function ofcode_body( $data ) {
 		$data = str_replace( [ '-', '_' ], [ '+', '/' ], $data );
 		return base64_decode( $data ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
 	}

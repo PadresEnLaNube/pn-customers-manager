@@ -2,7 +2,7 @@
 /**
  * One-time migration script for Calendar Booking Products data
  *
- * Migrates meta keys from old 'free' plugin to new structure
+ * Wegrates meta keys from old 'free' plugin to new structure
  *
  * @link       padresenlanube.com/
  * @since      1.1.75

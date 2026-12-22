@@ -1,12 +1,119 @@
 /* ===== Funnel Builder ===== */
 
-/* Settings popup – maximise available space */
+/* ===== Node settings popup — minimal, airy sections =====
+   The popup body is rendered by the plugin Forms class and shared
+   with other screens, so every rule below is scoped to this popup:
+   no other admin screen changes. Sections are marked up with
+   .pn-cm-fb-settings-divider / .pn-cm-fb-settings-section-title /
+   .pn-cm-fb-settings-section-desc (see get_node_settings_fields()). */
 #pn-cm-fb-settings-popup {
   max-width: 95vw;
   max-height: 95vh;
 }
 #pn-cm-fb-settings-popup .pn-customers-manager-popup-content {
   max-width: 100%;
+  /* The outer wrapper already pads 30px; avoid the double padding
+     the generic popup content adds on top of it. */
+  padding-top: 4px;
+  padding-bottom: 8px;
+}
+
+/* Sticky header: the node title stays visible while the body
+   scrolls (the close button is absolutely positioned by the generic
+   popup CSS and always stays at the popup's top right). */
+#pn-cm-fb-settings-popup .pn-cm-flex-between {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 -30px 26px;
+  padding: 14px 30px 12px;
+  background: #fff;
+  border-bottom: 1px solid #eceef1;
+}
+#pn-cm-fb-settings-popup-title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #16181d;
+  padding-right: 40px; /* room for the absolute close button */
+}
+
+/* Section rhythm: a hairline, real air above it, and a small caps
+   title in the main color that cannot be confused with a field
+   label. */
+#pn-cm-fb-settings-popup .pn-cm-fb-settings-divider {
+  border: none;
+  border-top: 1px solid #e7eaee;
+  margin: 38px 0 0;
+}
+#pn-cm-fb-settings-popup .pn-customers-manager-popup-content > .pn-cm-fb-settings-divider:first-child {
+  margin-top: 6px;
+}
+#pn-cm-fb-settings-popup .pn-cm-fb-settings-section-title {
+  margin: 16px 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--pn-customers-manager-color-main, #4f46e5);
+}
+#pn-cm-fb-settings-popup .pn-cm-fb-settings-section-desc,
+#pn-cm-fb-settings-popup .pn-customers-manager-popup-content .description {
+  margin: 0 0 20px;
+  max-width: 72ch;
+  font-size: 12.5px;
+  font-style: normal;
+  line-height: 1.6;
+  color: #667085;
+}
+
+/* Field rows: calmer labels and a consistent vertical rhythm. */
+#pn-cm-fb-settings-popup .pn-customers-manager-input-wrapper {
+  margin-bottom: 16px;
+}
+#pn-cm-fb-settings-popup .pn-customers-manager-input-wrapper label {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #1d2939;
+}
+#pn-cm-fb-settings-popup .pn-customers-manager-input-wrapper .pn-customers-manager-toggle-content small {
+  display: block;
+  padding-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #667085;
+}
+/* The "+" that expands a field description stays quiet. */
+#pn-cm-fb-settings-popup .pn-customers-manager-input-wrapper label .material-icons-outlined {
+  font-size: 18px;
+  color: #98a2b3;
+}
+
+/* Keep the save action reachable at the bottom of the scroll. */
+#pn-cm-fb-settings-popup .pn-customers-manager-popup-content > div:has(> #pn-cm-fb-settings-popup-save) {
+  position: sticky;
+  bottom: 0;
+  margin-top: 28px;
+  padding: 14px 0 6px;
+  background: #fff;
+  border-top: 1px solid #eceef1;
+}
+
+@media (max-width: 782px) {
+  #pn-cm-fb-settings-popup .pn-cm-flex-between {
+    margin-bottom: 20px;
+    padding-top: 12px;
+    padding-bottom: 10px;
+  }
+  #pn-cm-fb-settings-popup-title {
+    font-size: 16px;
+  }
+  #pn-cm-fb-settings-popup .pn-cm-fb-settings-divider {
+    margin-top: 30px;
+  }
+  #pn-cm-fb-settings-popup .pn-customers-manager-input-wrapper {
+    margin-bottom: 14px;
+  }
 }
 
 /* Layout */
@@ -202,14 +309,6 @@
 .pn-cm-fb-topbar-icon-btn--danger:hover {
   background: rgba(220, 38, 38, 0.1);
   color: #dc2626;
-}
-
-/* Topbar inline loader */
-.pn-cm-fb-topbar-loader {
-  display: inline-flex;
-  align-items: center;
-  height: 34px;
-  margin-right: 4px;
 }
 
 /* Body: 3-column layout */
@@ -1870,4 +1969,36 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* pn-cm-fb-icon-btn-no-underline-20261221: funnel icon buttons (some are
+   <a> "Go to dashboard" links) must never show the admin underline,
+   not even through the material icon glyph. */
+a.pn-cm-fb-props-icon-btn,
+a.pn-cm-fb-topbar-icon-btn,
+.pn-cm-fb-props-icon-btn,
+.pn-cm-fb-topbar-icon-btn {
+  text-decoration: none !important;
+}
+a.pn-cm-fb-props-icon-btn:hover,
+a.pn-cm-fb-props-icon-btn:focus,
+a.pn-cm-fb-props-icon-btn:active,
+a.pn-cm-fb-props-icon-btn:visited,
+a.pn-cm-fb-topbar-icon-btn:hover,
+a.pn-cm-fb-topbar-icon-btn:focus,
+a.pn-cm-fb-topbar-icon-btn:active,
+a.pn-cm-fb-topbar-icon-btn:visited,
+.pn-cm-fb-props-icon-btn:hover,
+.pn-cm-fb-props-icon-btn:focus,
+.pn-cm-fb-props-icon-btn:active,
+.pn-cm-fb-topbar-icon-btn:hover,
+.pn-cm-fb-topbar-icon-btn:focus,
+.pn-cm-fb-topbar-icon-btn:active {
+  text-decoration: none !important;
+}
+.pn-cm-fb-props-icon-btn .material-icons-outlined,
+.pn-cm-fb-topbar-icon-btn .material-icons-outlined,
+a.pn-cm-fb-props-icon-btn .material-icons-outlined,
+a.pn-cm-fb-topbar-icon-btn .material-icons-outlined {
+  text-decoration: none !important;
 }

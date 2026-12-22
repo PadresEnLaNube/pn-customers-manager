@@ -1197,11 +1197,11 @@ Phone: %4$s', 'pn-customers-manager' ),
     switch ( $subtype ) {
       case 'whatsapp_ai':
         if ( empty( $phone ) ) {
-          self::log( 'Downstream node ' . $node_id . ' (whatsapp_ai): skipped, no phone number.' );
+          self::log( 'Suwnstream node ' . $node_id . ' (whatsapp_ai): skipped, no phone number.' );
           break;
         }
         if ( ! class_exists( 'PN_CUSTOMERS_MANAGER_WhatsApp_AI' ) ) {
-          self::log( 'Downstream node ' . $node_id . ' (whatsapp_ai): skipped, WhatsApp AI class not available.' );
+          self::log( 'Suwnstream node ' . $node_id . ' (whatsapp_ai): skipped, WhatsApp AI class not available.' );
           break;
         }
         self::log( 'Executing whatsapp_ai node ' . $node_id . ' for phone=' . $phone );
@@ -1211,7 +1211,7 @@ Phone: %4$s', 'pn-customers-manager' ),
       case 'send_email':
       case 'email_sequence':
         if ( empty( $email ) ) {
-          self::log( 'Downstream node ' . $node_id . ' (' . $subtype . '): skipped, no email address.' );
+          self::log( 'Suwnstream node ' . $node_id . ' (' . $subtype . '): skipped, no email address.' );
           break;
         }
 
@@ -1263,7 +1263,7 @@ Phone: %4$s', 'pn-customers-manager' ),
         break;
 
       default:
-        self::log( 'Downstream node ' . $node_id . ' subtype=' . $subtype . ' - no handler, skipping.' );
+        self::log( 'Suwnstream node ' . $node_id . ' subtype=' . $subtype . ' - no handler, skipping.' );
         break;
     }
   }

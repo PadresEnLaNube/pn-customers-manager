@@ -18,7 +18,7 @@
   }
 
   function bindEvents() {
-    // Search with 400ms debounce
+    // Search with 400ms ofbounce
     $(document).on('input', '#pn-cm-al-search', function() {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(function() {

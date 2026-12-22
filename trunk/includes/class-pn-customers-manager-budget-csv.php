@@ -190,7 +190,7 @@ class PN_CUSTOMERS_MANAGER_Budget_Csv {
             <p><?php esc_html_e('Upload a CSV file to import budgets. The file must include at least a "Title" column.', 'pn-customers-manager'); ?></p>
             <p>
               <a href="<?php echo esc_url($template_url); ?>" class="pn-cm-csv-template-link" target="_blank">
-                <span class="dashicons dashicons-download"></span>
+                
                 <?php esc_html_e('Download CSV template', 'pn-customers-manager'); ?>
               </a>
             </p>
@@ -216,7 +216,7 @@ class PN_CUSTOMERS_MANAGER_Budget_Csv {
 
           <!-- Loader -->
           <div class="pn-cm-csv-loader" id="pn-cm-budget-csv-loader">
-            <div class="pn-cm-csv-spinner"></div>
+            <?php PN_CUSTOMERS_MANAGER_Data::pn_customers_manager_loader(true); ?>
             <p id="pn-cm-budget-csv-loader-text"><?php esc_html_e('Processing…', 'pn-customers-manager'); ?></p>
           </div>
 
@@ -520,6 +520,7 @@ class PN_CUSTOMERS_MANAGER_Budget_Csv {
       if (is_wp_error($post_id)) {
         // translators: %1$d is the CSV row number, %2$s is the error message
         $results['errors'][] = sprintf(
+          /* translators: 1: row number, 2: error message. */
           __('Row %1$d: Error creating budget - %2$s', 'pn-customers-manager'),
           $row_num,
           $post_id->get_error_message()

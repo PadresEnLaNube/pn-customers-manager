@@ -88,6 +88,10 @@ class PN_CUSTOMERS_MANAGER_Shortcodes {
       'icon_position' => 'left',
       'use_image'     => 0,
       'image'         => '',
+      'funnel_id'     => 0,
+      'node_id'       => '',
+      'source'        => 'landing',
+      'track_clicks'  => 0,
     ], $atts);
 
     // Size class map
@@ -120,6 +124,8 @@ class PN_CUSTOMERS_MANAGER_Shortcodes {
     }
 
     // Link attributes
+    $href = $atts['url'];
+    if (!empty($atts['track_clicks']) && $atts['track_clicks'] !== '0' && !empty($atts['funnel_id']) && !empty($atts['node_id']) && class_exists('PN_CUSTOMERS_MANAGER_Funnel_Clicks')) { $href = PN_CUSTOMERS_MANAGER_Funnel_Clicks::tracked_url($atts['funnel_id'], $atts['node_id'], $atts['source']); }
     $target_blank = !empty($atts['target_blank']) && $atts['target_blank'] !== '0';
     $nofollow     = !empty($atts['nofollow']) && $atts['nofollow'] !== '0';
 
@@ -129,7 +135,7 @@ class PN_CUSTOMERS_MANAGER_Shortcodes {
     ob_start();
     ?>
     <div class="pn-cm-btn-wrap" style="text-align:<?php echo esc_attr($align); ?>">
-      <a href="<?php echo esc_url($atts['url']); ?>" class="pn-cm-btn <?php echo esc_attr($style_class . ' ' . $size_class); ?>"<?php if ($target_blank) { echo ' target="_blank"'; } ?><?php if ($nofollow) { echo ' rel="nofollow"'; } ?><?php echo $inline ? ' style="' . esc_attr($inline) . '"' : ''; ?>>
+      <a href="<?php echo esc_url($href); ?>" class="pn-cm-btn <?php echo esc_attr($style_class . ' ' . $size_class); ?>"<?php if ($target_blank) { echo ' target="_blank"'; } ?><?php if ($nofollow) { echo ' rel="nofollow"'; } ?><?php echo $inline ? ' style="' . esc_attr($inline) . '"' : ''; ?>>
         <?php if (!empty($atts['use_image']) && $atts['use_image'] !== '0' && !empty($atts['image'])): ?>
           <?php echo wp_get_attachment_image(absint($atts['image']), 'medium', false, ['class' => 'pn-cm-btn-img']); ?>
         <?php else: ?>
@@ -382,7 +388,7 @@ class PN_CUSTOMERS_MANAGER_Shortcodes {
 
     // Add custom CSS for dynamic colors
     $custom_css = "
-      .pn-sg-header { background: linear-gradient(135deg, {$color_main} 0%, {$color_main_alt} 100%); }
+      .pn-sg-header { background: linear-gradient(135ofg, {$color_main} 0%, {$color_main_alt} 100%); }
       .pn-sg-section-title { color: {$color_main}; }
       .pn-sg-typography-container h1,
       .pn-sg-typography-container h2,

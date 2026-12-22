@@ -37,16 +37,19 @@ class PN_CUSTOMERS_MANAGER_Email_Campaigns {
 		}
 
 		$templates = [];
+		// IDs only: the map needs the ID and the title; full post objects
+		// prime the post meta cache of every template on each call.
 		$posts = get_posts([
 			'post_type'   => 'mailpn_mail',
 			'post_status' => 'publish',
 			'numberposts' => -1,
 			'orderby'     => 'title',
 			'order'       => 'ASC',
+			'fields'      => 'ids',
 		]);
 
-		foreach ($posts as $post) {
-			$templates[$post->ID] = $post->post_title;
+		foreach ($posts as $post_id) {
+			$templates[$post_id] = get_the_title($post_id);
 		}
 
 		return $templates;
@@ -189,7 +192,7 @@ class PN_CUSTOMERS_MANAGER_Email_Campaigns {
 			return '';
 		}
 
-		if (!current_user_can('manage_options') && !current_user_can('edit_pn_cm_funnel') && !current_user_can('edit_pn_cm_organization')) {
+		if (!current_user_can('manage_options') && !current_user_can('edit_pn_cm_funnels') && !current_user_can('edit_pn_cm_organizations')) {
 			return '';
 		}
 
@@ -325,13 +328,13 @@ class PN_CUSTOMERS_MANAGER_Email_Campaigns {
 			?>
 			<div class="pn-cm-email-campaigns-preview-section">
 				<a href="#" class="pn-cm-email-campaigns-preview-toggle">
-					<span class="material-icons-outlined pn-cm-email-campaigns-preview-icon">expand_more</span>
+					
 					<span><?php esc_html_e('Email content', 'pn-customers-manager'); ?></span>
 				</a>
 				<div class="pn-cm-email-campaigns-preview-body" style="display:none;">
 					<div class="pn-cm-email-campaigns-preview-actions">
 						<button type="button" class="pn-cm-email-campaigns-btn pn-cm-email-campaigns-btn-copy">
-							<span class="material-icons-outlined">content_copy</span>
+							
 							<?php esc_html_e('Copy content', 'pn-customers-manager'); ?>
 						</button>
 					</div>
@@ -349,7 +352,7 @@ class PN_CUSTOMERS_MANAGER_Email_Campaigns {
 					<?php PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_input_wrapper_builder($emails_field, 'option', 0, 0, 'full'); ?>
 
 					<button type="button" class="pn-cm-email-campaigns-btn pn-cm-email-campaigns-btn-primary pn-cm-email-campaigns-send-btn">
-						<span class="material-icons-outlined">send</span>
+						
 						<?php esc_html_e('Send', 'pn-customers-manager'); ?>
 					</button>
 				</div>

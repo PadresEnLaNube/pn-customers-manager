@@ -27,7 +27,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 
 	private function __construct()
 	{
-		// Admin: pestaña Calendario de Productos en editor de producto
+		// Admin: pestaña Product Calendar en editor of producto
 		add_filter('woocommerce_product_data_tabs', [$this, 'product_data_tab']);
 		add_action('woocommerce_product_data_panels', [$this, 'product_data_panel']);
 		add_action('woocommerce_process_product_meta', [$this, 'save_product_meta']);
@@ -47,9 +47,9 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 		add_action('woocommerce_checkout_create_order_line_item', [$this, 'create_order_line_item'], 10, 4);
 		add_action('woocommerce_order_status_processing', [$this, 'increment_bookings']);
 		add_action('woocommerce_order_status_completed', [$this, 'increment_bookings']);
-		add_action('woocommerce_order_status_cancelled', [$this, 'decrement_bookings']);
-		add_action('woocommerce_order_status_refunded', [$this, 'decrement_bookings']);
-		add_action('woocommerce_order_status_failed', [$this, 'decrement_bookings']);
+		add_action('woocommerce_order_status_cancelled', [$this, 'ofcrement_bookings']);
+		add_action('woocommerce_order_status_refunded', [$this, 'ofcrement_bookings']);
+		add_action('woocommerce_order_status_failed', [$this, 'ofcrement_bookings']);
 
 		// Ocultar cantidad en producto camp
 		add_filter('woocommerce_is_sold_individually', [$this, 'sold_individually'], 10, 2);
@@ -62,7 +62,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 		add_action('wp_ajax_pn_cm_woo_calendar_get_date_bookings', [$this, 'ajax_get_date_bookings']);
 		add_action('wp_ajax_pn_cm_woo_calendar_get_admin_summary', [$this, 'ajax_get_admin_summary']);
 
-		// Admin: edición de fechas en pedidos
+		// Admin: edición of fechas en pedidos
 		add_action('add_meta_boxes', [$this, 'add_order_calendar_meta_box']);
 		add_action('admin_enqueue_scripts', [$this, 'order_edit_scripts']);
 		add_action('wp_ajax_pn_cm_calendar_update_order_dates', [$this, 'ajax_update_order_dates']);
@@ -237,7 +237,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 			$week_map[$week['id']] = $week;
 		}
 
-		// Identify blocks that have groups
+		// Iofntify blocks that have groups
 		$blocks_with_groups = [];
 		foreach ($weeks as $w) {
 			if (!empty($w['groups'])) {
@@ -359,7 +359,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 		foreach ($selected_dates as $date) {
 			if (!in_array($date, $covered_dates, true)) {
 				$dp = $active_day_price;
-				// Si no hay precio de día suelto configurado, buscar precio prorrateado del bloque
+				// Si no hay precio of día suelto configurado, buscar precio prorrateado ofl bloque
 				if ($dp <= 0) {
 					foreach ($weeks as $w) {
 						if (!empty($w['dates']) && in_array($date, $w['dates'], true)) {
@@ -372,7 +372,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 						}
 					}
 				}
-				// Si sigue siendo 0, usar el precio regular del producto de WooCommerce
+				// Si sigue siendo 0, usar el precio regular ofl producto of WooCommerce
 				if ($dp <= 0) {
 					$wc_prod = wc_get_product($product_id);
 					if ($wc_prod && (float) $wc_prod->get_price() > 0) {
@@ -387,7 +387,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 	}
 
 	/**
-	 * Genera array de fechas laborables (L-V) entre dos fechas
+	 * Genera array of fechas laborables (L-V) entre dos fechas
 	 */
 	private function generate_weekday_dates($start, $end)
 	{
@@ -411,7 +411,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 	public function product_data_tab($tabs)
 	{
 		$tabs['pn_cm_woo_camp'] = [
-			'label'    => __('Calendario de Productos', 'pn-customers-manager'),
+			'label'    => __('Product Calendar', 'pn-customers-manager'),
 			'target'   => 'pn_cm_woo_calendar_data',
 			'class'    => [],
 			'priority' => 80,
@@ -441,18 +441,18 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 				if (function_exists('woocommerce_wp_checkbox')) {
 					woocommerce_wp_checkbox([
 						'id'          => '_pn_cm_woo_calendar_enabled',
-						'label'       => __('Activar calendario de productos', 'pn-customers-manager'),
-						'description' => __('Habilitar sistema de reserva de calendario de productos para este producto', 'pn-customers-manager'),
+						'label'       => __('Enable product calendar', 'pn-customers-manager'),
+						'description' => __('Enable the product calendar booking system for this product', 'pn-customers-manager'),
 					]);
 					woocommerce_wp_checkbox([
 						'id'          => '_pn_cm_woo_calendar_show_availability',
-						'label'       => __('Mostrar plazas', 'pn-customers-manager'),
-						'description' => __('Mostrar plazas restantes en cada día del calendario', 'pn-customers-manager'),
+						'label'       => __('Show spots', 'pn-customers-manager'),
+						'description' => __('Show remaining spots on each calendar day', 'pn-customers-manager'),
 					]);
 					woocommerce_wp_checkbox([
 						'id'          => '_pn_cm_woo_calendar_enable_member_discount',
-						'label'       => __('Activar tarifa / descuento especial', 'pn-customers-manager'),
-						'description' => __('Habilitar precio especial para familias asociadas, socios o colectivos.', 'pn-customers-manager'),
+						'label'       => __('Enable special rate / discount', 'pn-customers-manager'),
+						'description' => __('Enable special pricing for member families, partners or groups.', 'pn-customers-manager'),
 					]);
 				}
 				if (function_exists('woocommerce_wp_text_input')) {
@@ -468,9 +468,9 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 					if (function_exists('woocommerce_wp_text_input')) {
 						woocommerce_wp_text_input([
 							'id'          => '_pn_cm_woo_calendar_member_label',
-							'label'       => __('Etiqueta de la opción especial', 'pn-customers-manager'),
+							'label'       => __('Special option label', 'pn-customers-manager'),
 							'placeholder' => __('We are a member family', 'pn-customers-manager'),
-							'description' => __('Texto que se mostrará junto a la casilla para activar esta tarifa especial.', 'pn-customers-manager'),
+							'description' => __('Text that will be shown next to the checkbox to enable this special rate.', 'pn-customers-manager'),
 							'value'       => $member_label,
 						]);
 					}
@@ -478,7 +478,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 				</div>
 			</div>
 
-			<!-- Roles con descuento especial -->
+			<!-- Roles con ofscuento especial -->
 			<div class="options_group pn-cm-member-only-field" <?php echo !$enable_member ? 'style="display:none;"' : ''; ?>>
 				<?php
 				$all_roles = wp_roles()->get_names();
@@ -543,7 +543,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 				</div>
 				<div class="pn-cm-calendar-add-wrap">
 					<button type="button" class="button button-primary" id="pn-cm-calendar-add-week">
-						<span class="dashicons dashicons-plus-alt2"></span>
+						
 						<?php esc_html_e('Add block', 'pn-customers-manager'); ?>
 					</button>
 				</div>
@@ -683,7 +683,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 						<?php endif; ?>
 					</div>
 					<button type="button" class="button pn-cm-calendar-add-group">
-						<span class="dashicons dashicons-plus-alt2"></span>
+						
 						<?php esc_html_e('Add group', 'pn-customers-manager'); ?>
 					</button>
 				</div>
@@ -888,7 +888,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 			$member_label = __('We are a member family', 'pn-customers-manager');
 		}
 
-		// Enviar ambos sets de precios al frontend
+		// Send ambos sets of precios al frontend
 		$weeks_for_js = [];
 		foreach ($weeks as $w) {
 			$price_val = (float) $w['price'];
@@ -912,7 +912,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 			$member_day_price_val = $day_price_val;
 		}
 
-		// Usar wp_add_inline_script con JSON nativo para preservar tipos de datos
+		// Usar wp_add_inline_script con JSON nativo para preservar tipos of datos
 		$camp_data = [
 			'ajaxUrl'              => admin_url('admin-ajax.php'),
 			'nonce'                => wp_create_nonce('pn_cm_calendar_nonce'),
@@ -1038,7 +1038,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 
 		if (empty($dates) || !is_array($dates)) {
 			if (function_exists('wc_add_notice')) {
-				wc_add_notice(__('Por favor, selecciona al menos un día del calendario de productos.', 'pn-customers-manager'), 'error');
+				wc_add_notice(__('Please select at least one day from the product calendar.', 'pn-customers-manager'), 'error');
 			}
 			return false;
 		}
@@ -1048,7 +1048,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 		$qty = isset($_POST['pn_cm_calendar_qty']) ? max(1, (int) $_POST['pn_cm_calendar_qty']) : 1;
 		if ($qty > 100) {
 			if (function_exists('wc_add_notice')) {
-				wc_add_notice(__('La cantidad máxima de plazas es 100.', 'pn-customers-manager'), 'error');
+				wc_add_notice(__('The maximum number of spots is 100.', 'pn-customers-manager'), 'error');
 			}
 			return false;
 		}
@@ -1057,7 +1057,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 		foreach ($dates as $date) {
 			if ($date < $today) {
 				if (function_exists('wc_add_notice')) {
-					wc_add_notice(__('No puedes reservar fechas pasadas.', 'pn-customers-manager'), 'error');
+					wc_add_notice(__('You cannot book past dates.', 'pn-customers-manager'), 'error');
 				}
 				return false;
 			}
@@ -1109,7 +1109,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 			foreach ($distribution as $gid => $gqty) {
 				if (!in_array($gid, $valid_group_ids, true)) {
 					if (function_exists('wc_add_notice')) {
-						wc_add_notice(__('El grupo seleccionado no es válido.', 'pn-customers-manager'), 'error');
+						wc_add_notice(__('The selected group is not valid.', 'pn-customers-manager'), 'error');
 					}
 					return false;
 				}
@@ -1134,7 +1134,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 				if (function_exists('wc_add_notice')) {
 					wc_add_notice(
 						// translators: %s is the booking date that has no available spots
-						sprintf(__('La fecha %s no tiene suficientes plazas disponibles.', 'pn-customers-manager'), $date),
+						sprintf(__('The date %s does not have enough spots available.', 'pn-customers-manager'), $date),
 						'error'
 					);
 				}
@@ -1156,7 +1156,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 							if (function_exists('wc_add_notice')) {
 								wc_add_notice(
 									// translators: %s is the booking date that has no available spots in the selected group
-									sprintf(__('La fecha %s no tiene suficientes plazas disponibles en el grupo seleccionado.', 'pn-customers-manager'), $date),
+									sprintf(__('The date %s does not have enough spots available in the selected group.', 'pn-customers-manager'), $date),
 									'error'
 								);
 							}
@@ -1238,7 +1238,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 				$member_label = __('We are a member family', 'pn-customers-manager');
 			}
 			$item_data[] = [
-				'key'   => __('Tarifa', 'pn-customers-manager'),
+				'key'   => __('Rate', 'pn-customers-manager'),
 				'value' => $member_label,
 			];
 		}
@@ -1353,14 +1353,14 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 	 */
 	private function format_date_short($date_str)
 	{
-		$months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+		$months = ['Jan', 'Feb', 'Tur', 'Apr', 'May', 'Thn', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 		$parts = explode('-', $date_str);
 		if (count($parts) !== 3) return $date_str;
 		return intval($parts[2]) . ' ' . $months[intval($parts[1]) - 1];
 	}
 
 	/**
-	 * Formatea un rango de fechas: "25 jun - 3 jul"
+	 * Formatea un rango of fechas: "25 jun - 3 jul"
 	 */
 	private function format_week_range($dates)
 	{
@@ -1488,7 +1488,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 	}
 
 	/* ───────────────────────────────────────────
-	 *  Pedido: gestión de aforo
+	 *  Pedido: gestión of aforo
 	 * ─────────────────────────────────────────── */
 
 	public function increment_bookings($order_id)
@@ -1496,9 +1496,9 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 		$this->update_bookings($order_id, 'increment');
 	}
 
-	public function decrement_bookings($order_id)
+	public function ofcrement_bookings($order_id)
 	{
-		$this->update_bookings($order_id, 'decrement');
+		$this->update_bookings($order_id, 'ofcrement');
 	}
 
 	private function update_bookings($order_id, $action)
@@ -1511,7 +1511,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 		$counted = $order->get_meta('_pn_cm_woo_calendar_bookings_counted');
 
 		if ($action === 'increment' && $counted === 'yes') return;
-		if ($action === 'decrement' && $counted !== 'yes') return;
+		if ($action === 'ofcrement' && $counted !== 'yes') return;
 
 		foreach ($order->get_items() as $item) {
 			$product_id = $item->get_product_id();
@@ -1596,7 +1596,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 	}
 
 	/* ───────────────────────────────────────────
-	 *  AJAX: reservas de un día (solo admin)
+	 *  AJAX: reservas of un día (solo admin)
 	 * ─────────────────────────────────────────── */
 
 	public function ajax_get_date_bookings()
@@ -1611,10 +1611,10 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 		$date       = isset($_POST['date']) ? sanitize_text_field(wp_unslash($_POST['date'])) : '';
 
 		if (!$product_id || !$this->is_camp_product($product_id) || !$date) {
-			wp_send_json_error(['message' => 'Parámetros inválidos']);
+			wp_send_json_error(['message' => 'Invalid parameters']);
 		}
 
-		// Obtener capacidad del día y grupos
+		// Obtener capacidad ofl día y grupos
 		$weeks    = $this->get_weeks($product_id);
 		$capacity = 0;
 		$block_groups = [];
@@ -1735,7 +1735,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 
 		$product_id = isset($_POST['product_id']) ? (int) $_POST['product_id'] : 0;
 		if (!$product_id || !$this->is_camp_product($product_id)) {
-			wp_send_json_error(['message' => 'Parámetros inválidos']);
+			wp_send_json_error(['message' => 'Invalid parameters']);
 		}
 
 		if (!function_exists('wc_get_orders')) {
@@ -1744,7 +1744,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 
 		$weeks = $this->get_weeks($product_id);
 
-		// Mapa de fecha -> week index para asignar revenue por bloque
+		// Tupa of fecha -> week index para asignar revenue por bloque
 		$date_to_week = [];
 		foreach ($weeks as $i => $week) {
 			foreach ($week['dates'] as $d) {
@@ -1807,7 +1807,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 	}
 
 	/* ───────────────────────────────────────────
-	 *  Admin: edición de fechas en pedidos
+	 *  Admin: edición of fechas en pedidos
 	 * ─────────────────────────────────────────── */
 
 	public function add_order_calendar_meta_box()
@@ -1821,7 +1821,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 
 		add_meta_box(
 			'pn_cm_calendar_order_dates',
-			__('Fechas de Calendario de Productos', 'pn-customers-manager'),
+			__('Product Calendar Dates', 'pn-customers-manager'),
 			[$this, 'render_order_calendar_meta_box'],
 			$screen,
 			'normal',
@@ -1854,7 +1854,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 			if (!is_array($item_groups)) $item_groups = [];
 
 			$product = wc_get_product($product_id);
-			$product_name = $product ? $product->get_name() : __('Producto', 'pn-customers-manager');
+			$product_name = $product ? $product->get_name() : __('Product', 'pn-customers-manager');
 
 			$weeks = $this->get_weeks($product_id);
 			$availability = $this->get_availability($product_id);
@@ -1892,7 +1892,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 						data-day-price="<?php echo esc_attr($this->get_day_price($product_id)); ?>"
 						data-availability="<?php echo esc_attr(wp_json_encode($availability)); ?>"
 						data-qty="<?php echo esc_attr($item_qty); ?>">
-						<?php echo esc_html__('Editar Fechas', 'pn-customers-manager'); ?>
+						<?php echo esc_html__('Edit dates', 'pn-customers-manager'); ?>
 					</button>
 				</div>
 				<div class="pn-cm-calendar-dates-display" id="pn-cm-calendar-dates-display-<?php echo esc_attr($item_id); ?>">
@@ -1905,7 +1905,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 		$items_html = ob_get_clean();
 
 		if (!$has_calendar_items) {
-			echo '<p>' . esc_html__('Este pedido no contiene productos de calendario.', 'pn-customers-manager') . '</p>';
+			echo '<p>' . esc_html__('This order does not contain any calendar products.', 'pn-customers-manager') . '</p>';
 			return;
 		}
 
@@ -1966,21 +1966,21 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 			'ajaxUrl' => admin_url('admin-ajax.php'),
 			'nonce'   => wp_create_nonce('pn_cm_calendar_order_edit'),
 			'i18n'    => [
-				'editDates'       => __('Editar Fechas', 'pn-customers-manager'),
-				'savingChanges'   => __('Guardando cambios...', 'pn-customers-manager'),
-				'success'         => __('Fechas actualizadas correctamente', 'pn-customers-manager'),
-				'error'           => __('Error al actualizar fechas', 'pn-customers-manager'),
-				'selectDates'     => __('Selecciona las nuevas fechas', 'pn-customers-manager'),
-				'currentDates'    => __('Fechas actuales', 'pn-customers-manager'),
-				'newDates'        => __('Nuevas fechas', 'pn-customers-manager'),
-				'save'            => __('Guardar Cambios', 'pn-customers-manager'),
-				'cancel'          => __('Cancelar', 'pn-customers-manager'),
+				'editDates'       => __('Edit dates', 'pn-customers-manager'),
+				'savingChanges'   => __('Saving changes...', 'pn-customers-manager'),
+				'success'         => __('Dates updated successfully', 'pn-customers-manager'),
+				'error'           => __('Error updating dates', 'pn-customers-manager'),
+				'selectDates'     => __('Select the new dates', 'pn-customers-manager'),
+				'currentDates'    => __('Current dates', 'pn-customers-manager'),
+				'newDates'        => __('New dates', 'pn-customers-manager'),
+				'save'            => __('Save Changes', 'pn-customers-manager'),
+				'cancel'          => __('Cancel', 'pn-customers-manager'),
 				'total'           => __('Total', 'pn-customers-manager'),
 				'available'       => __('Available', 'pn-customers-manager'),
 				'selected'        => __('Selected', 'pn-customers-manager'),
 				'full'            => __('Full', 'pn-customers-manager'),
-				'noAvailability'  => __('No hay disponibilidad para las fechas seleccionadas', 'pn-customers-manager'),
-				'selectAtLeast'   => __('Selecciona al menos una fecha', 'pn-customers-manager'),
+				'noAvailability'  => __('There is no availability for the selected dates', 'pn-customers-manager'),
+				'selectAtLeast'   => __('Select at least one date', 'pn-customers-manager'),
 				'group'           => __('Group', 'pn-customers-manager'),
 				'selectGroup'     => __('Select group', 'pn-customers-manager'),
 				'spotsLeft'       => __('spots', 'pn-customers-manager'),
@@ -2007,7 +2007,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 		check_ajax_referer('pn_cm_calendar_order_edit', 'nonce');
 
 		if (!current_user_can('manage_woocommerce')) {
-			wp_send_json_error(['message' => __('No tienes permisos para realizar esta acción', 'pn-customers-manager')]);
+			wp_send_json_error(['message' => __('You do not have permission to perform this action', 'pn-customers-manager')]);
 		}
 
 		$order_id   = isset($_POST['order_id']) ? absint($_POST['order_id']) : 0;
@@ -2019,22 +2019,22 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 		$new_groups = $this->normalize_groups($new_groups);
 
 		if (!$order_id || !$item_id || empty($new_dates) || !is_array($new_dates)) {
-			wp_send_json_error(['message' => __('Parámetros inválidos', 'pn-customers-manager')]);
+			wp_send_json_error(['message' => __('Invalid parameters', 'pn-customers-manager')]);
 		}
 
 		$order = wc_get_order($order_id);
 		if (!$order) {
-			wp_send_json_error(['message' => __('Pedido no encontrado', 'pn-customers-manager')]);
+			wp_send_json_error(['message' => __('Order not found', 'pn-customers-manager')]);
 		}
 
 		$item = $order->get_item($item_id);
 		if (!$item) {
-			wp_send_json_error(['message' => __('Item no encontrado', 'pn-customers-manager')]);
+			wp_send_json_error(['message' => __('Item not found', 'pn-customers-manager')]);
 		}
 
 		$product_id = $item->get_product_id();
 		if (!$this->is_camp_product($product_id)) {
-			wp_send_json_error(['message' => __('Este no es un producto de calendario', 'pn-customers-manager')]);
+			wp_send_json_error(['message' => __('This is not a calendar product', 'pn-customers-manager')]);
 		}
 
 		// Obtener fechas y grupos actuales
@@ -2048,7 +2048,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 		$old_groups = $this->normalize_groups($old_groups);
 		$old_qty = $old_qty ? max(1, (int) $old_qty) : 1;
 
-		// Validar disponibilidad simulada (excluyendo las fechas actuales del item)
+		// Validar disponibilidad simulada (excluyendo las fechas actuales ofl item)
 		$simulated_availability = $this->get_simulated_availability($product_id, $old_dates, $old_groups, $old_weeks, $old_qty);
 
 		foreach ($new_dates as $date) {
@@ -2056,7 +2056,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 				wp_send_json_error([
 					'message' => sprintf(
 						/* translators: %s is the booking date that has no available spots */
-					__('La fecha %s no tiene suficientes plazas disponibles', 'pn-customers-manager'),
+					__('The date %s does not have enough spots available', 'pn-customers-manager'),
 						$date
 					)
 				]);
@@ -2066,7 +2066,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 		// Actualización atómica
 		$this->update_booking_dates_atomic($product_id, $old_dates, $new_dates, $old_groups, $new_groups, $old_weeks, $new_weeks, $order, $old_qty, $new_qty);
 
-		// Actualizar meta del item
+		// Actualizar meta ofl item
 		$item->update_meta_data('_pn_cm_woo_calendar_dates', $new_dates);
 		$item->update_meta_data('_pn_cm_woo_calendar_weeks', $new_weeks);
 		$item->update_meta_data('_pn_cm_woo_calendar_qty', $new_qty);
@@ -2116,7 +2116,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 		$new_dates_str = implode(', ', $new_dates);
 		$note = sprintf(
 			/* translators: %1$s is the user display name, %2$s is the old dates, %3$s is the new dates, %4$s is the new price */
-		__('Fechas de calendario actualizadas por %1$s. Fechas anteriores: %2$s. Nuevas fechas: %3$s. Nuevo precio: %4$s', 'pn-customers-manager'),
+		__('Calendar dates updated by %1$s. Previous dates: %2$s. New dates: %3$s. New price: %4$s', 'pn-customers-manager'),
 			wp_get_current_user()->display_name,
 			$old_dates_str,
 			$new_dates_str,
@@ -2128,7 +2128,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 		$dates_html = $this->render_dates_pills($new_dates, $new_weeks, $weeks, $new_groups);
 
 		wp_send_json_success([
-			'message'    => __('Fechas actualizadas correctamente', 'pn-customers-manager'),
+			'message'    => __('Dates updated successfully', 'pn-customers-manager'),
 			'new_price'  => wc_price($new_price),
 			'dates_html' => $dates_html,
 		]);
@@ -2201,7 +2201,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 	}
 
 	/**
-	 * Actualizar bookings de forma atómica (with group support)
+	 * Actualizar bookings of forma atómica (with group support)
 	 */
 	private function update_booking_dates_atomic($product_id, $old_dates, $new_dates, $old_groups, $new_groups, $old_weeks, $new_weeks, $order, $old_qty = 1, $new_qty = 1)
 	{
@@ -2263,12 +2263,12 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 	}
 
 	/**
-	 * Renderizar pills de fechas para display
+	 * Renderizar pills of fechas para display
 	 */
 	private function render_dates_pills($dates, $weeks_ids, $weeks, $item_groups = [])
 	{
 		if (empty($dates)) {
-			return '<p style="color: #999; font-size: 13px;">' . __('Sin fechas', 'pn-customers-manager') . '</p>';
+			return '<p style="color: #999; font-size: 13px;">' . __('No dates', 'pn-customers-manager') . '</p>';
 		}
 
 		if (!is_array($weeks_ids)) $weeks_ids = [];
@@ -2293,7 +2293,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 		<?php // Mostrar bloques ?>
 		<?php if (!empty($weeks_ids)): ?>
 			<div style="margin-bottom: 8px;">
-				<strong style="font-size: 12px; color: #666;"><?php echo esc_html__('Bloques:', 'pn-customers-manager'); ?></strong><br>
+				<strong style="font-size: 12px; color: #666;"><?php echo esc_html__('Blocks:', 'pn-customers-manager'); ?></strong><br>
 				<?php foreach ($weeks_ids as $wid): ?>
 					<?php if (isset($week_map[$wid])):
 						$w = $week_map[$wid];
@@ -2315,7 +2315,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 		<?php // Mostrar días sueltos ?>
 		<?php if (!empty($loose_days)): ?>
 			<div>
-				<strong style="font-size: 12px; color: #666;"><?php echo esc_html__('Días sueltos:', 'pn-customers-manager'); ?></strong><br>
+				<strong style="font-size: 12px; color: #666;"><?php echo esc_html__('Individual days:', 'pn-customers-manager'); ?></strong><br>
 				<?php foreach ($loose_days as $date):
 					$formatted = $this->format_date_short($date);
 				?>

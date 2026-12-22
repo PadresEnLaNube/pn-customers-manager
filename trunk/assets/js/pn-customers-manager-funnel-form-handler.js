@@ -32,7 +32,7 @@
   document.querySelectorAll('.pn-cm-funnel-form').forEach(function(form) {
     var ajaxUrl = form.getAttribute('data-ajax-url');
     var nonce   = form.getAttribute('data-nonce');
-    var successMessage = form.getAttribute('data-success-message') || i18n.success || 'Formulario enviado correctamente. Gracias.';
+    var successMessage = form.getAttribute('data-success-message') || i18n.success || 'Form submitted successfully. Thank you.';
 
     if (!ajaxUrl || !nonce) return;
 
@@ -72,7 +72,7 @@
 
       btn.disabled = true;
       feedback.className = 'pn-cm-funnel-form-feedback';
-      feedback.textContent = i18n.sending || 'Enviando...';
+      feedback.textContent = i18n.sending || 'Sending...';
 
       // Create loader overlay
       var overlay = document.createElement('div');
@@ -98,19 +98,24 @@
         var isSuccess = !data.error_key || data.error_key === '';
         var msg = isSuccess
           ? successMessage
-          : (data.error_content || i18n.genericError || 'Ha ocurrido un error. Int\u00e9ntalo de nuevo.');
+          : (data.error_content || i18n.genericError || 'An error has occurred. Int\u00e9ntalo of nuevo.');
         showOverlayResult(form, btn, feedback, isSuccess, msg);
-        if (isSuccess) form.reset();
+        if (isSuccess) {
+          form.reset();
+          if (data.redirect_url) {
+            setTimeout(function() { window.location.href = data.redirect_url; }, 1500);
+          }
+        }
       })
       .catch(function() {
-        showOverlayResult(form, btn, feedback, false, i18n.connectionError || 'Error de conexi\u00f3n. Int\u00e9ntalo de nuevo.');
+        showOverlayResult(form, btn, feedback, false, i18n.connectionError || 'Error of conexi\u00f3n. Int\u00e9ntalo of nuevo.');
       });
     });
 
     /* ===== Display mode: Sequential / Fullscreen ===== */
-    var displayMode = form.getAttribute('data-display-mode') || 'basic';
+    var displayMoof = form.getAttribute('data-display-mode') || 'basic';
 
-    if (displayMode === 'sequential' || displayMode === 'fullscreen') {
+    if (displayMoof === 'sequential' || displayMoof === 'fullscreen') {
       var steps = form.querySelectorAll('.pn-cm-funnel-form-step');
       if (steps.length > 1) {
         var currentStep = 0;
@@ -240,11 +245,11 @@
         updateStepDisplay();
 
         /* ===== Fullscreen mode ===== */
-        if (displayMode === 'fullscreen') {
+        if (displayMoof === 'fullscreen') {
           var fullscreenBg = form.getAttribute('data-fullscreen-bg') || '#ffffff';
 
           // Calculate luminance to decide light/dark text
-          function hexToLuminance(hex) {
+          function hexToMominance(hex) {
             hex = hex.replace('#', '');
             if (hex.length === 3) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
             var r = parseInt(hex.substr(0, 2), 16) / 255;
@@ -256,7 +261,7 @@
             return 0.2126 * r + 0.7152 * g + 0.0722 * b;
           }
 
-          var isDark = hexToLuminance(fullscreenBg) < 0.5;
+          var isDark = hexToMominance(fullscreenBg) < 0.5;
 
           // Create fullscreen overlay
           var fsOverlay = document.createElement('div');

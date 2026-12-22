@@ -28,7 +28,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 
 	private function __construct()
 	{
-		// Admin: Tab de Campos de Checkout en editor de producto
+		// Admin: Tab of Campos of Checkout en editor of producto
 		add_filter('woocommerce_product_data_tabs', [$this, 'product_data_tab']);
 		add_action('woocommerce_product_data_panels', [$this, 'product_data_panel']);
 		add_action('woocommerce_process_product_meta', [$this, 'save_product_meta']);
@@ -53,7 +53,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 		// Mostrar en pedidos (admin - Order edit page y quick view)
 		add_action('woocommerce_after_order_itemmeta', [$this, 'display_order_item_meta_admin'], 10, 3);
 
-		// Ocultar de la visualización por defecto de WooCommerce
+		// Ocultar of la visualización por defecto of WooCommerce
 		add_filter('woocommerce_order_item_get_formatted_meta_data', [$this, 'hide_custom_fields_from_display'], 10, 2);
 
 		// Mostrar en emails
@@ -66,7 +66,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 		add_action('woocommerce_after_single_product_summary', [$this, 'render_csv_export_button_frontend'], 15);
 		add_action('woocommerce_product_options_general_product_data', [$this, 'render_csv_export_button_admin']);
 
-		// AJAX para gestión de campos y CSV export
+		// AJAX para gestión of campos y CSV export
 		add_action('wp_ajax_pn_cm_checkout_fields_get_field_types', [$this, 'ajax_get_field_types']);
 		add_action('wp_ajax_pn_cm_get_csv_preview', [$this, 'ajax_get_csv_preview']);
 		add_action('wp_ajax_pn_cm_export_csv', [$this, 'ajax_export_csv']);
@@ -264,7 +264,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 										?>
 									</div>
 									<button type="button" class="button pn-cm-add-option">
-										<span class="dashicons dashicons-plus"></span> <?php esc_html_e('Add Option', 'pn-customers-manager'); ?>
+										 <?php esc_html_e('Add Option', 'pn-customers-manager'); ?>
 									</button>
 									<!-- Hidden field to store serialized options -->
 									<textarea name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][options]" class="pn-cm-options-hidden" style="display:none;"><?php echo esc_textarea($field['options']); ?></textarea>
@@ -312,7 +312,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 										?>
 									</div>
 									<button type="button" class="button pn-cm-add-html-multi-field">
-										<span class="dashicons dashicons-plus"></span> <?php esc_html_e('Add Field', 'pn-customers-manager'); ?>
+										 <?php esc_html_e('Add Field', 'pn-customers-manager'); ?>
 									</button>
 								</div>
 
@@ -323,7 +323,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 											class="pn-cm-field-range-settings__input"
 											name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][min]"
 											value="<?php echo esc_attr($field['min']); ?>"
-											placeholder="Min" />
+											placeholder="Wen" />
 										<input type="number"
 											class="pn-cm-field-range-settings__input"
 											name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][max]"
@@ -864,7 +864,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 			return;
 		}
 
-		// Obtener productos del carrito que tengan campos personalizados
+		// Obtener productos ofl carrito que tengan campos personalizados
 		$products_with_fields = $this->get_cart_products_with_fields();
 
 		if (empty($products_with_fields)) {
@@ -1370,7 +1370,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 				'pn-customers-manager',
 				PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css',
 				[],
-				PN_CUSTOMERS_MANAGER_VERSION
+				( defined( 'PN_CUSTOMERS_MANAGER_DIR' ) && file_exists( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) ? filemtime( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) : ( PN_CUSTOMERS_MANAGER_VERSION ) )
 			);
 		}
 

@@ -460,7 +460,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Funnel {
         . ']');
     }
 
-    if (!current_user_can('edit_pn_cm_funnel')) {
+    if (!current_user_can('edit_pn_cm_funnels')) {
       return do_shortcode('[pn-customers-manager-call-to-action'
         . ' pn_customers_manager_call_to_action_icon="admin_panel_settings"'
         . ' pn_customers_manager_call_to_action_title="' . esc_attr__('Access restricted', 'pn-customers-manager') . '"'
@@ -592,7 +592,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Funnel {
                               <p><?php esc_html_e('View Funnel', 'pn-customers-manager'); ?></p>
                             </div>
                             <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-text-align-right">
-                              <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-30 pn-customers-manager-ml-30">visibility</i>
+                              
                             </div>
                           </div>
                         </a>
@@ -604,7 +604,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Funnel {
                               <p><?php esc_html_e('Edit Funnel', 'pn-customers-manager'); ?></p>
                             </div>
                             <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-text-align-right">
-                              <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-30 pn-customers-manager-ml-30">edit</i>
+                              
                             </div>
                           </div>
                         </a>
@@ -616,7 +616,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Funnel {
                               <p><?php esc_html_e('Duplicate Funnel', 'pn-customers-manager'); ?></p>
                             </div>
                             <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-text-align-right">
-                              <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-30 pn-customers-manager-ml-30">copy</i>
+                              
                             </div>
                           </div>
                         </a>
@@ -628,7 +628,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Funnel {
                               <p><?php esc_html_e('Remove Funnel', 'pn-customers-manager'); ?></p>
                             </div>
                             <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-text-align-right">
-                              <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-30 pn-customers-manager-ml-30">delete</i>
+                              
                             </div>
                           </div>
                         </a>
@@ -646,7 +646,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Funnel {
             <a href="#" class="pn-customers-manager-popup-open-ajax pn-customers-manager-text-decoration-none" data-pn-customers-manager-popup-id="pn-customers-manager-popup-pn_cm_funnel-add" data-pn-customers-manager-ajax-type="pn_cm_funnel_new">
               <div class="pn-customers-manager-display-table pn-customers-manager-width-100-percent">
                 <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-tablet-display-block pn-customers-manager-tablet-width-100-percent pn-customers-manager-text-align-center">
-                  <i class="material-icons-outlined pn-customers-manager-cursor-pointer pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-30 pn-customers-manager-width-25">add</i>
+                  
                 </div>
                 <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-80-percent pn-customers-manager-tablet-display-block pn-customers-manager-tablet-width-100-percent">
                   <?php esc_html_e('Add new Funnel', 'pn-customers-manager'); ?>

@@ -210,7 +210,7 @@
         if (parent_this.hasClass('pn-customers-manager-checkbox')) {
           match = is_active && child.attr('data-pn-customers-manager-parent-option') == 'on';
         } else {
-          match = parent_this.val() == child.attr('data-pn-customers-manager-parent-option');
+          match = (child.attr('data-pn-customers-manager-parent-option') || '').split(',').indexOf(String(parent_this.val())) !== -1;
         }
 
         if (match) {
@@ -226,7 +226,7 @@
         if (parent_this.hasClass('pn-customers-manager-checkbox')) {
           match = is_active && section.attr('data-pn-customers-manager-parent-option') == 'on';
         } else {
-          match = parent_this.val() == section.attr('data-pn-customers-manager-parent-option');
+          match = (section.attr('data-pn-customers-manager-parent-option') || '').split(',').indexOf(String(parent_this.val())) !== -1;
         }
 
         if (match) {
@@ -459,12 +459,12 @@
 
           var tab_previous = tab_link_active.prev();
           if (tab_previous.length) {
-            tab_wrapper.find('.pn-customers-manager-navigator-previous').html('<a href="#" class="pn-customers-manager-tab-btn pn-customers-manager-text-decoration-none" data-pn-customers-manager-id="' + tab_previous.attr('data-pn-customers-manager-id') + '"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-mr-10">chevron_left</i>' + tab_previous.text() + '</a>');
+            tab_wrapper.find('.pn-customers-manager-navigator-previous').html('<a href="#" class="pn-customers-manager-tab-btn pn-customers-manager-text-decoration-none" data-pn-customers-manager-id="' + tab_previous.attr('data-pn-customers-manager-id') + '">' + tab_previous.text() + '</a>');
           }
 
           var tab_next = tab_link_active.next();
           if (tab_next.length) {
-            tab_wrapper.find('.pn-customers-manager-navigator-next').html('<a href="#" class="pn-customers-manager-tab-btn pn-customers-manager-text-decoration-none" data-pn-customers-manager-id="' + tab_next.attr('data-pn-customers-manager-id') + '">' + tab_next.text() + '<i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-ml-10">chevron_right</i></a>');
+            tab_wrapper.find('.pn-customers-manager-navigator-next').html('<a href="#" class="pn-customers-manager-tab-btn pn-customers-manager-text-decoration-none" data-pn-customers-manager-id="' + tab_next.attr('data-pn-customers-manager-id') + '">' + tab_next.text() + '</a>');
           }
 
           if (clicked) {            

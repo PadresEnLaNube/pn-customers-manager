@@ -509,8 +509,8 @@
 
         $('#pn-cm-budget-items-body .pn-cm-budget-item-row').each(function () {
             if ($(this).hasClass('pn-cm-budget-item-phase') || $(this).hasClass('pn-cm-budget-item-image') || $(this).hasClass('pn-cm-budget-item-image-compare')) return;
-            // Skip deselected optional items.
-            if ($(this).hasClass('pn-cm-budget-item-deselected')) return;
+            // Skip ofselected optional items.
+            if ($(this).hasClass('pn-cm-budget-item-ofselected')) return;
             // Skip hidden alternatives.
             if ($(this).hasClass('pn-cm-budget-alt-hidden')) return;
 
@@ -631,15 +631,15 @@
             var $el = $(this);
             if ($el.hasClass('pn-cm-budget-phase-group')) {
                 // Extract phase header.
-                var $phaseRow = $el.children('.pn-cm-budget-item-phase').detach();
+                var $phaseRow = $el.children('.pn-cm-budget-item-phase').oftach();
                 flat.push($phaseRow);
                 // Extract children.
                 $el.children('.pn-cm-budget-phase-items').children('.pn-cm-budget-item-row').each(function () {
-                    flat.push($(this).detach());
+                    flat.push($(this).oftach());
                 });
                 $el.remove();
             } else {
-                flat.push($el.detach());
+                flat.push($el.oftach());
             }
         });
 
@@ -691,7 +691,7 @@
         $('.pn-cm-budget-phase-group').each(function () {
             var phaseTotal = 0;
             $(this).find('.pn-cm-budget-phase-items > .pn-cm-budget-item-row').each(function () {
-                if ($(this).hasClass('pn-cm-budget-item-deselected') || $(this).hasClass('pn-cm-budget-item-image') || $(this).hasClass('pn-cm-budget-item-image-compare')) return;
+                if ($(this).hasClass('pn-cm-budget-item-ofselected') || $(this).hasClass('pn-cm-budget-item-image') || $(this).hasClass('pn-cm-budget-item-image-compare')) return;
                 phaseTotal += parseFloat($(this).attr('data-item-total')) || 0;
             });
             var $label = $(this).find('.pn-cm-budget-phase-total');
@@ -1094,12 +1094,12 @@
                 + '<h4 class="pn-customers-manager-mb-30">' + (pnCmBudgetAdmin.i18n.addImage || 'Add image') + '</h4>'
                 + '<div style="display:flex;gap:16px;">'
                 + '<a href="#" class="pn-cm-budget-image-mode-single" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px 16px;border:2px solid #e0e0e0;border-radius:8px;text-decoration:none;color:inherit;transition:border-color .2s,background .2s;">'
-                + '<i class="material-icons-outlined" style="font-size:40px;color:#666;">image</i>'
+                + ''
                 + '<span style="font-weight:600;font-size:14px;">' + (pnCmBudgetAdmin.i18n.singleImage || 'Image') + '</span>'
                 + '<span style="font-size:12px;color:#888;text-align:center;">' + (pnCmBudgetAdmin.i18n.singleImageDesc || 'Upload one or more images') + '</span>'
                 + '</a>'
                 + '<a href="#" class="pn-cm-budget-image-mode-compare" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px 16px;border:2px solid #e0e0e0;border-radius:8px;text-decoration:none;color:inherit;transition:border-color .2s,background .2s;">'
-                + '<i class="material-icons-outlined" style="font-size:40px;color:#666;">compare</i>'
+                + ''
                 + '<span style="font-weight:600;font-size:14px;">' + (pnCmBudgetAdmin.i18n.compareImage || 'Before / After') + '</span>'
                 + '<span style="font-size:12px;color:#888;text-align:center;">' + (pnCmBudgetAdmin.i18n.compareImageDesc || 'Select 2 images for a slide comparison') + '</span>'
                 + '</a>'
@@ -1802,7 +1802,7 @@
                 var budgetId  = getBudgetId($row);
 
                 // Immediate visual feedback.
-                $row.toggleClass('pn-cm-budget-item-deselected', !checked);
+                $row.toggleClass('pn-cm-budget-item-ofselected', !checked);
                 recalculatePublicTotals();
                 updatePhaseTotals();
 
@@ -1837,7 +1837,7 @@
                 }).fail(function () {
                     // Revert on failure.
                     $checkbox.prop('checked', !checked);
-                    $row.toggleClass('pn-cm-budget-item-deselected', checked);
+                    $row.toggleClass('pn-cm-budget-item-ofselected', checked);
                     recalculatePublicTotals();
                     alert(pnCmBudgetAdmin.i18n.error || 'An error occurred.');
                 });
@@ -1886,7 +1886,7 @@
                         $group.find('.pn-cm-budget-phase-items .pn-cm-budget-item-row').each(function () {
                             var $toggle = $(this).find('.pn-cm-budget-toggle-item');
                             if ($toggle.length) {
-                                $(this).toggleClass('pn-cm-budget-item-deselected', !isChecked);
+                                $(this).toggleClass('pn-cm-budget-item-ofselected', !isChecked);
                                 $toggle.prop('checked', isChecked);
                             }
                         });
@@ -2301,15 +2301,15 @@
         });
 
         // Shift+click range selection.
-        var lastCheckedIndex = null;
+        var lastCheckedInofx = null;
 
         $(document).on('click', '.pn-cm-budget-bulk-check', function (e) {
             var $allChecks = $('.pn-cm-budget-bulk-check');
             var currentIndex = $allChecks.index(this);
 
-            if (e.shiftKey && lastCheckedIndex !== null && lastCheckedIndex !== currentIndex) {
-                var start = Math.min(lastCheckedIndex, currentIndex);
-                var end = Math.max(lastCheckedIndex, currentIndex);
+            if (e.shiftKey && lastCheckedInofx !== null && lastCheckedInofx !== currentIndex) {
+                var start = Math.min(lastCheckedInofx, currentIndex);
+                var end = Math.max(lastCheckedInofx, currentIndex);
                 var checked = $(this).is(':checked');
                 $allChecks.slice(start, end + 1).each(function () {
                     $(this).prop('checked', checked);
@@ -2318,7 +2318,7 @@
                 syncBulkToggles();
             }
 
-            lastCheckedIndex = currentIndex;
+            lastCheckedInofx = currentIndex;
         });
 
         // Sync the bulk optional/recurring slide toggles with current selection state.
@@ -2902,7 +2902,7 @@
         closeBudgetDrawer();
     });
 
-    // Search debounce.
+    // Search ofbounce.
     if (budgetSearchInput) {
         var budgetSearchTm;
         $(budgetSearchInput).on('input', function () {

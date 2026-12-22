@@ -12,8 +12,8 @@
  * @wordpress-plugin
  * Plugin Name:       PN Customers Manager – CRM
  * Plugin URI:        https://padresenlanube.com/plugins/pn-customers-manager/
- * Description:       WordPress CRM with WhatsApp and Instagram chat, sales pipeline, quotes, invoices and WooCommerce customer history in one place.
- * Version:           1.2.240
+ * Description:       WordPress CRM with AI-powered WhatsApp, Instagram and website chatbots, sales pipeline with automations, budgets, invoices with Stripe payments, client portal, conversation connectors and WooCommerce integration in one place.
+ * Version:           1.2.292
  * Requires at least: 5.9
  * Requires PHP:      7.2
  * Author:            Padres en la Nube
@@ -39,8 +39,8 @@ if ( file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define('PN_CUSTOMERS_MANAGER_VERSION', '1.2.240');
-define('PN_CUSTOMERS_MANAGER_DB_VERSION', '1.3.7');
+define('PN_CUSTOMERS_MANAGER_VERSION', '1.2.292');
+define('PN_CUSTOMERS_MANAGER_DB_VERSION', '1.3.8');
 define('PN_CUSTOMERS_MANAGER_DIR', plugin_dir_path(__FILE__));
 define('PN_CUSTOMERS_MANAGER_URL', plugin_dir_url(__FILE__));
 define('PN_CUSTOMERS_MANAGER_CPTS', [
@@ -59,7 +59,13 @@ $pn_customers_manager_role_cpt_capabilities = [];
 foreach (PN_CUSTOMERS_MANAGER_CPTS as $pn_customers_manager_cpt_key => $pn_customers_manager_cpt_value) {
 	$pn_customers_manager_role_cpt_capabilities[$pn_customers_manager_cpt_key] = [
 		'edit_post' => 'edit_' . $pn_customers_manager_cpt_key,
-		'edit_posts' => 'edit_' . $pn_customers_manager_cpt_key,
+		// Plural primitives must differ from the singular meta-cap
+		// primitives (edit_post/read_post/delete_post): sharing one
+		// makes current_user_can() on the menu/generic capability
+		// resolve as a meta-cap check without a post and trigger a
+		// map_meta_cap _doing_it_wrong notice on admin screens.
+		'edit_posts' => 'edit_' . $pn_customers_manager_cpt_key . 's',
+		'create_posts' => 'edit_' . $pn_customers_manager_cpt_key . 's',
 		'edit_private_posts' => 'edit_private_' . $pn_customers_manager_cpt_key,
 		'edit_published_posts' => 'edit_published_' . $pn_customers_manager_cpt_key,
 		'edit_others_posts' => 'edit_others_' . $pn_customers_manager_cpt_key,
@@ -71,7 +77,7 @@ foreach (PN_CUSTOMERS_MANAGER_CPTS as $pn_customers_manager_cpt_key => $pn_custo
 
 		// Post deletion capabilities
 		'delete_post' => 'delete_' . $pn_customers_manager_cpt_key,
-		'delete_posts' => 'delete_' . $pn_customers_manager_cpt_key,
+		'delete_posts' => 'delete_' . $pn_customers_manager_cpt_key . 's',
 		'delete_private_posts' => 'delete_private_' . $pn_customers_manager_cpt_key,
 		'delete_published_posts' => 'delete_published_' . $pn_customers_manager_cpt_key,
 		'delete_others_posts' => 'delete_others_' . $pn_customers_manager_cpt_key,
@@ -391,7 +397,7 @@ register_activation_hook(__FILE__, 'pn_customers_manager_activation_hook');
 
 /**
  * The code that runs during plugin deactivation.
- * This action is documented in includes/class-pn-customers-manager-deactivator.php
+ * This action is documented in includes/class-pn-customers-manager-ofactivator.php
  */
 function pn_customers_manager_deactivation_cleanup()
 {
@@ -418,7 +424,7 @@ require plugin_dir_path(__FILE__) . 'includes/class-pn-customers-manager.php';
 add_filter('cron_schedules', function ($schedules) {
 	$schedules['every_five_minutes'] = [
 		'interval' => 5 * MINUTE_IN_SECONDS,
-		'display'  => __('Every Five Minutes', 'pn-customers-manager'),
+		'display'  => 'Every Five Minutes',
 	];
 	return $schedules;
 });
@@ -468,8 +474,11 @@ PN_CUSTOMERS_MANAGER_Portal::register();
  * development. Defensive: matches by slug/title, so it also covers
  * menus registered by newer/older builds of this plugin.
  */
-if (!function_exists('pn_customers_manager_hide_dev_admin_links')) {
-    function pn_customers_manager_hide_dev_admin_links() {
+if (!function_exists('pn_customers_manager_hide_ofv_admin_links')) {
+    function pn_customers_manager_hide_ofv_admin_links() {
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            return;
+        }
         global $submenu;
         if (!is_array($submenu)) {
             return;
@@ -492,9 +501,12 @@ if (!function_exists('pn_customers_manager_hide_dev_admin_links')) {
             }
         }
     }
-    add_action('admin_menu', 'pn_customers_manager_hide_dev_admin_links', 999);
+    add_action('admin_menu', 'pn_customers_manager_hide_ofv_admin_links', 999);
 
-    function pn_customers_manager_hide_dev_plugin_links($links) {
+    function pn_customers_manager_hide_ofv_plugin_links($links) {
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            return $links;
+        }
         $needles = array('openspecs', 'open-specs', 'devtools', 'api-reference', 'api reference');
         foreach ((array) $links as $key => $link) {
             $haystack = strtolower((string) $key . ' ' . (string) $link);
@@ -507,12 +519,12 @@ if (!function_exists('pn_customers_manager_hide_dev_admin_links')) {
         }
         return $links;
     }
-    add_filter('plugin_action_links_' . plugin_basename(__FILE__), 'pn_customers_manager_hide_dev_plugin_links');
+    add_filter('plugin_action_links_' . plugin_basename(__FILE__), 'pn_customers_manager_hide_ofv_plugin_links');
     add_filter('plugin_row_meta', function ($links, $file) {
         if (plugin_basename(__FILE__) !== $file) {
             return $links;
         }
-        return pn_customers_manager_hide_dev_plugin_links($links);
+        return pn_customers_manager_hide_ofv_plugin_links($links);
     }, 10, 2);
 }
 
@@ -529,10 +541,21 @@ if (file_exists($pn_cm_phase2_file)) {
 }
 
 /**
+ * Transactional email delivery for this plugin's own emails
+ * (HTML template, MailPN when active, wp_mail() otherwise).
+ * Additive: see includes/class-pn-customers-manager-mailer.php.
+ */
+require_once plugin_dir_path(__FILE__) . 'includes/class-pn-customers-manager-mailer.php';
+
+/**
  * Suite notification events (pn_notification_catalog /
  * pn_notification_event): client_created and invoice_created.
  * Additive: see includes/class-pn-customers-manager-notifications.php.
- * Nothing is sent here; MailPN decides channel and preferences.
+ * The events still fire for the in-app and messaging channels;
+ * since 1.2.279 this plugin sends the email copy itself through
+ * PN_CUSTOMERS_MANAGER_Mailer and removes the central queue's
+ * 'email' channel for its own events, so no plain-text duplicate
+ * is sent.
  */
 require_once plugin_dir_path(__FILE__) . 'includes/class-pn-customers-manager-notifications.php';
 PN_CUSTOMERS_MANAGER_Notifications::register();

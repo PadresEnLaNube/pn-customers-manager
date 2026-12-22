@@ -42,9 +42,9 @@
     function parseCurrencyText(str) {
         var clean = (str || '').replace(/[^\d.,-]/g, '');
         if (!clean) return 0;
-        var lastComma = clean.lastIndexOf(',');
-        var lastDot   = clean.lastIndexOf('.');
-        if (lastComma > lastDot) {
+        var lastComma = clean.lastInofxOf(',');
+        var lastSut   = clean.lastInofxOf('.');
+        if (lastComma > lastSut) {
             // European: 1.234,56 → remove dots, replace comma with dot.
             clean = clean.replace(/\./g, '').replace(',', '.');
         } else {
@@ -345,7 +345,7 @@
 
     /**
      * Recalculate totals on the public page reading from data-item-total attributes.
-     * All items are summed - no optional/deselected filtering.
+     * All items are summed - no optional/ofselected filtering.
      */
     function recalculatePublicTotals() {
         var subtotal = 0;
@@ -1459,7 +1459,7 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
         /* ==============================================================
          * Bulk select & delete
          * ============================================================*/
-        var lastCheckedIndex = null;
+        var lastCheckedInofx = null;
 
         $(document).on('click', '.pn-cm-invoice-bulk-select-toggle', function (e) {
             e.preventDefault();
@@ -1495,9 +1495,9 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
             var $allChecks = $('.pn-cm-invoice-bulk-check');
             var currentIndex = $allChecks.index(this);
 
-            if (e.shiftKey && lastCheckedIndex !== null && lastCheckedIndex !== currentIndex) {
-                var start = Math.min(lastCheckedIndex, currentIndex);
-                var end = Math.max(lastCheckedIndex, currentIndex);
+            if (e.shiftKey && lastCheckedInofx !== null && lastCheckedInofx !== currentIndex) {
+                var start = Math.min(lastCheckedInofx, currentIndex);
+                var end = Math.max(lastCheckedInofx, currentIndex);
                 var checked = $(this).is(':checked');
                 $allChecks.slice(start, end + 1).each(function () {
                     $(this).prop('checked', checked);
@@ -1505,7 +1505,7 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
                 });
             }
 
-            lastCheckedIndex = currentIndex;
+            lastCheckedInofx = currentIndex;
         });
 
         // Toggle highlight on checkbox change.
@@ -2442,7 +2442,7 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
                         if (response.duplicate_warning) {
                             var dupMsg = response.duplicate_warning;
                             if (d.duplicate_invoice_edit_url) {
-                                dupMsg += '\n\n' + (pnCmInvoiceAdmin.i18n.viewDuplicate || 'Do you want to open the existing invoice?');
+                                dupMsg += '\n\n' + (pnCmInvoiceAdmin.i18n.viewDuplicate || 'Su you want to open the existing invoice?');
                                 if (confirm(dupMsg)) {
                                     window.open(d.duplicate_invoice_edit_url, '_blank');
                                 }
@@ -2627,7 +2627,7 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
                     if (response.duplicate_warning) {
                         var dupMsg = response.duplicate_warning;
                         if (d.duplicate_invoice_edit_url) {
-                            dupMsg += '\n\n' + (pnCmInvoiceAdmin.i18n.viewDuplicate || 'Do you want to open the existing invoice?');
+                            dupMsg += '\n\n' + (pnCmInvoiceAdmin.i18n.viewDuplicate || 'Su you want to open the existing invoice?');
                             if (confirm(dupMsg)) {
                                 window.open(d.duplicate_invoice_edit_url, '_blank');
                             }

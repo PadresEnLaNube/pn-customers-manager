@@ -146,7 +146,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_results(
-			"SELECT id, phone, status, created_at FROM {$table} {$where_period} ORDER BY created_at DESC LIMIT 50"
+			"SELECT id, phone_number AS phone, status, created_at FROM {$table} {$where_period} ORDER BY created_at DESC LIMIT 50"
 		);
 
 		$html = self::build_conversations_table($rows);
@@ -179,7 +179,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_results(
-			"SELECT id, name, email, message, is_read, created_at FROM {$table} {$where_clause} ORDER BY created_at DESC LIMIT 50"
+			"SELECT id, contact_name AS name, contact_email AS email, contact_message AS message, is_read, created_at FROM {$table} {$where_clause} ORDER BY created_at DESC LIMIT 50"
 		);
 
 		$html = self::build_messages_table($rows);

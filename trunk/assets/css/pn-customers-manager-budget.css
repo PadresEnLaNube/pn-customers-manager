@@ -2989,19 +2989,6 @@ body.pn-customers-manager-budget-public .pn-customers-manager-popup-close-wrappe
     display: block;
 }
 
-.pn-cm-csv-spinner {
-    width: 40px;
-    height: 40px;
-    border: 3px solid #e0e0e0;
-    border-top-color: #2271b1;
-    border-radius: 50%;
-    margin: 0 auto 16px;
-    animation: pnCmCsvSpin 0.8s linear infinite;
-}
-
-@keyframes pnCmCsvSpin {
-    to { transform: rotate(360deg); }
-}
 
 .pn-cm-csv-loader p {
     margin: 0;
@@ -4436,3 +4423,12 @@ body.admin-bar .pn-cm-budget-drawer-overlay {
     max-width: 100vw;
   }
 }
+/* pn-suite-slider-align-fix-20261220-budget: knob centred on its track (see
+   pn-suite-slider-align-fix-20261220). */
+.pn-cm-budget-edit-item-popup .pn-customers-manager-slider:before { top: 50%; bottom: auto; margin-top: -9px; }
+/* pn-suite-slider-align-fix-20261220-budget-toggle: knob centred on its track (see
+   pn-suite-slider-align-fix-20261220). */
+.pn-cm-budget-toggle-slider:before { top: 50%; bottom: auto; margin-top: -6px; }
+/* pn-suite-slider-align-fix-20261220-payment: knob centred on its track (see
+   pn-suite-slider-align-fix-20261220). */
+.pn-cm-payment-switch-slider::before { top: 50%; bottom: auto; margin-top: -7px; }

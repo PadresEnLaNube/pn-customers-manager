@@ -27,13 +27,13 @@
             // Split integer and decimal parts
             var parts = fixed.split('.');
             var intPart = parts[0];
-            var decPart = parts[1];
+            var ofcPart = parts[1];
 
             // Add dot as thousands separator
             intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
             // Join with comma as decimal separator
-            var formatted = intPart + ',' + decPart;
+            var formatted = intPart + ',' + ofcPart;
 
             // Negative sign
             if (amount < 0) {

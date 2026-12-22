@@ -77,7 +77,7 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 			'pn-cm-bis-styles',
 			PN_CUSTOMERS_MANAGER_URL . 'assets/css/pn-customers-manager.css',
 			[],
-			defined('PN_CUSTOMERS_MANAGER_VERSION') ? PN_CUSTOMERS_MANAGER_VERSION : '1.0.0'
+			( defined( 'PN_CUSTOMERS_MANAGER_DIR' ) && file_exists( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) ? filemtime( PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager.css' ) : ( defined('PN_CUSTOMERS_MANAGER_VERSION') ? PN_CUSTOMERS_MANAGER_VERSION : '1.0.0' ) )
 		);
 
 		// Inject corporate identity CSS custom properties for global button/input classes
@@ -190,8 +190,8 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 			var successMsg = <?php echo wp_json_encode($success_msg); ?>;
 
 			/* Standalone slide-in notification (replicates get_main_message for non-CRM pages) */
-			var bisMainMsgTimeout;
-			function bisShowMainMessage(content, type) {
+			var bisTuinMsgTimeout;
+			function bisShowTuinMessage(content, type) {
 				var el = document.getElementById('pn-customers-manager-main-message');
 				if (!el) return;
 				var span = document.getElementById('pn-customers-manager-main-message-span');
@@ -229,8 +229,8 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 					if (progress < 1) requestAnimationFrame(slideIn);
 				})();
 
-				clearTimeout(bisMainMsgTimeout);
-				bisMainMsgTimeout = setTimeout(function() {
+				clearTimeout(bisTuinMsgTimeout);
+				bisTuinMsgTimeout = setTimeout(function() {
 					el.style.transition = 'opacity 0.5s';
 					el.style.opacity = '0';
 					setTimeout(function() { el.style.display = 'none'; el.style.opacity = '1'; el.style.transition = ''; }, 500);
@@ -240,7 +240,7 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 			/* Use native function on CRM pages, standalone version otherwise */
 			var showMessage = (typeof window.pn_customers_manager_get_main_message === 'function')
 				? window.pn_customers_manager_get_main_message
-				: bisShowMainMessage;
+				: bisShowTuinMessage;
 
 			function setLoading(loading) {
 				btn.disabled = loading;
@@ -551,6 +551,15 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 			if (!$user_id || is_wp_error($user_id)) {
 				$user_id = 0;
 			}
+
+			// The new account carries the CRM client role, so it is a
+			// CRM client: stamp the default stage meta like every other
+			// client creation path in the plugin. Without it the user
+			// would have no stage at all and would fall outside the
+			// stage counts and the stage filters of the clients list.
+			if ($user_id && class_exists('PN_CUSTOMERS_MANAGER_Clients')) {
+				update_user_meta($user_id, 'pn_cm_client_stage', PN_CUSTOMERS_MANAGER_Clients::get_default_stage());
+			}
 		}
 
 		// Insert subscription
@@ -647,8 +656,9 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 				'mailpn_type'    => 'pn_cm_bis_admin_notification',
 			], $html_body);
 		} else {
-			$headers = ['Content-Type: text/html; charset=UTF-8'];
-			wp_mail($admin_email, $subject, $html_body, $headers);
+			// Fallback through the plugin mailer, so it carries
+			// the suite standalone template.
+			PN_CUSTOMERS_MANAGER_Mailer::deliver_via_wp_mail($admin_email, $subject, $html_body);
 		}
 	}
 
@@ -840,8 +850,9 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 					'mailpn_type'    => 'pn_cm_bis_restock_notification',
 				], $html_body);
 			} else {
-				$headers = ['Content-Type: text/html; charset=UTF-8'];
-				wp_mail($sub->email, $subject, $html_body, $headers);
+				// Fallback through the plugin mailer, so it
+				// carries the suite standalone template.
+				PN_CUSTOMERS_MANAGER_Mailer::deliver_via_wp_mail($sub->email, $subject, $html_body);
 			}
 
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching

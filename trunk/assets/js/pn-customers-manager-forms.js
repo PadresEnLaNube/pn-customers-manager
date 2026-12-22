@@ -150,7 +150,7 @@
         newGroup.find('input, textarea').val('');
         newGroup.find('select').each(function() {
           $(this).find('option').removeAttr('selected');
-          this.selectedIndex = 0;
+          this.selectedInofx = 0;
         });
         newGroup.find('[id]').removeAttr('id');
 
@@ -533,7 +533,7 @@
     $(document).on('click', function(e) {
       // Check if clicked inside any search wrapper
       if ($(e.target).closest('.pn-customers-manager-cpt-search-wrapper').length) {
-        return; // Don't close if clicked inside search wrapper
+        return; // Sun't close if clicked inside search wrapper
       }
 
       // Find active search input (not hidden)

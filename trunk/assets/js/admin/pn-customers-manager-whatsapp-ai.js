@@ -124,7 +124,7 @@
       });
     }
 
-    // Search input with debounce.
+    // Search input with ofbounce.
     var searchInput = document.getElementById('pn-cm-wa-search');
     if (searchInput) {
       searchInput.addEventListener('input', function () {
@@ -216,7 +216,7 @@
     var searchInput = document.getElementById('pn-cm-wa-search');
     var search = searchInput ? searchInput.value : '';
 
-    content.innerHTML = '<div class="pn-cm-wa-empty"><p>' + (i18n.loading || 'Loading...') + '</p></div>';
+    content.innerHTML = '<div class="pn-customers-manager-waiting pn-customers-manager-display-block"><div class="pn-customers-manager-loader-circle-waiting"><div></div><div></div><div></div><div></div></div></div>';
 
     var formData = new FormData();
     formData.append('action', 'pn_customers_manager_ajax');
@@ -258,10 +258,9 @@
    * ================================================================ */
 
   function initConvPopup() {
-    var overlay = document.getElementById('pn-cm-wa-conv-overlay');
     var popup   = document.getElementById('pn-cm-wa-conv-popup');
     var content = document.getElementById('pn-cm-wa-conv-popup-content');
-    if (!overlay || !popup || !content) return;
+    if (!popup || !content) return;
 
     // Intercept conversation links and view buttons.
     var listContainer = document.getElementById('pn-cm-wa-content');
@@ -278,9 +277,10 @@
     }
 
     function openConvPopup(convId) {
-      overlay.style.display = 'block';
-      popup.style.display   = 'block';
-      content.innerHTML     = '<div class="pn-cm-wa-conv-popup-loading">' + (i18n.loading || 'Loading...') + '</div>';
+      if (typeof window.pn_customers_manager_Popups !== 'undefined') {
+        window.pn_customers_manager_Popups.open('pn-cm-wa-conv-popup');
+      }
+      content.innerHTML     = '<div class="pn-cm-wa-conv-popup-loading"><div class="pn-customers-manager-waiting pn-customers-manager-display-block"><div class="pn-customers-manager-loader-circle-waiting"><div></div><div></div><div></div><div></div></div></div></div>';
 
       var formData = new FormData();
       formData.append('action', 'pn_customers_manager_ajax');
@@ -350,17 +350,15 @@
     }
 
     function closeConvPopup() {
-      overlay.style.display = 'none';
-      popup.style.display   = 'none';
+      if (typeof window.pn_customers_manager_Popups !== 'undefined') {
+        window.pn_customers_manager_Popups.close();
+      }
       content.innerHTML     = '';
     }
 
-    // Close on overlay click.
-    overlay.addEventListener('click', closeConvPopup);
-
     // Close on Escape key.
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && popup.style.display !== 'none') {
+      if (e.key === 'Escape' && popup.classList.contains('pn-customers-manager-popup-active')) {
         closeConvPopup();
       }
     });
@@ -372,7 +370,6 @@
 
   function initLogViewer() {
     var btn      = document.getElementById('pn-cm-wa-view-log-btn');
-    var overlay  = document.getElementById('pn-cm-wa-log-overlay');
     var popup    = document.getElementById('pn-cm-wa-log-popup');
     var closeBtn = document.getElementById('pn-cm-wa-log-close');
     var copyBtn  = document.getElementById('pn-cm-wa-log-copy');
@@ -381,9 +378,10 @@
     if (!btn || !popup) return;
 
     function openPopup() {
-      overlay.style.display = 'block';
-      popup.style.display   = 'flex';
-      content.textContent   = i18n.loading || 'Loading...';
+      if (typeof window.pn_customers_manager_Popups !== 'undefined') {
+        window.pn_customers_manager_Popups.open('pn-cm-wa-log-popup');
+      }
+      content.innerHTML   = '<div class="pn-customers-manager-waiting pn-customers-manager-display-block"><div class="pn-customers-manager-loader-circle-waiting"><div></div><div></div><div></div><div></div></div></div>';
 
       var xhr = new XMLHttpRequest();
       xhr.open('POST', cfg.ajaxUrl, true);
@@ -410,16 +408,16 @@
     }
 
     function closePopup() {
-      overlay.style.display = 'none';
-      popup.style.display   = 'none';
+      if (typeof window.pn_customers_manager_Popups !== 'undefined') {
+        window.pn_customers_manager_Popups.close();
+      }
     }
 
     btn.addEventListener('click', openPopup);
     if (closeBtn) closeBtn.addEventListener('click', closePopup);
-    if (overlay) overlay.addEventListener('click', closePopup);
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && popup.style.display !== 'none') {
+      if (e.key === 'Escape' && popup.classList.contains('pn-customers-manager-popup-active')) {
         closePopup();
       }
     });
@@ -427,7 +425,7 @@
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
         var text = content.textContent || '';
-        if (!text || text === (i18n.loading || 'Loading...')) return;
+        if (!text) return;
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () {
@@ -463,7 +461,6 @@
 
   function initStatistics() {
     var btn      = document.getElementById('pn-cm-wa-stats-btn');
-    var overlay  = document.getElementById('pn-cm-wa-stats-overlay');
     var popup    = document.getElementById('pn-cm-wa-stats-popup');
     var closeBtn = document.getElementById('pn-cm-wa-stats-close');
     var body     = document.getElementById('pn-cm-wa-stats-body');
@@ -513,15 +510,17 @@
     }
 
     function openPopup() {
-      overlay.style.display = 'block';
-      popup.style.display   = 'flex';
+      if (typeof window.pn_customers_manager_Popups !== 'undefined') {
+        window.pn_customers_manager_Popups.open('pn-cm-wa-stats-popup');
+      }
       var range = getDateRange(currentRange);
       loadStats(range.from, range.to);
     }
 
     function closePopup() {
-      overlay.style.display = 'none';
-      popup.style.display   = 'none';
+      if (typeof window.pn_customers_manager_Popups !== 'undefined') {
+        window.pn_customers_manager_Popups.close();
+      }
       destroyAllCharts();
     }
 
@@ -723,10 +722,9 @@
     // Open / Close.
     btn.addEventListener('click', openPopup);
     if (closeBtn) closeBtn.addEventListener('click', closePopup);
-    if (overlay) overlay.addEventListener('click', closePopup);
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && popup.style.display !== 'none' && popup.style.display !== '') {
+      if (e.key === 'Escape' && popup.classList.contains('pn-customers-manager-popup-active')) {
         closePopup();
       }
     });

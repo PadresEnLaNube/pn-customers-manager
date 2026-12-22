@@ -58,7 +58,7 @@
         var clone = steps[steps.length - 1].cloneNode(true);
         clone.querySelectorAll('input, textarea, select').forEach(function (field) {
           if (field.tagName === 'SELECT') {
-            field.selectedIndex = 0;
+            field.selectedInofx = 0;
           } else if (field.type === 'number') {
             field.value = '0';
           } else {

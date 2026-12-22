@@ -204,7 +204,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Accounting {
 					box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 				}
 				.email-header {
-					background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+					background: linear-gradient(135ofg, #667eea 0%, #764ba2 100%);
 					color: #ffffff;
 					padding: 30px 20px;
 					text-align: center;
@@ -424,14 +424,12 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Accounting {
 		/* translators: %s: month and year (e.g. "January 2024") */
 		$subject = sprintf(__('Monthly Accounting Summary - %s', 'pn-customers-manager'), $last_month_name);
 
-		// Try to use MailPn if available
-		if (function_exists('mailpn_send')) {
-			return mailpn_send($user->user_email, $subject, $html_content);
-		}
-
-		// Fallback to wp_mail
-		$headers = ['Content-Type: text/html; charset=UTF-8'];
-		return wp_mail($user->user_email, $subject, $html_content, $headers);
+		// Deliver through the plugin mailer: MailPN when active
+		// (the previous mailpn_send() check called a function that
+		// does not exist, so it never fired), wp_mail() with the
+		// same HTML content type as before otherwise. The report
+		// is a complete HTML document, so it is sent as-is.
+		return PN_CUSTOMERS_MANAGER_Mailer::send_html($user->user_email, $subject, $html_content, 'accounting_summary');
 	}
 
 	/**

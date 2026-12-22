@@ -47,7 +47,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Form {
     );
 
     if (function_exists('wp_set_script_translations')) {
-      wp_set_script_translations('pn-customers-manager-contact-form-block', 'pn-customers-manager');
+      wp_set_script_translations('pn-customers-manager-contact-form-block', 'pn-customers-manager', PN_CUSTOMERS_MANAGER_DIR . 'languages');
     }
 
     register_block_type('pn-customers-manager/contact-form', [
@@ -70,6 +70,18 @@ class PN_CUSTOMERS_MANAGER_Contact_Form {
           'type'    => 'string',
           'default' => '',
         ],
+        'redirectUrl' => [
+          'type'    => 'string',
+          'default' => '',
+        ],
+        'fixedSubject' => [
+          'type'    => 'string',
+          'default' => '',
+        ],
+        'activecampaignTag' => [
+          'type'    => 'string',
+          'default' => '',
+        ],
       ],
     ]);
   }
@@ -82,10 +94,13 @@ class PN_CUSTOMERS_MANAGER_Contact_Form {
    */
   public static function render_block($attributes = []) {
     $args = [
-      'show_title'      => $attributes['showTitle'] ?? true,
-      'title'           => $attributes['title'] ?? '',
-      'description'     => $attributes['description'] ?? '',
-      'recipient_email' => $attributes['recipientEmail'] ?? '',
+      'show_title'        => $attributes['showTitle'] ?? true,
+      'title'             => $attributes['title'] ?? '',
+      'description'       => $attributes['description'] ?? '',
+      'recipient_email'   => $attributes['recipientEmail'] ?? '',
+      'redirect_url'      => $attributes['redirectUrl'] ?? '',
+      'fixed_subject'     => $attributes['fixedSubject'] ?? '',
+      'activecampaign_tag' => $attributes['activecampaignTag'] ?? '',
     ];
 
     return self::render_form($args);
@@ -96,17 +111,17 @@ class PN_CUSTOMERS_MANAGER_Contact_Form {
    *
    * @return array[]
    */
-  private static function get_fields($recipient_email = '') {
+  private static function get_fields($recipient_email = '', $extras = []) {
     $fields = [];
 
     $fields[] = [
       'id'          => 'contact_name',
-      'label'       => esc_html__('Nombre', 'pn-customers-manager'),
+      'label'       => esc_html__('Name', 'pn-customers-manager'),
       'input'       => 'input',
       'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
       'type'        => 'text',
       'required'    => true,
-      'placeholder' => esc_html__('Tu nombre', 'pn-customers-manager'),
+      'placeholder' => esc_html__('Your name', 'pn-customers-manager'),
     ];
 
     $fields[] = [
@@ -121,16 +136,16 @@ class PN_CUSTOMERS_MANAGER_Contact_Form {
 
     $fields[] = [
       'id'          => 'contact_subject',
-      'label'       => esc_html__('Asunto', 'pn-customers-manager'),
+      'label'       => esc_html__('Subject', 'pn-customers-manager'),
       'input'       => 'input',
       'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
       'type'        => 'text',
-      'placeholder' => esc_html__('Asunto del mensaje', 'pn-customers-manager'),
+      'placeholder' => esc_html__('Message subject', 'pn-customers-manager'),
     ];
 
     $fields[] = [
       'id'          => 'contact_message',
-      'label'       => esc_html__('Mensaje', 'pn-customers-manager'),
+      'label'       => esc_html__('Message', 'pn-customers-manager'),
       'input'       => 'textarea',
       'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
       'required'    => true,
@@ -161,6 +176,44 @@ class PN_CUSTOMERS_MANAGER_Contact_Form {
       'value' => $recipient_email !== '' ? wp_hash('pn_cm_contact_recipient|' . strtolower($recipient_email)) : '',
     ];
 
+    // Post-submission extras chosen by the site owner (redirect URL,
+    // fixed email subject, ActiveCampaign tag). They travel as hidden
+    // fields covered by their own signature, exactly like the recipient
+    // above: without a valid signature the public endpoint ignores
+    // them, so a visitor cannot turn the form into an open redirect or
+    // tag arbitrary contacts.
+    $extras_redirect = isset($extras['redirect_url']) ? (string) $extras['redirect_url'] : '';
+    $extras_subject  = isset($extras['fixed_subject']) ? (string) $extras['fixed_subject'] : '';
+    $extras_ac_tag   = isset($extras['activecampaign_tag']) ? (string) $extras['activecampaign_tag'] : '';
+    $extras_sig      = ($extras_redirect !== '' || $extras_subject !== '' || $extras_ac_tag !== '')
+      ? wp_hash('pn_cm_contact_extras|' . $extras_redirect . '|' . $extras_subject . '|' . $extras_ac_tag)
+      : '';
+
+    $fields[] = [
+      'id'    => 'contact_redirect_url',
+      'input' => 'input',
+      'type'  => 'hidden',
+      'value' => $extras_redirect,
+    ];
+    $fields[] = [
+      'id'    => 'contact_fixed_subject',
+      'input' => 'input',
+      'type'  => 'hidden',
+      'value' => $extras_subject,
+    ];
+    $fields[] = [
+      'id'    => 'contact_ac_tag',
+      'input' => 'input',
+      'type'  => 'hidden',
+      'value' => $extras_ac_tag,
+    ];
+    $fields[] = [
+      'id'    => 'contact_extras_sig',
+      'input' => 'input',
+      'type'  => 'hidden',
+      'value' => $extras_sig,
+    ];
+
     // Nonce
     $fields[] = [
       'id'    => 'pn_customers_manager_ajax_nonce',
@@ -179,10 +232,13 @@ class PN_CUSTOMERS_MANAGER_Contact_Form {
    */
   public static function render_form($atts = []) {
     $defaults = [
-      'show_title'      => false,
-      'title'           => '',
-      'description'     => '',
-      'recipient_email' => '',
+      'show_title'         => false,
+      'title'              => '',
+      'description'        => '',
+      'recipient_email'    => '',
+      'redirect_url'       => '',
+      'fixed_subject'      => '',
+      'activecampaign_tag' => '',
     ];
 
     $atts = shortcode_atts($defaults, $atts, 'pn-customers-manager-contact-form');
@@ -192,7 +248,14 @@ class PN_CUSTOMERS_MANAGER_Contact_Form {
     $form_id = 'pn-customers-manager-contact-form-' . wp_rand(1000, 99999);
     $nonce   = wp_create_nonce('pn-customers-manager-nonce');
     $ajax_url = admin_url('admin-ajax.php');
-    $fields  = self::get_fields(sanitize_email($atts['recipient_email']));
+    $fields  = self::get_fields(
+      sanitize_email($atts['recipient_email']),
+      [
+        'redirect_url'       => esc_url_raw($atts['redirect_url']),
+        'fixed_subject'      => sanitize_text_field($atts['fixed_subject']),
+        'activecampaign_tag' => sanitize_text_field($atts['activecampaign_tag']),
+      ]
+    );
 
     ob_start();
     ?>
@@ -216,7 +279,7 @@ class PN_CUSTOMERS_MANAGER_Contact_Form {
         <?php endforeach; ?>
 
         <div class="pn-customers-manager-text-align-right">
-          <button type="submit" class="pn-customers-manager-btn"><?php esc_html_e('Enviar mensaje', 'pn-customers-manager'); ?></button>
+          <button type="submit" class="pn-customers-manager-btn"><?php esc_html_e('Send message', 'pn-customers-manager'); ?></button>
         </div>
 
         <div class="pn-customers-manager-cf-feedback" role="alert"></div>
@@ -235,12 +298,12 @@ class PN_CUSTOMERS_MANAGER_Contact_Form {
       );
 
       wp_localize_script('pn-customers-manager-contact-form-handler', 'pnCmContactForm', [
-        'requiredFields'  => __('Por favor, completa todos los campos obligatorios.', 'pn-customers-manager'),
-        'invalidEmail'    => __('Introduce un correo electrónico válido.', 'pn-customers-manager'),
-        'sending'         => __('Enviando...', 'pn-customers-manager'),
-        'success'         => __('Mensaje enviado correctamente. Gracias por contactarnos.', 'pn-customers-manager'),
-        'genericError'    => __('Ha ocurrido un error. Inténtalo de nuevo.', 'pn-customers-manager'),
-        'connectionError' => __('Error de conexión. Inténtalo de nuevo.', 'pn-customers-manager'),
+        'requiredFields'  => __('Please complete all required fields.', 'pn-customers-manager'),
+        'invalidEmail'    => __('Enter a valid email address.', 'pn-customers-manager'),
+        'sending'         => __('Sending...', 'pn-customers-manager'),
+        'success'         => __('Message sent successfully. Thank you for contacting us.', 'pn-customers-manager'),
+        'genericError'    => __('An error has occurred. Please try again.', 'pn-customers-manager'),
+        'connectionError' => __('Connection error. Please try again.', 'pn-customers-manager'),
       ]);
 
       $contact_form_script_enqueued = true;

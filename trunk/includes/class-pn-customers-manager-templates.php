@@ -17,6 +17,9 @@ class PN_CUSTOMERS_MANAGER_Templates {
 	 * @since    1.0.0
 	 */
 	public function load_plugin_templates() {
+		if ( is_admin() && ( ! class_exists( 'PN_CUSTOMERS_MANAGER_Common' ) || ! PN_CUSTOMERS_MANAGER_Common::pn_customers_manager_is_own_admin_screen() ) ) {
+			return;
+		}
 		if ( ! is_admin() && ! PN_CUSTOMERS_MANAGER_Common::pn_customers_manager_is_crm_page() ) {
 			return;
 		}

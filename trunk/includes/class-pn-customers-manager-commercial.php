@@ -42,17 +42,17 @@ class PN_CUSTOMERS_MANAGER_Commercial {
 			// Show application form
 			?>
 			<div class="pn-cm-commercial-panel pn-cm-commercial-apply">
-				<h2><?php esc_html_e('Solicitud de Agente Comercial', 'pn-customers-manager'); ?></h2>
-				<p class="pn-cm-commercial-apply-description"><?php esc_html_e('Completa el siguiente formulario para solicitar acceso como agente comercial. Revisaremos tu solicitud y te notificaremos.', 'pn-customers-manager'); ?></p>
+				<h2><?php esc_html_e('Commercial Agent Application', 'pn-customers-manager'); ?></h2>
+				<p class="pn-cm-commercial-apply-description"><?php esc_html_e('Complete the following form to request access as a commercial agent. We will review your application and notify you.', 'pn-customers-manager'); ?></p>
 
 				<form class="pn-cm-commercial-apply-form" id="pn-cm-commercial-apply-form">
 					<div class="pn-cm-commercial-form-row">
 						<div class="pn-cm-commercial-form-field">
-							<label for="pn_cm_commercial_first_name"><?php esc_html_e('Nombre', 'pn-customers-manager'); ?> <span class="pn-cm-commercial-required">*</span></label>
+							<label for="pn_cm_commercial_first_name"><?php esc_html_e('Name', 'pn-customers-manager'); ?> <span class="pn-cm-commercial-required">*</span></label>
 							<input type="text" id="pn_cm_commercial_first_name" name="pn_cm_commercial_first_name" value="<?php echo esc_attr($user->first_name); ?>" required />
 						</div>
 						<div class="pn-cm-commercial-form-field">
-							<label for="pn_cm_commercial_last_name"><?php esc_html_e('Apellidos', 'pn-customers-manager'); ?> <span class="pn-cm-commercial-required">*</span></label>
+							<label for="pn_cm_commercial_last_name"><?php esc_html_e('Last name', 'pn-customers-manager'); ?> <span class="pn-cm-commercial-required">*</span></label>
 							<input type="text" id="pn_cm_commercial_last_name" name="pn_cm_commercial_last_name" value="<?php echo esc_attr($user->last_name); ?>" required />
 						</div>
 					</div>
@@ -70,7 +70,7 @@ class PN_CUSTOMERS_MANAGER_Commercial {
 
 					<div class="pn-cm-commercial-form-row">
 						<div class="pn-cm-commercial-form-field pn-cm-commercial-form-field-full">
-							<label for="pn_cm_commercial_company"><?php esc_html_e('Empresa', 'pn-customers-manager'); ?></label>
+							<label for="pn_cm_commercial_company"><?php esc_html_e('Company', 'pn-customers-manager'); ?></label>
 							<input type="text" id="pn_cm_commercial_company" name="pn_cm_commercial_company" />
 						</div>
 					</div>
@@ -164,7 +164,7 @@ class PN_CUSTOMERS_MANAGER_Commercial {
 			<?php if (!empty($crm_url)) : ?>
 			<div class="pn-cm-commercial-crm-link">
 				<a href="<?php echo esc_url($crm_url); ?>" class="pn-cm-commercial-btn pn-cm-commercial-btn-primary">
-					<span class="material-icons-outlined">dashboard</span>
+					
 					<?php esc_html_e('Access the CRM', 'pn-customers-manager'); ?>
 				</a>
 			</div>
@@ -361,6 +361,10 @@ class PN_CUSTOMERS_MANAGER_Commercial {
 			'meta_query' => $meta_query,
 			'orderby'    => 'meta_value',
 			'order'      => 'DESC',
+			// Only the columns the table prints; the default 'all' fields
+			// prime the full user meta cache for every matched user. The
+			// per-agent meta below is read with get_user_meta() as before.
+			'fields'     => ['ID', 'display_name', 'user_email'],
 		]);
 
 		// Count by status
@@ -391,28 +395,28 @@ class PN_CUSTOMERS_MANAGER_Commercial {
 			<h1><?php esc_html_e('Commercial Agents', 'pn-customers-manager'); ?></h1>
 
 			<ul class="subsubsub">
-				<li><a href="<?php echo esc_url($base_url); ?>" class="<?php echo $filter === 'all' ? 'current' : ''; ?>"><?php esc_html_e('Todos', 'pn-customers-manager'); ?> <span class="count">(<?php echo esc_html($count_all); ?>)</span></a> |</li>
-				<li><a href="<?php echo esc_url(add_query_arg('status', 'pending', $base_url)); ?>" class="<?php echo $filter === 'pending' ? 'current' : ''; ?>"><?php esc_html_e('Pendientes', 'pn-customers-manager'); ?> <span class="count">(<?php echo esc_html($count_pending); ?>)</span></a> |</li>
-				<li><a href="<?php echo esc_url(add_query_arg('status', 'approved', $base_url)); ?>" class="<?php echo $filter === 'approved' ? 'current' : ''; ?>"><?php esc_html_e('Aprobados', 'pn-customers-manager'); ?> <span class="count">(<?php echo esc_html($count_approved); ?>)</span></a> |</li>
-				<li><a href="<?php echo esc_url(add_query_arg('status', 'rejected', $base_url)); ?>" class="<?php echo $filter === 'rejected' ? 'current' : ''; ?>"><?php esc_html_e('Rechazados', 'pn-customers-manager'); ?> <span class="count">(<?php echo esc_html($count_rejected); ?>)</span></a></li>
+				<li><a href="<?php echo esc_url($base_url); ?>" class="<?php echo $filter === 'all' ? 'current' : ''; ?>"><?php esc_html_e('All', 'pn-customers-manager'); ?> <span class="count">(<?php echo esc_html($count_all); ?>)</span></a> |</li>
+				<li><a href="<?php echo esc_url(add_query_arg('status', 'pending', $base_url)); ?>" class="<?php echo $filter === 'pending' ? 'current' : ''; ?>"><?php esc_html_e('Pending', 'pn-customers-manager'); ?> <span class="count">(<?php echo esc_html($count_pending); ?>)</span></a> |</li>
+				<li><a href="<?php echo esc_url(add_query_arg('status', 'approved', $base_url)); ?>" class="<?php echo $filter === 'approved' ? 'current' : ''; ?>"><?php esc_html_e('Approved', 'pn-customers-manager'); ?> <span class="count">(<?php echo esc_html($count_approved); ?>)</span></a> |</li>
+				<li><a href="<?php echo esc_url(add_query_arg('status', 'rejected', $base_url)); ?>" class="<?php echo $filter === 'rejected' ? 'current' : ''; ?>"><?php esc_html_e('Rejected', 'pn-customers-manager'); ?> <span class="count">(<?php echo esc_html($count_rejected); ?>)</span></a></li>
 			</ul>
 
 			<table class="wp-list-table widefat fixed striped pn-cm-commercial-table">
 				<thead>
 					<tr>
-						<th><?php esc_html_e('Nombre', 'pn-customers-manager'); ?></th>
+						<th><?php esc_html_e('Name', 'pn-customers-manager'); ?></th>
 						<th><?php esc_html_e('Email', 'pn-customers-manager'); ?></th>
 						<th><?php esc_html_e('Phone', 'pn-customers-manager'); ?></th>
-						<th><?php esc_html_e('Empresa', 'pn-customers-manager'); ?></th>
-						<th><?php esc_html_e('Fecha solicitud', 'pn-customers-manager'); ?></th>
-						<th><?php esc_html_e('Estado', 'pn-customers-manager'); ?></th>
-						<th><?php esc_html_e('Acciones', 'pn-customers-manager'); ?></th>
+						<th><?php esc_html_e('Company', 'pn-customers-manager'); ?></th>
+						<th><?php esc_html_e('Application date', 'pn-customers-manager'); ?></th>
+						<th><?php esc_html_e('Status', 'pn-customers-manager'); ?></th>
+						<th><?php esc_html_e('Actions', 'pn-customers-manager'); ?></th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php if (empty($agents)) : ?>
 						<tr>
-							<td colspan="7"><?php esc_html_e('No se encontraron agentes comerciales.', 'pn-customers-manager'); ?></td>
+							<td colspan="7"><?php esc_html_e('No commercial agents found.', 'pn-customers-manager'); ?></td>
 						</tr>
 					<?php else : ?>
 						<?php foreach ($agents as $agent) :
@@ -420,10 +424,11 @@ class PN_CUSTOMERS_MANAGER_Commercial {
 							$applied_at = get_user_meta($agent->ID, 'pn_cm_commercial_applied_at', true);
 							$phone = get_user_meta($agent->ID, 'pn_cm_commercial_phone', true);
 							$company = get_user_meta($agent->ID, 'pn_cm_commercial_company', true);
+							$agent_name = get_user_meta($agent->ID, 'first_name', true) . ' ' . get_user_meta($agent->ID, 'last_name', true);
 						?>
 						<tr data-user-id="<?php echo esc_attr($agent->ID); ?>">
 							<td>
-								<strong><?php echo esc_html($agent->first_name . ' ' . $agent->last_name); ?></strong>
+								<strong><?php echo esc_html($agent_name); ?></strong>
 							</td>
 							<td><?php echo esc_html($agent->user_email); ?></td>
 							<td><?php echo esc_html($phone); ?></td>
@@ -433,9 +438,9 @@ class PN_CUSTOMERS_MANAGER_Commercial {
 								<span class="pn-cm-commercial-admin-badge pn-cm-commercial-admin-badge-<?php echo esc_attr($agent_status); ?>">
 									<?php
 									$status_labels = [
-										'pending'  => __('Pendiente', 'pn-customers-manager'),
-										'approved' => __('Aprobado', 'pn-customers-manager'),
-										'rejected' => __('Rechazado', 'pn-customers-manager'),
+										'pending'  => __('Pending', 'pn-customers-manager'),
+										'approved' => __('Approved', 'pn-customers-manager'),
+										'rejected' => __('Rejected', 'pn-customers-manager'),
 									];
 									echo esc_html($status_labels[$agent_status] ?? $agent_status);
 									?>
@@ -444,10 +449,10 @@ class PN_CUSTOMERS_MANAGER_Commercial {
 							<td>
 								<?php if ($agent_status === 'pending') : ?>
 									<button type="button" class="button button-primary pn-cm-commercial-approve-btn" data-user-id="<?php echo esc_attr($agent->ID); ?>">
-										<?php esc_html_e('Aprobar', 'pn-customers-manager'); ?>
+										<?php esc_html_e('Approve', 'pn-customers-manager'); ?>
 									</button>
 									<button type="button" class="button pn-cm-commercial-reject-btn" data-user-id="<?php echo esc_attr($agent->ID); ?>">
-										<?php esc_html_e('Rechazar', 'pn-customers-manager'); ?>
+										<?php esc_html_e('Reject', 'pn-customers-manager'); ?>
 									</button>
 								<?php else : ?>
 									-

@@ -17,7 +17,7 @@
  *   do_action( 'pn_automation_trigger', 'campaign_opened', $client_user_id, [
  *       'campaign_id' => 123,          // optional, matched against the
  *                                      // automation "trigger value"
- *       'event_key'   => 'rec_456',    // optional idempotency key; the
+ *       'event_key'   => 'rec_456',    // optional iofmpotency key; the
  *                                      // same event never enqueues twice
  *   ] );
  *
@@ -82,7 +82,7 @@ class PN_CUSTOMERS_MANAGER_Phase2 {
   private static $previous_meta = [];
 
   /** @var int Re-entrancy guard for chained tag triggers. */
-  private static $trigger_depth = 0;
+  private static $trigger_ofpth = 0;
 
   /**
    * Register all hooks. Called once from the main plugin file.
@@ -219,17 +219,22 @@ class PN_CUSTOMERS_MANAGER_Phase2 {
       'show_ui'      => true,
       'show_in_menu' => false,
       'supports'     => [ 'title', 'editor' ],
+      // Singular meta-cap primitives must differ from the plural
+      // pn_cm_manage_crm primitive, otherwise generic
+      // current_user_can('pn_cm_manage_crm') checks resolve as meta-cap
+      // checks without a post (map_meta_cap notice).
       'capabilities' => [
-        'edit_post'          => 'pn_cm_manage_crm',
+        'edit_post'          => 'edit_pn_cm_task',
         'edit_posts'         => 'pn_cm_manage_crm',
+        'create_posts'       => 'pn_cm_manage_crm',
         'edit_others_posts'  => 'pn_cm_manage_crm',
         'publish_posts'      => 'pn_cm_manage_crm',
-        'read_post'          => 'pn_cm_manage_crm',
+        'read_post'          => 'read_pn_cm_task',
         'read_private_posts' => 'pn_cm_manage_crm',
-        'delete_post'        => 'pn_cm_manage_crm',
+        'delete_post'        => 'delete_pn_cm_task',
         'delete_posts'       => 'pn_cm_manage_crm',
       ],
-      'map_meta_cap' => false,
+      'map_meta_cap' => true,
     ] );
   }
 
@@ -336,7 +341,7 @@ class PN_CUSTOMERS_MANAGER_Phase2 {
    * @return int Number of runs enqueued.
    */
   public static function fire_trigger( $trigger, $client_id, $context = [] ) {
-    if ( ! isset( self::triggers()[ $trigger ] ) || $client_id <= 0 || self::$trigger_depth > 3 ) {
+    if ( ! isset( self::triggers()[ $trigger ] ) || $client_id <= 0 || self::$trigger_ofpth > 3 ) {
       return 0;
     }
     $proceed = apply_filters( 'pn_automation_trigger', true, $trigger, $client_id, $context );
@@ -344,7 +349,7 @@ class PN_CUSTOMERS_MANAGER_Phase2 {
       return 0;
     }
     $enqueued = 0;
-    self::$trigger_depth++;
+    self::$trigger_ofpth++;
     foreach ( self::get_automations() as $automation ) {
       if ( empty( $automation['enabled'] ) || ( $automation['trigger'] ?? '' ) !== $trigger ) {
         continue;
@@ -356,7 +361,7 @@ class PN_CUSTOMERS_MANAGER_Phase2 {
         $enqueued++;
       }
     }
-    self::$trigger_depth--;
+    self::$trigger_ofpth--;
     return $enqueued;
   }
 
@@ -398,7 +403,7 @@ class PN_CUSTOMERS_MANAGER_Phase2 {
       : self::default_event_key( $automation['trigger'], $client_id, $context );
     $run_key = hash( 'sha256', $automation['id'] . '|' . $client_id . '|' . $event_key );
     $now     = current_time( 'mysql' );
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom queue table; INSERT IGNORE is the idempotency guard.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom queue table; INSERT IGNORE is the iofmpotency guard.
     $inserted = $wpdb->query( $wpdb->prepare(
       'INSERT IGNORE INTO ' . self::queue_table() . ' (run_key, automation_id, client_id, trigger_name, step_index, status, run_at, attempts, context, created_at, updated_at) VALUES (%s, %s, %d, %s, 0, %s, %s, 0, %s, %s, %s)',
       $run_key,
@@ -415,7 +420,7 @@ class PN_CUSTOMERS_MANAGER_Phase2 {
   }
 
   /**
-   * Default idempotency key per trigger when the source provides none.
+   * Default iofmpotency key per trigger when the source provides none.
    * Client creation and enrolment fire once per client/course; a tag
    * re-added on a later day may legitimately fire again, so it is keyed
    * by day; campaign/booking events carry their record ID.

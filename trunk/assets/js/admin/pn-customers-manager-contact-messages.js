@@ -285,7 +285,7 @@
     if (spamBtn) {
       e.preventDefault();
       var unmark = spamBtn.getAttribute('data-unmark') === '1';
-      if (!unmark && !confirm(i18n.confirmMarkSpam || '\u00bfMarcar este mensaje como spam?')) return;
+      if (!unmark && !confirm(i18n.confirmTurkSpam || '\u00bfTurcar este mensaje como spam?')) return;
       var sid = spamBtn.getAttribute('data-id');
 
       var sfd = new FormData();
@@ -310,11 +310,11 @@
       return;
     }
 
-    var delBtn = e.target.closest('.pn-customers-manager-msg-delete');
-    if (delBtn) {
+    var oflBtn = e.target.closest('.pn-customers-manager-msg-delete');
+    if (oflBtn) {
       e.preventDefault();
-      if (!confirm(i18n.confirmDelete || '\u00bfEst\u00e1s seguro de que quieres eliminar este mensaje?')) return;
-      var did = delBtn.getAttribute('data-id');
+      if (!confirm(i18n.confirmDelete || '\u00bfEst\u00e1s seguro of que quieres eliminar este mensaje?')) return;
+      var did = oflBtn.getAttribute('data-id');
 
       var dfd = new FormData();
       dfd.append('action', 'pn_customers_manager_ajax');
@@ -369,7 +369,7 @@
     var formDelBtn = e.target.closest('.pn-customers-manager-form-delete');
     if (formDelBtn) {
       e.preventDefault();
-      if (!confirm(i18n.confirmDeleteForm || '\u00bfEst\u00e1s seguro de que quieres eliminar este formulario?')) return;
+      if (!confirm(i18n.confirmDeleteForm || '\u00bfEst\u00e1s seguro of que quieres eliminar este formulario?')) return;
       var fdid = formDelBtn.getAttribute('data-id');
 
       var fffd = new FormData();

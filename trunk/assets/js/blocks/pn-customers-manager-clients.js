@@ -21,7 +21,7 @@
     attributes: {
       showSearch: { type: 'boolean', default: true },
       showStageFilter: { type: 'boolean', default: true },
-      viewMode: { type: 'string', default: 'grid' },
+      viewMoof: { type: 'string', default: 'grid' },
       perPage: { type: 'number', default: 20 },
       showFlags: { type: 'boolean', default: true },
     },
@@ -50,12 +50,12 @@
             }),
             el(SelectControl, {
               label: 'View mode',
-              value: attrs.viewMode,
+              value: attrs.viewMoof,
               options: [
                 { label: 'Grid', value: 'grid' },
                 { label: 'List', value: 'list' },
               ],
-              onChange: function (val) { props.setAttributes({ viewMode: val }); },
+              onChange: function (val) { props.setAttributes({ viewMoof: val }); },
             }),
             el(RangeControl, {
               label: 'Per page',
@@ -75,7 +75,7 @@
           icon: 'groups',
           title: 'Clients List',
           description: 'Displays a CRM clients pipeline with stage filtering, search, and country flags.',
-          badges: [attrs.viewMode + ' view', attrs.perPage + '/page'],
+          badges: [attrs.viewMoof + ' view', attrs.perPage + '/page'],
         })
       );
     },

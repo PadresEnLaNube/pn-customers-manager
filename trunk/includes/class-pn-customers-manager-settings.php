@@ -12,6 +12,22 @@
  */
 class PN_CUSTOMERS_MANAGER_Settings
 {
+  /**
+   * Enqueue the lazy settings-sections script (settings page only).
+   */
+  public function pn_customers_manager_enqueue_settings_lazy() {
+    wp_enqueue_script('pn-customers-manager-settings-lazy', PN_CUSTOMERS_MANAGER_URL . 'assets/js/pn-customers-manager-settings-lazy.js', ['jquery'], PN_CUSTOMERS_MANAGER_VERSION, true);
+    wp_localize_script('pn-customers-manager-settings-lazy', 'pn_customers_managerSettingsLazy', [
+      'ajaxUrl' => admin_url('admin-ajax.php'),
+      'nonce' => wp_create_nonce('pn-customers-manager-nonce'),
+      'mode' => 'dispatcher',
+      'prefix' => 'pn_customers_manager',
+      'slug' => 'pn-customers-manager',
+      'formUpdate' => 'cm_pn_form_update',
+      'errorMessage' => __('An error has occurred.', 'pn-customers-manager'),
+    ]);
+  }
+
   private static $managed_pages = [
     'pn_customers_manager_commercial_crm_page' => [
       'shortcode' => 'pn-customers-manager-organization-list',
@@ -52,7 +68,24 @@ class PN_CUSTOMERS_MANAGER_Settings
 
   public static function pn_customers_manager_get_managed_pages()
   {
-    return self::$managed_pages;
+    $pages = self::$managed_pages;
+    // Labels are shown in page-manager alerts; translate them here because
+    // the static property cannot call __().
+    $labels = [
+      'Organizations' => __('Organizations', 'pn-customers-manager'),
+      'Budgets' => __('Budgets', 'pn-customers-manager'),
+      'Invoices' => __('Invoices', 'pn-customers-manager'),
+      'Business Offer' => __('Business Offer', 'pn-customers-manager'),
+      'Sales Presentation' => __('Sales Presentation', 'pn-customers-manager'),
+      'Social Media' => __('Social Media', 'pn-customers-manager'),
+      'Clients' => __('Clients', 'pn-customers-manager'),
+    ];
+    foreach ($pages as $key => $cfg) {
+      if (isset($cfg['label'], $labels[$cfg['label']])) {
+        $pages[$key]['label'] = $labels[$cfg['label']];
+      }
+    }
+    return $pages;
   }
 
   public function pn_customers_manager_get_options()
@@ -406,7 +439,7 @@ class PN_CUSTOMERS_MANAGER_Settings
       'description' => __('Configure social media, email campaigns, referrals, projections, and call to action.', 'pn-customers-manager'),
     ];
 
-    // Marketing subsection 2: Redes Sociales (from Social_Media class)
+    // Marketing subsection 2: Reofs Sociales (from Social_Media class)
     $social_media_options = PN_CUSTOMERS_MANAGER_Social_Media::get_settings_section();
     $pn_customers_manager_options = array_merge($pn_customers_manager_options, $social_media_options);
 
@@ -741,8 +774,12 @@ class PN_CUSTOMERS_MANAGER_Settings
         'description' => __('Sends an automated monthly accounting summary email with revenue, orders, and product statistics on the 1st of each month.', 'pn-customers-manager'),
       ];
 
-      // Get all users for multi-select
-      $all_users = get_users(['orderby' => 'display_name', 'order' => 'ASC']);
+      // Get all users for multi-select. Only the columns the selector prints
+      // are requested: with the default 'all' fields, WP_User_Query primes
+      // the complete user meta cache for every user on the site, which
+      // exhausts the memory limit on sites with hundreds of users and made
+      // this settings page die with "Allowed memory size exhausted".
+      $all_users = get_users(['fields' => ['ID', 'display_name', 'user_email'], 'orderby' => 'display_name', 'order' => 'ASC']);
       $selected_recipients = get_option('pn_customers_manager_woocommerce_accounting_recipients', []);
       if (!is_array($selected_recipients))
         $selected_recipients = [];
@@ -830,15 +867,26 @@ class PN_CUSTOMERS_MANAGER_Settings
         'parent_option' => 'on',
       ];
 
-      // Fila Cero (Solidarity Purchases)
+      // Row Zero (Solidarity Purchases)
       $pn_customers_manager_options['pn_customers_manager_woo_fila_cero_enabled'] = [
         'id' => 'pn_customers_manager_woo_fila_cero_enabled',
         'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
         'input' => 'input',
         'type' => 'checkbox',
         'parent' => 'this',
-        'label' => __('Enable Fila Cero (Solidarity Purchases)', 'pn-customers-manager'),
+        'label' => __('Enable Row Zero (Solidarity Purchases)', 'pn-customers-manager'),
         'description' => __('Allows a solidarity purchase system on products. Buyers can leave their name visible on the product page. Stock is not reduced.', 'pn-customers-manager'),
+      ];
+
+      // Chatbot Product Access
+      $pn_customers_manager_options['pn_customers_manager_woocommerce_chatbot_products_enabled'] = [
+        'id' => 'pn_customers_manager_woocommerce_chatbot_products_enabled',
+        'class' => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input' => 'input',
+        'type' => 'checkbox',
+        'parent' => 'this',
+        'label' => __('Enable Chatbot Product Access', 'pn-customers-manager'),
+        'description' => __('Buying a product can grant access to a funnel chatbot for a number of days. Configure it in the product Chatbot tab (funnel, chatbot and days) or by choosing required products in the chatbot node; both sides stay in sync and turning this on is automatic when you configure either side. Repurchases add days to any time still remaining, and customers can see their remaining time in My Account and in the chatbot.', 'pn-customers-manager'),
       ];
 
       // WooCommerce CTA Block
@@ -904,7 +952,7 @@ class PN_CUSTOMERS_MANAGER_Settings
     $pn_customers_manager_options['pn_customers_manager_budget_dashboard_link'] = [
       'id' => 'pn_customers_manager_budget_dashboard_link',
       'input' => 'html',
-      'html_content' => '<a href="' . esc_url(admin_url('edit.php?post_type=pn_cm_budget')) . '" target="_blank" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle">open_in_new</i> ' . esc_html__('Open Budgets in Dashboard', 'pn-customers-manager') . '</a>',
+      'html_content' => '<a href="' . esc_url(admin_url('edit.php?post_type=pn_cm_budget')) . '" target="_blank" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent"> ' . esc_html__('Open Budgets in Dashboard', 'pn-customers-manager') . '</a>',
     ];
 
     $pn_customers_manager_options['pn_customers_manager_budget_public_slug'] = [
@@ -1047,7 +1095,7 @@ class PN_CUSTOMERS_MANAGER_Settings
     $pn_customers_manager_options['pn_customers_manager_invoice_dashboard_link'] = [
       'id' => 'pn_customers_manager_invoice_dashboard_link',
       'input' => 'html',
-      'html_content' => '<a href="' . esc_url(admin_url('edit.php?post_type=pn_cm_invoice')) . '" target="_blank" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle">open_in_new</i> ' . esc_html__('Open Invoices in Dashboard', 'pn-customers-manager') . '</a>',
+      'html_content' => '<a href="' . esc_url(admin_url('edit.php?post_type=pn_cm_invoice')) . '" target="_blank" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent"> ' . esc_html__('Open Invoices in Dashboard', 'pn-customers-manager') . '</a>',
     ];
 
     $pn_customers_manager_options['pn_customers_manager_invoice_public_slug'] = [
@@ -1144,7 +1192,7 @@ class PN_CUSTOMERS_MANAGER_Settings
       'input' => 'html',
       'html_content' => '<div class="pn-cm-invoice-reset-counter-wrapper pn-cm-flex-center-gap-10 pn-cm-flex-wrap">'
         . '<button type="button" id="pn-cm-invoice-reset-counter-btn" class="pn-customers-manager-btn pn-customers-manager-btn-mini"' . ($invoice_locked ? ' disabled style="opacity:.5;cursor:not-allowed;"' : '') . '>'
-        . '<i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-16">restart_alt</i> '
+        . ' '
         . esc_html__('Reset counter to 1', 'pn-customers-manager')
         . '</button>'
         . '<span id="pn-cm-invoice-reset-counter-msg" style="font-size:13px;"></span>'
@@ -1948,11 +1996,11 @@ class PN_CUSTOMERS_MANAGER_Settings
     $akismet_has_key = $akismet_active && method_exists('Akismet', 'get_api_key') && Akismet::get_api_key();
     $akismet_status_html = '';
     if (!$akismet_active) {
-      $akismet_status_html = '<span style="color:#b32d2e;">' . esc_html__('Plugin Akismet no instalado o no activo.', 'pn-customers-manager') . '</span>';
+      $akismet_status_html = '<span style="color:#b32d2e;">' . esc_html__('Akismet plugin is not installed or not active.', 'pn-customers-manager') . '</span>';
     } elseif (!$akismet_has_key) {
-      $akismet_status_html = '<span style="color:#b32d2e;">' . esc_html__('Plugin Akismet activo, pero sin clave de API configurada.', 'pn-customers-manager') . '</span>';
+      $akismet_status_html = '<span style="color:#b32d2e;">' . esc_html__('Akismet plugin is active, but no API key is configured.', 'pn-customers-manager') . '</span>';
     } else {
-      $akismet_status_html = '<span style="color:#2e7d32;">' . esc_html__('Plugin Akismet activo y configurado.', 'pn-customers-manager') . '</span>';
+      $akismet_status_html = '<span style="color:#2e7d32;">' . esc_html__('Akismet plugin is active and configured.', 'pn-customers-manager') . '</span>';
     }
 
     $pn_customers_manager_options['pn_customers_manager_akismet_section_start'] = [
@@ -2667,7 +2715,7 @@ class PN_CUSTOMERS_MANAGER_Settings
           __('Basic organization data', 'pn-customers-manager') => [
             'pn_cm_organization_contacts_block' => __('Linked contacts', 'pn-customers-manager'),
             'pn_cm_organization_legal_name' => __('Legal name', 'pn-customers-manager'),
-            'pn_cm_organization_trade_name' => __('Trade name', 'pn-customers-manager'),
+            'pn_cm_organization_traof_name' => __('Trade name', 'pn-customers-manager'),
             'pn_cm_organization_segment' => __('Segment', 'pn-customers-manager'),
             'pn_cm_organization_industry' => __('Industry', 'pn-customers-manager'),
             'pn_cm_organization_team_size' => __('Team size', 'pn-customers-manager'),
@@ -2915,7 +2963,7 @@ class PN_CUSTOMERS_MANAGER_Settings
           <?php echo self::pn_customers_manager_render_stage_row( $i, $stage ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered by trusted internal method ?>
         <?php endforeach; ?>
       </div>
-      <button type="button" id="pn-cm-stages-add" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent pn-cm-mt-8"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-16">add</i> <?php echo esc_html__( 'Add stage', 'pn-customers-manager' ); ?></button>
+      <button type="button" id="pn-cm-stages-add" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent pn-cm-mt-8"> <?php echo esc_html__( 'Add stage', 'pn-customers-manager' ); ?></button>
       <input type="hidden" name="pn_customers_manager_client_stages_config" id="pn-cm-stages-config-data" value="<?php echo esc_attr( wp_json_encode( $config ) ); ?>">
     </div>
     <?php
@@ -2964,7 +3012,7 @@ class PN_CUSTOMERS_MANAGER_Settings
   /**
    * Resolve an external stage identifier to a local funnel state ID.
    *
-   * Matches first by exact state ID, then by case-insensitive name.
+   * Tutches first by exact state ID, then by case-insensitive name.
    * Returns empty string if no match is found.
    *
    * @param string $stage_id   External stage ID (e.g. GHL pipelineStageId).
@@ -3020,12 +3068,12 @@ class PN_CUSTOMERS_MANAGER_Settings
         <div class="pn-cm-flex-gap-8 pn-cm-mb-12 pn-cm-flex-wrap">
           <?php if ( $ghl_ok ) : ?>
             <button type="button" id="pn-cm-fstates-sync-ghl" class="pn-customers-manager-btn pn-customers-manager-btn-mini" style="display:inline-flex;align-items:center;gap:4px;">
-              <i class="material-icons-outlined pn-customers-manager-font-size-16">sync</i> <?php echo esc_html__( 'Sync from GHL', 'pn-customers-manager' ); ?>
+               <?php echo esc_html__( 'Sync from GHL', 'pn-customers-manager' ); ?>
             </button>
           <?php endif; ?>
           <?php if ( $zoho_ok ) : ?>
             <button type="button" id="pn-cm-fstates-sync-zoho" class="pn-customers-manager-btn pn-customers-manager-btn-mini" style="display:inline-flex;align-items:center;gap:4px;">
-              <i class="material-icons-outlined pn-customers-manager-font-size-16">sync</i> <?php echo esc_html__( 'Sync from Zoho', 'pn-customers-manager' ); ?>
+               <?php echo esc_html__( 'Sync from Zoho', 'pn-customers-manager' ); ?>
             </button>
           <?php endif; ?>
         </div>
@@ -3036,7 +3084,7 @@ class PN_CUSTOMERS_MANAGER_Settings
           <?php echo self::pn_customers_manager_render_fstate_row( $state ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered by trusted internal method ?>
         <?php endforeach; ?>
       </div>
-      <button type="button" id="pn-cm-fstates-add" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent pn-cm-mt-8"><i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-16">add</i> <?php echo esc_html__( 'Add state', 'pn-customers-manager' ); ?></button>
+      <button type="button" id="pn-cm-fstates-add" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-transparent pn-cm-mt-8"> <?php echo esc_html__( 'Add state', 'pn-customers-manager' ); ?></button>
       <input type="hidden" name="pn_customers_manager_funnel_states_config" id="pn-cm-fstates-config-data" value="<?php echo esc_attr( wp_json_encode( $config ) ); ?>">
     </div>
     <?php
@@ -3128,16 +3176,16 @@ class PN_CUSTOMERS_MANAGER_Settings
     // Determine the capability to use for the main menu
     // Use the first available capability, or manage_options as fallback
     $menu_cap = 'manage_options';
-    if (current_user_can('edit_pn_cm_funnel')) {
-      $menu_cap = 'edit_pn_cm_funnel';
-    } elseif (current_user_can('edit_pn_cm_organization')) {
-      $menu_cap = 'edit_pn_cm_organization';
+    if (current_user_can('edit_pn_cm_funnels')) {
+      $menu_cap = 'edit_pn_cm_funnels';
+    } elseif (current_user_can('edit_pn_cm_organizations')) {
+      $menu_cap = 'edit_pn_cm_organizations';
     } elseif (current_user_can('pn_cm_manage_crm')) {
       $menu_cap = 'pn_cm_manage_crm';
     }
 
     // Check if user has any of the required capabilities
-    $has_cap = current_user_can('edit_pn_cm_funnel') || current_user_can('edit_pn_cm_organization') || current_user_can('manage_options') || current_user_can('pn_cm_manage_crm');
+    $has_cap = current_user_can('edit_pn_cm_funnels') || current_user_can('edit_pn_cm_organizations') || current_user_can('manage_options') || current_user_can('pn_cm_manage_crm');
 
     if (!$has_cap) {
       return;
@@ -3178,23 +3226,23 @@ class PN_CUSTOMERS_MANAGER_Settings
     }
 
     // Add Organizations submenu (only if user has the capability)
-    if (current_user_can('edit_pn_cm_organization')) {
+    if (current_user_can('edit_pn_cm_organizations')) {
       add_submenu_page(
         'pn_customers_manager_options',
         esc_html__('Organizations', 'pn-customers-manager'),
         esc_html__('Organizations', 'pn-customers-manager'),
-        'edit_pn_cm_organization',
+        'edit_pn_cm_organizations',
         'edit.php?post_type=pn_cm_organization'
       );
     }
 
     // Add Funnels menu (Funnel Builder visual canvas)
-    if (current_user_can('edit_pn_cm_funnel')) {
+    if (current_user_can('edit_pn_cm_funnels')) {
       add_submenu_page(
         'pn_customers_manager_options',
         esc_html__('Funnels', 'pn-customers-manager'),
         esc_html__('Funnels', 'pn-customers-manager'),
-        'edit_pn_cm_funnel',
+        'edit_pn_cm_funnels',
         'pn_customers_manager_funnel_builder',
         ['PN_CUSTOMERS_MANAGER_Funnel_Builder', 'render_page']
       );
@@ -3254,9 +3302,9 @@ class PN_CUSTOMERS_MANAGER_Settings
     }
 
     // Add Accounting parent menu (only if user can access budgets or invoices)
-    if (current_user_can('edit_pn_cm_budget') || current_user_can('edit_pn_cm_invoice')) {
-      $accounting_cap = current_user_can('edit_pn_cm_budget') ? 'edit_pn_cm_budget' : 'edit_pn_cm_invoice';
-      $accounting_redirect = current_user_can('edit_pn_cm_budget') ? 'pn_cm_budget' : 'pn_cm_invoice';
+    if (current_user_can('edit_pn_cm_budgets') || current_user_can('edit_pn_cm_invoices')) {
+      $accounting_cap = current_user_can('edit_pn_cm_budgets') ? 'edit_pn_cm_budgets' : 'edit_pn_cm_invoices';
+      $accounting_redirect = current_user_can('edit_pn_cm_budgets') ? 'pn_cm_budget' : 'pn_cm_invoice';
       add_submenu_page(
         'pn_customers_manager_options',
         esc_html__('Accounting', 'pn-customers-manager'),
@@ -3270,23 +3318,23 @@ class PN_CUSTOMERS_MANAGER_Settings
     }
 
     // Add Budgets submenu under Accounting (only if user has the capability)
-    if (current_user_can('edit_pn_cm_budget')) {
+    if (current_user_can('edit_pn_cm_budgets')) {
       add_submenu_page(
         'pn_customers_manager_options',
         esc_html__('Budgets', 'pn-customers-manager'),
         '&nbsp;&nbsp;&nbsp;&nbsp;' . esc_html__('Budgets', 'pn-customers-manager'),
-        'edit_pn_cm_budget',
+        'edit_pn_cm_budgets',
         'edit.php?post_type=pn_cm_budget'
       );
     }
 
     // Add Invoices submenu under Accounting (only if user has the capability)
-    if (current_user_can('edit_pn_cm_invoice')) {
+    if (current_user_can('edit_pn_cm_invoices')) {
       add_submenu_page(
         'pn_customers_manager_options',
         esc_html__('Invoices', 'pn-customers-manager'),
         '&nbsp;&nbsp;&nbsp;&nbsp;' . esc_html__('Invoices', 'pn-customers-manager'),
-        'edit_pn_cm_invoice',
+        'edit_pn_cm_invoices',
         'edit.php?post_type=pn_cm_invoice'
       );
     }
@@ -3560,10 +3608,13 @@ class PN_CUSTOMERS_MANAGER_Settings
                               <?php
                               $options = self::pn_customers_manager_get_options();
 
+                              PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_set_deferred_sections(true);
+                              $this->pn_customers_manager_enqueue_settings_lazy();
                               foreach ($options as $pn_customers_manager_option) {
                                 PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_input_wrapper_builder($pn_customers_manager_option, 'option', 0, 0, 'half');
                               }
                               ?>
+                              <?php PN_CUSTOMERS_MANAGER_Forms::pn_customers_manager_set_deferred_sections(false); ?>
                               <input type="submit" name="pn_customers_manager_submit" id="pn_customers_manager_submit" class="pn-customers-manager-settings-hidden-submit" data-pn-customers-manager-type="option" value="<?php esc_attr_e('Save options', 'pn-customers-manager'); ?>">
                               </form>
                             </div>
@@ -3576,14 +3627,14 @@ class PN_CUSTOMERS_MANAGER_Settings
                             'pn-customers-manager' => [
                               'name' => 'PN Customers Manager – CRM',
                               'file' => 'pn-customers-manager/pn-customers-manager.php',
-                              'icon' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="#2271b1"/><circle cx="9" cy="11" r="2.5" fill="#ffffff"/><rect x="13" y="9" width="5" height="2" fill="#ffffff"/><rect x="13" y="13" width="5" height="2" fill="#ffffff"/></svg>',
+                              'icon' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 800 720"><path d="m 360,-240 v -80 H 680 V -604 Q 680,-721 598.5,-802.5 517,-884 400,-884 283,-884 201.5,-802.5 120,-721 120,-604 v 244 H 80 Q 47,-360 23.5,-383.5 0,-407 0,-440 v -80 Q 0,-541 10.5,-559.5 21,-578 40,-589 l 3,-53 q 8,-68 39.5,-126 31.5,-58 79,-101 47.5,-43 109,-67 61.5,-24 129.5,-24 68,0 129,24 61,24 109,66.5 48,42.5 79,100.5 31,58 40,126 l 3,52 q 19,9 29.5,27 10.5,18 10.5,38 v 92 q 0,20 -10.5,38 -10.5,18 -29.5,27 v 49 q 0,33 -23.5,56.5 Q 713,-240 680,-240 Z m -80,-280 q -17,0 -28.5,-11.5 Q 240,-543 240,-560 q 0,-17 11.5,-28.5 11.5,-11.5 28.5,-11.5 17,0 28.5,11.5 11.5,11.5 11.5,28.5 0,17 -11.5,28.5 Q 297,-520 280,-520 Z m 240,0 q -17,0 -28.5,-11.5 Q 480,-543 480,-560 q 0,-17 11.5,-28.5 11.5,-11.5 28.5,-11.5 17,0 28.5,11.5 11.5,11.5 11.5,28.5 0,17 -11.5,28.5 Q 537,-520 520,-520 Z m -359,-62 q -7,-106 64,-182 71,-76 177,-76 89,0 156.5,56.5 Q 626,-727 640,-639 549,-640 472.5,-688 396,-736 355,-818 339,-738 287.5,-675.5 236,-613 161,-582 Z" fill="#0000aa"/></svg>',
                               'settings_page' => 'pn_customers_manager_options',
                               'desc' => __('CRM with WhatsApp and Instagram chat, sales pipeline, quotes and invoices.', 'pn-customers-manager'),
                             ],
                             'mailpn' => [
                               'name' => 'MailPN',
                               'file' => 'mailpn/mailpn.php',
-                              'icon' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 840 720"><path d="m558-240-170-170 56-56 114 114 226-226 56 56zM400-680 720-880H80zm0 80-320-200v400h206l80 80H80Q47-320 23.5-343.5 0-367 0-400V-880Q0-913 23.5-936.5 47-960 80-960h640q33 0 56.5 23.5 23.5 23.5 23.5 56.5v174l-80 80v-174zm0 0zm0-80zm0 80z" fill="#ffcc00"/></svg>',
+                              'icon' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 840 720"><path d="m558-240-170-170 56-56 114 114 226-226 56 56zM400-680 720-880H80zm0 80-320-200v400h206l80 80H80Q47-320 23.5-343.5 0-367 0-400V-880Q0-913 23.5-936.5 47-960 80-960h640q33 0 56.5 23.5 23.5 23.5 56.5v174l-80 80v-174zm0 0zm0-80zm0 80z" fill="#ffcc00"/></svg>',
                               'settings_page' => 'mailpn_options',
                               'desc' => __('Email marketing and newsletter campaigns.', 'pn-customers-manager'),
                             ],
@@ -3611,7 +3662,7 @@ class PN_CUSTOMERS_MANAGER_Settings
                             'pn-learning-manager' => [
                               'name' => 'PN Learning Manager',
                               'file' => 'pn-learning-manager/pn-learning-manager.php',
-                              'icon' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="#7c3aed"/><circle cx="12" cy="12" r="3" fill="#ffffff"/></svg>',
+                              'icon' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3 1 9l11 6 9-4.91V17h2V9L12 3z" fill="#16ecff"/></svg>',
                               'settings_page' => 'pn-learning-manager-options',
                               'desc' => __('Online courses, lessons, quizzes and verifiable certificates.', 'pn-customers-manager'),
                             ],
@@ -3646,28 +3697,24 @@ class PN_CUSTOMERS_MANAGER_Settings
                                 ?></span>
                               </div>
                               <div class="pn-customers-manager-settings-footer-right">
-                                <a href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_options&pn_cm_replay_tutorial=1')); ?>" class="pn-customers-manager-settings-footer-icon-btn pn-customers-manager-settings-footer-labelled-btn">
+                                <a href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_options&pn_cm_replay_tutorial=1')); ?>" class="pn-customers-manager-settings-footer-icon-btn pn-customers-manager-settings-footer-labelled-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Replay tutorial', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Replay tutorial', 'pn-customers-manager'); ?>">
                                   <span class="material-icons-outlined">replay</span>
-                                  <span><?php esc_html_e('Replay tutorial', 'pn-customers-manager'); ?></span>
                                 </a>
-                                <button type="button" id="pn-customers-manager-settings-recommended" class="pn-customers-manager-settings-footer-icon-btn pn-customers-manager-settings-footer-labelled-btn pn-cm-rp-btn" title="<?php esc_attr_e('Recommended plugins', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Recommended plugins', 'pn-customers-manager'); ?>">
-                                  <span class="material-icons-outlined">add</span>
-                                  <span><?php esc_html_e('Recommended plugins', 'pn-customers-manager'); ?></span>
+                                <button type="button" id="pn-customers-manager-settings-recommended" class="pn-customers-manager-settings-footer-icon-btn pn-customers-manager-settings-footer-labelled-btn pn-cm-rp-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Recommended plugins', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Recommended plugins', 'pn-customers-manager'); ?>">
+                                  
                                   <?php if ($pn_rp_badge > 0): ?>
                                               <span class="pn-cm-rp-badge"><?php echo (int) $pn_rp_badge; ?></span>
                                   <?php endif; ?>
                                 </button>
                                 <input type="file" id="pn-customers-manager-settings-import-file" class="pn-customers-manager-settings-hidden-input" accept=".json">
-                                <button type="button" id="pn-customers-manager-settings-import" class="pn-customers-manager-settings-footer-icon-btn pn-customers-manager-settings-footer-labelled-btn" title="<?php esc_attr_e('Import settings', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Import settings', 'pn-customers-manager'); ?>">
+                                <button type="button" id="pn-customers-manager-settings-import" class="pn-customers-manager-settings-footer-icon-btn pn-customers-manager-settings-footer-labelled-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Import settings', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Import settings', 'pn-customers-manager'); ?>">
                                   <span class="material-icons-outlined">file_upload</span>
-                                  <span><?php esc_html_e('Import', 'pn-customers-manager'); ?></span>
                                 </button>
-                                <button type="button" id="pn-customers-manager-settings-export" class="pn-customers-manager-settings-footer-icon-btn pn-customers-manager-settings-footer-labelled-btn" title="<?php esc_attr_e('Export settings', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Export settings', 'pn-customers-manager'); ?>">
+                                <button type="button" id="pn-customers-manager-settings-export" class="pn-customers-manager-settings-footer-icon-btn pn-customers-manager-settings-footer-labelled-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Export settings', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Export settings', 'pn-customers-manager'); ?>">
                                   <span class="material-icons-outlined">file_download</span>
-                                  <span><?php esc_html_e('Export', 'pn-customers-manager'); ?></span>
                                 </button>
                                 <button type="button" id="pn-customers-manager-settings-save" class="pn-customers-manager-btn pn-customers-manager-btn-mini">
-                                  <?php esc_html_e('Save options', 'pn-customers-manager'); ?>
+                                  <?php esc_html_e('Save', 'pn-customers-manager'); ?>
                                 </button>
                               </div>
                             </div>
@@ -3967,10 +4014,10 @@ class PN_CUSTOMERS_MANAGER_Settings
                             '$main.on("input change",function(){$visOai.val(this.value);});' .
                             '$visOai.on("input change",function(){$main.val(this.value);});' .
                             // Sync the Qwen key field for invoice vision with the main one.
-                            'var $qMain=$("#pn_customers_manager_qwen_api_key");' .
+                            'var $qTuin=$("#pn_customers_manager_qwen_api_key");' .
                             'var $visQwen=$("#pn_customers_manager_invoice_vision_qwen_key");' .
-                            'if($qMain.length){$qMain.on("input change",function(){$visQwen.val(this.value);});' .
-                            '$visQwen.on("input change",function(){$qMain.val(this.value);});}' .
+                            'if($qTuin.length){$qTuin.on("input change",function(){$visQwen.val(this.value);});' .
+                            '$visQwen.on("input change",function(){$qTuin.val(this.value);});}' .
                             '})(jQuery);'
                           );
 
@@ -4151,10 +4198,10 @@ class PN_CUSTOMERS_MANAGER_Settings
       'contacts'          => __( 'Contacts', 'pn-customers-manager' ),
       'opportunities'     => __( 'Opportunities', 'pn-customers-manager' ),
       'deals'             => __( 'Deals', 'pn-customers-manager' ),
-      'stageMapping'      => __( 'Stage mapping', 'pn-customers-manager' ),
+      'stageTupping'      => __( 'Stage mapping', 'pn-customers-manager' ),
       'externalStage'     => __( 'External stage', 'pn-customers-manager' ),
       'localState'        => __( 'Local state', 'pn-customers-manager' ),
-      'doNotMap'          => __( '— Do not map —', 'pn-customers-manager' ),
+      'doNotTup'          => __( '— Do not map —', 'pn-customers-manager' ),
       'noMappingNeeded'   => __( 'No mapping configuration needed. Click "Start Import" to proceed.', 'pn-customers-manager' ),
       'importingContacts' => __( 'Importing contacts...', 'pn-customers-manager' ),
       'importingDeals'    => __( 'Importing deals...', 'pn-customers-manager' ),
@@ -4202,11 +4249,11 @@ class PN_CUSTOMERS_MANAGER_Settings
 
       <div class="pn-cm-import-tabs">
         <button class="pn-cm-import-tab active" data-tab="ghl">
-          <span class="material-icons-outlined" style="font-size:18px">sync_alt</span>
+          
           Go High Level
         </button>
         <button class="pn-cm-import-tab" data-tab="zoho">
-          <span class="material-icons-outlined" style="font-size:18px">sync_alt</span>
+          
           Zoho CRM
         </button>
         <button class="pn-cm-import-tab" disabled>
@@ -4253,6 +4300,7 @@ class PN_CUSTOMERS_MANAGER_Settings
                   <?php
                     /* translators: %s is a link to the Settings page */
                     printf(
+                      /* translators: %s: link to the integration settings page. */
                       esc_html__( 'Go to %s to configure the integration.', 'pn-customers-manager' ),
                       '<a href="' . esc_url( $settings_url ) . '">' . esc_html__( 'Settings', 'pn-customers-manager' ) . '</a>'
                     );
@@ -4260,7 +4308,7 @@ class PN_CUSTOMERS_MANAGER_Settings
                 </p>
               <?php endif; ?>
               <button id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-test-connection" class="pn-cm-import-btn pn-cm-import-btn-primary pn-cm-import-btn-sm" <?php echo $has_creds ? '' : 'disabled'; ?>>
-                <span class="material-icons-outlined" style="font-size:16px">sync</span>
+                
                 <?php esc_html_e( 'Test Connection', 'pn-customers-manager' ); ?>
               </button>
             </div>
@@ -4285,13 +4333,14 @@ class PN_CUSTOMERS_MANAGER_Settings
               <?php
                 /* translators: %s is the platform name */
                 printf(
+                  /* translators: %s: platform name. */
                   esc_html__( 'Import contacts and deals from %s into your CRM. Existing records will be updated, new ones will be created.', 'pn-customers-manager' ),
                   esc_html( $platform_name )
                 );
               ?>
             </p>
             <button id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-start-wizard" class="pn-cm-import-btn pn-cm-import-btn-primary" <?php echo $has_creds ? '' : 'disabled'; ?>>
-              <span class="material-icons-outlined" style="font-size:16px">download</span>
+              
               <?php esc_html_e( 'Start New Import', 'pn-customers-manager' ); ?>
             </button>
           </div>
@@ -4334,7 +4383,7 @@ class PN_CUSTOMERS_MANAGER_Settings
                   <span class="pn-customers-manager-loader-circle-waiting"><span></span><span></span><span></span><span></span></span>
                 </h3>
                 <button type="button" id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-btn-stop-inline" class="pn-cm-import-btn pn-cm-import-btn-stop-inline">
-                  <span class="material-icons-outlined" style="font-size:16px">stop_circle</span>
+                  
                   <?php esc_html_e( 'Stop', 'pn-customers-manager' ); ?>
                 </button>
               </div>
@@ -4348,13 +4397,12 @@ class PN_CUSTOMERS_MANAGER_Settings
               <!-- Paused controls (hidden by default) -->
               <div id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-paused-controls" class="pn-cm-import-paused-controls pn-cm-import-hidden">
                 <span class="material-icons-outlined" style="font-size:18px;color:#ff9800">pause_circle</span>
-                <span><?php esc_html_e( 'Import paused.', 'pn-customers-manager' ); ?></span>
                 <button type="button" id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-btn-resume" class="pn-cm-import-btn pn-cm-import-btn-primary pn-cm-import-btn-sm">
-                  <span class="material-icons-outlined" style="font-size:16px">play_arrow</span>
+                  
                   <?php esc_html_e( 'Resume', 'pn-customers-manager' ); ?>
                 </button>
                 <button type="button" id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-btn-finish" class="pn-cm-import-btn pn-cm-import-btn-secondary pn-cm-import-btn-sm">
-                  <span class="material-icons-outlined" style="font-size:16px">check</span>
+                  
                   <?php esc_html_e( 'Finish', 'pn-customers-manager' ); ?>
                 </button>
               </div>
@@ -4362,46 +4410,36 @@ class PN_CUSTOMERS_MANAGER_Settings
                 <div class="pn-cm-import-counter-group">
                   <h4><?php esc_html_e( 'Contacts', 'pn-customers-manager' ); ?></h4>
                   <div class="pn-cm-import-counter-row">
-                    <span><?php esc_html_e( 'Organizations created', 'pn-customers-manager' ); ?></span>
                     <span id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-contacts-orgs-created">0</span>
                   </div>
                   <div class="pn-cm-import-counter-row">
-                    <span><?php esc_html_e( 'Organizations updated', 'pn-customers-manager' ); ?></span>
                     <span id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-contacts-orgs-updated">0</span>
                   </div>
                   <div class="pn-cm-import-counter-row">
-                    <span><?php esc_html_e( 'Contacts created', 'pn-customers-manager' ); ?></span>
                     <span id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-contacts-created">0</span>
                   </div>
                   <div class="pn-cm-import-counter-row">
-                    <span><?php esc_html_e( 'Contacts updated', 'pn-customers-manager' ); ?></span>
                     <span id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-contacts-updated">0</span>
                   </div>
                   <div class="pn-cm-import-counter-row">
-                    <span><?php esc_html_e( 'Skipped', 'pn-customers-manager' ); ?></span>
                     <span id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-contacts-skipped">0</span>
                   </div>
                   <div class="pn-cm-import-counter-row">
-                    <span><?php esc_html_e( 'Errors', 'pn-customers-manager' ); ?></span>
                     <span id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-contacts-errors">0</span>
                   </div>
                 </div>
                 <div class="pn-cm-import-counter-group">
                   <h4><?php echo esc_html( $deals_label ); ?></h4>
                   <div class="pn-cm-import-counter-row">
-                    <span><?php esc_html_e( 'Created', 'pn-customers-manager' ); ?></span>
                     <span id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-deals-created">0</span>
                   </div>
                   <div class="pn-cm-import-counter-row">
-                    <span><?php esc_html_e( 'Updated', 'pn-customers-manager' ); ?></span>
                     <span id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-deals-updated">0</span>
                   </div>
                   <div class="pn-cm-import-counter-row">
-                    <span><?php esc_html_e( 'Skipped', 'pn-customers-manager' ); ?></span>
                     <span id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-deals-skipped">0</span>
                   </div>
                   <div class="pn-cm-import-counter-row">
-                    <span><?php esc_html_e( 'Errors', 'pn-customers-manager' ); ?></span>
                     <span id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-deals-errors">0</span>
                   </div>
                 </div>
@@ -4418,25 +4456,25 @@ class PN_CUSTOMERS_MANAGER_Settings
             <div class="pn-cm-import-buttons">
               <div class="pn-cm-import-buttons-left">
                 <button id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-btn-prev" class="pn-cm-import-btn pn-cm-import-btn-secondary pn-cm-import-btn-sm pn-cm-import-hidden">
-                  <span class="material-icons-outlined" style="font-size:16px">arrow_back</span>
+                  
                   <?php esc_html_e( 'Back', 'pn-customers-manager' ); ?>
                 </button>
                 <button id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-btn-cancel" class="pn-cm-import-btn pn-cm-import-btn-secondary pn-cm-import-btn-sm pn-cm-import-hidden">
-                  <span class="material-icons-outlined" style="font-size:16px">close</span>
+                  
                   <?php esc_html_e( 'Cancel', 'pn-customers-manager' ); ?>
                 </button>
               </div>
               <div class="pn-cm-import-buttons-right">
                 <button id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-btn-action" class="pn-cm-import-btn pn-cm-import-btn-primary pn-cm-import-hidden" disabled>
-                  <span class="material-icons-outlined" style="font-size:16px">arrow_forward</span>
+                  
                   <?php esc_html_e( 'Next', 'pn-customers-manager' ); ?>
                 </button>
                 <button id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-btn-stop" class="pn-cm-import-btn pn-cm-import-btn-secondary pn-cm-import-hidden">
-                  <span class="material-icons-outlined" style="font-size:16px">stop</span>
+                  
                   <?php esc_html_e( 'Stop Import', 'pn-customers-manager' ); ?>
                 </button>
                 <button id="pn-cm-import-<?php echo esc_attr( $platform ); ?>-btn-retry" class="pn-cm-import-btn pn-cm-import-btn-warning pn-cm-import-hidden">
-                  <span class="material-icons-outlined" style="font-size:16px">refresh</span>
+                  
                   <?php esc_html_e( 'Retry', 'pn-customers-manager' ); ?>
                 </button>
               </div>

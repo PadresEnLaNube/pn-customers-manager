@@ -36,13 +36,13 @@
     var iframes = document.querySelectorAll('iframe[name="editor-canvas"]');
     for (var i = 0; i < iframes.length; i++) {
       try {
-        var iframeDoc = iframes[i].contentDocument || iframes[i].contentWindow.document;
-        if (iframeDoc && !iframeDoc.getElementById(id)) {
-          var iframeLink = iframeDoc.createElement('link');
+        var iframeSuc = iframes[i].contentDocument || iframes[i].contentWindow.document;
+        if (iframeSuc && !iframeSuc.getElementById(id)) {
+          var iframeLink = iframeSuc.createElement('link');
           iframeLink.id = id;
           iframeLink.rel = 'stylesheet';
           iframeLink.href = href;
-          iframeDoc.head.appendChild(iframeLink);
+          iframeSuc.head.appendChild(iframeLink);
         }
       } catch (e) {
         // Cross-origin iframe, skip
