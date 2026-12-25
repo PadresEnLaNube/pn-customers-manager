@@ -3655,7 +3655,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
         </button>
       </div>
       <div class="pn-cm-wa-topbar-right">
-        <select id="pn-cm-wa-per-page" class="pn-cm-wa-per-page-select">
+        <select aria-label="Results per page" id="pn-cm-wa-per-page" class="pn-cm-wa-per-page-select">
           <option value="10">10</option>
           <option value="20" selected>20</option>
           <option value="50">50</option>
@@ -3677,7 +3677,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       <div class="pn-cm-wa-drawer-body">
         <div class="pn-cm-wa-drawer-section">
           <label class="pn-cm-wa-panel-label"><?php esc_html_e('Sort by', 'pn-customers-manager'); ?></label>
-          <select id="pn-cm-wa-orderby" class="pn-cm-wa-panel-select">
+          <select aria-label="Sort by" id="pn-cm-wa-orderby" class="pn-cm-wa-panel-select">
             <option value="updated_at" selected><?php esc_html_e('Last activity', 'pn-customers-manager'); ?></option>
             <option value="created_at"><?php esc_html_e('Created', 'pn-customers-manager'); ?></option>
             <option value="contact_name"><?php esc_html_e('Name', 'pn-customers-manager'); ?></option>
@@ -3702,9 +3702,9 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       </div>
       <div class="pn-cm-wa-drawer-body">
         <div class="pn-cm-wa-drawer-section">
-          <input type="text" id="pn-cm-wa-search" class="pn-cm-wa-panel-input" placeholder="<?php esc_attr_e('Search by name, phone, message...', 'pn-customers-manager'); ?>" />
+          <input aria-label="Search by name, phone, message" type="text" id="pn-cm-wa-search" class="pn-cm-wa-panel-input" placeholder="<?php esc_attr_e('Search by name, phone, message...', 'pn-customers-manager'); ?>" />
           <label class="pn-cm-wa-panel-label"><?php esc_html_e('Status', 'pn-customers-manager'); ?></label>
-          <select id="pn-cm-wa-status-filter" class="pn-cm-wa-panel-select">
+          <select aria-label="Status" id="pn-cm-wa-status-filter" class="pn-cm-wa-panel-select">
             <option value=""><?php esc_html_e('All', 'pn-customers-manager'); ?></option>
             <option value="active"><?php esc_html_e('Active', 'pn-customers-manager'); ?></option>
             <option value="closed"><?php esc_html_e('Closed', 'pn-customers-manager'); ?></option>
@@ -3738,7 +3738,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
 
     <!-- Conversation detail popup (overlay inside the popup) -->
     <div id="pn-cm-wa-conv-overlay" class="pn-cm-wa-log-overlay" style="display:none;"></div>
-    <div id="pn-cm-wa-conv-popup" class="pn-cm-wa-conv-popup" style="display:none;">
+    <div id="pn-cm-wa-conv-popup" class="pn-cm-wa-conv-popup" style="display:none;" role="dialog" aria-modal="true">
       <div id="pn-cm-wa-conv-popup-content"></div>
     </div>
     <?php
@@ -3766,13 +3766,13 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
     ob_start();
     ?>
     <div class="pn-cm-wa-popup-header">
-      <div class="pn-cm-wa-popup-title">
+      <div class="pn-cm-wa-popup-title" role="heading" aria-level="2">
         <?php echo esc_html($conv->contact_name ?: $conv->phone_number); ?>
         <span class="pn-cm-wa-status pn-cm-wa-status-<?php echo esc_attr($conv->status); ?>">
           <?php echo $conv->status === 'active' ? esc_html__('Active', 'pn-customers-manager') : esc_html__('Closed', 'pn-customers-manager'); ?>
         </span>
       </div>
-      <button type="button" class="pn-cm-wa-popup-close"><span class="material-icons-outlined">close</span></button>
+      <button type="button" class="pn-cm-wa-popup-close" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><span class="material-icons-outlined">close</span></button>
     </div>
     <div class="pn-cm-wa-conv-meta">
       <span><strong><?php esc_html_e('Phone:', 'pn-customers-manager'); ?></strong> <?php echo esc_html($conv->phone_number); ?></span>
@@ -3894,9 +3894,9 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       </div>
 
       <!-- Log viewer popup (plugin popup class) pn-cm-plugin-popups-migration-20261221 -->
-      <div id="pn-cm-wa-log-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true">
+      <div id="pn-cm-wa-log-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true" role="dialog" aria-modal="true" aria-labelledby="pn-cm-wa-log-popup-title">
         <div class="pn-cm-wa-log-popup-header">
-          <h2>
+          <h2 id="pn-cm-wa-log-popup-title">
             <span class="material-icons-outlined pn-cm-icon-20 pn-cm-mr-6">article</span>
             <?php esc_html_e('WhatsApp AI Log', 'pn-customers-manager'); ?>
           </h2>
@@ -3905,7 +3905,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
               
               <?php esc_html_e('Copy', 'pn-customers-manager'); ?>
             </button>
-            <button type="button" id="pn-cm-wa-log-close" class="pn-customers-manager-popup-close-wrapper">
+            <button type="button" id="pn-cm-wa-log-close" class="pn-customers-manager-popup-close-wrapper" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>">
               <span class="material-icons-outlined">close</span>
             </button>
           </div>
@@ -3926,7 +3926,7 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
           </button>
         </div>
         <div class="pn-cm-wa-topbar-right">
-          <select id="pn-cm-wa-per-page" class="pn-cm-wa-per-page-select">
+          <select aria-label="Results per page" id="pn-cm-wa-per-page" class="pn-cm-wa-per-page-select">
             <option value="10">10</option>
             <option value="20" selected>20</option>
             <option value="50">50</option>
@@ -3943,12 +3943,12 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       <div id="pn-cm-wa-sort-drawer" class="pn-cm-wa-drawer">
         <div class="pn-cm-wa-drawer-header">
           <span class="pn-cm-wa-drawer-title"><?php esc_html_e('Sort', 'pn-customers-manager'); ?></span>
-          <button type="button" class="pn-cm-wa-drawer-close"><i class="material-icons-outlined">close</i></button>
+          <button type="button" class="pn-cm-wa-drawer-close" aria-label="<?php esc_attr_e( 'Close WhatsApp drawer', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
         </div>
         <div class="pn-cm-wa-drawer-body">
           <div class="pn-cm-wa-drawer-section">
             <label class="pn-cm-wa-panel-label"><?php esc_html_e('Sort by', 'pn-customers-manager'); ?></label>
-            <select id="pn-cm-wa-orderby" class="pn-cm-wa-panel-select">
+            <select aria-label="Sort by" id="pn-cm-wa-orderby" class="pn-cm-wa-panel-select">
               <option value="updated_at" selected><?php esc_html_e('Last activity', 'pn-customers-manager'); ?></option>
               <option value="created_at"><?php esc_html_e('Created', 'pn-customers-manager'); ?></option>
               <option value="contact_name"><?php esc_html_e('Name', 'pn-customers-manager'); ?></option>
@@ -3966,13 +3966,13 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       <div id="pn-cm-wa-filter-drawer" class="pn-cm-wa-drawer">
         <div class="pn-cm-wa-drawer-header">
           <span class="pn-cm-wa-drawer-title"><?php esc_html_e('Filter', 'pn-customers-manager'); ?></span>
-          <button type="button" class="pn-cm-wa-drawer-close"><i class="material-icons-outlined">close</i></button>
+          <button type="button" class="pn-cm-wa-drawer-close" aria-label="<?php esc_attr_e( 'Close WhatsApp drawer', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
         </div>
         <div class="pn-cm-wa-drawer-body">
           <div class="pn-cm-wa-drawer-section">
-            <input type="text" id="pn-cm-wa-search" class="pn-cm-wa-panel-input" placeholder="<?php esc_attr_e('Search by name, phone, message...', 'pn-customers-manager'); ?>" />
+            <input aria-label="Search by name, phone, message" type="text" id="pn-cm-wa-search" class="pn-cm-wa-panel-input" placeholder="<?php esc_attr_e('Search by name, phone, message...', 'pn-customers-manager'); ?>" />
             <label class="pn-cm-wa-panel-label"><?php esc_html_e('Status', 'pn-customers-manager'); ?></label>
-            <select id="pn-cm-wa-status-filter" class="pn-cm-wa-panel-select">
+            <select aria-label="Status" id="pn-cm-wa-status-filter" class="pn-cm-wa-panel-select">
               <option value=""><?php esc_html_e('All', 'pn-customers-manager'); ?></option>
               <option value="active"><?php esc_html_e('Active', 'pn-customers-manager'); ?></option>
               <option value="closed"><?php esc_html_e('Closed', 'pn-customers-manager'); ?></option>
@@ -4011,14 +4011,14 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
       <div id="pn-cm-wa-pagination"></div>
 
       <!-- Conversation detail popup (plugin popup class) pn-cm-plugin-popups-migration-20261221 -->
-      <div id="pn-cm-wa-conv-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true">
+      <div id="pn-cm-wa-conv-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true" role="dialog" aria-modal="true">
         <div id="pn-cm-wa-conv-popup-content"></div>
       </div>
 
       <!-- Statistics popup (plugin popup class) pn-cm-plugin-popups-migration-20261221 -->
-      <div id="pn-cm-wa-stats-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-full-size pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true">
+      <div id="pn-cm-wa-stats-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-full-size pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true" role="dialog" aria-modal="true" aria-labelledby="pn-cm-wa-stats-popup-title">
         <div class="pn-cm-wa-stats-popup-header">
-          <h2>
+          <h2 id="pn-cm-wa-stats-popup-title">
             <span class="material-icons-outlined pn-customers-manager-font-size-20">bar_chart</span>
             <?php esc_html_e('WhatsApp AI Statistics', 'pn-customers-manager'); ?>
           </h2>
@@ -4031,12 +4031,12 @@ class PN_CUSTOMERS_MANAGER_WhatsApp_AI {
               <button type="button" class="pn-cm-wa-stats-range-btn" data-range="custom"><?php esc_html_e('Custom', 'pn-customers-manager'); ?></button>
             </div>
             <div id="pn-cm-wa-stats-custom-dates" class="pn-cm-wa-stats-custom-dates">
-              <input type="date" id="pn-cm-wa-stats-date-from" />
+              <input aria-label="WhatsApp Stats Date From" type="date" id="pn-cm-wa-stats-date-from" />
               <span>&ndash;</span>
-              <input type="date" id="pn-cm-wa-stats-date-to" />
+              <input aria-label="WhatsApp Stats Date To" type="date" id="pn-cm-wa-stats-date-to" />
               <button type="button" class="button" id="pn-cm-wa-stats-apply-custom"><?php esc_html_e('Apply', 'pn-customers-manager'); ?></button>
             </div>
-            <button type="button" id="pn-cm-wa-stats-close" class="pn-customers-manager-popup-close-wrapper">
+            <button type="button" id="pn-cm-wa-stats-close" class="pn-customers-manager-popup-close-wrapper" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>">
               <span class="material-icons-outlined">close</span>
             </button>
           </div>

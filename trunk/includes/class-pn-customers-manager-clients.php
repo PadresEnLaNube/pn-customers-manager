@@ -511,7 +511,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
           </button>
         </div>
         <div class="pn-cm-clients-topbar-right">
-          <select id="pn-cm-clients-per-page" class="pn-cm-clients-per-page-select">
+          <select aria-label="Results per page" id="pn-cm-clients-per-page" class="pn-cm-clients-per-page-select">
             <option value="10">10</option>
             <option value="20" selected>20</option>
             <option value="50">50</option>
@@ -538,7 +538,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
         </div>
         <div class="pn-cm-clients-drawer-body">
           <div class="pn-cm-clients-drawer-section">
-            <select id="pn-cm-clients-orderby" class="pn-cm-clients-panel-select">
+            <select aria-label="Sort order" id="pn-cm-clients-orderby" class="pn-cm-clients-panel-select">
               <option value="date" selected><?php esc_html_e( 'Registration date', 'pn-customers-manager' ); ?></option>
               <option value="name"><?php esc_html_e( 'Name', 'pn-customers-manager' ); ?></option>
               <option value="email"><?php esc_html_e( 'Email', 'pn-customers-manager' ); ?></option>
@@ -562,9 +562,9 @@ class PN_CUSTOMERS_MANAGER_Clients {
         </div>
         <div class="pn-cm-clients-drawer-body">
           <div class="pn-cm-clients-drawer-section">
-            <input type="text" id="pn-cm-clients-search" class="pn-cm-clients-panel-input" placeholder="<?php esc_attr_e( 'Search by name, email...', 'pn-customers-manager' ); ?>" />
+            <input aria-label="Search by name, email" type="text" id="pn-cm-clients-search" class="pn-cm-clients-panel-input" placeholder="<?php esc_attr_e( 'Search by name, email...', 'pn-customers-manager' ); ?>" />
             <label class="pn-cm-clients-panel-label"><?php esc_html_e( 'Source', 'pn-customers-manager' ); ?></label>
-            <select id="pn-cm-clients-source-filter" class="pn-cm-clients-panel-select">
+            <select aria-label="Source" id="pn-cm-clients-source-filter" class="pn-cm-clients-panel-select">
               <option value=""><?php esc_html_e( 'All sources', 'pn-customers-manager' ); ?></option>
               <option value="manual"><?php esc_html_e( 'Manual', 'pn-customers-manager' ); ?></option>
               <option value="ghl">GoHighLevel (GHL)</option>
@@ -601,19 +601,19 @@ class PN_CUSTOMERS_MANAGER_Clients {
     </div>
 
     <div class="pn-customers-manager-popup-overlay pn-customers-manager-display-none-soft" style="display:none;"></div>
-    <div id="pn-cm-clients-detail-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;">
+    <div id="pn-cm-clients-detail-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;" role="dialog" aria-modal="true">
       <div class="pn-customers-manager-popup-content">
         <div id="pn-cm-clients-detail-body"></div>
       </div>
     </div>
 
-    <div id="pn-cm-clients-edit-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;">
+    <div id="pn-cm-clients-edit-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;" role="dialog" aria-modal="true">
       <div class="pn-customers-manager-popup-content">
         <div id="pn-cm-clients-edit-body"></div>
       </div>
     </div>
 
-    <div id="pn-cm-clients-dup-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;">
+    <div id="pn-cm-clients-dup-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;" role="dialog" aria-modal="true">
       <div class="pn-customers-manager-popup-content">
         <div id="pn-cm-clients-dup-body"></div>
       </div>
@@ -1887,10 +1887,10 @@ class PN_CUSTOMERS_MANAGER_Clients {
           <button type="button" class="pn-cm-clients-add-task-btn pn-customers-manager-btn pn-customers-manager-btn-transparent"> <?php esc_html_e( 'Add task', 'pn-customers-manager' ); ?></button>
           <div class="pn-cm-clients-add-task-form pn-cm-clients-add-form">
             <div class="pn-cm-clients-add-form-grid">
-              <div class="pn-cm-clients-add-form-field pn-cm-clients-add-form-field-full"><label><?php esc_html_e( 'Title', 'pn-customers-manager' ); ?></label><input type="text" name="task_title" /></div>
-              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Date', 'pn-customers-manager' ); ?></label><input type="date" name="task_date" /></div>
-              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Time', 'pn-customers-manager' ); ?></label><input type="time" name="task_time" /></div>
-              <div class="pn-cm-clients-add-form-field pn-cm-clients-add-form-field-full"><label><?php esc_html_e( 'Description', 'pn-customers-manager' ); ?></label><textarea name="task_description" rows="2"></textarea></div>
+              <div class="pn-cm-clients-add-form-field pn-cm-clients-add-form-field-full"><label><?php esc_html_e( 'Title', 'pn-customers-manager' ); ?></label><input aria-label="Title" type="text" name="task_title" /></div>
+              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Date', 'pn-customers-manager' ); ?></label><input aria-label="Date" type="date" name="task_date" /></div>
+              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Time', 'pn-customers-manager' ); ?></label><input aria-label="Time" type="time" name="task_time" /></div>
+              <div class="pn-cm-clients-add-form-field pn-cm-clients-add-form-field-full"><label><?php esc_html_e( 'Description', 'pn-customers-manager' ); ?></label><textarea aria-label="Description" name="task_description" rows="2"></textarea></div>
             </div>
             <div class="pn-cm-clients-add-form-actions"><button type="button" class="pn-cm-clients-save-task pn-customers-manager-btn pn-customers-manager-btn-transparent"><?php esc_html_e( 'Save', 'pn-customers-manager' ); ?></button></div>
           </div>
@@ -1918,9 +1918,9 @@ class PN_CUSTOMERS_MANAGER_Clients {
           <button type="button" class="pn-cm-clients-add-appt-btn pn-customers-manager-btn pn-customers-manager-btn-transparent"> <?php esc_html_e( 'Add appointment', 'pn-customers-manager' ); ?></button>
           <div class="pn-cm-clients-add-appt-form pn-cm-clients-add-form">
             <div class="pn-cm-clients-add-form-grid">
-              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Date', 'pn-customers-manager' ); ?></label><input type="date" name="appointment_date" /></div>
-              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Start time', 'pn-customers-manager' ); ?></label><input type="time" name="appointment_start_time" /></div>
-              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'End time', 'pn-customers-manager' ); ?></label><input type="time" name="appointment_end_time" /></div>
+              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Date', 'pn-customers-manager' ); ?></label><input aria-label="Date" type="date" name="appointment_date" /></div>
+              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Start time', 'pn-customers-manager' ); ?></label><input aria-label="Start time" type="time" name="appointment_start_time" /></div>
+              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'End time', 'pn-customers-manager' ); ?></label><input aria-label="End time" type="time" name="appointment_end_time" /></div>
             </div>
             <div class="pn-cm-clients-add-form-actions"><button type="button" class="pn-cm-clients-save-appt pn-customers-manager-btn pn-customers-manager-btn-transparent"><?php esc_html_e( 'Save', 'pn-customers-manager' ); ?></button></div>
           </div>
@@ -2505,18 +2505,18 @@ class PN_CUSTOMERS_MANAGER_Clients {
         <div class="pn-cm-clients-edit-row">
           <div class="pn-cm-clients-edit-field">
             <label><?php esc_html_e( 'First name', 'pn-customers-manager' ); ?></label>
-            <input type="text" name="first_name" value="<?php echo esc_attr( $fields['first_name'] ?? '' ); ?>" />
+            <input aria-label="First name" type="text" name="first_name" value="<?php echo esc_attr( $fields['first_name'] ?? '' ); ?>" />
           </div>
           <div class="pn-cm-clients-edit-field">
             <label><?php esc_html_e( 'Last name', 'pn-customers-manager' ); ?></label>
-            <input type="text" name="last_name" value="<?php echo esc_attr( $fields['last_name'] ?? '' ); ?>" />
+            <input aria-label="Last name" type="text" name="last_name" value="<?php echo esc_attr( $fields['last_name'] ?? '' ); ?>" />
           </div>
         </div>
       <?php else : ?>
         <div class="pn-cm-clients-edit-row">
           <div class="pn-cm-clients-edit-field pn-cm-clients-edit-field-full">
             <label><?php esc_html_e( 'Name', 'pn-customers-manager' ); ?></label>
-            <input type="text" name="name" value="<?php echo esc_attr( $fields['name'] ); ?>" />
+            <input aria-label="Name" type="text" name="name" value="<?php echo esc_attr( $fields['name'] ); ?>" />
           </div>
         </div>
       <?php endif; ?>
@@ -2524,22 +2524,22 @@ class PN_CUSTOMERS_MANAGER_Clients {
       <div class="pn-cm-clients-edit-row">
         <div class="pn-cm-clients-edit-field">
           <label><?php esc_html_e( 'Email', 'pn-customers-manager' ); ?></label>
-          <input type="email" name="email" value="<?php echo esc_attr( $fields['email'] ); ?>" />
+          <input aria-label="Email" type="email" name="email" value="<?php echo esc_attr( $fields['email'] ); ?>" />
         </div>
         <div class="pn-cm-clients-edit-field">
           <label><?php esc_html_e( 'Phone', 'pn-customers-manager' ); ?></label>
-          <input type="text" name="phone" value="<?php echo esc_attr( $fields['phone'] ); ?>" />
+          <input aria-label="Phone" type="text" name="phone" value="<?php echo esc_attr( $fields['phone'] ); ?>" />
         </div>
       </div>
 
       <div class="pn-cm-clients-edit-row">
         <div class="pn-cm-clients-edit-field">
           <label><?php esc_html_e( 'Company', 'pn-customers-manager' ); ?></label>
-          <input type="text" name="company" value="<?php echo esc_attr( $fields['company'] ); ?>" />
+          <input aria-label="Company" type="text" name="company" value="<?php echo esc_attr( $fields['company'] ); ?>" />
         </div>
         <div class="pn-cm-clients-edit-field">
           <label><?php esc_html_e( 'Stage', 'pn-customers-manager' ); ?></label>
-          <select name="stage">
+          <select aria-label="Stage" name="stage">
             <?php foreach ( $stages as $stage ) : ?>
               <option value="<?php echo esc_attr( $stage ); ?>" <?php selected( $fields['stage'], $stage ); ?>><?php echo esc_html( $stage ); ?></option>
             <?php endforeach; ?>
@@ -2552,7 +2552,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
           <div class="pn-cm-clients-edit-field">
             <label><?php esc_html_e( 'AI Paused', 'pn-customers-manager' ); ?></label>
             <label class="pn-customers-manager-switch">
-              <input type="checkbox" name="ai_paused" value="on" <?php checked( $fields['ai_paused'] ?? '', 'on' ); ?> />
+              <input aria-label="AI Paused" type="checkbox" name="ai_paused" value="on" <?php checked( $fields['ai_paused'] ?? '', 'on' ); ?> />
               <span class="pn-customers-manager-slider pn-customers-manager-round"></span>
             </label>
           </div>
@@ -2563,12 +2563,12 @@ class PN_CUSTOMERS_MANAGER_Clients {
       <div class="pn-cm-clients-edit-row">
         <div class="pn-cm-clients-edit-field">
           <label><?php esc_html_e( 'Website', 'pn-customers-manager' ); ?></label>
-          <input type="url" name="website" value="<?php echo esc_attr( $fields['website'] ); ?>" />
+          <input aria-label="Website" type="url" name="website" value="<?php echo esc_attr( $fields['website'] ); ?>" />
         </div>
         <?php if ( $client_type === 'organization' ) : ?>
           <div class="pn-cm-clients-edit-field">
             <label><?php esc_html_e( 'LinkedIn', 'pn-customers-manager' ); ?></label>
-            <input type="url" name="linkedin" value="<?php echo esc_attr( $fields['linkedin'] ); ?>" />
+            <input aria-label="LinkedIn" type="url" name="linkedin" value="<?php echo esc_attr( $fields['linkedin'] ); ?>" />
           </div>
         <?php else : ?>
           <div class="pn-cm-clients-edit-field"></div>
@@ -2579,7 +2579,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
         <div class="pn-cm-clients-edit-row">
           <div class="pn-cm-clients-edit-field">
             <label><?php esc_html_e( 'Tax ID', 'pn-customers-manager' ); ?></label>
-            <input type="text" name="cif" value="<?php echo esc_attr( $fields['cif'] ); ?>" />
+            <input aria-label="Tax ID" type="text" name="cif" value="<?php echo esc_attr( $fields['cif'] ); ?>" />
           </div>
           <div class="pn-cm-clients-edit-field"></div>
         </div>
@@ -2590,29 +2590,29 @@ class PN_CUSTOMERS_MANAGER_Clients {
       <div class="pn-cm-clients-edit-row">
         <div class="pn-cm-clients-edit-field pn-cm-clients-edit-field-full">
           <label><?php esc_html_e( 'Street address', 'pn-customers-manager' ); ?></label>
-          <input type="text" name="address" value="<?php echo esc_attr( $fields['address'] ); ?>" />
+          <input aria-label="Street address" type="text" name="address" value="<?php echo esc_attr( $fields['address'] ); ?>" />
         </div>
       </div>
 
       <div class="pn-cm-clients-edit-row">
         <div class="pn-cm-clients-edit-field">
           <label><?php esc_html_e( 'City', 'pn-customers-manager' ); ?></label>
-          <input type="text" name="city" value="<?php echo esc_attr( $fields['city'] ); ?>" />
+          <input aria-label="City" type="text" name="city" value="<?php echo esc_attr( $fields['city'] ); ?>" />
         </div>
         <div class="pn-cm-clients-edit-field">
           <label><?php esc_html_e( 'Region / State', 'pn-customers-manager' ); ?></label>
-          <input type="text" name="region" value="<?php echo esc_attr( $fields['region'] ); ?>" />
+          <input aria-label="Region / State" type="text" name="region" value="<?php echo esc_attr( $fields['region'] ); ?>" />
         </div>
       </div>
 
       <div class="pn-cm-clients-edit-row">
         <div class="pn-cm-clients-edit-field">
           <label><?php esc_html_e( 'Postal code', 'pn-customers-manager' ); ?></label>
-          <input type="text" name="postal_code" value="<?php echo esc_attr( $fields['postal_code'] ); ?>" />
+          <input aria-label="Postal code" type="text" name="postal_code" value="<?php echo esc_attr( $fields['postal_code'] ); ?>" />
         </div>
         <div class="pn-cm-clients-edit-field">
           <label><?php esc_html_e( 'Country (ISO code)', 'pn-customers-manager' ); ?></label>
-          <input type="text" name="country" value="<?php echo esc_attr( $fields['country'] ); ?>" maxlength="2" style="text-transform:uppercase;" />
+          <input aria-label="Country (ISO code)" type="text" name="country" value="<?php echo esc_attr( $fields['country'] ); ?>" maxlength="2" style="text-transform:uppercase;" />
         </div>
       </div>
 
@@ -3114,7 +3114,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
           </button>
         </div>
         <div class="pn-cm-clients-topbar-right">
-          <select id="pn-cm-clients-per-page" class="pn-cm-clients-per-page-select">
+          <select aria-label="Results per page" id="pn-cm-clients-per-page" class="pn-cm-clients-per-page-select">
             <option value="10"<?php selected( $per_page, 10 ); ?>>10</option>
             <option value="20"<?php selected( $per_page, 20 ); ?>>20</option>
             <option value="50"<?php selected( $per_page, 50 ); ?>>50</option>
@@ -3141,7 +3141,7 @@ class PN_CUSTOMERS_MANAGER_Clients {
         </div>
         <div class="pn-cm-clients-drawer-body">
           <div class="pn-cm-clients-drawer-section">
-            <select id="pn-cm-clients-orderby" class="pn-cm-clients-panel-select">
+            <select aria-label="Sort order" id="pn-cm-clients-orderby" class="pn-cm-clients-panel-select">
               <option value="date" selected><?php esc_html_e( 'Registration date', 'pn-customers-manager' ); ?></option>
               <option value="name"><?php esc_html_e( 'Name', 'pn-customers-manager' ); ?></option>
               <option value="email"><?php esc_html_e( 'Email', 'pn-customers-manager' ); ?></option>
@@ -3167,11 +3167,11 @@ class PN_CUSTOMERS_MANAGER_Clients {
         <div class="pn-cm-clients-drawer-body">
           <div class="pn-cm-clients-drawer-section">
             <?php if ( $show_search ) : ?>
-            <input type="text" id="pn-cm-clients-search" class="pn-cm-clients-panel-input" placeholder="<?php esc_attr_e( 'Search by name, email...', 'pn-customers-manager' ); ?>" />
+            <input aria-label="Search by name, email" type="text" id="pn-cm-clients-search" class="pn-cm-clients-panel-input" placeholder="<?php esc_attr_e( 'Search by name, email...', 'pn-customers-manager' ); ?>" />
             <?php endif; ?>
             <?php if ( $show_filter ) : ?>
             <label class="pn-cm-clients-panel-label"><?php esc_html_e( 'Source', 'pn-customers-manager' ); ?></label>
-            <select id="pn-cm-clients-source-filter" class="pn-cm-clients-panel-select">
+            <select aria-label="Source" id="pn-cm-clients-source-filter" class="pn-cm-clients-panel-select">
               <option value=""><?php esc_html_e( 'All sources', 'pn-customers-manager' ); ?></option>
               <option value="manual"><?php esc_html_e( 'Manual', 'pn-customers-manager' ); ?></option>
               <option value="ghl">GHL</option>
@@ -3191,19 +3191,19 @@ class PN_CUSTOMERS_MANAGER_Clients {
     </div>
 
     <div class="pn-customers-manager-popup-overlay pn-customers-manager-display-none-soft" style="display:none;"></div>
-    <div id="pn-cm-clients-detail-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;">
+    <div id="pn-cm-clients-detail-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;" role="dialog" aria-modal="true">
       <div class="pn-customers-manager-popup-content">
         <div id="pn-cm-clients-detail-body"></div>
       </div>
     </div>
 
-    <div id="pn-cm-clients-edit-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;">
+    <div id="pn-cm-clients-edit-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;" role="dialog" aria-modal="true">
       <div class="pn-customers-manager-popup-content">
         <div id="pn-cm-clients-edit-body"></div>
       </div>
     </div>
 
-    <div id="pn-cm-clients-dup-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;">
+    <div id="pn-cm-clients-dup-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;" role="dialog" aria-modal="true">
       <div class="pn-customers-manager-popup-content">
         <div id="pn-cm-clients-dup-body"></div>
       </div>

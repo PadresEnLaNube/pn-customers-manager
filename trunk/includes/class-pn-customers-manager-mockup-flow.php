@@ -152,7 +152,7 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 				<div class="pn-cm-mf-toolbar-spacer"></div>
 				<div class="pn-cm-mf-project-name-wrap">
 					<i class="material-icons-outlined pn-cm-mf-project-name-icon">folder_open</i>
-					<input type="text" class="pn-cm-mf-project-name-input" placeholder="<?php esc_attr_e('Project name', 'pn-customers-manager'); ?>" />
+					<input aria-label="Project name" type="text" class="pn-cm-mf-project-name-input" placeholder="<?php esc_attr_e('Project name', 'pn-customers-manager'); ?>" />
 				</div>
 				<span class="pn-cm-mf-zoom-display">100%</span>
 				<button type="button" class="button pn-cm-mf-btn pn-cm-mf-btn-download-all pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Download all mockups', 'pn-customers-manager'); ?>">
@@ -164,7 +164,7 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 				<button type="button" class="button pn-cm-mf-btn pn-cm-mf-btn-import pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Import JSON', 'pn-customers-manager'); ?>">
 					<i class="material-icons-outlined">cloud_upload</i>
 				</button>
-				<input type="file" class="pn-cm-mf-import-file" accept=".json" style="display:none;" />
+				<input aria-label="mockup Import File" type="file" class="pn-cm-mf-import-file" accept=".json" style="display:none;" />
 				<button type="button" class="button button-primary pn-cm-mf-btn-save pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Save', 'pn-customers-manager'); ?>">
 					<i class="material-icons-outlined">save</i>
 				</button>
@@ -460,7 +460,7 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 				<div class="pn-cm-mf-toolbar-spacer"></div>
 				<div class="pn-cm-mf-project-name-wrap">
 					<i class="material-icons-outlined pn-cm-mf-project-name-icon">folder_open</i>
-					<input type="text" class="pn-cm-mf-project-name-input" placeholder="<?php esc_attr_e('Project name', 'pn-customers-manager'); ?>" />
+					<input aria-label="Project name" type="text" class="pn-cm-mf-project-name-input" placeholder="<?php esc_attr_e('Project name', 'pn-customers-manager'); ?>" />
 				</div>
 				<span class="pn-cm-mf-zoom-display">100%</span>
 				<button type="button" class="button pn-cm-mf-btn pn-cm-mf-btn-download-all pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Download all mockups', 'pn-customers-manager'); ?>">
@@ -472,7 +472,7 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 				<button type="button" class="button pn-cm-mf-btn pn-cm-mf-btn-import pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Import JSON', 'pn-customers-manager'); ?>">
 					<i class="material-icons-outlined">cloud_upload</i>
 				</button>
-				<input type="file" class="pn-cm-mf-import-file" accept=".json" style="display:none;" />
+				<input aria-label="mockup Import File" type="file" class="pn-cm-mf-import-file" accept=".json" style="display:none;" />
 				<button type="button" class="button button-primary pn-cm-mf-btn-save pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Save', 'pn-customers-manager'); ?>">
 					<i class="material-icons-outlined">save</i>
 				</button>
@@ -1105,7 +1105,7 @@ class PN_CUSTOMERS_MANAGER_Mockup_Flow
 		<div class="pn-customers-manager-cpt-list pn-customers-manager-pn_cm_mockup_flow-list pn-customers-manager-max-width-1000 pn-customers-manager-margin-auto pn-customers-manager-mb-100 pn-customers-manager-pb-100">
 			<div class="pn-customers-manager-cpt-search-container pn-customers-manager-mb-20">
 				<div class="pn-customers-manager-cpt-search-wrapper">
-					<input type="text" class="pn-customers-manager-cpt-search-input pn-customers-manager-input pn-customers-manager-display-none" placeholder="<?php esc_attr_e('Filter...', 'pn-customers-manager'); ?>" />
+					<input aria-label="Filter" type="text" class="pn-customers-manager-cpt-search-input pn-customers-manager-input pn-customers-manager-display-none" placeholder="<?php esc_attr_e('Filter...', 'pn-customers-manager'); ?>" />
 					<i class="material-icons-outlined pn-customers-manager-cpt-search-toggle pn-customers-manager-tooltip" title="<?php esc_attr_e('Search Mockup Flows', 'pn-customers-manager'); ?>">search</i>
 
 					<a href="#" class="pn-customers-manager-popup-open-ajax pn-customers-manager-tooltip" title="<?php esc_attr_e('Add new Mockup Flow', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Add new Mockup Flow', 'pn-customers-manager'); ?>" data-pn-customers-manager-popup-id="pn-customers-manager-popup-pn_cm_mockup_flow-add" data-pn-customers-manager-ajax-type="pn_cm_mockup_flow_new">

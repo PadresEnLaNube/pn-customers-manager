@@ -946,7 +946,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
                       <input type="hidden" name="pn_cm_invoice_item_unit_price[]" value="0" />
                     </td>
                     <td colspan="5" class="pn-customers-manager-invoice-col-description">
-                      <input type="text" name="pn_cm_invoice_item_description[]" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-invoice-phase-input" value="<?php echo esc_attr($item['description']); ?>" />
+                      <input aria-label="Invoice Item Description" type="text" name="pn_cm_invoice_item_description[]" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-invoice-phase-input" value="<?php echo esc_attr($item['description']); ?>" />
                     </td>
                     <td class="pn-customers-manager-invoice-col-actions">
                       <a href="#" class="pn-cm-invoice-row-edit pn-customers-manager-text-decoration-none" title="<?php esc_attr_e('Edit', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Edit', 'pn-customers-manager'); ?>">
@@ -964,19 +964,19 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
                       <input type="hidden" name="pn_cm_invoice_item_id[]" value="<?php echo esc_attr($item['id']); ?>" />
                     </td>
                     <td class="pn-customers-manager-invoice-col-description">
-                      <input type="text" name="pn_cm_invoice_item_description[]" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($item['description']); ?>" />
+                      <input aria-label="Invoice Item Description" type="text" name="pn_cm_invoice_item_description[]" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($item['description']); ?>" />
                     </td>
                     <td class="pn-customers-manager-invoice-col-type">
-                      <select name="pn_cm_invoice_item_type[]" class="pn-customers-manager-select">
+                      <select aria-label="Invoice Item Type" name="pn_cm_invoice_item_type[]" class="pn-customers-manager-select">
                         <option value="hours" <?php selected($item['item_type'], 'hours'); ?>><?php esc_html_e('Hours', 'pn-customers-manager'); ?></option>
                         <option value="fixed" <?php selected($item['item_type'], 'fixed'); ?>><?php esc_html_e('Fixed', 'pn-customers-manager'); ?></option>
                       </select>
                     </td>
                     <td class="pn-customers-manager-invoice-col-quantity">
-                      <input type="number" name="pn_cm_invoice_item_quantity[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-quantity" value="<?php echo esc_attr($item['quantity']); ?>" step="0.01" />
+                      <input aria-label="Invoice Item Quantity" type="number" name="pn_cm_invoice_item_quantity[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-quantity" value="<?php echo esc_attr($item['quantity']); ?>" step="0.01" />
                     </td>
                     <td class="pn-customers-manager-invoice-col-price">
-                      <input type="number" name="pn_cm_invoice_item_unit_price[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-unit-price" value="<?php echo esc_attr($item['unit_price']); ?>" step="0.01" />
+                      <input aria-label="Invoice Item Unit Price" type="number" name="pn_cm_invoice_item_unit_price[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-unit-price" value="<?php echo esc_attr($item['unit_price']); ?>" step="0.01" />
                     </td>
                     <td class="pn-customers-manager-invoice-col-total">
                       <span class="pn-customers-manager-invoice-item-line-total"><?php echo esc_html(self::format_currency(floatval($item['quantity']) * floatval($item['unit_price']))); ?></span>
@@ -1081,7 +1081,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
       <div class="pn-customers-manager-invoice-public-link">
         <div class="pn-customers-manager-display-table pn-customers-manager-width-100-percent">
           <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-80-percent">
-            <input type="text" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-invoice-public-url" value="<?php echo esc_attr($public_url); ?>" readonly />
+            <input aria-label="Width 100 Percent Invoice Public URL" type="text" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-invoice-public-url" value="<?php echo esc_attr($public_url); ?>" readonly />
           </div>
           <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-text-align-right">
             <a href="#" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="<?php echo esc_attr($public_url); ?>">
@@ -1126,6 +1126,19 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
     ob_start();
     include PN_CUSTOMERS_MANAGER_DIR . 'templates/public/single-pn_cm_invoice.php';
     $html = ob_get_clean();
+
+    // Keep only the invoice itself in the PDF document. The public
+    // template renders a full web page, and the theme and other
+    // plugins print their own markup around the invoice (chat
+    // widgets, cookie banners, calls to action). The stylesheet
+    // below tries to hide everything except the invoice wrapper
+    // with a `body > *:not(...)` rule, but Dompdf does not apply
+    // :not() selectors, so that markup leaked into the exported
+    // PDF as extra pages of unrelated site text. Extract the
+    // wrapper element and rebuild a minimal document around it
+    // instead; the post-processing below (asset stripping, image
+    // rewriting, CSS injection) works exactly the same.
+    $html = self::pn_cm_extract_invoice_wrapper( $html );
 
     // Load the invoice CSS and inline it into the document.
     $css_path = PN_CUSTOMERS_MANAGER_DIR . 'assets/css/pn-customers-manager-invoice.css';
@@ -1422,11 +1435,86 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
       );
     }
 
+    // PDF rendering runs with remote fetching disabled (CRM-2), so
+    // images hosted on this very site — the company logo, the
+    // footer image and any uploads image in the body — are
+    // rewritten from their public URLs to local paths, which the
+    // PDF engine loads from disk (the flows add the content
+    // directory to its chroot). Only <img> sources are rewritten:
+    // links keep their public URLs. External image URLs are left
+    // untouched and are simply not fetched.
+    $pn_cm_img_src_to_local = static function ( $html_in, $base_url, $base_dir ) {
+      if ( '' === (string) $base_url || '' === (string) $base_dir ) {
+        return $html_in;
+      }
+      $result = preg_replace_callback(
+        '/(<img\b[^>]*?\bsrc=["\'])' . preg_quote( $base_url, '/' ) . '([^"\']*)(["\'])/i',
+        static function ( $m ) use ( $base_dir ) {
+          return $m[1] . $base_dir . $m[2] . $m[3];
+        },
+        $html_in
+      );
+      return null === $result ? $html_in : $result;
+    };
+    $pn_cm_uploads_dir = wp_get_upload_dir();
+    if ( ! empty( $pn_cm_uploads_dir['baseurl'] ) && ! empty( $pn_cm_uploads_dir['basedir'] ) ) {
+      $html = $pn_cm_img_src_to_local( $html, $pn_cm_uploads_dir['baseurl'], $pn_cm_uploads_dir['basedir'] );
+    }
+    if ( defined( 'WP_CONTENT_DIR' ) ) {
+      $html = $pn_cm_img_src_to_local( $html, content_url(), WP_CONTENT_DIR );
+    }
+
     // Inject our CSS into the <head>.
     $style_tag = '<style>' . $css . '</style>';
     $html      = preg_replace( '/<\/head>/i', $style_tag . '</head>', $html );
 
     return $html;
+  }
+
+  /**
+   * Extract the .pn-cm-invoice-wrapper element from a full page
+   * render and rebuild a minimal HTML document around it, so the
+   * PDF contains the invoice and nothing else. Returns the input
+   * unchanged when the wrapper cannot be located or balanced.
+   *
+   * @param string $html Full template output.
+   * @return string Minimal document containing only the invoice.
+   */
+  private static function pn_cm_extract_invoice_wrapper( $html ) {
+    if ( ! preg_match( '/<div\b[^>]*\bclass="[^"]*\bpn-cm-invoice-wrapper\b[^"]*"[^>]*>/i', $html, $m, PREG_OFFSET_CAPTURE ) ) {
+      return $html;
+    }
+    $start = $m[0][1];
+
+    // Scan <div> open/close tags from the wrapper start until its
+    // matching close tag.
+    $depth = 0;
+    $end   = null;
+    if ( preg_match_all( '/<div\b[^>]*>|<\/div\s*>/i', $html, $tags, PREG_OFFSET_CAPTURE, $start ) ) {
+      foreach ( $tags[0] as $tag ) {
+        if ( 0 === stripos( $tag[0], '</div' ) ) {
+          $depth--;
+          if ( 0 === $depth ) {
+            $end = $tag[1] + strlen( $tag[0] );
+            break;
+          }
+        } elseif ( '/' !== substr( $tag[0], -2, 1 ) ) {
+          $depth++;
+        }
+      }
+    }
+    if ( null === $end ) {
+      return $html;
+    }
+
+    $wrapper = substr( $html, $start, $end - $start );
+    $title   = '';
+    if ( preg_match( '/<title>(.*?)<\/title>/is', $html, $tm ) ) {
+      $title = $tm[1];
+    }
+
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' . $title . '</title></head>'
+      . '<body class="pn-customers-manager-invoice-public">' . $wrapper . '</body></html>';
   }
 
   /**
@@ -1788,7 +1876,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
         </tbody>
       </table>
       <div class="pn-customers-manager-mt-15 pn-customers-manager-text-align-right">
-        <input type="file" class="pn-cm-invoice-file-input" multiple style="display:none;" />
+        <input aria-label="Invoice File" type="file" class="pn-cm-invoice-file-input" multiple style="display:none;" />
         <a href="#" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-cm-invoice-file-upload-btn">
           
           <?php esc_html_e( 'Upload files', 'pn-customers-manager' ); ?>
@@ -1813,13 +1901,13 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
               if (!empty($key_value)) {
                 foreach ($key_value as $key => $value) {
                   if (strpos((string)$key, 'pn_customers_manager_') !== false) {
-                    ${$key} = $value;
                     delete_post_meta($element_id, $key);
                   }
                 }
               }
 
               $post_functions = new PN_CUSTOMERS_MANAGER_Functions_Post();
+              $pn_cm_invoice_title = isset($key_value['pn_cm_invoice_title']) ? $key_value['pn_cm_invoice_title'] : '';
               $invoice_id = $post_functions->pn_customers_manager_insert_post(esc_html($pn_cm_invoice_title), '', '', sanitize_title(esc_html($pn_cm_invoice_title)), 'pn_cm_invoice', 'publish', get_current_user_id());
 
               $invoice_type_val = isset($key_value['pn_cm_invoice_type']) ? $key_value['pn_cm_invoice_type'] : '';
@@ -1867,13 +1955,13 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
               if (!empty($key_value)) {
                 foreach ($key_value as $key => $value) {
                   if (strpos((string)$key, 'pn_customers_manager_') !== false) {
-                    ${$key} = $value;
                     delete_post_meta($element_id, $key);
                   }
                 }
               }
 
               $invoice_id = $element_id;
+              $pn_cm_invoice_title = isset($key_value['pn_cm_invoice_title']) ? $key_value['pn_cm_invoice_title'] : '';
               wp_update_post(['ID' => $invoice_id, 'post_title' => $pn_cm_invoice_title]);
 
               if (!empty($key_value)) {
@@ -1997,7 +2085,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
       <div class="pn-cm-invoice-drawer-body">
         <div class="pn-cm-invoice-drawer-section">
           <label class="pn-cm-invoice-panel-label"><?php esc_html_e( 'Sort by', 'pn-customers-manager' ); ?></label>
-          <select id="pn-cm-invoice-sort-field" class="pn-cm-invoice-panel-select pn-customers-manager-select">
+          <select aria-label="Sort by" id="pn-cm-invoice-sort-field" class="pn-cm-invoice-panel-select pn-customers-manager-select">
             <option value="date" selected><?php esc_html_e( 'Date', 'pn-customers-manager' ); ?></option>
             <option value="total"><?php esc_html_e( 'Total', 'pn-customers-manager' ); ?></option>
             <option value="number"><?php esc_html_e( 'Number', 'pn-customers-manager' ); ?></option>
@@ -2034,14 +2122,14 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
           </div>
 
           <label class="pn-cm-invoice-panel-label"><?php esc_html_e( 'Type', 'pn-customers-manager' ); ?></label>
-          <select id="pn-cm-invoice-filter-type" class="pn-cm-invoice-panel-select pn-customers-manager-select">
+          <select aria-label="Type" id="pn-cm-invoice-filter-type" class="pn-cm-invoice-panel-select pn-customers-manager-select">
             <option value="all"><?php esc_html_e( 'All', 'pn-customers-manager' ); ?></option>
             <option value="income"><?php esc_html_e( 'Income', 'pn-customers-manager' ); ?></option>
             <option value="expense"><?php esc_html_e( 'Expenses', 'pn-customers-manager' ); ?></option>
           </select>
 
           <label class="pn-cm-invoice-panel-label"><?php esc_html_e( 'Status', 'pn-customers-manager' ); ?></label>
-          <select id="pn-cm-invoice-filter-status" class="pn-cm-invoice-panel-select pn-customers-manager-select">
+          <select aria-label="Status" id="pn-cm-invoice-filter-status" class="pn-cm-invoice-panel-select pn-customers-manager-select">
             <option value="all"><?php esc_html_e( 'All', 'pn-customers-manager' ); ?></option>
             <option value="draft"><?php esc_html_e( 'Draft', 'pn-customers-manager' ); ?></option>
             <option value="sent"><?php esc_html_e( 'Sent', 'pn-customers-manager' ); ?></option>
@@ -2049,7 +2137,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
           </select>
 
           <label class="pn-cm-invoice-panel-label"><?php esc_html_e( 'Client', 'pn-customers-manager' ); ?></label>
-          <select id="pn-cm-invoice-filter-org" class="pn-cm-invoice-panel-select pn-customers-manager-select">
+          <select aria-label="Client" id="pn-cm-invoice-filter-org" class="pn-cm-invoice-panel-select pn-customers-manager-select">
             <option value="all"><?php esc_html_e( 'All', 'pn-customers-manager' ); ?></option>
             <?php foreach ( $org_names as $oname ) : ?>
               <option value="<?php echo esc_attr( $oname ); ?>"><?php echo esc_html( $oname ); ?></option>
@@ -2057,7 +2145,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
           </select>
 
           <label class="pn-cm-invoice-panel-label"><?php esc_html_e( 'Quarter', 'pn-customers-manager' ); ?></label>
-          <select id="pn-cm-invoice-filter-quarter" class="pn-cm-invoice-panel-select pn-customers-manager-select">
+          <select aria-label="Quarter" id="pn-cm-invoice-filter-quarter" class="pn-cm-invoice-panel-select pn-customers-manager-select">
             <option value="all"><?php esc_html_e( 'All', 'pn-customers-manager' ); ?></option>
             <?php
             foreach ( $invoice_years as $year ) :
@@ -2161,7 +2249,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
             <button type="button" id="pn-cm-invoice-search-toggle" class="pn-cm-invoice-icon-btn pn-customers-manager-tooltip pn-customers-manager-cpt-search-icon" title="<?php esc_attr_e('Search', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Search', 'pn-customers-manager'); ?>">
               <i class="material-icons-outlined">search</i>
             </button>
-            <input type="text" id="pn-cm-invoice-search" class="pn-customers-manager-cpt-search pn-cm-invoice-search-input" placeholder="<?php esc_attr_e('Search invoices…', 'pn-customers-manager'); ?>" style="display:none;" />
+            <input aria-label="Search invoices" type="text" id="pn-cm-invoice-search" class="pn-customers-manager-cpt-search pn-cm-invoice-search-input" placeholder="<?php esc_attr_e('Search invoices…', 'pn-customers-manager'); ?>" style="display:none;" />
 
             <!-- Bulk PDF / CSV / Add (right group) -->
             <a href="#" id="pn-cm-invoice-bulk-pdf-btn" class="pn-cm-invoice-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Download all PDFs', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Download all PDFs', 'pn-customers-manager'); ?>">
@@ -2546,7 +2634,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
         </div>
         <div class="pn-cm-invoice-guest-pw-form" style="display:none;">
           <div class="pn-cm-invoice-guest-pw-input-wrapper">
-            <input type="password" class="pn-cm-invoice-guest-pw-input" placeholder="<?php esc_attr_e( 'Password', 'pn-customers-manager' ); ?>" />
+            <input aria-label="Password" type="password" class="pn-cm-invoice-guest-pw-input" placeholder="<?php esc_attr_e( 'Password', 'pn-customers-manager' ); ?>" />
             <button type="button" class="pn-cm-invoice-guest-pw-eye" aria-label="<?php esc_attr_e( 'Show password', 'pn-customers-manager' ); ?>">
               <svg class="pn-cm-eye-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
               <svg class="pn-cm-eye-closed" style="display:none;" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
@@ -3034,7 +3122,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
           <button type="button" id="pn-cm-invoice-search-toggle" class="pn-cm-invoice-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Search', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Search', 'pn-customers-manager'); ?>">
             <i class="material-icons-outlined">search</i>
           </button>
-          <input type="text" id="pn-cm-invoice-search" class="pn-cm-invoice-search-input" placeholder="<?php esc_attr_e('Search invoices…', 'pn-customers-manager'); ?>" style="display:none;" />
+          <input aria-label="Search invoices" type="text" id="pn-cm-invoice-search" class="pn-cm-invoice-search-input" placeholder="<?php esc_attr_e('Search invoices…', 'pn-customers-manager'); ?>" style="display:none;" />
 
           <a href="#" id="pn-cm-invoice-bulk-pdf-btn" class="pn-cm-invoice-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Download all PDFs', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Download all PDFs', 'pn-customers-manager'); ?>">
             <i class="material-icons-outlined">picture_as_pdf</i>
@@ -3705,7 +3793,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Invoice {
           <span class="pn-cm-ai-upload-success-filename"></span>
           <a href="#" class="pn-cm-ai-upload-retry"><?php esc_html_e( 'Upload another', 'pn-customers-manager' ); ?></a>
         </div>
-        <input type="file" class="pn-cm-ai-upload-file-input" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" style="display:none;" />
+        <input aria-label="AI Upload File" type="file" class="pn-cm-ai-upload-file-input" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" style="display:none;" />
       </div>
       <input type="hidden" name="pn_cm_invoice_pending_temp_file" class="pn-cm-ai-upload-temp-file" value="" />
     </div>

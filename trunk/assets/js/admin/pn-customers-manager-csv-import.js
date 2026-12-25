@@ -42,17 +42,36 @@
   if (!overlay) return;
 
   /* Modal */
+  var csvLastFocused = null;
   function openModal() {
+    csvLastFocused = document.activeElement;
     showStep(1);
     fileInput.value = '';
     fileName.textContent = '';
     previewData = null;
     overlay.classList.add('pn-cm-csv-open');
+    if (closeBtn) { closeBtn.focus(); }
   }
 
   function closeModal() {
     overlay.classList.remove('pn-cm-csv-open');
+    if (csvLastFocused && document.contains(csvLastFocused)) { csvLastFocused.focus(); }
+    csvLastFocused = null;
   }
+
+  document.addEventListener('keydown', function(e){
+    if (!overlay.classList.contains('pn-cm-csv-open')) return;
+    if (e.key === 'Escape') { closeModal(); return; }
+    if (e.key !== 'Tab') return;
+    var modal = overlay.querySelector('.pn-cm-csv-modal');
+    if (!modal) return;
+    var focusable = modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled])');
+    focusable = Array.prototype.filter.call(focusable, function(el){ return el.offsetParent !== null; });
+    if (!focusable.length) { e.preventDefault(); return; }
+    var first = focusable[0], last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 
   closeBtn.addEventListener('click', closeModal);
   overlay.addEventListener('click', function(e){ if (e.target === overlay) closeModal(); });

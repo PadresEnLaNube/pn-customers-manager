@@ -304,10 +304,10 @@ class PN_CUSTOMERS_MANAGER_Csv_Import {
   private static function pn_customers_manager_csv_render_modal($template_url) {
     ?>
     <div id="pn-cm-csv-overlay" class="pn-cm-csv-overlay">
-      <div class="pn-cm-csv-modal">
+      <div class="pn-cm-csv-modal" role="dialog" aria-modal="true" aria-labelledby="pn-cm-csv-modal-title">
         <div class="pn-cm-csv-header">
-          <h2><?php esc_html_e('Import Organizations from CSV', 'pn-customers-manager'); ?></h2>
-          <button type="button" class="pn-cm-csv-close" id="pn-cm-csv-close">&times;</button>
+          <h2 id="pn-cm-csv-modal-title"><?php esc_html_e('Import Organizations from CSV', 'pn-customers-manager'); ?></h2>
+          <button type="button" class="pn-cm-csv-close" id="pn-cm-csv-close" aria-label="<?php esc_attr_e('Close', 'pn-customers-manager'); ?>">&times;</button>
         </div>
 
         <div class="pn-cm-csv-body">

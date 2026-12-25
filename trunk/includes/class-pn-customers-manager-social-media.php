@@ -796,11 +796,11 @@ class PN_CUSTOMERS_MANAGER_Social_Media
 			</div>
 
 			<div id="pn-cm-share-popup-<?php echo esc_attr($unique_id); ?>"
-				class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft">
+				class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" role="dialog" aria-modal="true" aria-labelledby="pn-cm-share-popup-title-<?php echo esc_attr($unique_id); ?>">
 				<div class="pn-customers-manager-popup-content">
 					<div class="pn-customers-manager-p-30">
 						<div class="pn-customers-manager-popup-header">
-							<h3><?php esc_html_e('Share', 'pn-customers-manager'); ?></h3>
+							<h3 id="pn-cm-share-popup-title-<?php echo esc_attr($unique_id); ?>"><?php esc_html_e('Share', 'pn-customers-manager'); ?></h3>
 						</div>
 						<div class="pn-cm-share-popup__body">
 							<button type="button" class="pn-cm-share-option"

@@ -279,7 +279,10 @@
   /* ──────────────────────────────────
      Modal: open / close
      ────────────────────────────────── */
+  var projLastFocused = null;
+
   function openModal() {
+    projLastFocused = document.activeElement;
     // Prefill the form with the current source/metric
     $('#pn-cm-proj-form-source').val(state.source);
     loadMetricsForForm(state.source, state.metric);
@@ -297,11 +300,28 @@
     $('#pn-cm-proj-form-status').text('');
 
     $('#pn-cm-proj-modal').css('display', 'flex');
+    var firstField = $('#pn-cm-proj-modal').find('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled])').filter(':visible').first();
+    if (firstField.length) { firstField.trigger('focus'); }
   }
 
   function closeModal() {
     $('#pn-cm-proj-modal').hide();
+    if (projLastFocused && document.contains(projLastFocused)) { projLastFocused.focus(); }
+    projLastFocused = null;
   }
+
+  // Escape closes the modal; Tab stays trapped inside it while open.
+  $(document).on('keydown', function (e) {
+    var $modal = $('#pn-cm-proj-modal');
+    if (!$modal.length || $modal.css('display') === 'none') { return; }
+    if (e.key === 'Escape') { closeModal(); return; }
+    if (e.key !== 'Tab') { return; }
+    var focusable = $modal.find('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled])').filter(':visible');
+    if (!focusable.length) { e.preventDefault(); return; }
+    var first = focusable.first()[0], last = focusable.last()[0];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 
   /* ──────────────────────────────────
      Form: load metric options for the given source

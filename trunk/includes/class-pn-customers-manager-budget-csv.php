@@ -180,10 +180,10 @@ class PN_CUSTOMERS_MANAGER_Budget_Csv {
 
   private static function pn_customers_manager_budget_csv_render_modal($template_url) {
     ?>
-    <div id="pn-customers-manager-popup-pn_cm_budget-csv-import" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true">
+    <div id="pn-customers-manager-popup-pn_cm_budget-csv-import" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true" role="dialog" aria-modal="true" aria-labelledby="pn-customers-manager-popup-pn_cm_budget-csv-import-title">
       <div class="pn-customers-manager-popup-content">
         <div class="pn-cm-csv-body pn-customers-manager-p-30">
-          <h3 class="pn-customers-manager-text-align-center pn-customers-manager-mt-0"><?php esc_html_e('Import Budgets from CSV', 'pn-customers-manager'); ?></h3>
+          <h3 id="pn-customers-manager-popup-pn_cm_budget-csv-import-title" class="pn-customers-manager-text-align-center pn-customers-manager-mt-0"><?php esc_html_e('Import Budgets from CSV', 'pn-customers-manager'); ?></h3>
 
           <!-- Step 1: Upload -->
           <div id="pn-cm-budget-csv-step-1" class="pn-cm-csv-step pn-cm-csv-active">

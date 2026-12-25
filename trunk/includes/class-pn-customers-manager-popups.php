@@ -35,11 +35,11 @@ class PN_CUSTOMERS_MANAGER_Popups {
 
         ob_start();
         ?>
-        <div id="<?php echo esc_attr($options['id']); ?>" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft <?php echo esc_attr($options['class']); ?>" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true">
+        <div id="<?php echo esc_attr($options['id']); ?>" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft <?php echo esc_attr($options['class']); ?>" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true" role="dialog" aria-modal="true">
             <div class="pn-customers-manager-popup-overlay"></div>
             <div class="pn-customers-manager-popup-content">
                 <?php if ($options['closeButton']) : ?>
-                    <button type="button" class="pn-customers-manager-popup-close"><i class="material-icons-outlined">close</i></button>
+                    <button type="button" class="pn-customers-manager-popup-close" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
                 <?php endif; ?>
                 <?php echo wp_kses_post($content); ?>
             </div>

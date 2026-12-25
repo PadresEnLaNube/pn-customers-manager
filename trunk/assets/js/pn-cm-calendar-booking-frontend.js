@@ -84,7 +84,7 @@
     var html = '';
     if (data.enableMemberDiscount) {
       html += '<label class="pn-cm-calendar-member-toggle">';
-      html += '<input type="checkbox" id="pn-cm-calendar-member-checkbox"' + (isMember ? ' checked' : '') + ' />';
+      html += '<input aria-label="Calendar Member Checkbox" type="checkbox" id="pn-cm-calendar-member-checkbox"' + (isMember ? ' checked' : '') + ' />';
       html += '<span class="pn-cm-calendar-member-toggle-label">' + escHtml(data.i18n.memberLabel) + '</span>';
       html += '</label>';
     }
@@ -380,7 +380,7 @@
     var html = '<div class="pn-cm-calendar-qty-selector">';
     html += '<span class="pn-cm-calendar-qty-label">' + data.i18n.plazas + ':</span>';
     html += '<button type="button" class="pn-cm-calendar-qty-btn pn-cm-calendar-qty-minus" id="pn-cm-calendar-qty-minus">−</button>';
-    html += '<input type="number" class="pn-cm-calendar-qty-value" id="pn-cm-calendar-qty-value" value="' + qty + '" min="1" max="100" />';
+    html += '<input aria-label="Calendar Qty Value" type="number" class="pn-cm-calendar-qty-value" id="pn-cm-calendar-qty-value" value="' + qty + '" min="1" max="100" />';
     html += '<button type="button" class="pn-cm-calendar-qty-btn pn-cm-calendar-qty-plus" id="pn-cm-calendar-qty-plus">+</button>';
     html += '</div>';
     return html;
@@ -661,7 +661,7 @@
 
       html += '<div class="' + optCls + '">';
       html += '<span class="pn-cm-calendar-group-dist-name">' + escHtml(g.label) + '</span>';
-      html += '<input type="number" class="pn-cm-calendar-group-dist-input" data-group-id="' + g.id + '" ';
+      html += '<input aria-label="' + G.id + '" type="number" class="pn-cm-calendar-group-dist-input" data-group-id="' + g.id + '" ';
       html += 'value="' + currentVal + '" min="0" max="' + groupAvail + '"';
       if (isGroupFull) html += ' disabled';
       html += ' />';

@@ -163,12 +163,12 @@ body.pn-customers-manager-budget-public > *:not(.pn-cm-budget-wrapper):not(.pn-c
 
 .pn-cm-budget-status-draft {
     background: #e9ecef;
-    color: #6c757d;
+    color: #5b636a;
 }
 
 .pn-cm-budget-status-sent {
     background: #d4edfc;
-    color: #0a6cba;
+    color: #0963ab;
 }
 
 .pn-cm-budget-status-accepted {
@@ -522,7 +522,7 @@ body.pn-customers-manager-budget-public > *:not(.pn-cm-budget-wrapper):not(.pn-c
     padding: 2px 8px;
     border-radius: 10px;
     background: #fff3e0;
-    color: #e65100;
+    color: #c34500;
     font-weight: 600;
     white-space: nowrap;
 }
@@ -593,7 +593,7 @@ body.pn-customers-manager-budget-public > *:not(.pn-cm-budget-wrapper):not(.pn-c
 }
 
 .pn-cm-budget-btn-accept {
-    background: #28a745;
+    background: #1f8235;
     color: #fff;
 }
 
@@ -603,12 +603,12 @@ body.pn-customers-manager-budget-public > *:not(.pn-cm-budget-wrapper):not(.pn-c
 
 .pn-cm-budget-btn-reject {
     background: #fff;
-    color: #dc3545;
+    color: #d72536;
     border: 2px solid #dc3545;
 }
 
 .pn-cm-budget-btn-reject:hover {
-    background: #dc3545;
+    background: #d72536;
     color: #fff;
 }
 
@@ -1208,8 +1208,8 @@ body.pn-customers-manager-budget-public > *:not(.pn-cm-budget-wrapper):not(.pn-c
     text-transform: uppercase;
 }
 
-.pn-cm-budget-list-status-draft { background: #e9ecef; color: #6c757d; }
-.pn-cm-budget-list-status-sent { background: #d4edfc; color: #0a6cba; }
+.pn-cm-budget-list-status-draft { background: #e9ecef; color: #5b636a; }
+.pn-cm-budget-list-status-sent { background: #d4edfc; color: #0963ab; }
 .pn-cm-budget-list-status-accepted { background: #d4edda; color: #155724; }
 .pn-cm-budget-list-status-rejected { background: #f8d7da; color: #721c24; }
 
@@ -2590,8 +2590,9 @@ body.pn-customers-manager-budget-public .pn-customers-manager-popup-close-wrappe
     position: absolute;
     top: 12px;
     right: 12px;
-    background: none;
-    border: none;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
     font-size: 22px;
     cursor: pointer;
     color: #666;
@@ -2603,7 +2604,7 @@ body.pn-customers-manager-budget-public .pn-customers-manager-popup-close-wrappe
 }
 
 body.pn-customers-manager-budget-public .pn-customers-manager-popup-close-wrapper:hover {
-    background: #f0f0f0;
+    background: rgba(0, 0, 0, 0.06) !important;
     color: #1d2327;
 }
 
@@ -4272,8 +4273,9 @@ body.admin-bar .pn-cm-budget-drawer-overlay {
   color: #1d2327;
 }
 .pn-cm-budget-drawer-close {
-  background: none;
-  border: none;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
   cursor: pointer;
   color: #50575e;
   padding: 0;
@@ -4281,6 +4283,7 @@ body.admin-bar .pn-cm-budget-drawer-overlay {
 }
 .pn-cm-budget-drawer-close:hover {
   color: #d63638;
+  background: rgba(0, 0, 0, 0.06) !important;
 }
 .pn-cm-budget-drawer-close i {
   font-size: 20px;
@@ -4310,7 +4313,7 @@ body.admin-bar .pn-cm-budget-drawer-overlay {
 }
 .pn-cm-budget-drawer-header-btn:hover {
   background: #f0f0f0;
-  color: #d63638;
+  color: #cd2a2c;
 }
 .pn-cm-budget-drawer-body .pn-customers-manager-selector {
   margin-bottom: 10px;

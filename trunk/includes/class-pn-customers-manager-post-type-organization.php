@@ -1244,13 +1244,14 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
               if (!empty($key_value)) {
                 foreach ($key_value as $key => $value) {
                   if (strpos((string)$key, 'pn_customers_manager_') !== false) {
-                    ${$key} = $value;
                     delete_post_meta($element_id, $key);
                   }
                 }
               }
 
               $post_functions = new PN_CUSTOMERS_MANAGER_Functions_Post();
+              $pn_cm_organization_title = isset($key_value['pn_cm_organization_title']) ? $key_value['pn_cm_organization_title'] : '';
+              $pn_cm_organization_description = isset($key_value['pn_cm_organization_description']) ? $key_value['pn_cm_organization_description'] : '';
               $organization_id = $post_functions->pn_customers_manager_insert_post(esc_html($pn_cm_organization_title), $pn_cm_organization_description, '', sanitize_title(esc_html($pn_cm_organization_title)), 'pn_cm_organization', 'publish', get_current_user_id());
 
               if (!empty($key_value)) {
@@ -1264,13 +1265,14 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
               if (!empty($key_value)) {
                 foreach ($key_value as $key => $value) {
                   if (strpos((string)$key, 'pn_customers_manager_') !== false) {
-                    ${$key} = $value;
                     delete_post_meta($element_id, $key);
                   }
                 }
               }
 
               $organization_id = $element_id;
+              $pn_cm_organization_title = isset($key_value['pn_cm_organization_title']) ? $key_value['pn_cm_organization_title'] : '';
+              $pn_cm_organization_description = isset($key_value['pn_cm_organization_description']) ? $key_value['pn_cm_organization_description'] : '';
               wp_update_post(['ID' => $organization_id, 'post_title' => $pn_cm_organization_title, 'post_content' => $pn_cm_organization_description,]);
 
               if (!empty($key_value)) {
@@ -1400,7 +1402,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
           </button>
         </div>
         <div class="pn-cm-clients-topbar-right">
-          <select id="pn-cm-orgs-per-page" class="pn-cm-clients-per-page-select">
+          <select aria-label="Results per page" id="pn-cm-orgs-per-page" class="pn-cm-clients-per-page-select">
             <option value="10">10</option>
             <option value="20" selected>20</option>
             <option value="50">50</option>
@@ -1427,7 +1429,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
         </div>
         <div class="pn-cm-clients-drawer-body">
           <div class="pn-cm-clients-drawer-section">
-            <select id="pn-cm-orgs-orderby" class="pn-cm-clients-panel-select">
+            <select aria-label="Sort order" id="pn-cm-orgs-orderby" class="pn-cm-clients-panel-select">
               <option value="date" selected><?php esc_html_e( 'Date', 'pn-customers-manager' ); ?></option>
               <option value="title"><?php esc_html_e( 'Name', 'pn-customers-manager' ); ?></option>
               <option value="email"><?php esc_html_e( 'Email', 'pn-customers-manager' ); ?></option>
@@ -1450,7 +1452,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
         </div>
         <div class="pn-cm-clients-drawer-body">
           <div class="pn-cm-clients-drawer-section">
-            <input type="text" id="pn-cm-orgs-search" class="pn-cm-clients-panel-input" placeholder="<?php esc_attr_e( 'Search by name, email, phone...', 'pn-customers-manager' ); ?>" />
+            <input aria-label="Search by name, email, phone" type="text" id="pn-cm-orgs-search" class="pn-cm-clients-panel-input" placeholder="<?php esc_attr_e( 'Search by name, email, phone...', 'pn-customers-manager' ); ?>" />
           </div>
         </div>
       </div>
@@ -1485,19 +1487,19 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
 
     <div class="pn-customers-manager-popup-overlay pn-customers-manager-display-none-soft" style="display:none;"></div>
 
-    <div id="pn-cm-orgs-add-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;">
+    <div id="pn-cm-orgs-add-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;" role="dialog" aria-modal="true">
       <div class="pn-customers-manager-popup-content">
         <div id="pn-cm-orgs-add-body"></div>
       </div>
     </div>
 
-    <div id="pn-cm-orgs-view-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;">
+    <div id="pn-cm-orgs-view-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;" role="dialog" aria-modal="true">
       <div class="pn-customers-manager-popup-content">
         <div id="pn-cm-orgs-view-body"></div>
       </div>
     </div>
 
-    <div id="pn-cm-orgs-edit-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;">
+    <div id="pn-cm-orgs-edit-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" style="display:none;" role="dialog" aria-modal="true">
       <div class="pn-customers-manager-popup-content">
         <div id="pn-cm-orgs-edit-body"></div>
       </div>
@@ -1714,7 +1716,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
                               <p><?php esc_html_e('Duplicate Organization', 'pn-customers-manager'); ?></p>
                             </div>
                             <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-text-align-right">
-                              <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-30 pn-customers-manager-ml-30">copy</i>
+                              <i class="material-icons-outlined pn-customers-manager-vertical-align-middle pn-customers-manager-font-size-30 pn-customers-manager-ml-30">content_copy</i>
                             </div>
                           </div>
                         </a>
@@ -2658,7 +2660,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
           <div class="pn-cm-clients-add-form-grid">
             <div class="pn-cm-clients-add-form-field pn-cm-clients-add-form-field-full">
               <label><?php esc_html_e( 'Search clients', 'pn-customers-manager' ); ?></label>
-              <input type="text" name="contact_search" placeholder="<?php esc_attr_e( 'Name or email…', 'pn-customers-manager' ); ?>" autocomplete="off" />
+              <input aria-label="Search clients" type="text" name="contact_search" placeholder="<?php esc_attr_e( 'Name or email…', 'pn-customers-manager' ); ?>" autocomplete="off" />
             </div>
           </div>
           <div class="pn-cm-clients-contact-search-results"></div>
@@ -2697,7 +2699,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
           <div class="pn-cm-clients-add-form-grid">
             <div class="pn-cm-clients-add-form-field">
               <label><?php esc_html_e( 'Platform', 'pn-customers-manager' ); ?></label>
-              <select name="conv_platform">
+              <select aria-label="Platform" name="conv_platform">
                 <option value="phone"><?php esc_html_e( 'Phone', 'pn-customers-manager' ); ?></option>
                 <option value="email"><?php esc_html_e( 'Email', 'pn-customers-manager' ); ?></option>
                 <option value="whatsapp">WhatsApp</option>
@@ -2710,15 +2712,15 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
             </div>
             <div class="pn-cm-clients-add-form-field">
               <label><?php esc_html_e( 'Contact', 'pn-customers-manager' ); ?></label>
-              <input type="text" name="conv_identifier" placeholder="<?php esc_attr_e( 'Phone, email, ID…', 'pn-customers-manager' ); ?>" />
+              <input aria-label="Contact" type="text" name="conv_identifier" placeholder="<?php esc_attr_e( 'Phone, email, ID…', 'pn-customers-manager' ); ?>" />
             </div>
             <div class="pn-cm-clients-add-form-field pn-cm-clients-add-form-field-full">
               <label><?php esc_html_e( 'Subject', 'pn-customers-manager' ); ?></label>
-              <input type="text" name="conv_subject" />
+              <input aria-label="Subject" type="text" name="conv_subject" />
             </div>
             <div class="pn-cm-clients-add-form-field pn-cm-clients-add-form-field-full">
               <label><?php esc_html_e( 'Notes', 'pn-customers-manager' ); ?></label>
-              <textarea name="conv_notes" rows="2"></textarea>
+              <textarea aria-label="Notes" name="conv_notes" rows="2"></textarea>
             </div>
           </div>
           <div class="pn-cm-clients-add-form-actions"><button type="button" class="pn-cm-clients-save-conv pn-customers-manager-btn pn-customers-manager-btn-transparent"><?php esc_html_e( 'Save', 'pn-customers-manager' ); ?></button></div>
@@ -2746,10 +2748,10 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
           <button type="button" class="pn-cm-clients-add-task-btn pn-customers-manager-btn pn-customers-manager-btn-transparent"> <?php esc_html_e( 'Add task', 'pn-customers-manager' ); ?></button>
           <div class="pn-cm-clients-add-task-form pn-cm-clients-add-form">
             <div class="pn-cm-clients-add-form-grid">
-              <div class="pn-cm-clients-add-form-field pn-cm-clients-add-form-field-full"><label><?php esc_html_e( 'Title', 'pn-customers-manager' ); ?></label><input type="text" name="task_title" /></div>
-              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Date', 'pn-customers-manager' ); ?></label><input type="date" name="task_date" /></div>
-              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Time', 'pn-customers-manager' ); ?></label><input type="time" name="task_time" /></div>
-              <div class="pn-cm-clients-add-form-field pn-cm-clients-add-form-field-full"><label><?php esc_html_e( 'Description', 'pn-customers-manager' ); ?></label><textarea name="task_description" rows="2"></textarea></div>
+              <div class="pn-cm-clients-add-form-field pn-cm-clients-add-form-field-full"><label><?php esc_html_e( 'Title', 'pn-customers-manager' ); ?></label><input aria-label="Title" type="text" name="task_title" /></div>
+              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Date', 'pn-customers-manager' ); ?></label><input aria-label="Date" type="date" name="task_date" /></div>
+              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Time', 'pn-customers-manager' ); ?></label><input aria-label="Time" type="time" name="task_time" /></div>
+              <div class="pn-cm-clients-add-form-field pn-cm-clients-add-form-field-full"><label><?php esc_html_e( 'Description', 'pn-customers-manager' ); ?></label><textarea aria-label="Description" name="task_description" rows="2"></textarea></div>
             </div>
             <div class="pn-cm-clients-add-form-actions"><button type="button" class="pn-cm-clients-save-task pn-customers-manager-btn pn-customers-manager-btn-transparent"><?php esc_html_e( 'Save', 'pn-customers-manager' ); ?></button></div>
           </div>
@@ -2777,9 +2779,9 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
           <button type="button" class="pn-cm-clients-add-appt-btn pn-customers-manager-btn pn-customers-manager-btn-transparent"> <?php esc_html_e( 'Add appointment', 'pn-customers-manager' ); ?></button>
           <div class="pn-cm-clients-add-appt-form pn-cm-clients-add-form">
             <div class="pn-cm-clients-add-form-grid">
-              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Date', 'pn-customers-manager' ); ?></label><input type="date" name="appointment_date" /></div>
-              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Start time', 'pn-customers-manager' ); ?></label><input type="time" name="appointment_start_time" /></div>
-              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'End time', 'pn-customers-manager' ); ?></label><input type="time" name="appointment_end_time" /></div>
+              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Date', 'pn-customers-manager' ); ?></label><input aria-label="Date" type="date" name="appointment_date" /></div>
+              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'Start time', 'pn-customers-manager' ); ?></label><input aria-label="Start time" type="time" name="appointment_start_time" /></div>
+              <div class="pn-cm-clients-add-form-field"><label><?php esc_html_e( 'End time', 'pn-customers-manager' ); ?></label><input aria-label="End time" type="time" name="appointment_end_time" /></div>
             </div>
             <div class="pn-cm-clients-add-form-actions"><button type="button" class="pn-cm-clients-save-appt pn-customers-manager-btn pn-customers-manager-btn-transparent"><?php esc_html_e( 'Save', 'pn-customers-manager' ); ?></button></div>
           </div>
@@ -2986,40 +2988,40 @@ class PN_CUSTOMERS_MANAGER_Post_Type_organization {
       <h3 style="margin:0 0 20px;"><?php esc_html_e( 'Edit Organization', 'pn-customers-manager' ); ?></h3>
 
       <label class="pn-cm-org-form-label"><?php esc_html_e( 'Title', 'pn-customers-manager' ); ?> *</label>
-      <input type="text" name="org_title" value="<?php echo esc_attr( $title ); ?>" class="pn-cm-org-form-input" />
+      <input aria-label="Title" type="text" name="org_title" value="<?php echo esc_attr( $title ); ?>" class="pn-cm-org-form-input" />
 
       <label class="pn-cm-org-form-label"><?php esc_html_e( 'Email', 'pn-customers-manager' ); ?></label>
-      <input type="email" name="org_email" value="<?php echo esc_attr( $email ); ?>" class="pn-cm-org-form-input" />
+      <input aria-label="Email" type="email" name="org_email" value="<?php echo esc_attr( $email ); ?>" class="pn-cm-org-form-input" />
 
       <label class="pn-cm-org-form-label"><?php esc_html_e( 'Phone', 'pn-customers-manager' ); ?></label>
-      <input type="tel" name="org_phone" value="<?php echo esc_attr( $phone ); ?>" class="pn-cm-org-form-input" />
+      <input aria-label="Phone" type="tel" name="org_phone" value="<?php echo esc_attr( $phone ); ?>" class="pn-cm-org-form-input" />
 
       <label class="pn-cm-org-form-label"><?php esc_html_e( 'Website', 'pn-customers-manager' ); ?></label>
-      <input type="url" name="org_website" value="<?php echo esc_attr( $web ); ?>" class="pn-cm-org-form-input" />
+      <input aria-label="Website" type="url" name="org_website" value="<?php echo esc_attr( $web ); ?>" class="pn-cm-org-form-input" />
 
       <label class="pn-cm-org-form-label"><?php esc_html_e( 'NIF/CIF', 'pn-customers-manager' ); ?></label>
-      <input type="text" name="org_nif" value="<?php echo esc_attr( $nif ); ?>" class="pn-cm-org-form-input" />
+      <input aria-label="NIF/CIF" type="text" name="org_nif" value="<?php echo esc_attr( $nif ); ?>" class="pn-cm-org-form-input" />
 
       <label class="pn-cm-org-form-label"><?php esc_html_e( 'Address', 'pn-customers-manager' ); ?></label>
-      <input type="text" name="org_address" value="<?php echo esc_attr( $address ); ?>" class="pn-cm-org-form-input" />
+      <input aria-label="Address" type="text" name="org_address" value="<?php echo esc_attr( $address ); ?>" class="pn-cm-org-form-input" />
 
       <div class="pn-cm-flex-gap-12">
         <div style="flex:1;">
           <label class="pn-cm-org-form-label"><?php esc_html_e( 'City', 'pn-customers-manager' ); ?></label>
-          <input type="text" name="org_city" value="<?php echo esc_attr( $city ); ?>" class="pn-cm-org-form-input" />
+          <input aria-label="City" type="text" name="org_city" value="<?php echo esc_attr( $city ); ?>" class="pn-cm-org-form-input" />
         </div>
         <div style="flex:1;">
           <label class="pn-cm-org-form-label"><?php esc_html_e( 'Postal code', 'pn-customers-manager' ); ?></label>
-          <input type="text" name="org_postal_code" value="<?php echo esc_attr( $postal ); ?>" class="pn-cm-org-form-input" />
+          <input aria-label="Postal code" type="text" name="org_postal_code" value="<?php echo esc_attr( $postal ); ?>" class="pn-cm-org-form-input" />
         </div>
       </div>
 
       <label class="pn-cm-org-form-label"><?php esc_html_e( 'Region', 'pn-customers-manager' ); ?></label>
-      <input type="text" name="org_region" value="<?php echo esc_attr( $region ); ?>" class="pn-cm-org-form-input" />
+      <input aria-label="Region" type="text" name="org_region" value="<?php echo esc_attr( $region ); ?>" class="pn-cm-org-form-input" />
 
       <?php if ( ! empty( $stages_config ) ) : ?>
       <label class="pn-cm-org-form-label"><?php esc_html_e( 'Stage', 'pn-customers-manager' ); ?></label>
-      <select name="org_stage" class="pn-cm-org-form-input">
+      <select aria-label="Stage" name="org_stage" class="pn-cm-org-form-input">
         <?php foreach ( $stages_config as $sc ) : ?>
           <option value="<?php echo esc_attr( $sc['name'] ); ?>"<?php selected( $stage, $sc['name'] ); ?>><?php echo esc_html( $sc['name'] ); ?></option>
         <?php endforeach; ?>

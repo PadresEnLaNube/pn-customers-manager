@@ -189,12 +189,12 @@ body.pn-customers-manager-invoice-public > nav {
 
 .pn-cm-invoice-status-draft {
     background: #e9ecef;
-    color: #6c757d;
+    color: #5b636a;
 }
 
 .pn-cm-invoice-status-sent {
     background: #d4edfc;
-    color: #0a6cba;
+    color: #0963ab;
 }
 
 .pn-cm-invoice-status-paid {
@@ -730,8 +730,8 @@ body.pn-customers-manager-invoice-public > nav {
     text-transform: uppercase;
 }
 
-.pn-cm-invoice-list-status-draft { background: #e9ecef; color: #6c757d; }
-.pn-cm-invoice-list-status-sent { background: #d4edfc; color: #0a6cba; }
+.pn-cm-invoice-list-status-draft { background: #e9ecef; color: #5b636a; }
+.pn-cm-invoice-list-status-sent { background: #d4edfc; color: #0963ab; }
 .pn-cm-invoice-list-status-paid { background: #d4edda; color: #155724; }
 .pn-cm-invoice-list-status-cancelled { background: #f8d7da; color: #721c24; }
 
@@ -1939,8 +1939,9 @@ body.pn-customers-manager-invoice-public .pn-customers-manager-popup-close-wrapp
     position: absolute;
     top: 12px;
     right: 12px;
-    background: none;
-    border: none;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
     font-size: 22px;
     cursor: pointer;
     color: #666;
@@ -1952,7 +1953,7 @@ body.pn-customers-manager-invoice-public .pn-customers-manager-popup-close-wrapp
 }
 
 body.pn-customers-manager-invoice-public .pn-customers-manager-popup-close-wrapper:hover {
-    background: #f0f0f0;
+    background: rgba(0, 0, 0, 0.06) !important;
     color: #1d2327;
 }
 
@@ -2547,8 +2548,9 @@ body.admin-bar .pn-cm-invoice-drawer-overlay {
 }
 
 .pn-cm-invoice-drawer-close {
-  background: none;
-  border: none;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
   cursor: pointer;
   color: #50575e;
   padding: 0;
@@ -2557,6 +2559,7 @@ body.admin-bar .pn-cm-invoice-drawer-overlay {
 
 .pn-cm-invoice-drawer-close:hover {
   color: #d63638;
+  background: rgba(0, 0, 0, 0.06) !important;
 }
 
 .pn-cm-invoice-drawer-close i {
@@ -2645,7 +2648,7 @@ body.admin-bar .pn-cm-invoice-drawer-overlay {
 
 .pn-cm-invoice-drawer-header-btn:hover {
   background: #f0f0f0;
-  color: #d63638;
+  color: #cd2a2c;
 }
 
 /* ── Reused panel controls inside drawer ── */

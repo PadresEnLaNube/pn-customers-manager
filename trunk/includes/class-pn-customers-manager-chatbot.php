@@ -338,7 +338,7 @@ class PN_CUSTOMERS_MANAGER_Chatbot {
             ?>
             <p class="form-field pn-cm-chatbot-grant-row">
               <label><?php esc_html_e('Funnel chatbot', 'pn-customers-manager'); ?></label>
-              <select name="pn_cm_chatbot_grant_target[]" class="select short">
+              <select aria-label="Funnel chatbot" name="pn_cm_chatbot_grant_target[]" class="select short">
                 <option value=""><?php esc_html_e('Do not grant chatbot access', 'pn-customers-manager'); ?></option>
                 <?php foreach ($targets as $target) :
                   $value = $target['funnel_id'] . '|' . $target['node_id'];
@@ -1091,7 +1091,7 @@ class PN_CUSTOMERS_MANAGER_Chatbot {
         <div class="pn-cm-chatbot-messages"></div>
 
         <div class="pn-cm-chatbot-input-bar">
-          <textarea name="pn_cm_chatbot_message" class="pn-cm-chatbot-input" rows="1" placeholder="<?php echo esc_attr($placeholder); ?>" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true"></textarea>
+          <textarea aria-label="Chatbot Message" name="pn_cm_chatbot_message" class="pn-cm-chatbot-input" rows="1" placeholder="<?php echo esc_attr($placeholder); ?>" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true"></textarea>
           <button type="button" class="pn-cm-chatbot-send" aria-label="<?php echo esc_attr__('Send', 'pn-customers-manager'); ?>">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
           </button>
@@ -2153,8 +2153,11 @@ class PN_CUSTOMERS_MANAGER_Chatbot {
    * @param int    $max_tokens   Max tokens.
    * @param array  $tools        Optional tools definitions.
    * @return string|array|false Response content, tool call array, or false on failure.
+   *
+   * Public since 1.2.298 so PN_CUSTOMERS_MANAGER_AI_Bridge::chat() can
+   * reuse it for the rest of the suite; behaviour is unchanged.
    */
-  private static function call_ai($messages, $model, $temperature, $max_tokens, $tools = []) {
+  public static function call_ai($messages, $model, $temperature, $max_tokens, $tools = []) {
     if (!class_exists('PN_CUSTOMERS_MANAGER_WhatsApp_AI')) {
       return false;
     }
@@ -3019,7 +3022,7 @@ class PN_CUSTOMERS_MANAGER_Chatbot {
 
       <!-- Filter bar -->
       <div class="pn-cm-chatbot-dashboard-filters" style="display:flex;gap:10px;align-items:center;margin:15px 0;flex-wrap:wrap;">
-        <select id="pn-cm-cbd-funnel-filter">
+        <select aria-label="Filter by funnel" id="pn-cm-cbd-funnel-filter">
           <option value=""><?php esc_html_e('All funnels', 'pn-customers-manager'); ?></option>
           <?php foreach ($funnels as $f) : ?>
             <option value="<?php echo esc_attr($f['funnelId']); ?>" <?php selected($filter_funnel_id, (int) $f['funnelId']); ?>>
@@ -3028,7 +3031,7 @@ class PN_CUSTOMERS_MANAGER_Chatbot {
           <?php endforeach; ?>
         </select>
 
-        <select id="pn-cm-cbd-node-filter">
+        <select aria-label="Filter by node" id="pn-cm-cbd-node-filter">
           <option value=""><?php esc_html_e('All nodes', 'pn-customers-manager'); ?></option>
           <?php
           if ($filter_funnel_id) {
@@ -3043,13 +3046,13 @@ class PN_CUSTOMERS_MANAGER_Chatbot {
           ?>
         </select>
 
-        <select id="pn-cm-cbd-status-filter">
+        <select aria-label="Filter by status" id="pn-cm-cbd-status-filter">
           <option value=""><?php esc_html_e('All statuses', 'pn-customers-manager'); ?></option>
           <option value="active"><?php esc_html_e('Active', 'pn-customers-manager'); ?></option>
           <option value="closed"><?php esc_html_e('Closed', 'pn-customers-manager'); ?></option>
         </select>
 
-        <input type="text" id="pn-cm-cbd-search" placeholder="<?php esc_attr_e('Search...', 'pn-customers-manager'); ?>" style="min-width:200px;" />
+        <input aria-label="Search" type="text" id="pn-cm-cbd-search" placeholder="<?php esc_attr_e('Search...', 'pn-customers-manager'); ?>" style="min-width:200px;" />
 
         <button type="button" id="pn-cm-cbd-export-csv" class="button"><?php esc_html_e('Export CSV', 'pn-customers-manager'); ?></button>
       </div>
@@ -3102,11 +3105,11 @@ class PN_CUSTOMERS_MANAGER_Chatbot {
       <div id="pn-cm-cbd-subscriptions" style="background:#fff;padding:16px;border:1px solid #ddd;border-radius:4px;margin-bottom:20px;"></div>
 
       <!-- Conversation detail popup (plugin popup class) pn-cm-plugin-popups-migration-20261221 -->
-      <div id="pn-cm-cbd-detail-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true">
+      <div id="pn-cm-cbd-detail-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true" role="dialog" aria-modal="true" aria-labelledby="pn-cm-cbd-detail-title">
         <div class="pn-customers-manager-p-30">
           <div class="pn-cm-flex-between pn-customers-manager-mb-20">
             <h3 id="pn-cm-cbd-detail-title" class="pn-customers-manager-mt-0 pn-customers-manager-mb-0"><?php esc_html_e('Conversation', 'pn-customers-manager'); ?></h3>
-            <button type="button" id="pn-cm-cbd-detail-close" class="pn-customers-manager-popup-close-wrapper"><i class="material-icons-outlined">close</i></button>
+            <button type="button" id="pn-cm-cbd-detail-close" class="pn-customers-manager-popup-close-wrapper" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
           </div>
           <div id="pn-cm-cbd-detail-body"></div>
         </div>
@@ -3317,7 +3320,7 @@ class PN_CUSTOMERS_MANAGER_Chatbot {
       function subsEditHtml(pr, su) {
         var attrs = ' data-uid="' + su.user_id + '" data-funnel="' + pr.funnel_id + '" data-node="' + esc(pr.node_id) + '"';
         return '<div class="pn-cm-subs-edit" style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' +
-          '<input type="number" min="0" step="1" class="pn-cm-subs-days" placeholder="' + esc(<?php echo wp_json_encode(__('Days', 'pn-customers-manager')); ?>) + '" style="width:76px;" />' +
+          '<input aria-label="Days" type="number" min="0" step="1" class="pn-cm-subs-days" placeholder="' + esc(<?php echo wp_json_encode(__('Days', 'pn-customers-manager')); ?>) + '" style="width:76px;" />' +
           '<button type="button" class="button button-small pn-cm-subs-act pn-customers-manager-tooltip" data-act="add"' + attrs + ' data-pn-customers-manager-tooltip="' + esc(<?php echo wp_json_encode(__('Add days', 'pn-customers-manager')); ?>) + '" title="' + esc(<?php echo wp_json_encode(__('Add days', 'pn-customers-manager')); ?>) + '" aria-label="' + esc(<?php echo wp_json_encode(__('Add days', 'pn-customers-manager')); ?>) + '"><span class="material-icons-outlined" style="font-size:18px;line-height:1;vertical-align:middle;">add_circle</span></button>' +
           '<button type="button" class="button button-small pn-cm-subs-act pn-customers-manager-tooltip" data-act="remove"' + attrs + ' data-pn-customers-manager-tooltip="' + esc(<?php echo wp_json_encode(__('Remove days', 'pn-customers-manager')); ?>) + '" title="' + esc(<?php echo wp_json_encode(__('Remove days', 'pn-customers-manager')); ?>) + '" aria-label="' + esc(<?php echo wp_json_encode(__('Remove days', 'pn-customers-manager')); ?>) + '"><span class="material-icons-outlined" style="font-size:18px;line-height:1;vertical-align:middle;">remove_circle</span></button>' +
           '<button type="button" class="button button-small pn-cm-subs-act pn-customers-manager-tooltip" data-act="set"' + attrs + ' data-pn-customers-manager-tooltip="' + esc(<?php echo wp_json_encode(__('Set days', 'pn-customers-manager')); ?>) + '" title="' + esc(<?php echo wp_json_encode(__('Set days', 'pn-customers-manager')); ?>) + '" aria-label="' + esc(<?php echo wp_json_encode(__('Set days', 'pn-customers-manager')); ?>) + '"><span class="material-icons-outlined" style="font-size:18px;line-height:1;vertical-align:middle;">edit_calendar</span></button>' +

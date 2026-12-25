@@ -300,6 +300,7 @@ class PN_CUSTOMERS_MANAGER
 		 * The class managing the custom selector component.
 		 */
 		require_once PN_CUSTOMERS_MANAGER_DIR . 'includes/class-pn-customers-manager-selector.php';
+		require_once PN_CUSTOMERS_MANAGER_DIR . 'includes/class-pn-customers-manager-seasonal.php';
 
 		/**
 		 * The class defining referral system functionality.
@@ -360,6 +361,14 @@ class PN_CUSTOMERS_MANAGER
 		 * The class providing Instagram AI integration.
 		 */
 		require_once PN_CUSTOMERS_MANAGER_DIR . 'includes/class-pn-customers-manager-instagram-ai.php';
+
+		/**
+		 * The suite AI bridge: chat, embeddings and transcription services
+		 * exposed to the other PN suite plugins (since 1.2.298). Loaded
+		 * after the chatbot, WhatsApp AI and funnel builder classes it
+		 * delegates to.
+		 */
+		require_once PN_CUSTOMERS_MANAGER_DIR . 'includes/class-pn-customers-manager-ai-bridge.php';
 
 		/**
 		 * The class providing Go High Level CRM integration.

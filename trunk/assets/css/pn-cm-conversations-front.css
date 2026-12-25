@@ -188,12 +188,12 @@
 
 .pn-cm-conv-status-active {
   background: #e6f4ea;
-  color: #1e7e34;
+  color: #1c7430;
 }
 
 .pn-cm-conv-status-closed {
   background: #f0f0f0;
-  color: #787c82;
+  color: #66696f;
 }
 
 /* Card actions */
@@ -321,12 +321,12 @@
 
 .pn-cm-wa-status-active {
   background: #e6f4ea;
-  color: #1e7e34;
+  color: #1c7430;
 }
 
 .pn-cm-wa-status-closed {
   background: #f0f0f0;
-  color: #787c82;
+  color: #66696f;
 }
 
 /* Popup chat area */

@@ -117,7 +117,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         <div class="pn-cm-fb-topbar-left">
           <span class="material-icons-outlined pn-cm-fb-topbar-icon">account_tree</span>
           <span class="pn-cm-fb-topbar-title"><?php esc_html_e('Funnels', 'pn-customers-manager'); ?></span>
-          <select id="pn-cm-fb-funnel-select" class="pn-cm-fb-select">
+          <select aria-label="funnel Funnel Select" id="pn-cm-fb-funnel-select" class="pn-cm-fb-select">
             <option value=""><?php esc_html_e('-- Select funnel --', 'pn-customers-manager'); ?></option>
             <?php foreach ($funnels as $funnel_option_id): ?>
               <option value="<?php echo esc_attr($funnel_option_id); ?>" <?php selected($funnel_id, $funnel_option_id); ?>>
@@ -128,7 +128,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         </div>
         <div class="pn-cm-fb-topbar-center">
           <span class="material-icons-outlined pn-cm-fb-search-icon">search</span>
-          <input type="text" id="pn-cm-fb-search" class="pn-cm-fb-search"
+          <input aria-label="Filter nodes" type="text" id="pn-cm-fb-search" class="pn-cm-fb-search"
                  placeholder="<?php esc_attr_e('Filter nodes...', 'pn-customers-manager'); ?>" />
         </div>
         <div class="pn-cm-fb-topbar-right">
@@ -139,7 +139,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
             }
           ?>
           <label class="pn-customers-manager-switch pn-cm-fb-toggle-active pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Enable/Disable funnel', 'pn-customers-manager'); ?>">
-            <input type="checkbox" class="pn-customers-manager-checkbox pn-customers-manager-checkbox-switch" id="pn-cm-fb-btn-toggle-active" <?php checked($pn_cm_fb_is_active, '1'); ?> <?php echo !$funnel ? 'disabled' : ''; ?>>
+            <input aria-label="funnel Btn Toggle Active" type="checkbox" class="pn-customers-manager-checkbox pn-customers-manager-checkbox-switch" id="pn-cm-fb-btn-toggle-active" <?php checked($pn_cm_fb_is_active, '1'); ?> <?php echo !$funnel ? 'disabled' : ''; ?>>
             <span class="pn-customers-manager-slider pn-customers-manager-round"></span>
           </label>
           <button type="button" id="pn-cm-fb-btn-create" class="pn-cm-fb-topbar-icon-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('New funnel', 'pn-customers-manager'); ?>">
@@ -160,7 +160,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
           <button type="button" id="pn-cm-fb-btn-import" class="pn-cm-fb-topbar-icon-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Import funnel', 'pn-customers-manager'); ?>">
             <span class="material-icons-outlined">file_upload</span>
           </button>
-          <input type="file" id="pn-cm-fb-import-file" accept=".json" style="display:none;" />
+          <input aria-label="funnel Import File" type="file" id="pn-cm-fb-import-file" accept=".json" style="display:none;" />
           <button type="button" id="pn-cm-fb-btn-save" class="pn-cm-fb-topbar-icon-btn pn-cm-fb-topbar-icon-btn--primary pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Save', 'pn-customers-manager'); ?>" <?php echo !$funnel ? 'disabled' : ''; ?>>
             <span class="material-icons-outlined">save</span>
           </button>
@@ -380,7 +380,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
             <div class="pn-cm-fb-sidebar-heading" id="pn-cm-fb-props-heading"><?php esc_html_e('Properties', 'pn-customers-manager'); ?></div>
             <div class="pn-cm-fb-prop-group">
               <label class="pn-cm-fb-prop-label"><?php esc_html_e('Name', 'pn-customers-manager'); ?></label>
-              <input type="text" id="pn-cm-fb-prop-label" class="pn-cm-fb-prop-input" />
+              <input aria-label="Name" type="text" id="pn-cm-fb-prop-label" class="pn-cm-fb-prop-input" />
             </div>
 
             <!-- Node action buttons (icon-only) -->
@@ -444,7 +444,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
               <button type="button" id="pn-cm-fb-props-import" class="pn-cm-fb-props-icon-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Import node', 'pn-customers-manager'); ?>">
                 <span class="material-icons-outlined">file_upload</span>
               </button>
-              <input type="file" id="pn-cm-fb-import-node-file" accept=".json" style="display:none;" />
+              <input aria-label="funnel Import Node File" type="file" id="pn-cm-fb-import-node-file" accept=".json" style="display:none;" />
               <button type="button" id="pn-cm-fb-btn-delete-node" class="pn-cm-fb-props-icon-btn pn-cm-fb-props-icon-btn--danger pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Delete', 'pn-customers-manager'); ?>">
                 <span class="material-icons-outlined">delete</span>
               </button>
@@ -455,7 +455,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
               <div class="pn-cm-fb-prop-group">
                 <label class="pn-cm-fb-prop-label"><?php esc_html_e('Shortcode', 'pn-customers-manager'); ?></label>
                 <div class="pn-cm-fb-props-shortcode-row">
-                  <input type="text" id="pn-cm-fb-props-shortcode" class="pn-cm-fb-prop-input pn-cm-fb-props-shortcode-input" readonly />
+                  <input aria-label="Shortcode" type="text" id="pn-cm-fb-props-shortcode" class="pn-cm-fb-prop-input pn-cm-fb-props-shortcode-input" readonly />
                   <button type="button" id="pn-cm-fb-props-shortcode-copy" class="pn-cm-fb-props-icon-btn pn-customers-manager-btn-copy pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Copy', 'pn-customers-manager'); ?>" data-pn-customers-manager-copy-text="">
                     <span class="material-icons-outlined">content_copy</span>
                   </button>
@@ -468,7 +468,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
               <div class="pn-cm-fb-prop-group">
                 <label class="pn-cm-fb-prop-label"><?php esc_html_e('Webhook URL', 'pn-customers-manager'); ?></label>
                 <div class="pn-cm-fb-props-shortcode-row">
-                  <input type="text" id="pn-cm-fb-props-webhook-url" class="pn-cm-fb-prop-input pn-cm-fb-props-shortcode-input" readonly />
+                  <input aria-label="Webhook URL" type="text" id="pn-cm-fb-props-webhook-url" class="pn-cm-fb-prop-input pn-cm-fb-props-shortcode-input" readonly />
                   <button type="button" id="pn-cm-fb-props-webhook-copy" class="pn-cm-fb-props-icon-btn pn-customers-manager-btn-copy pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Copy', 'pn-customers-manager'); ?>" data-pn-customers-manager-copy-text="">
                     <span class="material-icons-outlined">content_copy</span>
                   </button>
@@ -481,16 +481,16 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
     </div>
 
     <!-- WhatsApp Chat Popup -->
-    <div id="pn-cm-fb-wa-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true">
+    <div id="pn-cm-fb-wa-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true" role="dialog" aria-modal="true" aria-labelledby="pn-cm-fb-wa-popup-title">
       <div class="pn-customers-manager-p-30 pn-cm-fb-conv-popup-inner">
         <div class="pn-cm-fb-conv-popup-header pn-customers-manager-mb-20">
-          <button type="button" id="pn-cm-fb-wa-popup-back" class="pn-cm-fb-conv-popup-back" style="display:none;"><span class="material-icons-outlined">arrow_back</span></button>
+          <button type="button" id="pn-cm-fb-wa-popup-back" class="pn-cm-fb-conv-popup-back" style="display:none;" aria-label="<?php esc_attr_e( 'Go back', 'pn-customers-manager' ); ?>"><span class="material-icons-outlined">arrow_back</span></button>
           <span class="material-icons-outlined pn-cm-fb-conv-popup-icon">chat</span>
           <h3 id="pn-cm-fb-wa-popup-title" class="pn-customers-manager-mt-0 pn-customers-manager-mb-0"><?php esc_html_e('WhatsApp Conversations', 'pn-customers-manager'); ?></h3>
           <a href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_whatsapp_ai')); ?>" target="_blank" class="pn-cm-fb-conv-popup-dashboard-link pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Go to dashboard', 'pn-customers-manager'); ?>">
             <span class="material-icons-outlined">open_in_new</span>
           </a>
-          <button type="button" id="pn-cm-fb-wa-popup-close" class="pn-customers-manager-popup-close-wrapper"><i class="material-icons-outlined">close</i></button>
+          <button type="button" id="pn-cm-fb-wa-popup-close" class="pn-customers-manager-popup-close-wrapper" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
         </div>
         <div id="pn-cm-fb-wa-popup-body" class="pn-cm-fb-conv-popup-body">
           <div class="pn-customers-manager-loader-circle-wrapper"><div class="pn-customers-manager-text-align-center"><div class="pn-customers-manager-loader-circle"><div></div><div></div><div></div><div></div></div></div></div>
@@ -499,16 +499,16 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
     </div>
 
     <!-- Instagram Chat Popup -->
-    <div id="pn-cm-fb-ig-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true">
+    <div id="pn-cm-fb-ig-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true" role="dialog" aria-modal="true" aria-labelledby="pn-cm-fb-ig-popup-title">
       <div class="pn-customers-manager-p-30 pn-cm-fb-conv-popup-inner">
         <div class="pn-cm-fb-conv-popup-header pn-customers-manager-mb-20">
-          <button type="button" id="pn-cm-fb-ig-popup-back" class="pn-cm-fb-conv-popup-back" style="display:none;"><span class="material-icons-outlined">arrow_back</span></button>
+          <button type="button" id="pn-cm-fb-ig-popup-back" class="pn-cm-fb-conv-popup-back" style="display:none;" aria-label="<?php esc_attr_e( 'Go back', 'pn-customers-manager' ); ?>"><span class="material-icons-outlined">arrow_back</span></button>
           <span class="material-icons-outlined pn-cm-fb-conv-popup-icon">photo_camera</span>
           <h3 id="pn-cm-fb-ig-popup-title" class="pn-customers-manager-mt-0 pn-customers-manager-mb-0"><?php esc_html_e('Instagram Conversations', 'pn-customers-manager'); ?></h3>
           <a href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_instagram_ai')); ?>" target="_blank" class="pn-cm-fb-conv-popup-dashboard-link pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Go to dashboard', 'pn-customers-manager'); ?>">
             <span class="material-icons-outlined">open_in_new</span>
           </a>
-          <button type="button" id="pn-cm-fb-ig-popup-close" class="pn-customers-manager-popup-close-wrapper"><i class="material-icons-outlined">close</i></button>
+          <button type="button" id="pn-cm-fb-ig-popup-close" class="pn-customers-manager-popup-close-wrapper" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
         </div>
         <div id="pn-cm-fb-ig-popup-body" class="pn-cm-fb-conv-popup-body">
           <div class="pn-customers-manager-loader-circle-wrapper"><div class="pn-customers-manager-text-align-center"><div class="pn-customers-manager-loader-circle"><div></div><div></div><div></div><div></div></div></div></div>
@@ -517,16 +517,16 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
     </div>
 
     <!-- Chatbot Conversations Popup -->
-    <div id="pn-cm-fb-cb-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true">
+    <div id="pn-cm-fb-cb-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true" role="dialog" aria-modal="true" aria-labelledby="pn-cm-fb-cb-popup-title">
       <div class="pn-customers-manager-p-30 pn-cm-fb-conv-popup-inner">
         <div class="pn-cm-fb-conv-popup-header pn-customers-manager-mb-20">
-          <button type="button" id="pn-cm-fb-cb-popup-back" class="pn-cm-fb-conv-popup-back" style="display:none;"><span class="material-icons-outlined">arrow_back</span></button>
+          <button type="button" id="pn-cm-fb-cb-popup-back" class="pn-cm-fb-conv-popup-back" style="display:none;" aria-label="<?php esc_attr_e( 'Go back', 'pn-customers-manager' ); ?>"><span class="material-icons-outlined">arrow_back</span></button>
           <span class="material-icons-outlined pn-cm-fb-conv-popup-icon">forum</span>
           <h3 id="pn-cm-fb-cb-popup-title" class="pn-customers-manager-mt-0 pn-customers-manager-mb-0"><?php esc_html_e('Chatbot Conversations', 'pn-customers-manager'); ?></h3>
           <a id="pn-cm-fb-cb-popup-dashboard-link" href="<?php echo esc_url(admin_url('admin.php?page=pn_customers_manager_chatbot')); ?>" target="_blank" class="pn-cm-fb-conv-popup-dashboard-link pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="<?php esc_attr_e('Go to dashboard', 'pn-customers-manager'); ?>">
             <span class="material-icons-outlined">open_in_new</span>
           </a>
-          <button type="button" id="pn-cm-fb-cb-popup-close" class="pn-customers-manager-popup-close-wrapper"><i class="material-icons-outlined">close</i></button>
+          <button type="button" id="pn-cm-fb-cb-popup-close" class="pn-customers-manager-popup-close-wrapper" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
         </div>
         <div id="pn-cm-fb-cb-popup-body" class="pn-cm-fb-conv-popup-body">
           <div class="pn-customers-manager-loader-circle-wrapper"><div class="pn-customers-manager-text-align-center"><div class="pn-customers-manager-loader-circle"><div></div><div></div><div></div><div></div></div></div></div>
@@ -535,7 +535,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
     </div>
 
     <!-- Statistics Popup (WhatsApp / Instagram / Chatbot, plugin popup class) pn-cm-plugin-popups-migration-20261221 -->
-    <div id="pn-cm-fb-stats-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-full-size pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true">
+    <div id="pn-cm-fb-stats-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-full-size pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true" role="dialog" aria-modal="true" aria-labelledby="pn-cm-fb-stats-title">
       <div class="pn-customers-manager-p-30">
       <div class="pn-cm-wa-stats-popup-header">
         <h2>
@@ -551,12 +551,12 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
             <button type="button" class="pn-cm-wa-stats-range-btn" data-range="custom"><?php esc_html_e('Custom', 'pn-customers-manager'); ?></button>
           </div>
           <div id="pn-cm-fb-stats-custom-dates" class="pn-cm-wa-stats-custom-dates">
-            <input type="date" id="pn-cm-fb-stats-date-from" />
+            <input aria-label="funnel Stats Date From" type="date" id="pn-cm-fb-stats-date-from" />
             <span>&ndash;</span>
-            <input type="date" id="pn-cm-fb-stats-date-to" />
+            <input aria-label="funnel Stats Date To" type="date" id="pn-cm-fb-stats-date-to" />
             <button type="button" class="button" id="pn-cm-fb-stats-apply-custom"><?php esc_html_e('Apply', 'pn-customers-manager'); ?></button>
           </div>
-          <button type="button" id="pn-cm-fb-stats-close" class="pn-customers-manager-popup-close-wrapper">
+          <button type="button" id="pn-cm-fb-stats-close" class="pn-customers-manager-popup-close-wrapper" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>">
             <span class="material-icons-outlined">close</span>
           </button>
         </div>
@@ -592,11 +592,11 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
     </div>
 
     <!-- Canvas backups popup (plugin popup class) -->
-    <div id="pn-cm-fb-snapshots-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true">
+    <div id="pn-cm-fb-snapshots-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true" role="dialog" aria-modal="true" aria-labelledby="pn-cm-fb-snapshots-popup-title">
       <div class="pn-customers-manager-p-30">
         <div class="pn-cm-flex-between pn-customers-manager-mb-20">
-          <h3 class="pn-customers-manager-mt-0 pn-customers-manager-mb-0"><?php esc_html_e('Funnel backups', 'pn-customers-manager'); ?></h3>
-          <button type="button" id="pn-cm-fb-snapshots-popup-close" class="pn-customers-manager-popup-close-wrapper"><i class="material-icons-outlined">close</i></button>
+          <h3 id="pn-cm-fb-snapshots-popup-title" class="pn-customers-manager-mt-0 pn-customers-manager-mb-0"><?php esc_html_e('Funnel backups', 'pn-customers-manager'); ?></h3>
+          <button type="button" id="pn-cm-fb-snapshots-popup-close" class="pn-customers-manager-popup-close-wrapper" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
         </div>
         <div class="pn-customers-manager-popup-content">
           <p><?php esc_html_e('A backup of the previous configuration is saved automatically before every save. Restoring a backup also saves a backup of the current configuration first.', 'pn-customers-manager'); ?></p>
@@ -609,11 +609,11 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
     <div class="pn-customers-manager-popup-overlay pn-customers-manager-display-none-soft"></div>
 
     <!-- Settings Popup (generic plugin popup) -->
-    <div id="pn-cm-fb-settings-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-full-size pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true">
+    <div id="pn-cm-fb-settings-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-full-size pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true" role="dialog" aria-modal="true" aria-labelledby="pn-cm-fb-settings-popup-title">
       <div class="pn-customers-manager-p-30">
         <div class="pn-cm-flex-between pn-customers-manager-mb-20">
           <h3 id="pn-cm-fb-settings-popup-title" class="pn-customers-manager-mt-0 pn-customers-manager-mb-0"><?php esc_html_e('Settings', 'pn-customers-manager'); ?></h3>
-          <button type="button" id="pn-cm-fb-settings-popup-close" class="pn-customers-manager-popup-close-wrapper"><i class="material-icons-outlined">close</i></button>
+          <button type="button" id="pn-cm-fb-settings-popup-close" class="pn-customers-manager-popup-close-wrapper" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
         </div>
         <div class="pn-customers-manager-popup-content">
           <div class="pn-customers-manager-loader-circle-wrapper"><div class="pn-customers-manager-text-align-center"><div class="pn-customers-manager-loader-circle"><div></div><div></div><div></div><div></div></div></div></div>
@@ -1902,7 +1902,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'input'        => 'html',
         'html_content' => '<hr class="pn-cm-fb-settings-divider"><h4 class="pn-cm-fb-settings-section-title">' . esc_html__('Shortcode', 'pn-customers-manager') . '</h4>'
           . '<div class="pn-cm-flex-center-gap-8">'
-          . '<input type="text" id="pn-cm-fb-btn-shortcode" class="pn-customers-manager-input pn-customers-manager-width-80-percent" readonly style="margin-bottom:0;font-size:12px;font-family:monospace" value="" />'
+          . '<input aria-label="funnel Btn Shortcode" type="text" id="pn-cm-fb-btn-shortcode" class="pn-customers-manager-input pn-customers-manager-width-80-percent" readonly style="margin-bottom:0;font-size:12px;font-family:monospace" value="" />'
           . '<button type="button" id="pn-cm-fb-btn-shortcode-copy" class="pn-customers-manager-btn pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="" style="white-space:nowrap;padding:10px 16px;font-size:13px" title="' . esc_attr__('Copy', 'pn-customers-manager') . '"><i class="material-icons-outlined pn-cm-icon-18">content_copy</i></button>'
           . '</div>',
       ];
@@ -2018,7 +2018,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'input'        => 'html',
         'html_content' => '<hr class="pn-cm-fb-settings-divider"><h4 class="pn-cm-fb-settings-section-title">' . esc_html__('Shortcode', 'pn-customers-manager') . '</h4>'
           . '<div class="pn-cm-flex-center-gap-8">'
-          . '<input type="text" id="pn-cm-fb-form-shortcode" class="pn-customers-manager-input pn-customers-manager-width-80-percent" readonly style="margin-bottom:0;font-size:12px;font-family:monospace" value="" />'
+          . '<input aria-label="funnel Form Shortcode" type="text" id="pn-cm-fb-form-shortcode" class="pn-customers-manager-input pn-customers-manager-width-80-percent" readonly style="margin-bottom:0;font-size:12px;font-family:monospace" value="" />'
           . '<button type="button" id="pn-cm-fb-form-shortcode-copy" class="pn-customers-manager-btn pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="" style="white-space:nowrap;padding:10px 16px;font-size:13px" title="' . esc_attr__('Copy', 'pn-customers-manager') . '"><i class="material-icons-outlined pn-cm-icon-18">content_copy</i></button>'
           . '</div>',
       ];
@@ -2036,7 +2036,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'input'        => 'html',
         'html_content' => '<div style="margin-bottom:12px"><label class="pn-customers-manager-label">' . esc_html__('Webhook URL', 'pn-customers-manager') . '</label>'
           . '<div class="pn-cm-flex-center-gap-8">'
-          . '<input type="text" class="pn-customers-manager-input pn-customers-manager-width-80-percent" readonly style="margin-bottom:0;font-size:12px;font-family:monospace" value="' . esc_attr(class_exists('PN_CUSTOMERS_MANAGER_GHL') ? PN_CUSTOMERS_MANAGER_GHL::get_webhook_url() : '') . '" />'
+          . '<input aria-label="Webhook URL" type="text" class="pn-customers-manager-input pn-customers-manager-width-80-percent" readonly style="margin-bottom:0;font-size:12px;font-family:monospace" value="' . esc_attr(class_exists('PN_CUSTOMERS_MANAGER_GHL') ? PN_CUSTOMERS_MANAGER_GHL::get_webhook_url() : '') . '" />'
           . '<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="' . esc_attr(class_exists('PN_CUSTOMERS_MANAGER_GHL') ? PN_CUSTOMERS_MANAGER_GHL::get_webhook_url() : '') . '" style="white-space:nowrap;padding:10px 16px;font-size:13px" title="' . esc_attr__('Copy', 'pn-customers-manager') . '"><i class="material-icons-outlined pn-cm-icon-18">content_copy</i></button>'
           . '</div>'
           . '<p class="description pn-cm-description-mt-4">' . esc_html__('Configure this URL as a webhook in your GHL account to receive new contacts.', 'pn-customers-manager') . '</p>'
@@ -2092,7 +2092,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'input'        => 'html',
         'html_content' => '<div style="margin-bottom:12px"><label class="pn-customers-manager-label">' . esc_html__('Webhook URL', 'pn-customers-manager') . '</label>'
           . '<div class="pn-cm-flex-center-gap-8">'
-          . '<input type="text" class="pn-customers-manager-input pn-customers-manager-width-80-percent" readonly style="margin-bottom:0;font-size:12px;font-family:monospace" value="' . esc_attr(class_exists('PN_CUSTOMERS_MANAGER_Zoho') ? PN_CUSTOMERS_MANAGER_Zoho::get_webhook_url() : '') . '" />'
+          . '<input aria-label="Webhook URL" type="text" class="pn-customers-manager-input pn-customers-manager-width-80-percent" readonly style="margin-bottom:0;font-size:12px;font-family:monospace" value="' . esc_attr(class_exists('PN_CUSTOMERS_MANAGER_Zoho') ? PN_CUSTOMERS_MANAGER_Zoho::get_webhook_url() : '') . '" />'
           . '<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="' . esc_attr(class_exists('PN_CUSTOMERS_MANAGER_Zoho') ? PN_CUSTOMERS_MANAGER_Zoho::get_webhook_url() : '') . '" style="white-space:nowrap;padding:10px 16px;font-size:13px" title="' . esc_attr__('Copy', 'pn-customers-manager') . '"><i class="material-icons-outlined pn-cm-icon-18">content_copy</i></button>'
           . '</div>'
           . '<p class="description pn-cm-description-mt-4">' . esc_html__('Configure this URL as a webhook in your Zoho CRM account to receive new contacts.', 'pn-customers-manager') . '</p>'
@@ -3416,7 +3416,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'html_content'  => '<div style="margin:4px 0 8px">'
           . '<label style="display:block;font-weight:500;font-size:13px;margin-bottom:6px">' . esc_html__('Shortcode', 'pn-customers-manager') . '</label>'
           . '<div class="pn-cm-flex-center-gap-8">'
-          . '<input type="text" id="pn-cm-fb-cb-shortcode" class="pn-customers-manager-input pn-customers-manager-width-80-percent" readonly style="margin-bottom:0;font-size:12px;font-family:monospace" value="" />'
+          . '<input aria-label="Shortcode" type="text" id="pn-cm-fb-cb-shortcode" class="pn-customers-manager-input pn-customers-manager-width-80-percent" readonly style="margin-bottom:0;font-size:12px;font-family:monospace" value="" />'
           . '<button type="button" id="pn-cm-fb-cb-shortcode-copy" class="pn-customers-manager-btn pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="" style="white-space:nowrap;padding:10px 16px;font-size:13px" title="' . esc_attr__('Copy', 'pn-customers-manager') . '"><i class="material-icons-outlined pn-cm-icon-18">content_copy</i></button>'
           . '</div>'
           . '<p style="margin:8px 0 0;font-size:12px;color:#64748b"><strong>' . esc_html__('Gutenberg block:', 'pn-customers-manager') . '</strong> '
@@ -3442,7 +3442,7 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'html_content'  => '<div style="margin:4px 0 8px">'
           . '<label style="display:block;font-weight:500;font-size:13px;margin-bottom:6px">' . esc_html__('Shortcode', 'pn-customers-manager') . '</label>'
           . '<div class="pn-cm-flex-center-gap-8">'
-          . '<input type="text" id="pn-cm-fb-cb-shortcode-fp" class="pn-customers-manager-input pn-customers-manager-width-80-percent" readonly style="margin-bottom:0;font-size:12px;font-family:monospace" value="" />'
+          . '<input aria-label="Shortcode" type="text" id="pn-cm-fb-cb-shortcode-fp" class="pn-customers-manager-input pn-customers-manager-width-80-percent" readonly style="margin-bottom:0;font-size:12px;font-family:monospace" value="" />'
           . '<button type="button" id="pn-cm-fb-cb-shortcode-fp-copy" class="pn-customers-manager-btn pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="" style="white-space:nowrap;padding:10px 16px;font-size:13px" title="' . esc_attr__('Copy', 'pn-customers-manager') . '"><i class="material-icons-outlined pn-cm-icon-18">content_copy</i></button>'
           . '</div>'
           . '<p style="margin:8px 0 0;font-size:12px;color:#64748b"><strong>' . esc_html__('Gutenberg block:', 'pn-customers-manager') . '</strong> '
@@ -3567,6 +3567,16 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
         'type'        => 'checkbox',
         'label'       => __('Enable web search', 'pn-customers-manager'),
         'description' => __('Allows the AI to search the internet for additional information when it cannot answer from the knowledge base alone.', 'pn-customers-manager'),
+      ];
+      // The id is the config key on purpose (no cb_ prefix): the LMS reads
+      // config.course_assistant through PN_CUSTOMERS_MANAGER_AI_Bridge.
+      $fields[] = [
+        'id'          => 'course_assistant',
+        'class'       => 'pn-customers-manager-input pn-customers-manager-width-100-percent',
+        'input'       => 'input',
+        'type'        => 'checkbox',
+        'label'       => __('Use as course assistant', 'pn-customers-manager'),
+        'description' => __('When enabled, this chatbot node can be selected as the assistant inside PN Learning Manager courses. The assistant answers students with the course content (lesson texts and media transcriptions) and the node personality, prompt and AI model configured here.', 'pn-customers-manager'),
       ];
 
       // ── Include automatic content ──
@@ -4233,12 +4243,12 @@ class PN_CUSTOMERS_MANAGER_Funnel_Builder {
       <?php foreach ($days as $key => $label) : ?>
         <div class="pn-cm-schedule-day-row" data-day="<?php echo esc_attr($key); ?>">
           <label class="pn-cm-schedule-day-btn">
-            <input type="checkbox" class="pn-cm-schedule-day-toggle" data-day="<?php echo esc_attr($key); ?>" />
+            <input aria-label="Schedule Day Toggle" type="checkbox" class="pn-cm-schedule-day-toggle" data-day="<?php echo esc_attr($key); ?>" />
             <span><?php echo esc_html($label); ?></span>
           </label>
-          <input type="time" class="pn-cm-schedule-from" data-day="<?php echo esc_attr($key); ?>" value="09:00" />
+          <input aria-label="Schedule From" type="time" class="pn-cm-schedule-from" data-day="<?php echo esc_attr($key); ?>" value="09:00" />
           <span class="pn-cm-schedule-separator">&ndash;</span>
-          <input type="time" class="pn-cm-schedule-to" data-day="<?php echo esc_attr($key); ?>" value="20:00" />
+          <input aria-label="Schedule To" type="time" class="pn-cm-schedule-to" data-day="<?php echo esc_attr($key); ?>" value="20:00" />
         </div>
       <?php endforeach; ?>
       <p style="margin:8px 0 0;color:#666;font-size:12px"><?php echo esc_html__('Times are in the contact\'s local timezone, inferred from their phone country code.', 'pn-customers-manager'); ?></p>

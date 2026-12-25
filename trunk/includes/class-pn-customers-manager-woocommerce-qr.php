@@ -307,7 +307,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 				</div>
 
 				<div class="pn-cm-qr-filters">
-					<select id="pn-cm-qr-filter-product" class="pn-cm-qr-filter">
+					<select aria-label="Filter by QR Product" id="pn-cm-qr-filter-product" class="pn-cm-qr-filter">
 						<option value=""><?php esc_html_e('All Products', 'pn-customers-manager'); ?></option>
 						<?php foreach ($qr_products as $qr_product): ?>
 							<option value="<?php echo esc_attr($qr_product->ID); ?>" <?php selected($qr_product->ID, $product_id); ?>>
@@ -316,17 +316,17 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 						<?php endforeach; ?>
 					</select>
 
-					<select id="pn-cm-qr-filter-variation" class="pn-cm-qr-filter" style="display: none;">
+					<select aria-label="Filter by QR Variation" id="pn-cm-qr-filter-variation" class="pn-cm-qr-filter" style="display: none;">
 						<option value=""><?php esc_html_e('All Variations', 'pn-customers-manager'); ?></option>
 					</select>
 
-					<select id="pn-cm-qr-filter-status" class="pn-cm-qr-filter">
+					<select aria-label="Filter by QR Status" id="pn-cm-qr-filter-status" class="pn-cm-qr-filter">
 						<option value=""><?php esc_html_e('All Status', 'pn-customers-manager'); ?></option>
 						<option value="pending"><?php esc_html_e('Pending', 'pn-customers-manager'); ?></option>
 						<option value="processed"><?php esc_html_e('Processed', 'pn-customers-manager'); ?></option>
 					</select>
 
-					<input type="text" id="pn-cm-qr-filter-search" class="pn-cm-qr-filter pn-cm-qr-search-input" placeholder="<?php esc_html_e('Search by customer, order, QR code...', 'pn-customers-manager'); ?>">
+					<input aria-label="Search by customer, order, QR code" type="text" id="pn-cm-qr-filter-search" class="pn-cm-qr-filter pn-cm-qr-search-input" placeholder="<?php esc_html_e('Search by customer, order, QR code...', 'pn-customers-manager'); ?>">
 				</div>
 			</div>
 
@@ -345,10 +345,10 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 		</div>
 
 		<!-- QR Scanner Popup (outside admin panel for proper DOM access) -->
-		<div id="pn-cm-qr-scanner-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft">
+		<div id="pn-cm-qr-scanner-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" role="dialog" aria-modal="true" aria-labelledby="pn-cm-qr-scanner-popup-title">
 			<div class="pn-customers-manager-popup-overlay"></div>
 			<div class="pn-customers-manager-popup-content">
-				<h3 class="pn-customers-manager-text-align-center"><?php esc_html_e('Scan QR Code', 'pn-customers-manager'); ?></h3>
+				<h3 id="pn-cm-qr-scanner-popup-title" class="pn-customers-manager-text-align-center"><?php esc_html_e('Scan QR Code', 'pn-customers-manager'); ?></h3>
 				<div id="pn-cm-qr-scanner-container" style="text-align: center; margin: 20px 0;">
 					<!-- Scanner will be initialized here -->
 				</div>
@@ -408,7 +408,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 			<div class="pn-cm-qr-stats">
 				<div class="pn-cm-qr-stat-card pn-cm-qr-stat-total">
 					<div class="pn-cm-qr-stat-icon">
-						<i class="material-icons-outlined">qr_code_2</i>
+						<i class="material-icons-outlined">qr_code</i>
 					</div>
 					<div class="pn-cm-qr-stat-info">
 						<div class="pn-cm-qr-stat-label"><?php esc_html_e('Total QR Codes', 'pn-customers-manager'); ?></div>
@@ -445,7 +445,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 		<div class="pn-cm-qr-stats">
 			<div class="pn-cm-qr-stat-card pn-cm-qr-stat-total">
 				<div class="pn-cm-qr-stat-icon">
-					<i class="material-icons-outlined">qr_code_2</i>
+					<i class="material-icons-outlined">qr_code</i>
 				</div>
 				<div class="pn-cm-qr-stat-info">
 					<div class="pn-cm-qr-stat-label"><?php esc_html_e('Total QR Codes', 'pn-customers-manager'); ?></div>
@@ -496,7 +496,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 			<thead>
 				<tr>
 					<th style="width: 40px;">
-						<input type="checkbox" id="pn-cm-qr-select-all" class="pn-cm-qr-checkbox">
+						<input aria-label="QR Select All" type="checkbox" id="pn-cm-qr-select-all" class="pn-cm-qr-checkbox">
 					</th>
 					<th><?php esc_html_e('Customer', 'pn-customers-manager'); ?></th>
 					<th><?php esc_html_e('Products', 'pn-customers-manager'); ?></th>
@@ -507,7 +507,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 				<?php foreach ($orders_data as $data): ?>
 					<tr class="pn-cm-qr-row <?php echo $data['processed'] ? 'processed' : 'pending'; ?>" style="position: relative;">
 						<td style="position: relative; z-index: 2;" onclick="event.stopPropagation();">
-							<input type="checkbox" class="pn-cm-qr-checkbox pn-cm-qr-item-checkbox" value="<?php echo esc_attr($data['code']); ?>" data-item-id="<?php echo esc_attr($data['item_id']); ?>">
+							<input aria-label="Item ID" type="checkbox" class="pn-cm-qr-checkbox pn-cm-qr-item-checkbox" value="<?php echo esc_attr($data['code']); ?>" data-item-id="<?php echo esc_attr($data['item_id']); ?>">
 						</td>
 						<td style="position: relative;">
 							<a href="#"
@@ -1782,7 +1782,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 				</div>
 
 				<div class="pn-cm-qr-filters">
-					<select id="pn-cm-qr-filter-product" class="pn-cm-qr-filter">
+					<select aria-label="Filter by QR Product" id="pn-cm-qr-filter-product" class="pn-cm-qr-filter">
 						<option value=""><?php esc_html_e('All Products', 'pn-customers-manager'); ?></option>
 						<?php foreach ($qr_products as $qr_product): ?>
 							<option value="<?php echo esc_attr($qr_product->ID); ?>" <?php selected($qr_product->ID, $product_id); ?>>
@@ -1791,17 +1791,17 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 						<?php endforeach; ?>
 					</select>
 
-					<select id="pn-cm-qr-filter-variation" class="pn-cm-qr-filter" style="display: none;">
+					<select aria-label="Filter by QR Variation" id="pn-cm-qr-filter-variation" class="pn-cm-qr-filter" style="display: none;">
 						<option value=""><?php esc_html_e('All Variations', 'pn-customers-manager'); ?></option>
 					</select>
 
-					<select id="pn-cm-qr-filter-status" class="pn-cm-qr-filter">
+					<select aria-label="Filter by QR Status" id="pn-cm-qr-filter-status" class="pn-cm-qr-filter">
 						<option value=""><?php esc_html_e('All Status', 'pn-customers-manager'); ?></option>
 						<option value="pending"><?php esc_html_e('Pending', 'pn-customers-manager'); ?></option>
 						<option value="processed"><?php esc_html_e('Processed', 'pn-customers-manager'); ?></option>
 					</select>
 
-					<input type="text" id="pn-cm-qr-filter-search" class="pn-cm-qr-filter pn-cm-qr-search-input" placeholder="<?php esc_html_e('Search by customer, order, QR code...', 'pn-customers-manager'); ?>">
+					<input aria-label="Search by customer, order, QR code" type="text" id="pn-cm-qr-filter-search" class="pn-cm-qr-filter pn-cm-qr-search-input" placeholder="<?php esc_html_e('Search by customer, order, QR code...', 'pn-customers-manager'); ?>">
 				</div>
 			</div>
 
@@ -1820,10 +1820,10 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 		</div>
 
 		<!-- QR Scanner Popup (outside admin panel for proper DOM access) -->
-		<div id="pn-cm-qr-scanner-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft">
+		<div id="pn-cm-qr-scanner-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" role="dialog" aria-modal="true" aria-labelledby="pn-cm-qr-scanner-popup-title">
 			<div class="pn-customers-manager-popup-overlay"></div>
 			<div class="pn-customers-manager-popup-content">
-				<h3 class="pn-customers-manager-text-align-center"><?php esc_html_e('Scan QR Code', 'pn-customers-manager'); ?></h3>
+				<h3 id="pn-cm-qr-scanner-popup-title" class="pn-customers-manager-text-align-center"><?php esc_html_e('Scan QR Code', 'pn-customers-manager'); ?></h3>
 				<div id="pn-cm-qr-scanner-container" style="text-align: center; margin: 20px 0;">
 					<!-- Scanner will be initialized here -->
 				</div>
@@ -1845,9 +1845,9 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 		</div>
 
 		<!-- Complete Pending Orders Popup -->
-		<div id="pn-cm-qr-complete-pending-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft">
+		<div id="pn-cm-qr-complete-pending-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" role="dialog" aria-modal="true" aria-labelledby="pn-cm-qr-complete-pending-popup-title">
 			<div class="pn-customers-manager-popup-content">
-				<h3><?php esc_html_e('Complete Pending Orders with QR Products', 'pn-customers-manager'); ?></h3>
+				<h3 id="pn-cm-qr-complete-pending-popup-title"><?php esc_html_e('Complete Pending Orders with QR Products', 'pn-customers-manager'); ?></h3>
 				<div id="pn-cm-qr-pending-orders-content">
 					<div class="pn-customers-manager-text-align-center" style="padding: 40px;">
 						<div class="pn-customers-manager-loader-circle"><div></div><div></div><div></div><div></div></div>
@@ -2182,7 +2182,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_QR {
 				<tbody>
 					<?php foreach ($pending_orders as $po): ?>
 						<tr style="border-bottom: 1px solid #eee;" class="pn-cm-qr-pending-order-row">
-							<td style="padding: 10px;"><input type="checkbox" class="pn-cm-qr-order-checkbox" value="<?php echo esc_attr($po['id']); ?>" checked></td>
+							<td style="padding: 10px;"><input aria-label="QR Order Checkbox" type="checkbox" class="pn-cm-qr-order-checkbox" value="<?php echo esc_attr($po['id']); ?>" checked></td>
 							<td style="padding: 10px;">
 								<a href="<?php echo esc_url(admin_url('post.php?post=' . $po['id'] . '&action=edit')); ?>" target="_blank"><strong>#<?php echo esc_html($po['number']); ?></strong></a><br>
 								<small><?php echo esc_html($po['date']); ?></small>

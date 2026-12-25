@@ -202,7 +202,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 							<div class="pn-cm-field-body" style="display: none;">
 								<p>
 									<label><?php esc_html_e('Field Type', 'pn-customers-manager'); ?></label>
-									<select name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][type]" class="pn-cm-field-type">
+									<select aria-label="Field Type" name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][type]" class="pn-cm-field-type">
 										<?php foreach ($field_types as $type => $label): ?>
 													<option value="<?php echo esc_attr($type); ?>" <?php selected($field['type'], $type); ?>>
 														<?php echo esc_html($label); ?>
@@ -213,7 +213,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 
 								<p>
 									<label><?php esc_html_e('Label', 'pn-customers-manager'); ?></label>
-									<input type="text"
+									<input aria-label="Label" type="text"
 										name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][label]"
 										value="<?php echo esc_attr($field['label']); ?>"
 										class="widefat pn-cm-field-label-input"
@@ -222,7 +222,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 
 								<p>
 									<label><?php esc_html_e('Internal Name (ID)', 'pn-customers-manager'); ?></label>
-									<input type="text"
+									<input aria-label="Internal Name (ID)" type="text"
 										name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][name]"
 										value="<?php echo esc_attr($field['name']); ?>"
 										class="widefat"
@@ -232,7 +232,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 
 								<p>
 									<label><?php esc_html_e('Placeholder', 'pn-customers-manager'); ?></label>
-									<input type="text"
+									<input aria-label="Placeholder" type="text"
 										name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][placeholder]"
 										value="<?php echo esc_attr($field['placeholder']); ?>"
 										class="widefat"
@@ -249,7 +249,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 												?>
 																<div class="pn-cm-option-item">
 																	<span class="pn-cm-option-handle dashicons dashicons-menu"></span>
-																	<input type="text"
+																	<input aria-label="Options" type="text"
 																		name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][options_array][]"
 																		value="<?php echo esc_attr($option); ?>"
 																		class="pn-cm-option-input"
@@ -267,7 +267,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 										 <?php esc_html_e('Add Option', 'pn-customers-manager'); ?>
 									</button>
 									<!-- Hidden field to store serialized options -->
-									<textarea name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][options]" class="pn-cm-options-hidden" style="display:none;"><?php echo esc_textarea($field['options']); ?></textarea>
+									<textarea aria-label="Options" name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][options]" class="pn-cm-options-hidden" style="display:none;"><?php echo esc_textarea($field['options']); ?></textarea>
 								</div>
 
 								<div class="pn-cm-field-html-multi-config" style="<?php echo $field['type'] === 'html_multi' ? '' : 'display:none;'; ?>">
@@ -281,12 +281,12 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 												?>
 																<div class="pn-cm-html-multi-field-item">
 																	<div class="pn-cm-html-multi-field-item__row">
-																		<input type="text"
+																		<input aria-label="Field Label" type="text"
 																			class="pn-cm-html-multi-field-item__label"
 																			name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][html_multi_fields][<?php echo esc_attr($hmf_index); ?>][label]"
 																			value="<?php echo esc_attr($hmf['label'] ?? ''); ?>"
 																			placeholder="<?php esc_html_e('Field Label', 'pn-customers-manager'); ?>" />
-																		<select class="pn-cm-html-multi-field-item__type" name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][html_multi_fields][<?php echo esc_attr($hmf_index); ?>][type]">
+																		<select aria-label="Type" class="pn-cm-html-multi-field-item__type" name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][html_multi_fields][<?php echo esc_attr($hmf_index); ?>][type]">
 																			<option value="text" <?php selected($hmf['type'] ?? 'text', 'text'); ?>><?php esc_html_e('Text', 'pn-customers-manager'); ?></option>
 																			<option value="email" <?php selected($hmf['type'] ?? '', 'email'); ?>><?php esc_html_e('Email', 'pn-customers-manager'); ?></option>
 																			<option value="tel" <?php selected($hmf['type'] ?? '', 'tel'); ?>><?php esc_html_e('Phone', 'pn-customers-manager'); ?></option>
@@ -295,7 +295,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 																			<option value="textarea" <?php selected($hmf['type'] ?? '', 'textarea'); ?>><?php esc_html_e('Textarea', 'pn-customers-manager'); ?></option>
 																		</select>
 																		<label class="pn-cm-html-multi-field-item__required">
-																			<input type="checkbox"
+																			<input aria-label="Required" type="checkbox"
 																				name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][html_multi_fields][<?php echo esc_attr($hmf_index); ?>][required]"
 																				value="1"
 																				<?php checked($hmf['required'] ?? false, true); ?> />
@@ -319,17 +319,17 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 								<div class="pn-cm-field-range-settings" style="<?php echo in_array($field['type'], ['number', 'range']) ? '' : 'display:none;'; ?>">
 									<label><?php esc_html_e('Min / Max / Step', 'pn-customers-manager'); ?></label>
 									<div class="pn-cm-field-range-settings__row">
-										<input type="number"
+										<input aria-label="Min / Max / Step" type="number"
 											class="pn-cm-field-range-settings__input"
 											name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][min]"
 											value="<?php echo esc_attr($field['min']); ?>"
 											placeholder="Wen" />
-										<input type="number"
+										<input aria-label="Max" type="number"
 											class="pn-cm-field-range-settings__input"
 											name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][max]"
 											value="<?php echo esc_attr($field['max']); ?>"
 											placeholder="Max" />
-										<input type="number"
+										<input aria-label="Step" type="number"
 											class="pn-cm-field-range-settings__input"
 											name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][step]"
 											value="<?php echo esc_attr($field['step']); ?>"
@@ -339,7 +339,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 
 								<div class="pn-cm-field-stars-settings" style="<?php echo $field['type'] === 'stars' ? '' : 'display:none;'; ?>">
 									<label><?php esc_html_e('Number of Stars', 'pn-customers-manager'); ?></label>
-									<input type="number"
+									<input aria-label="Number of Stars" type="number"
 										name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][stars_number]"
 										value="<?php echo esc_attr($field['stars_number']); ?>"
 										min="3"
@@ -350,7 +350,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 
 								<div class="pn-cm-field-multiple" style="<?php echo in_array($field['type'], ['image', 'video', 'audio', 'file']) ? '' : 'display:none;'; ?>">
 									<label>
-										<input type="checkbox"
+										<input aria-label="Multiple" type="checkbox"
 											name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][multiple]"
 											value="1"
 											<?php checked($field['multiple'], true); ?> />
@@ -360,7 +360,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 
 								<p>
 									<label><?php esc_html_e('Description', 'pn-customers-manager'); ?></label>
-									<textarea
+									<textarea aria-label="Description"
 										name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][description]"
 										class="widefat"
 										rows="2"><?php echo esc_textarea($field['description']); ?></textarea>
@@ -368,7 +368,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 
 								<p>
 									<label><?php esc_html_e('CSS Classes', 'pn-customers-manager'); ?></label>
-									<input type="text"
+									<input aria-label="CSS Classes" type="text"
 										name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][css_classes]"
 										value="<?php echo esc_attr($field['css_classes'] ?? ''); ?>"
 										class="widefat"
@@ -378,7 +378,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Checkout_Fields
 
 								<p>
 									<label>
-										<input type="checkbox"
+										<input aria-label="Required" type="checkbox"
 											name="_pn_cm_checkout_fields[<?php echo esc_attr($index); ?>][required]"
 											value="1"
 											<?php checked($field['required'], true); ?> />

@@ -290,7 +290,7 @@
           $('<div>').text(i18n(platform, 'localState', 'Local state')).html() + '</th></tr></thead><tbody>';
         external.forEach(function (stage) {
           html += '<tr><td>' + $('<div>').text(stage.name).html() + '</td>' +
-            '<td><select class="pn-cm-import-mapping-select" data-external-id="' +
+            '<td><select aria-label="' + $('<div>').text(String(stage.id)).html() + '" class="pn-cm-import-mapping-select" data-external-id="' +
             $('<div>').text(String(stage.id)).html() + '">' + options + '</select></td></tr>';
         });
         html += '</tbody></table>';

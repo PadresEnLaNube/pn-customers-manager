@@ -15809,8 +15809,8 @@ msgid ""
 "Your application as a commercial agent has been rejected. If you believe "
 "this is an error, contact support."
 msgstr ""
-"La to solicitú como axente comercial foi refugada. Si cree que se trata d'un"
-" erru, ponte en contactu col serviciu d'asistencia."
+"La to solicitú como axente comercial foi refugada. Si crees que se trata "
+"d'un erru, ponte en contactu col serviciu d'asistencia."
 
 #: includes/class-pn-customers-manager-commercial.php:101
 msgid ""
@@ -16744,7 +16744,7 @@ msgid ""
 "Show this code to collect your item, or open your order in My Account to "
 "display the QR code."
 msgstr ""
-"Amuese esti códigu pa recoyer el to artículu o abra el to pidíu en La mio "
+"Amuesa esti códigu pa recoyer el to artículu o abre el to pidíu en La mio "
 "cuenta p'amosar el códigu QR."
 
 msgid "Enable interaction limits"
@@ -16970,7 +16970,7 @@ msgid "Step"
 msgstr "pasu"
 
 msgid "•••••••• (stored, encrypted — type to replace)"
-msgstr "•••••••• (almacenáu, cifráu - escriba pa reemplazar)"
+msgstr "•••••••• (almacenáu, cifráu - escribi pa reemplazar)"
 
 msgid ""
 "The total or currency changed since this link was created (it charges %s). "
@@ -18082,7 +18082,7 @@ msgid ""
 "Open any budget or invoice and use the \"Stripe payment link\" box to create"
 " the link, then share it or email it to the client from that box."
 msgstr ""
-"Abra cualesquier presupuestu o factura y usa el cuadru \"Venceyu de pagu de "
+"Abre cualesquier presupuestu o factura y usa el cuadru \"Venceyu de pagu de "
 "Stripe\" pa crear l'enllaz, depués compártelo o únvialo per corréu "
 "electrónicu al veceru dende esi cuadru."
 
@@ -18648,8 +18648,8 @@ msgstr ""
 "vinculación d'organizaciones o sincronización de GHL/Zoho), únviase equí un "
 "JSON POST robláu. Déxalo vacíu pa desactivalo. La entrega ye el meyor "
 "esforcio ensin reintentos, polo que les importaciones masives van unviar un "
-"webhook por cada nuevu veceru; borre la URL mientres les importaciones "
-"grandes si nun lu deseya."
+"webhook por cada nuevu veceru; borra la URL mientres les importaciones "
+"grandes si nun lu deseyes."
 
 msgid "Organization List"
 msgstr "Llista d'organizaciones"
@@ -18701,38 +18701,96 @@ msgstr ""
 msgid "Chatbot access days"
 msgstr "Díes d'accesu al chatbot"
 
-msgid "Days of chatbot access granted by buying this product. Leave empty or 0 for unlimited access. Access starts when the order is completed (or paid, while it is processing) and each renewal or extra unit adds its days to any time still remaining. Changing this also applies to past purchases, counted from their order date."
-msgstr "Díes d'accesu al chatbot que concede la compra d'esti productu. Déxalo vacíu o en 0 p'accesu ilimitáu. L'accesu empieza cuando'l pidíu se completa (o se paga, mientres ta en procesu) y cada renovación o unidá extra suma los sos díes al tiempu que tovía quede. Si lo camudes, tamién s'aplica a compres anteriores, cuntando dende la fecha del so pidíu."
+msgid ""
+"Days of chatbot access granted by buying this product. Leave empty or 0 for "
+"unlimited access. Access starts when the order is completed (or paid, while "
+"it is processing) and each renewal or extra unit adds its days to any time "
+"still remaining. Changing this also applies to past purchases, counted from "
+"their order date."
+msgstr ""
+"Díes d'accesu al chatbot que concede la compra d'esti productu. Déxalo vacíu"
+" o en 0 p'accesu ilimitáu. L'accesu empieza cuando'l pidíu se completa (o se"
+" paga, mientres ta en procesu) y cada renovación o unidá extra suma los sos "
+"díes al tiempu que tovía quede. Si lo camudes, tamién s'aplica a compres "
+"anteriores, cuntando dende la fecha del so pidíu."
 
-msgid "Fallback used when a product in this category has no chatbot access days of its own. Leave empty or 0 for unlimited access."
-msgstr "Valor de reserva que s'usa cuando un productu d'esta categoría nun tien los sos propios díes d'accesu al chatbot. Déxalo vacíu o en 0 p'accesu ilimitáu."
+msgid ""
+"Fallback used when a product in this category has no chatbot access days of "
+"its own. Leave empty or 0 for unlimited access."
+msgstr ""
+"Valor de reserva que s'usa cuando un productu d'esta categoría nun tien los "
+"sos propios díes d'accesu al chatbot. Déxalo vacíu o en 0 p'accesu ilimitáu."
 
 msgid "Default chatbot access days"
 msgstr "Díes d'accesu al chatbot por defeutu"
 
-msgid "Fallback for WooCommerce access when neither the product nor its category sets chatbot access days. Leave empty or 0 for unlimited access. Renewals add days to any time still remaining."
-msgstr "Valor de reserva p'accesu por WooCommerce cuando nin el productu nin la so categoría definen díes d'accesu al chatbot. Déxalo vacíu o en 0 p'accesu ilimitáu. Les renovaciones sumen díes al tiempu que tovía quede."
+msgid ""
+"Fallback for WooCommerce access when neither the product nor its category "
+"sets chatbot access days. Leave empty or 0 for unlimited access. Renewals "
+"add days to any time still remaining."
+msgstr ""
+"Valor de reserva p'accesu por WooCommerce cuando nin el productu nin la so "
+"categoría definen díes d'accesu al chatbot. Déxalo vacíu o en 0 p'accesu "
+"ilimitáu. Les renovaciones sumen díes al tiempu que tovía quede."
 
-msgid "User must have purchased at least one of these products. Access lasts for the days set on the product (Chatbot tab), its category or the default below; empty at every level means unlimited."
-msgstr "L'usuariu tien que mercar polo menos ún d'estos productos. L'accesu dura los díes definíos nel productu (pestaña Chatbot), na so categoría o nel valor por defeutu d'abaxo; vacíu en tolos niveles significa ilimitáu."
+msgid ""
+"User must have purchased at least one of these products. Access lasts for "
+"the days set on the product (Chatbot tab), its category or the default "
+"below; empty at every level means unlimited."
+msgstr ""
+"L'usuariu tien que mercar polo menos ún d'estos productos. L'accesu dura los"
+" díes definíos nel productu (pestaña Chatbot), na so categoría o nel valor "
+"por defeutu d'abaxo; vacíu en tolos niveles significa ilimitáu."
 
-msgid "User must have purchased at least one product from these categories. Access lasts for the days set on the product (Chatbot tab), its category or the default below; empty at every level means unlimited."
-msgstr "L'usuariu tien que mercar polo menos un productu d'estes categoríes. L'accesu dura los díes definíos nel productu (pestaña Chatbot), na so categoría o nel valor por defeutu d'abaxo; vacíu en tolos niveles significa ilimitáu."
+msgid ""
+"User must have purchased at least one product from these categories. Access "
+"lasts for the days set on the product (Chatbot tab), its category or the "
+"default below; empty at every level means unlimited."
+msgstr ""
+"L'usuariu tien que mercar polo menos un productu d'estes categoríes. "
+"L'accesu dura los díes definíos nel productu (pestaña Chatbot), na so "
+"categoría o nel valor por defeutu d'abaxo; vacíu en tolos niveles significa "
+"ilimitáu."
 
 msgid "Enable Chatbot Product Access"
 msgstr "Activar accesu al chatbot per productu"
 
-msgid "Buying a product can grant access to a funnel chatbot for a number of days. Configure it in the product Chatbot tab (funnel, chatbot and days) or by choosing required products in the chatbot node; both sides stay in sync and turning this on is automatic when you configure either side. Repurchases add days to any time still remaining, and customers can see their remaining time in My Account and in the chatbot."
-msgstr "Mercar un productu puede dar accesu al chatbot d'un embudu durante unos díes. Configúralo na pestaña Chatbot del productu (embudu, chatbot y díes) o escoyendo productos requeríos nel nodu del chatbot; dambos llaos caltiénense sincronizaos y esta opción actívase automáticamente al configurar cualesquier d'ellos. Les recompra sumen díes al tiempu que tovía quede, y los veceros pueden ver el tiempu restante en La mio cuenta y nel chatbot."
+msgid ""
+"Buying a product can grant access to a funnel chatbot for a number of days. "
+"Configure it in the product Chatbot tab (funnel, chatbot and days) or by "
+"choosing required products in the chatbot node; both sides stay in sync and "
+"turning this on is automatic when you configure either side. Repurchases add"
+" days to any time still remaining, and customers can see their remaining "
+"time in My Account and in the chatbot."
+msgstr ""
+"Mercar un productu puede dar accesu al chatbot d'un embudu durante unos "
+"díes. Configúralo na pestaña Chatbot del productu (embudu, chatbot y díes) o"
+" escoyendo productos requeríos nel nodu del chatbot; dambos llaos "
+"caltiénense sincronizaos y esta opción actívase automáticamente al "
+"configurar cualesquier d'ellos. Les recompra sumen díes al tiempu que tovía "
+"quede, y los veceros pueden ver el tiempu restante en La mio cuenta y nel "
+"chatbot."
 
-msgid "Chatbot product access is enabled in Settings > WooCommerce Integration."
-msgstr "L'accesu al chatbot per productu ta activáu n'Axustes > Integración con WooCommerce."
+msgid ""
+"Chatbot product access is enabled in Settings > WooCommerce Integration."
+msgstr ""
+"L'accesu al chatbot per productu ta activáu n'Axustes > Integración con "
+"WooCommerce."
 
 msgid "Enable chatbot product access when saving this product"
 msgstr "Activar l'accesu al chatbot per productu al guardar esti productu"
 
-msgid "Choose which funnel chatbot buying this product unlocks, and for how many days (empty or 0 = unlimited). Saving adds this product to that chatbot's required products and switches it to buyers of specific products; removing a row removes it there too. Repurchases add days to any time still remaining."
-msgstr "Escoye qué chatbot de qué embudu desbloquia la compra d'esti productu y durante cuántos díes (vacíu o 0 = ilimitáu). Al guardar, esti productu añádese a los productos requeríos d'esi chatbot y esti pasa a compradores de productos concretos; quitar una fila tamién lo quita ellí. Les recompra sumen díes al tiempu que tovía quede."
+msgid ""
+"Choose which funnel chatbot buying this product unlocks, and for how many "
+"days (empty or 0 = unlimited). Saving adds this product to that chatbot's "
+"required products and switches it to buyers of specific products; removing a"
+" row removes it there too. Repurchases add days to any time still remaining."
+msgstr ""
+"Escoye qué chatbot de qué embudu desbloquia la compra d'esti productu y "
+"durante cuántos díes (vacíu o 0 = ilimitáu). Al guardar, esti productu "
+"añádese a los productos requeríos d'esi chatbot y esti pasa a compradores de"
+" productos concretos; quitar una fila tamién lo quita ellí. Les recompra "
+"sumen díes al tiempu que tovía quede."
 
 msgid "Funnel chatbot"
 msgstr "Chatbot del embudu"
@@ -18743,17 +18801,39 @@ msgstr "Nun dar accesu a nengún chatbot"
 msgid "Add chatbot"
 msgstr "Añadir chatbot"
 
-msgid "No funnel chatbot found yet. Create a chatbot node in a funnel first, or choose required products in the chatbot node and it will appear here."
-msgstr "Tovía nun hai nengún chatbot d'embudu. Crea primero un nodu de chatbot nun embudu, o escoye productos requeríos nel nodu del chatbot y va apaecer equí."
+msgid ""
+"No funnel chatbot found yet. Create a chatbot node in a funnel first, or "
+"choose required products in the chatbot node and it will appear here."
+msgstr ""
+"Tovía nun hai nengún chatbot d'embudu. Crea primero un nodu de chatbot nun "
+"embudu, o escoye productos requeríos nel nodu del chatbot y va apaecer equí."
 
 msgid "Default days for other WooCommerce modes"
 msgstr "Díes por defeutu pa otros moos de WooCommerce"
 
-msgid "Fallback days when access comes from any purchase or a product category instead of a funnel chatbot row above. Empty or 0 = unlimited."
-msgstr "Díes de reserva cuando l'accesu vien de cualesquier compra o d'una categoría de productu en cuenta d'una fila de chatbot d'arriba. Vacíu o 0 = ilimitáu."
+msgid ""
+"Fallback days when access comes from any purchase or a product category "
+"instead of a funnel chatbot row above. Empty or 0 = unlimited."
+msgstr ""
+"Díes de reserva cuando l'accesu vien de cualesquier compra o d'una categoría"
+" de productu en cuenta d'una fila de chatbot d'arriba. Vacíu o 0 = ilimitáu."
 
-msgid "How product access works: choosing required products here automatically enables Settings > WooCommerce Integration > Chatbot Product Access and creates the matching row in each product's Chatbot tab (funnel, chatbot and days). Editing that row, or removing it, updates this list too. Buying grants the days set on the product, repurchases add days to any time still remaining, and customers see their remaining time in My Account and in the chatbot."
-msgstr "Cómo funciona l'accesu per productu: escoyer productos requeríos equí activa automáticamente Axustes > Integración con WooCommerce > Accesu al chatbot per productu y crea la fila correspondiente na pestaña Chatbot de cada productu (embudu, chatbot y díes). Editar esa fila, o quitala, tamién actualiza esta llista. La compra concede los díes definíos nel productu, les recompra sumen díes al tiempu que tovía quede, y los veceros ven el tiempu restante en La mio cuenta y nel chatbot."
+msgid ""
+"How product access works: choosing required products here automatically "
+"enables Settings > WooCommerce Integration > Chatbot Product Access and "
+"creates the matching row in each product's Chatbot tab (funnel, chatbot and "
+"days). Editing that row, or removing it, updates this list too. Buying "
+"grants the days set on the product, repurchases add days to any time still "
+"remaining, and customers see their remaining time in My Account and in the "
+"chatbot."
+msgstr ""
+"Cómo funciona l'accesu per productu: escoyer productos requeríos equí activa"
+" automáticamente Axustes > Integración con WooCommerce > Accesu al chatbot "
+"per productu y crea la fila correspondiente na pestaña Chatbot de cada "
+"productu (embudu, chatbot y díes). Editar esa fila, o quitala, tamién "
+"actualiza esta llista. La compra concede los díes definíos nel productu, les"
+" recompra sumen díes al tiempu que tovía quede, y los veceros ven el tiempu "
+"restante en La mio cuenta y nel chatbot."
 
 msgid "Chatbot access"
 msgstr "Accesu al chatbot"
@@ -18812,8 +18892,790 @@ msgstr "Díes restantes"
 msgid "No active chatbot subscriptions for this funnel yet."
 msgstr "Tovía nun hai suscripciones actives al chatbot d'esti embudu."
 
-msgid "Choose which funnel chatbot buying this product unlocks, and for how many days (empty or 0 = unlimited). Saving adds this product to that chatbot's required products and switches it to buyers of specific products; removing a row removes it there too. Repurchases add days to any time still remaining. Days are counted from the purchase date and changing them recalculates previous buyers retroactively, adjusting their remaining time."
-msgstr "Escoye qué chatbot de qué embudu desbloquia la compra d'esti productu y durante cuántos díes (vacíu o 0 = ilimitáu). Al guardar, esti productu añádese a los productos requeríos d'esi chatbot y esti pasa a compradores de productos concretos; quitar una fila tamién lo quita ellí. Les recompra sumen díes al tiempu que tovía quede. Los díes cuenten dende la fecha de compra y cambialos recalcula los compradores anteriores retroactivamente, axustando'l tiempu restante."
+msgid ""
+"Choose which funnel chatbot buying this product unlocks, and for how many "
+"days (empty or 0 = unlimited). Saving adds this product to that chatbot's "
+"required products and switches it to buyers of specific products; removing a"
+" row removes it there too. Repurchases add days to any time still remaining."
+" Days are counted from the purchase date and changing them recalculates "
+"previous buyers retroactively, adjusting their remaining time."
+msgstr ""
+"Escoye qué chatbot de qué embudu desbloquia la compra d'esti productu y "
+"durante cuántos díes (vacíu o 0 = ilimitáu). Al guardar, esti productu "
+"añádese a los productos requeríos d'esi chatbot y esti pasa a compradores de"
+" productos concretos; quitar una fila tamién lo quita ellí. Les recompra "
+"sumen díes al tiempu que tovía quede. Los díes cuenten dende la fecha de "
+"compra y cambialos recalcula los compradores anteriores retroactivamente, "
+"axustando'l tiempu restante."
 
-msgid "How product access works: choosing required products here automatically enables Settings > WooCommerce Integration > Chatbot Product Access and creates the matching row in each product's Chatbot tab (funnel, chatbot and days). Editing that row, or removing it, updates this list too. Buying grants the days set on the product, repurchases add days to any time still remaining, and customers see their remaining time in My Account and in the chatbot. Days count from the purchase date; changing the days (here or on the product) recalculates previous buyers retroactively and adjusts their remaining membership time."
-msgstr "Cómo funciona l'accesu per productu: escoyer productos requeríos equí activa automáticamente Axustes > Integración con WooCommerce > Accesu al chatbot per productu y crea la fila correspondiente na pestaña Chatbot de cada productu (embudu, chatbot y díes). Editar esa fila, o quitala, tamién actualiza esta llista. La compra concede los díes definíos nel productu, les recompra sumen díes al tiempu que tovía quede, y los veceros ven el tiempu restante en La mio cuenta y nel chatbot. Los díes cuenten dende la fecha de compra; cambiar los díes (equí o nel productu) recalcula los compradores anteriores retroactivamente y axusta'l tiempu de suscripción restante."
+msgid ""
+"How product access works: choosing required products here automatically "
+"enables Settings > WooCommerce Integration > Chatbot Product Access and "
+"creates the matching row in each product's Chatbot tab (funnel, chatbot and "
+"days). Editing that row, or removing it, updates this list too. Buying "
+"grants the days set on the product, repurchases add days to any time still "
+"remaining, and customers see their remaining time in My Account and in the "
+"chatbot. Days count from the purchase date; changing the days (here or on "
+"the product) recalculates previous buyers retroactively and adjusts their "
+"remaining membership time."
+msgstr ""
+"Cómo funciona l'accesu per productu: escoyer productos requeríos equí activa"
+" automáticamente Axustes > Integración con WooCommerce > Accesu al chatbot "
+"per productu y crea la fila correspondiente na pestaña Chatbot de cada "
+"productu (embudu, chatbot y díes). Editar esa fila, o quitala, tamién "
+"actualiza esta llista. La compra concede los díes definíos nel productu, les"
+" recompra sumen díes al tiempu que tovía quede, y los veceros ven el tiempu "
+"restante en La mio cuenta y nel chatbot. Los díes cuenten dende la fecha de "
+"compra; cambiar los díes (equí o nel productu) recalcula los compradores "
+"anteriores retroactivamente y axusta'l tiempu de suscripción restante."
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php
+msgid "(Format: YYYY-MM-DD)"
+msgstr "(Formatu: AAAA-MM-DD)"
+
+#: assets/js/blocks/pn-customers-manager-chatbot.js
+msgid "-- Select chatbot --"
+msgstr "-- Escoyer chatbot --"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid ""
+"A backup of the previous configuration is saved automatically before every "
+"save. Restoring a backup also saves a backup of the current configuration "
+"first."
+msgstr ""
+"Guárdase automáticamente una copia de seguridá de la configuración anterior "
+"enantes de cada guardáu. Al restaurar una copia, primero guárdase tamién una"
+" copia de la configuración actual."
+
+#: assets/js/blocks/pn-customers-manager-chatbot.js
+msgid "AI chatbot defined in the Funnel Builder."
+msgstr "Chatbot d'IA definíu nel constructor d'embudos."
+
+msgid "Access is included with %s."
+msgstr "L'accesu ta incluyíu con %s."
+
+msgid "Access is included with any purchase."
+msgstr "L'accesu ta incluyíu con cualquier compra."
+
+msgid "Access is included with products from the %s category."
+msgstr "L'accesu ta incluyíu colos productos de la categoría %s."
+
+#: includes/class-pn-customers-manager-chatbot.php
+msgid ""
+"Access is unlimited: set an exact number of remaining days or revoke it "
+"instead."
+msgstr ""
+"L'accesu ye illimitáu: define un númberu exactu de díes restantes o "
+"revócalu."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+#: assets/js/blocks/pn-customers-manager-contact-form.js
+msgid "ActiveCampaign tag"
+msgstr "Etiqueta d'ActiveCampaign"
+
+#: includes/class-pn-customers-manager-chatbot.php
+msgid "Add days"
+msgstr "Amestar díes"
+
+#: includes/class-pn-customers-manager-chatbot.php
+msgid "Apply this access change?"
+msgstr "¿Aplicar esti cambéu d'accesu?"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid ""
+"At the start of a conversation, logged-in users are asked for the profile "
+"fields they have not filled yet. Only applies to logged-in users; anonymous "
+"visitors chat as usual."
+msgstr ""
+"Al empiezu d'una conversación, pídese a los usuarios qu'entamaron sesión los"
+" campos de perfil qu'entá nun completaron. Namás s'aplica a usuarios con "
+"sesión entamada; los visitantes anónimos chateen como siempre."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Backup not found."
+msgstr "Copia de seguridá non atopada."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Backup restored."
+msgstr "Copia de seguridá restaurada."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Backups"
+msgstr "Copies de seguridá"
+
+#: includes/class-pn-customers-manager-chatbot.php
+msgid ""
+"Before we start, I would like to complete your profile so I can help you "
+"better."
+msgstr ""
+"Enantes d'entamar, prestaría completar el to perfil pa poder aidate meyor."
+
+#: assets/js/blocks/pn-customers-manager-chatbot.js
+msgid "Chatbot settings"
+msgstr "Axustes del chatbot"
+
+#: includes/class-pn-customers-manager-chatbot.php
+msgid "Clear adjustment"
+msgstr "Llimpiar axuste"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Collect the UsersPN profile in the chat"
+msgstr "Recoyer el perfil d'UsersPN nel chat"
+
+msgid ""
+"Controls who can interact with the chatbot. Users who do not meet the "
+"criteria see a notice explaining what they need to use it instead of the "
+"chat."
+msgstr ""
+"Controla quién puede interactuar col chatbot. Los usuarios que nun cumplan "
+"los criterios van ver un avisu qu'esplica qué necesiten pa usalu en llugar "
+"del chat."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Downsell"
+msgstr "Downsell"
+
+#: includes/class-pn-customers-manager-chatbot.php
+msgid "Enter a number of days first."
+msgstr "Introduce primero un númberu de díes."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Error loading backups."
+msgstr "Error al cargar les copies de seguridá."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Error restoring backup."
+msgstr "Error al restaurar la copia de seguridá."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Error toggling funnel status."
+msgstr "Error al camudar l'estáu del embudu."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Facebook Ads"
+msgstr "Facebook Ads"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Failed to restore backup."
+msgstr "Nun pudo restaurase la copia de seguridá."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid ""
+"Fields the chatbot will ask for and send as context. Leave empty to use "
+"every UsersPN profile field, grouped by its profile section."
+msgstr ""
+"Campos que'l chatbot va pidir y va unviar como contestu. Déxalu vacíu pa "
+"usar tolos campos de perfil d'UsersPN, arrexuntaos pola so sección de "
+"perfil."
+
+#: assets/js/blocks/pn-customers-manager-contact-form.js
+msgid "Fixed subject"
+msgstr "Asuntu fixu"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Funnel backups"
+msgstr "Copies de seguridá del embudu"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Google Ads"
+msgstr "Google Ads"
+
+#: includes/class-pn-customers-manager-mailer.php
+msgid "If the button does not work, copy this link into your browser: %s"
+msgstr "Si'l botón nun funciona, copia esti enllaz nel to navegador: %s"
+
+#: includes/class-pn-customers-manager-chatbot.php
+msgid ""
+"If you do not know yours yet, you can find it in your Human Design chart; or"
+" you can skip this question and complete it later from your profile."
+msgstr ""
+"Si entá nun lo sabes, puedes consultalu na to carta de Diseñu Humanu; o "
+"puedes saltar esta entruga y completala más tarde dende'l to perfil."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Invalid node export file."
+msgstr "Archivu d'esportación de nodu non válidu."
+
+#: includes/class-pn-customers-manager-chatbot.php
+msgid "Invalid user or chatbot."
+msgstr "Usuariu o chatbot non válidu."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Landing page"
+msgstr "Páxina de destín"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Lead magnet"
+msgstr "Lead magnet"
+
+msgid "Log in to use this chatbot"
+msgstr "Entama sesión pa usar esti chatbot"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Market and Conversion are system nodes and cannot be deleted."
+msgstr "Mercáu y Conversión son nodos del sistema y nun pueden eliminase."
+
+msgid ""
+"Message shown to guests in the access notice. Leave empty to show the "
+"default notice with its call to action."
+msgstr ""
+"Mensaxe que s'amuesa a los convidaos nel avisu d'accesu. Déxalu vacíu "
+"p'amosar l'avisu predetermináu cola so llamada a l'acción."
+
+msgid ""
+"Message shown to users not in the allowed list in the access notice. Leave "
+"empty to show the default notice with its call to action."
+msgstr ""
+"Mensaxe que s'amuesa a los usuarios que nun tán na llista de permitíos nel "
+"avisu d'accesu. Déxalu vacíu p'amosar l'avisu predetermináu cola so llamada "
+"a l'acción."
+
+msgid ""
+"Message shown to users who have not purchased from the required categories "
+"in the access notice. Leave empty to show the default notice with its call "
+"to action."
+msgstr ""
+"Mensaxe que s'amuesa a los usuarios que nun mercaron nes categoríes "
+"requeríes nel avisu d'accesu. Déxalu vacíu p'amosar l'avisu predetermináu "
+"cola so llamada a l'acción."
+
+msgid ""
+"Message shown to users who have not purchased the required product in the "
+"access notice. Leave empty to show the default notice with its call to "
+"action."
+msgstr ""
+"Mensaxe que s'amuesa a los usuarios que nun mercaron el productu requeríu "
+"nel avisu d'accesu. Déxalu vacíu p'amosar l'avisu predetermináu cola so "
+"llamada a l'acción."
+
+msgid ""
+"Message shown to users without any completed order in the access notice. "
+"Leave empty to show the default notice with its call to action."
+msgstr ""
+"Mensaxe que s'amuesa a los usuarios ensin dengún pidíu completáu nel avisu "
+"d'accesu. Déxalu vacíu p'amosar l'avisu predetermináu cola so llamada a "
+"l'acción."
+
+msgid ""
+"Message shown to users without the required role in the access notice. Leave"
+" empty to show the default notice with its call to action."
+msgstr ""
+"Mensaxe que s'amuesa a los usuarios ensin el rol requeríu nel avisu "
+"d'accesu. Déxalu vacíu p'amosar l'avisu predetermináu cola so llamada a "
+"l'acción."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid ""
+"No backups yet. A backup is created automatically the next time this funnel "
+"is saved."
+msgstr ""
+"Entá nun hai copies de seguridá. Va crease una automáticamente la próxima "
+"vegada que guardes esti embudu."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "No messages yet."
+msgstr "Entá nun hai mensaxes."
+
+#: includes/class-pn-customers-manager-chatbot.php
+msgid ""
+"No problem, we will leave that one for now. You can complete it whenever you"
+" want from your profile."
+msgstr ""
+"Ensin problema, dexámoslo por agora. Puedes completalo cuando quieras "
+"dende'l to perfil."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Node imported successfully."
+msgstr "Nodu importáu correutamente."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Opt-in"
+msgstr "Opt-in"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+#: assets/js/blocks/pn-customers-manager-contact-form.js
+msgid ""
+"Optional. Tag applied to the contact in ActiveCampaign after the submission,"
+" when the official ActiveCampaign plugin is connected."
+msgstr ""
+"Opcional. Etiqueta que s'aplica al contautu n'ActiveCampaign depués del "
+"unvíu, cuando'l plugin oficial d'ActiveCampaign ta conectáu."
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php
+msgid "Options: %s."
+msgstr "Opciones: %s."
+
+#: includes/class-pn-customers-manager-mockup-flow.php
+#: includes/class-pn-customers-manager-post-type-organization.php
+msgid "Page %1$d of %2$d"
+msgstr "Páxina %1$d de %2$d"
+
+#: assets/js/blocks/pn-customers-manager-contact-form.js
+msgid ""
+"Page shown after a successful submission, e.g. a thank-you page. Leave empty"
+" to show the success message on this page."
+msgstr ""
+"Páxina que s'amuesa tres un unvíu correutu, por exemplu una páxina "
+"d'agradecimientu. Déxalu vacíu p'amosar el mensaxe d'ésitu nesta páxina."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid ""
+"Page shown after a successful submission. Leave empty to use the connected "
+"Thank you node page, or show the success message when there is none."
+msgstr ""
+"Páxina que s'amuesa tres un unvíu correutu. Déxalu vacíu pa usar la páxina "
+"del nodu d'agradecimientu conectáu, o amosar el mensaxe d'ésitu cuando nun "
+"haya denguna."
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php
+msgid "Please answer yes or no."
+msgstr "Por favor, respuende sí o non."
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php
+msgid "Please choose from: %s (separated by commas)."
+msgstr "Por favor, escueye ente: %s (separaos por comes)."
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php
+msgid "Please choose one of: %s."
+msgstr "Por favor, escueye unu de: %s."
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php
+msgid "Please provide a number."
+msgstr "Por favor, introduce un númberu."
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php
+msgid "Please provide a valid URL."
+msgstr "Por favor, introduce una URL válida."
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php
+msgid "Please provide a valid date (YYYY-MM-DD)."
+msgstr "Por favor, introduce una fecha válida (AAAA-MM-DD)."
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php
+msgid "Please provide a valid email address."
+msgstr "Por favor, introduce una direición de corréu electrónicu válida."
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php
+msgid "Please provide a value."
+msgstr "Por favor, introduce un valor."
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php
+msgid "Profile"
+msgstr "Perfil"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Profile fields"
+msgstr "Campos de perfil"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Radio"
+msgstr "Radio"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+#: assets/js/blocks/pn-customers-manager-contact-form.js
+msgid "Redirect URL"
+msgstr "URL de redireición"
+
+#: includes/class-pn-customers-manager-chatbot.php
+msgid "Remove days"
+msgstr "Quitar díes"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Restore"
+msgstr "Restaurar"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid ""
+"Restore this backup? The current configuration will be backed up first, and "
+"any unsaved changes will be lost."
+msgstr ""
+"¿Restaurar esta copia de seguridá? Primero va guardase una copia de la "
+"configuración actual y van perdese los cambios ensin guardar."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Retargeting"
+msgstr "Retargeting"
+
+msgid "Review & merge"
+msgstr "Revisar y fusionar"
+
+#: includes/class-pn-customers-manager-chatbot.php
+msgid "Revoke"
+msgstr "Revocar"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "SEO"
+msgstr "SEO"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "SMS"
+msgstr "SMS"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Select"
+msgstr "Desplegable"
+
+#: assets/js/blocks/pn-customers-manager-chatbot.js
+msgid "Select a funnel and chatbot in the block settings."
+msgstr "Escueye un embudu y un chatbot nos axustes del bloque."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Select a node first."
+msgstr "Escueye primero un nodu."
+
+#: includes/class-pn-customers-manager-chatbot.php
+msgid "Set days"
+msgstr "Definir díes"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Squeeze"
+msgstr "Páxina de captura"
+
+#: assets/js/blocks/pn-customers-manager-contact-form.js
+msgid ""
+"Subject used for the notification email instead of the one typed by the "
+"visitor. Leave empty to use the visitor subject."
+msgstr ""
+"Asuntu usáu pal corréu de notificación en llugar del qu'escriba'l visitante."
+" Déxalu vacíu pa usar l'asuntu del visitante."
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php
+msgid "Surname"
+msgstr "Apellíos"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Tel"
+msgstr "Tel."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Text / Info"
+msgstr "Testu / Información"
+
+#: includes/class-pn-customers-manager-chatbot.php
+msgid "Thanks, saved."
+msgstr "Gracies, guardáu."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid ""
+"The chatbot can complete the visitor's UsersPN profile during the "
+"conversation. Answers are stored in the user profile, and the known profile "
+"data is sent to the AI at the start of every conversation so it is never "
+"asked twice."
+msgstr ""
+"El chatbot puede completar el perfil d'UsersPN del visitante durante la "
+"conversación. Les respuestes guardar nel perfil del usuariu, y los datos de "
+"perfil conocíos unviar a la IA al empiezu de cada conversación pa nun "
+"pidilos dos vegaes."
+
+#: includes/class-pn-customers-manager-mailer.php
+msgid "This email was sent by %1$s (%2$s)."
+msgstr "Esti corréu unviólu %1$s (%2$s)."
+
+#: includes/class-pn-customers-manager-chatbot.php
+msgid "This question is about your \"%s\"."
+msgstr "Esta entruga ye sobre'l to «%s»."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid ""
+"This save would replace the current funnel configuration with an empty "
+"canvas."
+msgstr ""
+"Esti guardáu reemplazaría la configuración actual del embudu con un llenzu "
+"vacíu."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid ""
+"This save would replace the current funnel configuration with an empty "
+"canvas. Continue?"
+msgstr ""
+"Esti guardáu reemplazaría la configuración actual del embudu con un llenzu "
+"vacíu. ¿Siguir?"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Traffic source"
+msgstr "Fonte de tráficu"
+
+#: includes/class-pn-customers-manager-chatbot.php
+msgid "Unlimited"
+msgstr "Illimitáu"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Upsell"
+msgstr "Upsell"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "UsersPN profile"
+msgstr "Perfil d'UsersPN"
+
+msgid "View category"
+msgstr "Ver la categoría"
+
+#: includes/class-pn-customers-manager-notifications.php
+msgid "View clients"
+msgstr "Ver clientes"
+
+#: includes/class-pn-customers-manager-notifications.php
+msgid "View invoice"
+msgstr "Ver factura"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "Webinar"
+msgstr "Webinar"
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php
+msgid "What is your %s?"
+msgstr "¿Cuál ye'l to %s?"
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php
+msgid "You can choose more than one, separated by commas."
+msgstr "Puedes escoyer más d'ún, separaos por comes."
+
+#: includes/class-pn-customers-manager-chatbot-userspn.php
+msgid "You can type \"skip\" if you prefer not to answer."
+msgstr "Puedes escribir «saltar» si prefieres nun responder."
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "by"
+msgstr "por"
+
+#: includes/class-pn-customers-manager-funnel-builder.php
+msgid "nodes"
+msgstr "nodos"
+
+#: includes/class-pn-customers-manager-ai-bridge.php:415
+msgid "%1$s transcription failed: %2$s"
+msgstr "La trescripción de %1$s falló: %2$s"
+
+#: includes/class-pn-customers-manager-seasonal.php:138
+msgid "%s decoration"
+msgstr "Decoración de %s"
+
+#: includes/class-pn-customers-manager-ai-bridge.php:126
+msgid "A non-empty array of texts is required."
+msgstr "Ríquese una matriz de testos non vacía."
+
+#: includes/class-pn-customers-manager-ai-bridge.php:71
+msgid "A non-empty messages array is required."
+msgstr "Ríquese una matriz de mensaxes non vacía."
+
+#: includes/class-pn-customers-manager-seasonal.php:143
+msgid "Always on"
+msgstr "Siempre activáu"
+
+#: includes/class-pn-customers-manager-seasonal.php:142
+msgid "Automatic (in season)"
+msgstr "Automáticu (en temporada)"
+
+#: includes/class-pn-customers-manager-seasonal.php:140
+msgid ""
+"Automatic shows it from %1$s to %2$s. Always on shows it all year. Off never"
+" shows it."
+msgstr ""
+"Automáticu amuesa dende %1$s hasta %2$s. Siempre activáu amuesa tol añu. "
+"Desactiváu nun lu amuesa nunca."
+
+#: includes/class-pn-customers-manager-seasonal.php:80
+msgid "Christmas"
+msgstr "Navidá"
+
+#: includes/class-pn-customers-manager-forms.php:247
+#: includes/class-pn-customers-manager-forms.php:298
+msgid "Click to choose or drag and drop the file here"
+msgstr "Fai clic pa escoyer o abasna y suelta l'archivu equí"
+
+#: includes/class-pn-customers-manager-forms.php:247
+msgid "Click to choose or drag and drop the files here"
+msgstr "Fai clic pa escoyer o abasna y suelta los archivos equí"
+
+#: includes/class-pn-customers-manager-whatsapp-ai.php:3946
+#: includes/class-pn-customers-manager-whatsapp-ai.php:3969
+msgid "Close WhatsApp drawer"
+msgstr "Zarrar el caxón de WhatsApp"
+
+#: includes/class-pn-customers-manager-seasonal.php:120
+msgid "Decoration scope"
+msgstr "Alcance de la decoración"
+
+#: includes/class-pn-customers-manager-ai-bridge.php:322
+msgid "Deepgram returned an empty transcription."
+msgstr "Deepgram devolvió una trescripción vacía."
+
+#: includes/class-pn-customers-manager-ai-bridge.php:281
+msgid "Deepgram transcription failed: %s"
+msgstr "La trescripción de Deepgram falló: %s"
+
+#: includes/class-pn-customers-manager-ai-bridge.php:159
+msgid "Embeddings request failed: %s"
+msgstr "La solicitú d'embeddings falló: %s"
+
+#: includes/class-pn-customers-manager-funnel-builder.php:487
+#: includes/class-pn-customers-manager-funnel-builder.php:505
+#: includes/class-pn-customers-manager-funnel-builder.php:523
+msgid "Go back"
+msgstr "Volver atrás"
+
+#: includes/class-pn-customers-manager-seasonal.php:86
+msgid "Halloween"
+msgstr "Halloween"
+
+#: includes/class-pn-customers-manager-seasonal.php:113
+msgid ""
+"Master switch for this plugin's seasonal decorations. When it is on, the "
+"decoration of the current period is applied automatically on its dates. "
+"Below you can also force one decoration all year or turn a period off."
+msgstr ""
+"Interruptor principal de les decoraciones de temporada d'esti plugin. Cuando"
+" ta activáu, la decoración del periodu actual aplícase automáticamente nes "
+"sos feches. Más abaxo tamién pues forzar una decoración tol añu o desactivar"
+" un periodu."
+
+#: includes/class-pn-customers-manager-ai-bridge.php:131
+msgid "No OpenAI API key is configured in the CRM settings."
+msgstr "Nun hai configurada nenguna clave API d'OpenAI nos axustes del CRM."
+
+#: includes/class-pn-customers-manager-ai-bridge.php:244
+msgid ""
+"No transcription provider (Deepgram, OpenAI or Groq) has an API key "
+"configured in the CRM settings."
+msgstr ""
+"Nengún provisor de trescripción (Deepgram, OpenAI o Groq) tien una clave API"
+" configurada nos axustes del CRM."
+
+#: includes/class-pn-customers-manager-seasonal.php:144
+msgid "Off"
+msgstr "Desactiváu"
+
+#: includes/class-pn-customers-manager-forms.php:198
+msgid "Remove %s"
+msgstr "Quitar %s"
+
+#: includes/class-pn-customers-manager-forms.php:295
+msgid "Replace file"
+msgstr "Sustituyir l'archivu"
+
+#: includes/class-pn-customers-manager-seasonal.php:112
+msgid "Seasonal decorations"
+msgstr "Decoraciones de temporada"
+
+#: includes/class-pn-customers-manager-seasonal.php:123
+msgid "Suite pages only"
+msgstr "Solo páxines de la suite"
+
+#: includes/class-pn-customers-manager-seasonal.php:121
+msgid ""
+"Suite pages only applies the decorations where this suite shows its own "
+"interface. Whole platform applies them on every front-end and administration"
+" page of the site, theme buttons included. Turning it on in any one suite "
+"plugin turns it on for the whole platform."
+msgstr ""
+"«Solo páxines de la suite» aplica les decoraciones onde esta suite amuesa la"
+" so propia interfaz. «Tola plataforma» aplícalas en cada páxina pública y "
+"d'alministración del sitiu, botones del tema incluyíos. Activalo en "
+"cualquier plugin de la suite actívalu pa tola plataforma."
+
+#: includes/class-pn-customers-manager-ai-bridge.php:89
+msgid ""
+"The AI provider did not return a reply. Check that an API key is configured "
+"for the model provider."
+msgstr ""
+"El provisor d'IA nun devolvió nenguna respuesta. Comprueba qu'hai una clave "
+"API configurada pal provisor del modelu."
+
+#: includes/class-pn-customers-manager-ai-bridge.php:85
+msgid "The AI provider returned tool calls instead of a text reply."
+msgstr ""
+"El provisor d'IA devolvió llamaes a ferramientes en llugar d'una respuesta "
+"de testu."
+
+#: includes/class-pn-customers-manager-ai-bridge.php:75
+msgid "The CRM chatbot engine is not available."
+msgstr "El motor de chatbot del CRM nun ta disponible."
+
+#: includes/class-pn-customers-manager-ai-bridge.php:535
+msgid "The CRM funnel builder is not available."
+msgstr "El constructor d'embudos del CRM nun ta disponible."
+
+#: includes/class-pn-customers-manager-ai-bridge.php:201
+msgid "The CRM transcription providers are not available."
+msgstr "Los provisores de trescripción del CRM nun tán disponibles."
+
+#: includes/class-pn-customers-manager-ai-bridge.php:541
+msgid "The chatbot node was not found in that funnel."
+msgstr "El nodu de chatbot nun s'atopó nesi embudu."
+
+#: includes/class-pn-customers-manager-ai-bridge.php:172
+msgid "The embeddings response did not include a vector for every text."
+msgstr "La respuesta d'embeddings nun incluyía un vector pa cada testu."
+
+#: includes/class-pn-customers-manager-ai-bridge.php:207
+msgid "The media file to transcribe could not be read."
+msgstr "El ficheru multimedia a trescribir nun pudo lleese."
+
+#: includes/class-pn-customers-manager-ai-bridge.php:197
+msgid "The media file to transcribe does not exist or is not readable."
+msgstr "El ficheru multimedia a trescribir nun esiste o nun pue lleese."
+
+#: includes/class-pn-customers-manager-ajax.php:373
+msgid "The requested settings section could not be found."
+msgstr "La sección d'axustes solicitada nun pudo atopase."
+
+#: includes/class-pn-customers-manager-ai-bridge.php:421
+msgid "The transcription provider returned an empty transcription."
+msgstr "El provisor de trescripción devolvió una trescripción vacía."
+
+#: includes/class-pn-customers-manager-tutorial.php:85
+msgid "Tutorial"
+msgstr "Tutorial"
+
+#: includes/class-pn-customers-manager-forms.php:229
+#: includes/class-pn-customers-manager-forms.php:280
+msgid "Upload a file"
+msgstr "Xubir un archivu"
+
+#: includes/class-pn-customers-manager-forms.php:227
+#: includes/class-pn-customers-manager-forms.php:283
+msgid "Upload a video"
+msgstr "Xubir un vídeu"
+
+#: includes/class-pn-customers-manager-forms.php:228
+#: includes/class-pn-customers-manager-forms.php:286
+msgid "Upload an audio file"
+msgstr "Xubir un archivu d'audiu"
+
+#: includes/class-pn-customers-manager-forms.php:226
+#: includes/class-pn-customers-manager-forms.php:289
+msgid "Upload an image"
+msgstr "Xubir una imaxe"
+
+#: includes/class-pn-customers-manager-forms.php:228
+msgid "Upload audio files"
+msgstr "Xubir archivos d'audiu"
+
+#: includes/class-pn-customers-manager-forms.php:226
+msgid "Upload images"
+msgstr "Xubir imáxenes"
+
+#: includes/class-pn-customers-manager-forms.php:227
+msgid "Upload videos"
+msgstr "Xubir vídeos"
+
+#: includes/class-pn-customers-manager-funnel-builder.php:3578
+msgid "Use as course assistant"
+msgstr "Usar como asistente del cursu"
+
+#: includes/class-pn-customers-manager-funnel-builder.php:3579
+msgid ""
+"When enabled, this chatbot node can be selected as the assistant inside PN "
+"Learning Manager courses. The assistant answers students with the course "
+"content (lesson texts and media transcriptions) and the node personality, "
+"prompt and AI model configured here."
+msgstr ""
+"Cuando ta activáu, esti nodu de chatbot pue seleicionase como l'asistente "
+"dientro de los cursos de PN Learning Manager. L'asistente respuende a los "
+"estudiantes col conteníu del cursu (testos de les llecciones y "
+"trescripciones de los medios) y cola personalidá, el prompt y el modelu d'IA"
+" configuraos equí."
+
+#: includes/class-pn-customers-manager-seasonal.php:124
+msgid "Whole platform"
+msgstr "Tola plataforma"

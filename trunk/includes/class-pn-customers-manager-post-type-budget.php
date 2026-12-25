@@ -1178,7 +1178,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
       <div class="pn-customers-manager-budget-public-link">
         <div class="pn-customers-manager-display-table pn-customers-manager-width-100-percent">
           <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-80-percent">
-            <input type="text" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-budget-public-url" value="<?php echo esc_attr($public_url); ?>" readonly />
+            <input aria-label="Width 100 Percent Budget Public URL" type="text" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-budget-public-url" value="<?php echo esc_attr($public_url); ?>" readonly />
           </div>
           <div class="pn-customers-manager-display-inline-table pn-customers-manager-width-20-percent pn-customers-manager-text-align-right">
             <a href="#" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-copy" data-pn-customers-manager-copy-text="<?php echo esc_attr($public_url); ?>">
@@ -1491,7 +1491,6 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
               if (!empty($key_value)) {
                 foreach ($key_value as $key => $value) {
                   if (strpos((string)$key, 'pn_customers_manager_') !== false) {
-                    ${$key} = $value;
                     delete_post_meta($element_id, $key);
                   }
                 }
@@ -1523,7 +1522,6 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
               if (!empty($key_value)) {
                 foreach ($key_value as $key => $value) {
                   if (strpos((string)$key, 'pn_customers_manager_') !== false) {
-                    ${$key} = $value;
                     delete_post_meta($element_id, $key);
                   }
                 }
@@ -1794,7 +1792,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
             <button type="button" id="pn-cm-budget-search-toggle" class="pn-cm-budget-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Search', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Search', 'pn-customers-manager'); ?>">
               <i class="material-icons-outlined">search</i>
             </button>
-            <input type="text" id="pn-cm-budget-search" class="pn-cm-budget-search-input" placeholder="<?php esc_attr_e('Search budgets…', 'pn-customers-manager'); ?>" style="display:none;" />
+            <input aria-label="Search budgets" type="text" id="pn-cm-budget-search" class="pn-cm-budget-search-input" placeholder="<?php esc_attr_e('Search budgets…', 'pn-customers-manager'); ?>" style="display:none;" />
 
             <a href="#" id="pn-cm-budget-csv-export-btn" class="pn-cm-budget-icon-btn pn-customers-manager-tooltip" title="<?php esc_attr_e('Export CSV', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Export CSV', 'pn-customers-manager'); ?>">
               <i class="material-icons-outlined">cloud_download</i>
@@ -1821,7 +1819,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
           <div class="pn-cm-budget-drawer-body">
             <div class="pn-cm-budget-drawer-section">
               <label class="pn-cm-budget-panel-label"><?php esc_html_e('Sort by', 'pn-customers-manager'); ?></label>
-              <select id="pn-cm-budget-sort-field" class="pn-cm-budget-panel-select pn-customers-manager-select">
+              <select aria-label="Sort by" id="pn-cm-budget-sort-field" class="pn-cm-budget-panel-select pn-customers-manager-select">
                 <option value="date" selected><?php esc_html_e('Date', 'pn-customers-manager'); ?></option>
                 <option value="total"><?php esc_html_e('Total', 'pn-customers-manager'); ?></option>
                 <option value="number"><?php esc_html_e('Number', 'pn-customers-manager'); ?></option>
@@ -1850,7 +1848,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
           <div class="pn-cm-budget-drawer-body">
             <div class="pn-cm-budget-drawer-section">
               <label class="pn-cm-budget-panel-label"><?php esc_html_e('Status', 'pn-customers-manager'); ?></label>
-              <select id="pn-cm-budget-filter-status" class="pn-cm-budget-panel-select pn-customers-manager-select">
+              <select aria-label="Status" id="pn-cm-budget-filter-status" class="pn-cm-budget-panel-select pn-customers-manager-select">
                 <option value="all"><?php esc_html_e('All', 'pn-customers-manager'); ?></option>
                 <option value="draft"><?php esc_html_e('Draft', 'pn-customers-manager'); ?></option>
                 <option value="sent"><?php esc_html_e('Sent', 'pn-customers-manager'); ?></option>
@@ -2959,27 +2957,27 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Budget {
 
       <div class="pn-cm-payments-add-form">
         <div class="pn-cm-payments-add-row">
-          <input type="date" class="pn-cm-payment-date" value="<?php echo esc_attr( gmdate( 'Y-m-d' ) ); ?>" />
-          <input type="text" class="pn-cm-payment-concept" placeholder="<?php esc_attr_e( 'Concept', 'pn-customers-manager' ); ?>" />
-          <select class="pn-cm-payment-type">
+          <input aria-label="Payment Date" type="date" class="pn-cm-payment-date" value="<?php echo esc_attr( gmdate( 'Y-m-d' ) ); ?>" />
+          <input aria-label="Concept" type="text" class="pn-cm-payment-concept" placeholder="<?php esc_attr_e( 'Concept', 'pn-customers-manager' ); ?>" />
+          <select aria-label="Payment Type" class="pn-cm-payment-type">
             <option value="income"><?php esc_html_e( 'Income', 'pn-customers-manager' ); ?></option>
             <option value="expense"><?php esc_html_e( 'Expense', 'pn-customers-manager' ); ?></option>
           </select>
-          <select class="pn-cm-payment-category">
+          <select aria-label="Payment Category" class="pn-cm-payment-category">
             <?php foreach ( $categories as $key => $label ) : ?>
               <option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></option>
             <?php endforeach; ?>
           </select>
-          <input type="text" class="pn-cm-payment-recipient" placeholder="<?php esc_attr_e( 'Recipient', 'pn-customers-manager' ); ?>" />
-          <input type="number" class="pn-cm-payment-amount" step="0.01" min="0" placeholder="<?php esc_attr_e( 'Amount', 'pn-customers-manager' ); ?>" />
-          <select class="pn-cm-payment-method">
+          <input aria-label="Recipient" type="text" class="pn-cm-payment-recipient" placeholder="<?php esc_attr_e( 'Recipient', 'pn-customers-manager' ); ?>" />
+          <input aria-label="Amount" type="number" class="pn-cm-payment-amount" step="0.01" min="0" placeholder="<?php esc_attr_e( 'Amount', 'pn-customers-manager' ); ?>" />
+          <select aria-label="Payment Method" class="pn-cm-payment-method">
             <?php foreach ( $methods as $key => $label ) : ?>
               <option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></option>
             <?php endforeach; ?>
           </select>
-          <input type="text" class="pn-cm-payment-notes" placeholder="<?php esc_attr_e( 'Notes', 'pn-customers-manager' ); ?>" />
+          <input aria-label="Notes" type="text" class="pn-cm-payment-notes" placeholder="<?php esc_attr_e( 'Notes', 'pn-customers-manager' ); ?>" />
           <label class="pn-cm-payment-visible-label">
-            <label class="pn-cm-payment-switch"><input type="checkbox" class="pn-cm-payment-visible" /><span class="pn-cm-payment-switch-slider"></span></label>
+            <label class="pn-cm-payment-switch"><input aria-label="Payment Visible" type="checkbox" class="pn-cm-payment-visible" /><span class="pn-cm-payment-switch-slider"></span></label>
             <?php esc_html_e( 'Visible', 'pn-customers-manager' ); ?>
           </label>
           <button type="button" class="pn-cm-payment-add-btn pn-customers-manager-btn pn-customers-manager-btn-mini"><?php esc_html_e( 'Add', 'pn-customers-manager' ); ?></button>

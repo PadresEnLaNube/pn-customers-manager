@@ -323,7 +323,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
         foreach ($pn_customers_manager_ajax_keys as $pn_customers_manager_key) {
           if (strpos((string)$pn_customers_manager_key['id'], '[]') !== false) {
             $pn_customers_manager_clear_key = str_replace('[]', '', $pn_customers_manager_key['id']);
-            ${$pn_customers_manager_clear_key} = $pn_customers_manager_key_value[$pn_customers_manager_clear_key] = [];
+            $pn_customers_manager_key_value[$pn_customers_manager_clear_key] = [];
 
             if (!empty($_POST[$pn_customers_manager_clear_key])) {
               // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Values are sanitized via pn_customers_manager_sanitizer in the callback below.
@@ -339,10 +339,9 @@ class PN_CUSTOMERS_MANAGER_Ajax {
               
               foreach ($sanitized_array as $multi_key => $multi_value) {
                 $final_value = !empty($multi_value) ? $multi_value : '';
-                ${$pn_customers_manager_clear_key}[$multi_key] = $pn_customers_manager_key_value[$pn_customers_manager_clear_key][$multi_key] = $final_value;
+                $pn_customers_manager_key_value[$pn_customers_manager_clear_key][$multi_key] = $final_value;
               }
             } else {
-              ${$pn_customers_manager_clear_key} = '';
               $pn_customers_manager_key_value[$pn_customers_manager_clear_key][$multi_key] = '';
             }
           } else {
@@ -355,7 +354,7 @@ class PN_CUSTOMERS_MANAGER_Ajax {
                 $pn_customers_manager_key['type'],
                 $pn_customers_manager_key['field_config']
               ) : '';
-            ${$pn_customers_manager_key['id']} = $pn_customers_manager_key_value[$pn_customers_manager_key['id']] = $pn_customers_manager_key_id;
+            $pn_customers_manager_key_value[$pn_customers_manager_key['id']] = $pn_customers_manager_key_id;
           }
         }
       }
@@ -4587,14 +4586,30 @@ class PN_CUSTOMERS_MANAGER_Ajax {
             }
 
             // Generate PDF via DOMPDF.
-            if ( ! class_exists( '\\Sumpdf\\Sumpdf' ) ) {
+            if ( ! class_exists( '\\Dompdf\\Dompdf' ) ) {
               wp_die( esc_html__( 'DOMPDF library is not installed. Please run composer install.', 'pn-customers-manager' ), 500 );
             }
 
-            $html    = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::render_invoice_pdf_html( $inv_id );
-            $dompdf  = new \Sumpdf\Sumpdf();
-            $dompdf->set_option( 'isRemoteEnabled', true );
-            $dompdf->set_option( 'defaultFont', 'DejaVu Sans' );
+            $html = PN_CUSTOMERS_MANAGER_Post_Type_Invoice::render_invoice_pdf_html( $inv_id );
+            // CRM-2: never fetch remote resources while rendering a
+            // PDF (SSRF surface in the invoice export flow). The
+            // invoice HTML is self-contained and its own images are
+            // rewritten to local paths by render_invoice_pdf_html();
+            // the chroot allows exactly those local reads.
+            // The options are built first and handed to the
+            // constructor on purpose: Dompdf's set_option() clones
+            // the options object on every call, and the file://
+            // chroot validation rule stays bound to the pre-clone
+            // instance (whose chroot is the library's own
+            // directory), so a chroot set through set_option()
+            // never reaches the validator and every local image —
+            // the company logo, the footer image — is rejected and
+            // rendered as a broken image.
+            $dompdf_options = new \Dompdf\Options();
+            $dompdf_options->set( 'isRemoteEnabled', false );
+            $dompdf_options->set( 'chroot', [ WP_CONTENT_DIR, ABSPATH ] );
+            $dompdf_options->set( 'defaultFont', 'DejaVu Sans' );
+            $dompdf = new \Dompdf\Dompdf( $dompdf_options );
             $dompdf->setPaper( 'A4', 'portrait' );
             $dompdf->loadHtml( $html );
             $dompdf->render();

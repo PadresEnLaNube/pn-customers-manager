@@ -157,7 +157,7 @@ class PN_CUSTOMERS_MANAGER_Woo_Back_In_Stock
 			<h4 class="pn-cm-bis-form__heading"><?php echo esc_html($heading); ?></h4>
 			<p class="pn-cm-bis-form__description"><?php echo esc_html($description); ?></p>
 			<div class="pn-cm-bis-form__fields">
-				<input type="email" class="pn-cm-bis-form__input" placeholder="<?php echo esc_attr__('your@email.com', 'pn-customers-manager'); ?>" required>
+				<input aria-label="your@email.com" type="email" class="pn-cm-bis-form__input" placeholder="<?php echo esc_attr__('your@email.com', 'pn-customers-manager'); ?>" required>
 				<button type="button" class="pn-cm-bis-form__button">
 					<span class="pn-cm-bis-form__button-text"><?php echo esc_html($button_text); ?></span>
 					<span class="pn-cm-bis-form__button-loader" style="display:none;">

@@ -160,6 +160,98 @@ class PN_CUSTOMERS_MANAGER_Forms {
     return $current_value;
   }
 
+  private static function pn_customers_manager_upload_icon_for($pn_customers_manager_attachment_id) {
+    $pn_customers_manager_mime = (string) get_post_mime_type($pn_customers_manager_attachment_id);
+    if (strpos($pn_customers_manager_mime, 'video/') === 0) {
+      return 'movie';
+    }
+    if (strpos($pn_customers_manager_mime, 'audio/') === 0) {
+      return 'audiotrack';
+    }
+    if (strpos($pn_customers_manager_mime, 'image/') === 0) {
+      return 'image';
+    }
+    if ($pn_customers_manager_mime === 'application/pdf') {
+      return 'picture_as_pdf';
+    }
+    return 'insert_drive_file';
+  }
+
+  private static function pn_customers_manager_upload_item_html($pn_customers_manager_attachment_id, $pn_customers_manager_type) {
+    $pn_customers_manager_attachment_id = (int) $pn_customers_manager_attachment_id;
+    if (!$pn_customers_manager_attachment_id) {
+      return '';
+    }
+    $pn_customers_manager_name = get_the_title($pn_customers_manager_attachment_id);
+    $pn_customers_manager_file = get_attached_file($pn_customers_manager_attachment_id);
+    if ($pn_customers_manager_name === '' && $pn_customers_manager_file) {
+      $pn_customers_manager_name = basename($pn_customers_manager_file);
+    }
+    if ($pn_customers_manager_name === '') {
+      $pn_customers_manager_name = basename((string) wp_get_attachment_url($pn_customers_manager_attachment_id));
+    }
+    $pn_customers_manager_size = '';
+    if ($pn_customers_manager_file && file_exists($pn_customers_manager_file)) {
+      $pn_customers_manager_size = size_format(filesize($pn_customers_manager_file));
+    }
+    /* translators: %s: File name. */
+    $pn_customers_manager_remove_label = sprintf(__('Remove %s', 'pn-customers-manager'), $pn_customers_manager_name);
+    ob_start();
+    ?>
+      <div class="pn-customers-manager-upload-item" data-pn-customers-manager-upload-id="<?php echo esc_attr($pn_customers_manager_attachment_id); ?>">
+        <span class="pn-customers-manager-upload-item-icon">
+          <?php if ($pn_customers_manager_type === 'image'): ?>
+            <?php echo wp_get_attachment_image($pn_customers_manager_attachment_id, 'thumbnail', false, ['class' => 'pn-customers-manager-upload-item-thumb', 'alt' => '']); ?>
+          <?php else: ?>
+            <i class="material-icons-outlined" aria-hidden="true"><?php echo esc_html(self::pn_customers_manager_upload_icon_for($pn_customers_manager_attachment_id)); ?></i>
+          <?php endif ?>
+        </span>
+        <span class="pn-customers-manager-upload-item-meta">
+          <span class="pn-customers-manager-upload-item-name"><?php echo esc_html($pn_customers_manager_name); ?></span>
+          <?php if ($pn_customers_manager_size !== ''): ?>
+            <span class="pn-customers-manager-upload-item-size"><?php echo esc_html($pn_customers_manager_size); ?></span>
+          <?php endif ?>
+        </span>
+        <button type="button" class="pn-customers-manager-upload-remove pn-customers-manager-tooltip" data-pn-customers-manager-upload-remove title="<?php echo esc_attr($pn_customers_manager_remove_label); ?>" aria-label="<?php echo esc_attr($pn_customers_manager_remove_label); ?>"><i class="material-icons-outlined" aria-hidden="true">close</i></button>
+      </div>
+    <?php
+    return ob_get_clean();
+  }
+
+  private static function pn_customers_manager_upload_field($pn_customers_manager_input, $pn_customers_manager_value, $pn_customers_manager_type, $pn_customers_manager_parent_block, $disabled = 0) {
+    $pn_customers_manager_blocks = ['image' => 'images', 'video' => 'videos', 'audio' => 'audios', 'file' => 'files'];
+    $pn_customers_manager_block = $pn_customers_manager_blocks[$pn_customers_manager_type];
+    $pn_customers_manager_multiple = !empty($pn_customers_manager_input['multiple']);
+    $pn_customers_manager_labels = [
+      'image' => [__('Upload an image', 'pn-customers-manager'), __('Upload images', 'pn-customers-manager'), __('Edit image', 'pn-customers-manager'), __('Edit images', 'pn-customers-manager'), 'image'],
+      'video' => [__('Upload a video', 'pn-customers-manager'), __('Upload videos', 'pn-customers-manager'), __('Edit video', 'pn-customers-manager'), __('Edit videos', 'pn-customers-manager'), 'movie'],
+      'audio' => [__('Upload an audio file', 'pn-customers-manager'), __('Upload audio files', 'pn-customers-manager'), __('Edit audio', 'pn-customers-manager'), __('Edit audios', 'pn-customers-manager'), 'audiotrack'],
+      'file' => [__('Upload a file', 'pn-customers-manager'), __('Upload files', 'pn-customers-manager'), __('Edit file', 'pn-customers-manager'), __('Edit files', 'pn-customers-manager'), 'upload_file'],
+    ];
+    list($pn_customers_manager_add_label, $pn_customers_manager_add_label_multiple, $pn_customers_manager_edit_label, $pn_customers_manager_edit_label_multiple, $pn_customers_manager_zone_icon) = $pn_customers_manager_labels[$pn_customers_manager_type];
+    $pn_customers_manager_add_text = $pn_customers_manager_multiple ? $pn_customers_manager_add_label_multiple : $pn_customers_manager_add_label;
+    $pn_customers_manager_edit_text = $pn_customers_manager_multiple ? $pn_customers_manager_edit_label_multiple : $pn_customers_manager_edit_label;
+    $pn_customers_manager_has_value = !empty($pn_customers_manager_value);
+    ?>
+      <div class="pn-customers-manager-field pn-customers-manager-<?php echo esc_attr($pn_customers_manager_block); ?>-block pn-customers-manager-upload<?php echo $disabled ? ' pn-customers-manager-upload-disabled' : ''; ?>" data-pn-customers-manager-upload-type="<?php echo esc_attr($pn_customers_manager_type); ?>" data-pn-customers-manager-upload-multiple="<?php echo $pn_customers_manager_multiple ? 'true' : 'false'; ?>" <?php echo wp_kses_post($pn_customers_manager_parent_block); ?><?php echo $pn_customers_manager_type === 'image' ? ' data-pn-customers-manager-multiple="' . ($pn_customers_manager_multiple ? 'true' : 'false') . '"' : ''; ?>>
+        <div class="pn-customers-manager-upload-list pn-customers-manager-<?php echo esc_attr($pn_customers_manager_block); ?>">
+          <?php if ($pn_customers_manager_has_value): ?>
+            <?php foreach (explode(',', $pn_customers_manager_value) as $pn_customers_manager_attachment_id): ?>
+              <?php echo self::pn_customers_manager_upload_item_html($pn_customers_manager_attachment_id, $pn_customers_manager_type); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Item markup is built internally by the upload item renderer from escaped values. ?>
+            <?php endforeach ?>
+          <?php endif ?>
+        </div>
+        <div class="pn-customers-manager-upload-zone pn-customers-manager-<?php echo esc_attr($pn_customers_manager_type); ?>-btn" role="button" tabindex="0" aria-label="<?php echo esc_attr($pn_customers_manager_has_value ? $pn_customers_manager_edit_text : $pn_customers_manager_add_text); ?>" data-pn-customers-manager-upload-add="<?php echo esc_attr($pn_customers_manager_add_text); ?>" data-pn-customers-manager-upload-edit="<?php echo esc_attr($pn_customers_manager_edit_text); ?>">
+          <i class="material-icons-outlined pn-customers-manager-upload-zone-icon" aria-hidden="true"><?php echo esc_html($pn_customers_manager_zone_icon); ?></i>
+          <span class="pn-customers-manager-upload-zone-label"><?php echo esc_html($pn_customers_manager_has_value ? $pn_customers_manager_edit_text : $pn_customers_manager_add_text); ?></span>
+          <span class="pn-customers-manager-upload-zone-hint"><?php echo esc_html($pn_customers_manager_multiple ? __('Click to choose or drag and drop the files here', 'pn-customers-manager') : __('Click to choose or drag and drop the file here', 'pn-customers-manager')); ?></span>
+        </div>
+        <?php if (class_exists('PN_CUSTOMERS_MANAGER_Data')) { PN_CUSTOMERS_MANAGER_Data::pn_customers_manager_loader(); } ?>
+        <input aria-label="<?php echo esc_attr((!empty($pn_customers_manager_input['label']) ? wp_strip_all_tags((string) $pn_customers_manager_input['label']) : (!empty($pn_customers_manager_input['placeholder']) ? (string) $pn_customers_manager_input['placeholder'] : (string) ($pn_customers_manager_input['id'] ?? '')))); ?>" id="<?php echo esc_attr($pn_customers_manager_input['id']); ?>" name="<?php echo esc_attr($pn_customers_manager_input['id']); ?>" class="pn-customers-manager-display-none pn-customers-manager-<?php echo esc_attr($pn_customers_manager_type); ?>-input pn-customers-manager-upload-value" type="text" value="<?php echo esc_attr($pn_customers_manager_value); ?>"/>
+      </div>
+    <?php
+  }
+
   public static function pn_customers_manager_input_builder($pn_customers_manager_input, $pn_customers_manager_type, $pn_customers_manager_id = 0, $disabled = 0, $pn_customers_manager_meta_array = 0, $pn_customers_manager_array_index = 0) {
     // Get the current value using the new function
     $pn_customers_manager_value = self::pn_customers_manager_get_field_value($pn_customers_manager_input['id'], $pn_customers_manager_type, $pn_customers_manager_id, $pn_customers_manager_meta_array, $pn_customers_manager_array_index, $pn_customers_manager_input);
@@ -183,16 +275,39 @@ class PN_CUSTOMERS_MANAGER_Forms {
         switch ($pn_customers_manager_input['type']) {
           case 'file':
             if (!empty($pn_customers_manager_input['upload'])) {
+              $pn_customers_manager_upload_accept = !empty($pn_customers_manager_input['accept']) ? $pn_customers_manager_input['accept'] : '';
+              $pn_customers_manager_upload_icon = 'cloud_upload';
+              $pn_customers_manager_upload_label = __('Upload a file', 'pn-customers-manager');
+              if (strpos($pn_customers_manager_upload_accept, 'video') !== false) {
+                $pn_customers_manager_upload_icon = 'movie';
+                $pn_customers_manager_upload_label = __('Upload a video', 'pn-customers-manager');
+              } elseif (strpos($pn_customers_manager_upload_accept, 'audio') !== false) {
+                $pn_customers_manager_upload_icon = 'audiotrack';
+                $pn_customers_manager_upload_label = __('Upload an audio file', 'pn-customers-manager');
+              } elseif (strpos($pn_customers_manager_upload_accept, 'image') !== false) {
+                $pn_customers_manager_upload_icon = 'image';
+                $pn_customers_manager_upload_label = __('Upload an image', 'pn-customers-manager');
+              }
+              $pn_customers_manager_upload_is_disabled = ((array_key_exists('disabled', $pn_customers_manager_input) && $pn_customers_manager_input['disabled'] == 'true') || $disabled);
               ?>
-                <input
-                  id="<?php echo esc_attr($pn_customers_manager_input['id']); ?>"
-                  name="<?php echo esc_attr($pn_customers_manager_input['id']); ?>"
-                  class="pn-customers-manager-field <?php echo array_key_exists('class', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['class']) : ''; ?>"
-                  type="file"
-                  <?php echo (!empty($pn_customers_manager_input['accept']) ? 'accept="' . esc_attr($pn_customers_manager_input['accept']) . '"' : ''); ?>
-                  <?php echo ((array_key_exists('required', $pn_customers_manager_input) && $pn_customers_manager_input['required'] == true) ? 'required' : ''); ?>
-                  <?php echo (((array_key_exists('disabled', $pn_customers_manager_input) && $pn_customers_manager_input['disabled'] == 'true') || $disabled) ? 'disabled' : ''); ?>
-                />
+                <div class="pn-customers-manager-upload pn-customers-manager-upload-raw<?php echo $pn_customers_manager_upload_is_disabled ? ' pn-customers-manager-upload-disabled' : ''; ?>" data-pn-customers-manager-upload-type="raw">
+                  <div class="pn-customers-manager-upload-list pn-customers-manager-upload-raw-list"></div>
+                  <div class="pn-customers-manager-upload-zone pn-customers-manager-upload-raw-zone" role="button" tabindex="0" aria-label="<?php echo esc_attr($pn_customers_manager_upload_label); ?>" data-pn-customers-manager-upload-add="<?php echo esc_attr($pn_customers_manager_upload_label); ?>" data-pn-customers-manager-upload-edit="<?php esc_attr_e('Replace file', 'pn-customers-manager'); ?>">
+                    <i class="material-icons-outlined pn-customers-manager-upload-zone-icon" aria-hidden="true"><?php echo esc_html($pn_customers_manager_upload_icon); ?></i>
+                    <span class="pn-customers-manager-upload-zone-label"><?php echo esc_html($pn_customers_manager_upload_label); ?></span>
+                    <span class="pn-customers-manager-upload-zone-hint"><?php esc_html_e('Click to choose or drag and drop the file here', 'pn-customers-manager'); ?><?php echo $pn_customers_manager_upload_accept !== '' ? ' (' . esc_html($pn_customers_manager_upload_accept) . ')' : ''; ?></span>
+                  </div>
+                  <?php if (class_exists('PN_CUSTOMERS_MANAGER_Data')) { PN_CUSTOMERS_MANAGER_Data::pn_customers_manager_loader(); } ?>
+                  <input <?php echo !empty($pn_customers_manager_input['label']) ? 'aria-label="' . esc_attr(wp_strip_all_tags($pn_customers_manager_input['label'])) . '"' : ''; ?>
+                    id="<?php echo esc_attr($pn_customers_manager_input['id']); ?>"
+                    name="<?php echo esc_attr($pn_customers_manager_input['id']); ?>"
+                    class="pn-customers-manager-field pn-customers-manager-upload-native <?php echo array_key_exists('class', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['class']) : ''; ?>"
+                    type="file"
+                    <?php echo (!empty($pn_customers_manager_input['accept']) ? 'accept="' . esc_attr($pn_customers_manager_input['accept']) . '"' : ''); ?>
+                    <?php echo ((array_key_exists('required', $pn_customers_manager_input) && $pn_customers_manager_input['required'] == true) ? 'required' : ''); ?>
+                    <?php echo ($pn_customers_manager_upload_is_disabled ? 'disabled' : ''); ?>
+                  />
+                </div>
               <?php
             } else {
               ?>
@@ -209,7 +324,7 @@ class PN_CUSTOMERS_MANAGER_Forms {
           case 'checkbox':
             ?>
               <label class="pn-customers-manager-switch">
-                <input id="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" name="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" class="<?php echo array_key_exists('class', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['class']) : ''; ?> pn-customers-manager-checkbox pn-customers-manager-checkbox-switch pn-customers-manager-field" type="checkbox" <?php echo $pn_customers_manager_value == 'on' ? 'checked="checked"' : ''; ?> <?php echo (((array_key_exists('disabled', $pn_customers_manager_input) && $pn_customers_manager_input['disabled'] == 'true') || $disabled) ? 'disabled' : ''); ?> <?php echo ((array_key_exists('required', $pn_customers_manager_input) && $pn_customers_manager_input['required'] == true) ? 'required' : ''); ?> <?php echo (array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple'] ? 'multiple' : ''); ?> <?php echo wp_kses_post($pn_customers_manager_parent_block); ?>>
+                <input <?php echo !empty($pn_customers_manager_input['label']) ? 'aria-label="' . esc_attr(wp_strip_all_tags($pn_customers_manager_input['label'])) . '"' : ''; ?> id="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" name="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" class="<?php echo array_key_exists('class', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['class']) : ''; ?> pn-customers-manager-checkbox pn-customers-manager-checkbox-switch pn-customers-manager-field" type="checkbox" <?php echo $pn_customers_manager_value == 'on' ? 'checked="checked"' : ''; ?> <?php echo (((array_key_exists('disabled', $pn_customers_manager_input) && $pn_customers_manager_input['disabled'] == 'true') || $disabled) ? 'disabled' : ''); ?> <?php echo ((array_key_exists('required', $pn_customers_manager_input) && $pn_customers_manager_input['required'] == true) ? 'required' : ''); ?> <?php echo (array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple'] ? 'multiple' : ''); ?> <?php echo wp_kses_post($pn_customers_manager_parent_block); ?>>
                 <span class="pn-customers-manager-slider pn-customers-manager-round"></span>
               </label>
             <?php
@@ -261,12 +376,12 @@ class PN_CUSTOMERS_MANAGER_Forms {
                 <div class="pn-cm-vars-rows">
                   <?php foreach ($vars_data as $index => $var): ?>
                     <div class="pn-cm-var-row">
-                      <input type="text"
+                      <input aria-label="Variable name" type="text"
                         class="pn-cm-var-key pn-customers-manager-input"
                         placeholder="<?php esc_attr_e('Variable name or number (e.g., "1" or "nombre")', 'pn-customers-manager'); ?>"
                         value="<?php echo esc_attr(isset($var['key']) ? $var['key'] : ''); ?>">
                       <span class="pn-cm-var-arrow">→</span>
-                      <select class="pn-cm-var-field pn-customers-manager-select">
+                      <select aria-label="WordPress field" class="pn-cm-var-field pn-customers-manager-select">
                         <option value=""><?php esc_html_e('Select WP field', 'pn-customers-manager'); ?></option>
                         <?php foreach ($wp_fields as $field_key => $field_label): ?>
                           <option value="<?php echo esc_attr($field_key); ?>"
@@ -311,7 +426,7 @@ class PN_CUSTOMERS_MANAGER_Forms {
                   <?php endif ?>
                 </div>
 
-                <input type="<?php echo esc_attr($pn_customers_manager_input['type']); ?>" id="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" name="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" class="pn-customers-manager-input-range <?php echo array_key_exists('class', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['class']) : ''; ?>" <?php echo ((array_key_exists('required', $pn_customers_manager_input) && $pn_customers_manager_input['required'] == true) ? 'required' : ''); ?> <?php echo (((array_key_exists('disabled', $pn_customers_manager_input) && $pn_customers_manager_input['disabled'] == 'true') || $disabled) ? 'disabled' : ''); ?> <?php echo (isset($pn_customers_manager_input['pn_customers_manager_max']) ? 'max=' . esc_attr($pn_customers_manager_input['pn_customers_manager_max']) : ''); ?> <?php echo (isset($pn_customers_manager_input['pn_customers_manager_min']) ? 'min=' . esc_attr($pn_customers_manager_input['pn_customers_manager_min']) : ''); ?> <?php echo (((array_key_exists('step', $pn_customers_manager_input) && $pn_customers_manager_input['step'] != '')) ? 'step="' . esc_attr($pn_customers_manager_input['step']) . '"' : ''); ?> <?php echo (array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple'] ? 'multiple' : ''); ?> value="<?php echo (!empty($pn_customers_manager_input['button_text']) ? esc_html($pn_customers_manager_input['button_text']) : esc_html($pn_customers_manager_value)); ?>"/>
+                <input <?php echo !empty($pn_customers_manager_input['label']) ? 'aria-label="' . esc_attr(wp_strip_all_tags($pn_customers_manager_input['label'])) . '"' : ''; ?> type="<?php echo esc_attr($pn_customers_manager_input['type']); ?>" id="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" name="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" class="pn-customers-manager-input-range <?php echo array_key_exists('class', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['class']) : ''; ?>" <?php echo ((array_key_exists('required', $pn_customers_manager_input) && $pn_customers_manager_input['required'] == true) ? 'required' : ''); ?> <?php echo (((array_key_exists('disabled', $pn_customers_manager_input) && $pn_customers_manager_input['disabled'] == 'true') || $disabled) ? 'disabled' : ''); ?> <?php echo (isset($pn_customers_manager_input['pn_customers_manager_max']) ? 'max=' . esc_attr($pn_customers_manager_input['pn_customers_manager_max']) : ''); ?> <?php echo (isset($pn_customers_manager_input['pn_customers_manager_min']) ? 'min=' . esc_attr($pn_customers_manager_input['pn_customers_manager_min']) : ''); ?> <?php echo (((array_key_exists('step', $pn_customers_manager_input) && $pn_customers_manager_input['step'] != '')) ? 'step="' . esc_attr($pn_customers_manager_input['step']) . '"' : ''); ?> <?php echo (array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple'] ? 'multiple' : ''); ?> value="<?php echo (!empty($pn_customers_manager_input['button_text']) ? esc_html($pn_customers_manager_input['button_text']) : esc_html($pn_customers_manager_value)); ?>"/>
                 <h3 class="pn-customers-manager-input-range-output"></h3>
               </div>
             <?php
@@ -333,12 +448,12 @@ class PN_CUSTOMERS_MANAGER_Forms {
                 <div class="pn-customers-manager-input-stars pn-customers-manager-text-align-center pn-customers-manager-pt-20">
                   <?php foreach (range(1, $pn_customers_manager_stars) as $index => $star): ?>
                     <i class="material-icons-outlined pn-customers-manager-input-star">
-                      <?php echo ($index < intval($pn_customers_manager_value)) ? 'star' : 'star_outlined'; ?>
+                      <?php echo ($index < intval($pn_customers_manager_value)) ? 'star' : 'star_border'; ?>
                     </i>
                   <?php endforeach ?>
                 </div>
 
-                <input type="number" <?php echo ((array_key_exists('required', $pn_customers_manager_input) && $pn_customers_manager_input['required'] == true) ? 'required' : ''); ?> <?php echo ((array_key_exists('disabled', $pn_customers_manager_input) && $pn_customers_manager_input['disabled'] == 'true') ? 'disabled' : ''); ?> id="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" name="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" class="pn-customers-manager-input-hidden-stars <?php echo array_key_exists('class', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['class']) : ''; ?>" min="1" max="<?php echo esc_attr($pn_customers_manager_stars) ?>" value="<?php echo esc_attr($pn_customers_manager_value); ?>">
+                <input <?php echo !empty($pn_customers_manager_input['label']) ? 'aria-label="' . esc_attr(wp_strip_all_tags($pn_customers_manager_input['label'])) . '"' : ''; ?> type="number" <?php echo ((array_key_exists('required', $pn_customers_manager_input) && $pn_customers_manager_input['required'] == true) ? 'required' : ''); ?> <?php echo ((array_key_exists('disabled', $pn_customers_manager_input) && $pn_customers_manager_input['disabled'] == 'true') ? 'disabled' : ''); ?> id="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" name="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" class="pn-customers-manager-input-hidden-stars <?php echo array_key_exists('class', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['class']) : ''; ?>" min="1" max="<?php echo esc_attr($pn_customers_manager_stars) ?>" value="<?php echo esc_attr($pn_customers_manager_value); ?>">
               </div>
             <?php
             break;
@@ -372,7 +487,7 @@ class PN_CUSTOMERS_MANAGER_Forms {
             ?>
               <div class="pn-customers-manager-password-checker">
                 <div class="pn-customers-manager-password-input pn-customers-manager-position-relative">
-                  <input id="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple'] == 'true') ? '[]' : ''); ?>" name="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple'] == 'true') ? '[]' : ''); ?>" <?php echo (array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple'] == 'true' ? 'multiple' : ''); ?> class="pn-customers-manager-field pn-customers-manager-password-strength <?php echo array_key_exists('class', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['class']) : ''; ?>" type="<?php echo esc_attr($pn_customers_manager_input['type']); ?>" <?php echo ((array_key_exists('required', $pn_customers_manager_input) && $pn_customers_manager_input['required'] == 'true') ? 'required' : ''); ?> <?php echo ((array_key_exists('disabled', $pn_customers_manager_input) && $pn_customers_manager_input['disabled'] == 'true') ? 'disabled' : ''); ?> value="<?php echo (!empty($pn_customers_manager_input['button_text']) ? esc_html($pn_customers_manager_input['button_text']) : esc_attr($pn_customers_manager_value)); ?>" placeholder="<?php echo (array_key_exists('placeholder', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['placeholder']) : ''); ?>" <?php echo wp_kses_post($pn_customers_manager_parent_block); ?>/>
+                  <input <?php echo !empty($pn_customers_manager_input['label']) ? 'aria-label="' . esc_attr(wp_strip_all_tags($pn_customers_manager_input['label'])) . '"' : ''; ?> id="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple'] == 'true') ? '[]' : ''); ?>" name="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple'] == 'true') ? '[]' : ''); ?>" <?php echo (array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple'] == 'true' ? 'multiple' : ''); ?> class="pn-customers-manager-field pn-customers-manager-password-strength <?php echo array_key_exists('class', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['class']) : ''; ?>" type="<?php echo esc_attr($pn_customers_manager_input['type']); ?>" <?php echo ((array_key_exists('required', $pn_customers_manager_input) && $pn_customers_manager_input['required'] == 'true') ? 'required' : ''); ?> <?php echo ((array_key_exists('disabled', $pn_customers_manager_input) && $pn_customers_manager_input['disabled'] == 'true') ? 'disabled' : ''); ?> value="<?php echo (!empty($pn_customers_manager_input['button_text']) ? esc_html($pn_customers_manager_input['button_text']) : esc_attr($pn_customers_manager_value)); ?>" placeholder="<?php echo (array_key_exists('placeholder', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['placeholder']) : ''); ?>" <?php echo wp_kses_post($pn_customers_manager_parent_block); ?>/>
 
                   <a href="#" class="pn-customers-manager-show-pass pn-customers-manager-cursor-pointer pn-customers-manager-display-none-soft">
                     <i class="material-icons-outlined pn-customers-manager-font-size-20">visibility</i>
@@ -409,12 +524,12 @@ class PN_CUSTOMERS_MANAGER_Forms {
             break;
           case 'color':
             ?>
-              <input id="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" name="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" <?php echo (array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple'] ? 'multiple' : ''); ?> class="pn-customers-manager-field <?php echo array_key_exists('class', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['class']) : ''; ?>" type="<?php echo esc_attr($pn_customers_manager_input['type']); ?>" <?php echo ((array_key_exists('required', $pn_customers_manager_input) && $pn_customers_manager_input['required'] == true) ? 'required' : ''); ?> <?php echo (((array_key_exists('disabled', $pn_customers_manager_input) && $pn_customers_manager_input['disabled'] == 'true') || $disabled) ? 'disabled' : ''); ?> value="<?php echo (!empty($pn_customers_manager_value) ? esc_attr($pn_customers_manager_value) : '#000000'); ?>" placeholder="<?php echo (array_key_exists('placeholder', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['placeholder']) : ''); ?>" <?php echo wp_kses_post($pn_customers_manager_parent_block); ?>/>
+              <input <?php echo !empty($pn_customers_manager_input['label']) ? 'aria-label="' . esc_attr(wp_strip_all_tags($pn_customers_manager_input['label'])) . '"' : ''; ?> id="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" name="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" <?php echo (array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple'] ? 'multiple' : ''); ?> class="pn-customers-manager-field <?php echo array_key_exists('class', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['class']) : ''; ?>" type="<?php echo esc_attr($pn_customers_manager_input['type']); ?>" <?php echo ((array_key_exists('required', $pn_customers_manager_input) && $pn_customers_manager_input['required'] == true) ? 'required' : ''); ?> <?php echo (((array_key_exists('disabled', $pn_customers_manager_input) && $pn_customers_manager_input['disabled'] == 'true') || $disabled) ? 'disabled' : ''); ?> value="<?php echo (!empty($pn_customers_manager_value) ? esc_attr($pn_customers_manager_value) : '#000000'); ?>" placeholder="<?php echo (array_key_exists('placeholder', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['placeholder']) : ''); ?>" <?php echo wp_kses_post($pn_customers_manager_parent_block); ?>/>
             <?php
             break;
           default:
             ?>
-              <input 
+              <input <?php echo !empty($pn_customers_manager_input['label']) ? 'aria-label="' . esc_attr(wp_strip_all_tags($pn_customers_manager_input['label'])) . '"' : ''; ?> 
                 <?php /* ID and name attributes */ ?>
                 id="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" 
                 name="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>"
@@ -452,7 +567,7 @@ class PN_CUSTOMERS_MANAGER_Forms {
       case 'select':
         if (!empty($pn_customers_manager_input['options']) && is_array($pn_customers_manager_input['options'])) {
           ?>
-          <select 
+          <select <?php echo !empty($pn_customers_manager_input['label']) ? 'aria-label="' . esc_attr(wp_strip_all_tags($pn_customers_manager_input['label'])) . '"' : ''; ?> 
             id="<?php echo esc_attr($pn_customers_manager_input['id']); ?>" 
             name="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" 
             class="pn-customers-manager-field <?php echo array_key_exists('class', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['class']) : ''; ?>"
@@ -512,97 +627,25 @@ class PN_CUSTOMERS_MANAGER_Forms {
         break;
       case 'textarea':
         ?>
-          <textarea id="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" name="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" <?php echo wp_kses_post($pn_customers_manager_parent_block); ?> class="pn-customers-manager-field <?php echo array_key_exists('class', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['class']) : ''; ?>" <?php echo ((array_key_exists('required', $pn_customers_manager_input) && $pn_customers_manager_input['required'] == true) ? 'required' : ''); ?> <?php echo (((array_key_exists('disabled', $pn_customers_manager_input) && $pn_customers_manager_input['disabled'] == 'true') || $disabled) ? 'disabled' : ''); ?> <?php echo (array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple'] ? 'multiple' : ''); ?> placeholder="<?php echo (array_key_exists('placeholder', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['placeholder']) : ''); ?>"><?php echo esc_html($pn_customers_manager_value); ?></textarea>
+          <textarea <?php echo !empty($pn_customers_manager_input['label']) ? 'aria-label="' . esc_attr(wp_strip_all_tags($pn_customers_manager_input['label'])) . '"' : ''; ?> id="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" name="<?php echo esc_attr($pn_customers_manager_input['id']) . ((array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? '[]' : ''); ?>" <?php echo wp_kses_post($pn_customers_manager_parent_block); ?> class="pn-customers-manager-field <?php echo array_key_exists('class', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['class']) : ''; ?>" <?php echo ((array_key_exists('required', $pn_customers_manager_input) && $pn_customers_manager_input['required'] == true) ? 'required' : ''); ?> <?php echo (((array_key_exists('disabled', $pn_customers_manager_input) && $pn_customers_manager_input['disabled'] == 'true') || $disabled) ? 'disabled' : ''); ?> <?php echo (array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple'] ? 'multiple' : ''); ?> placeholder="<?php echo (array_key_exists('placeholder', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['placeholder']) : ''); ?>"><?php echo esc_html($pn_customers_manager_value); ?></textarea>
         <?php
         break;
       case 'image':
-        ?>
-          <div class="pn-customers-manager-field pn-customers-manager-images-block" <?php echo wp_kses_post($pn_customers_manager_parent_block); ?> data-pn-customers-manager-multiple="<?php echo (array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? 'true' : 'false'; ?>">
-            <?php if (!empty($pn_customers_manager_value)): ?>
-              <div class="pn-customers-manager-images">
-                <?php foreach (explode(',', $pn_customers_manager_value) as $pn_customers_manager_image): ?>
-                  <?php echo wp_get_attachment_image($pn_customers_manager_image, 'medium'); ?>
-                <?php endforeach ?>
-              </div>
-
-              <div class="pn-customers-manager-text-align-center pn-customers-manager-position-relative"><a href="#" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-image-btn"><?php echo (array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? esc_html(__('Edit images', 'pn-customers-manager')) : esc_html(__('Edit image', 'pn-customers-manager')); ?></a></div>
-            <?php else: ?>
-              <div class="pn-customers-manager-images"></div>
-
-              <div class="pn-customers-manager-text-align-center pn-customers-manager-position-relative"><a href="#" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-image-btn"><?php echo (array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? esc_html(__('Add images', 'pn-customers-manager')) : esc_html(__('Add image', 'pn-customers-manager')); ?></a></div>
-            <?php endif ?>
-
-            <input id="<?php echo esc_attr($pn_customers_manager_input['id']); ?>" name="<?php echo esc_attr($pn_customers_manager_input['id']); ?>" class="pn-customers-manager-display-none pn-customers-manager-image-input" type="text" value="<?php echo esc_attr($pn_customers_manager_value); ?>"/>
-          </div>
-        <?php
+        self::pn_customers_manager_upload_field($pn_customers_manager_input, $pn_customers_manager_value, 'image', $pn_customers_manager_parent_block, $disabled);
         break;
       case 'video':
-        ?>
-        <div class="pn-customers-manager-field pn-customers-manager-videos-block" <?php echo wp_kses_post($pn_customers_manager_parent_block); ?>>
-            <?php if (!empty($pn_customers_manager_value)): ?>
-              <div class="pn-customers-manager-videos">
-                <?php foreach (explode(',', $pn_customers_manager_value) as $pn_customers_manager_video): ?>
-                  <div class="pn-customers-manager-video pn-customers-manager-tooltip" title="<?php echo esc_html(get_the_title($pn_customers_manager_video)); ?>"><i class="dashicons dashicons-media-video"></i></div>
-                <?php endforeach ?>
-              </div>
-
-              <div class="pn-customers-manager-text-align-center pn-customers-manager-position-relative"><a href="#" class="pn-customers-manager-btn pn-customers-manager-video-btn"><?php echo (array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? esc_html(__('Edit videos', 'pn-customers-manager')) : esc_html(__('Edit video', 'pn-customers-manager')); ?></a></div>
-            <?php else: ?>
-              <div class="pn-customers-manager-videos"></div>
-
-              <div class="pn-customers-manager-text-align-center pn-customers-manager-position-relative"><a href="#" class="pn-customers-manager-btn pn-customers-manager-video-btn"><?php echo (array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? esc_html(__('Add videos', 'pn-customers-manager')) : esc_html(__('Add video', 'pn-customers-manager')); ?></a></div>
-            <?php endif ?>
-
-            <input id="<?php echo esc_attr($pn_customers_manager_input['id']); ?>" name="<?php echo esc_attr($pn_customers_manager_input['id']); ?>" class="pn-customers-manager-display-none pn-customers-manager-video-input" type="text" value="<?php echo esc_attr($pn_customers_manager_value); ?>"/>
-          </div>
-        <?php
+        self::pn_customers_manager_upload_field($pn_customers_manager_input, $pn_customers_manager_value, 'video', $pn_customers_manager_parent_block, $disabled);
         break;
       case 'audio':
-        ?>
-          <div class="pn-customers-manager-field pn-customers-manager-audios-block" <?php echo wp_kses_post($pn_customers_manager_parent_block); ?>>
-            <?php if (!empty($pn_customers_manager_value)): ?>
-              <div class="pn-customers-manager-audios">
-                <?php foreach (explode(',', $pn_customers_manager_value) as $pn_customers_manager_audio): ?>
-                  <div class="pn-customers-manager-audio pn-customers-manager-tooltip" title="<?php echo esc_html(get_the_title($pn_customers_manager_audio)); ?>"><i class="dashicons dashicons-media-audio"></i></div>
-                <?php endforeach ?>
-              </div>
-
-              <div class="pn-customers-manager-text-align-center pn-customers-manager-position-relative"><a href="#" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-audio-btn"><?php echo (array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? esc_html(__('Edit audios', 'pn-customers-manager')) : esc_html(__('Edit audio', 'pn-customers-manager')); ?></a></div>
-            <?php else: ?>
-              <div class="pn-customers-manager-audios"></div>
-
-              <div class="pn-customers-manager-text-align-center pn-customers-manager-position-relative"><a href="#" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-audio-btn"><?php echo (array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? esc_html(__('Add audios', 'pn-customers-manager')) : esc_html(__('Add audio', 'pn-customers-manager')); ?></a></div>
-            <?php endif ?>
-
-            <input id="<?php echo esc_attr($pn_customers_manager_input['id']); ?>" name="<?php echo esc_attr($pn_customers_manager_input['id']); ?>" class="pn-customers-manager-display-none pn-customers-manager-audio-input" type="text" value="<?php echo esc_attr($pn_customers_manager_value); ?>"/>
-          </div>
-        <?php
+        self::pn_customers_manager_upload_field($pn_customers_manager_input, $pn_customers_manager_value, 'audio', $pn_customers_manager_parent_block, $disabled);
         break;
       case 'file':
-        ?>
-          <div class="pn-customers-manager-field pn-customers-manager-files-block" <?php echo wp_kses_post($pn_customers_manager_parent_block); ?>>
-            <?php if (!empty($pn_customers_manager_value)): ?>
-              <div class="pn-customers-manager-files pn-customers-manager-text-align-center">
-                <?php foreach (explode(',', $pn_customers_manager_value) as $pn_customers_manager_file): ?>
-                  <embed src="<?php echo esc_url(wp_get_attachment_url($pn_customers_manager_file)); ?>" type="application/pdf" class="pn-customers-manager-embed-file"/>
-                <?php endforeach ?>
-              </div>
-
-              <div class="pn-customers-manager-text-align-center pn-customers-manager-position-relative"><a href="#" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-file-btn"><?php echo (array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? esc_html(__('Edit files', 'pn-customers-manager')) : esc_html(__('Edit file', 'pn-customers-manager')); ?></a></div>
-            <?php else: ?>
-              <div class="pn-customers-manager-files"></div>
-
-              <div class="pn-customers-manager-text-align-center pn-customers-manager-position-relative"><a href="#" class="pn-customers-manager-btn pn-customers-manager-btn-mini pn-customers-manager-btn-mini pn-customers-manager-file-btn"><?php echo (array_key_exists('multiple', $pn_customers_manager_input) && $pn_customers_manager_input['multiple']) ? esc_html(__('Add files', 'pn-customers-manager')) : esc_html(__('Add file', 'pn-customers-manager')); ?></a></div>
-            <?php endif ?>
-
-            <input id="<?php echo esc_attr($pn_customers_manager_input['id']); ?>" name="<?php echo esc_attr($pn_customers_manager_input['id']); ?>" class="pn-customers-manager-display-none pn-customers-manager-file-input pn-customers-manager-btn-mini" type="text" value="<?php echo esc_attr($pn_customers_manager_value); ?>"/>
-          </div>
-        <?php
+        self::pn_customers_manager_upload_field($pn_customers_manager_input, $pn_customers_manager_value, 'file', $pn_customers_manager_parent_block, $disabled);
         break;
       case 'editor':
         ?>
           <div class="pn-customers-manager-field" <?php echo wp_kses_post($pn_customers_manager_parent_block); ?>>
-            <textarea id="<?php echo esc_attr($pn_customers_manager_input['id']); ?>" name="<?php echo esc_attr($pn_customers_manager_input['id']); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-wysiwyg"<?php if ( empty( $pn_customers_manager_value ) && array_key_exists( 'placeholder', $pn_customers_manager_input ) ) { echo ' placeholder="' . esc_attr( $pn_customers_manager_input['placeholder'] ) . '"'; } ?>><?php echo ! empty( $pn_customers_manager_value ) ? esc_html( $pn_customers_manager_value ) : ''; ?></textarea>
+            <textarea <?php echo !empty($pn_customers_manager_input['label']) ? 'aria-label="' . esc_attr(wp_strip_all_tags($pn_customers_manager_input['label'])) . '"' : ''; ?> id="<?php echo esc_attr($pn_customers_manager_input['id']); ?>" name="<?php echo esc_attr($pn_customers_manager_input['id']); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-wysiwyg"<?php if ( empty( $pn_customers_manager_value ) && array_key_exists( 'placeholder', $pn_customers_manager_input ) ) { echo ' placeholder="' . esc_attr( $pn_customers_manager_input['placeholder'] ) . '"'; } ?>><?php echo ! empty( $pn_customers_manager_value ) ? esc_html( $pn_customers_manager_value ) : ''; ?></textarea>
           </div>
         <?php
         break;
@@ -764,7 +807,7 @@ class PN_CUSTOMERS_MANAGER_Forms {
             </div>
 
             <div class="pn-customers-manager-audio-transcription-result">
-              <textarea 
+              <textarea <?php echo !empty($pn_customers_manager_input['label']) ? 'aria-label="' . esc_attr(wp_strip_all_tags($pn_customers_manager_input['label'])) . '"' : ''; ?> 
                 id="<?php echo esc_attr($pn_customers_manager_input['id']); ?>" 
                 name="<?php echo esc_attr($pn_customers_manager_input['id']); ?>" 
                 class="pn-customers-manager-field pn-customers-manager-transcription-textarea <?php echo array_key_exists('class', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['class']) : ''; ?>" 
@@ -800,7 +843,7 @@ class PN_CUSTOMERS_MANAGER_Forms {
         $tags_string = implode(', ', $tags_array);
         ?>
         <div class="pn-customers-manager-tags-wrapper" <?php echo wp_kses_post($pn_customers_manager_parent_block); ?>>
-          <input type="text" 
+          <input <?php echo !empty($pn_customers_manager_input['label']) ? 'aria-label="' . esc_attr(wp_strip_all_tags($pn_customers_manager_input['label'])) . '"' : ''; ?> type="text" 
             id="<?php echo esc_attr($pn_customers_manager_input['id']); ?>" 
             name="<?php echo esc_attr($pn_customers_manager_input['id']); ?>" 
             class="pn-customers-manager-field pn-customers-manager-tags-input <?php echo array_key_exists('class', $pn_customers_manager_input) ? esc_attr($pn_customers_manager_input['class']) : ''; ?>" 
@@ -859,7 +902,7 @@ class PN_CUSTOMERS_MANAGER_Forms {
           <?php else: ?>
             <div class="pn-customers-manager-page-manager-create">
               <div class="pn-customers-manager-page-manager-create-form pn-customers-manager-display-flex pn-customers-manager-gap-10" style="position:relative;">
-                <input type="text" class="pn-customers-manager-input pn-customers-manager-page-manager-title-input pn-customers-manager-flex-1" placeholder="<?php esc_attr_e('Page title', 'pn-customers-manager'); ?>" value="<?php echo esc_attr(isset($pn_customers_manager_input['label']) ? $pn_customers_manager_input['label'] : ''); ?>" autocomplete="off">
+                <input aria-label="<?php esc_attr_e('Page title', 'pn-customers-manager'); ?>" type="text" class="pn-customers-manager-input pn-customers-manager-page-manager-title-input pn-customers-manager-flex-1" placeholder="<?php esc_attr_e('Page title', 'pn-customers-manager'); ?>" value="<?php echo esc_attr(isset($pn_customers_manager_input['label']) ? $pn_customers_manager_input['label'] : ''); ?>" autocomplete="off">
                 <div class="pn-customers-manager-page-manager-suggestions" style="display:none;"></div>
                 <button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-customers-manager-page-manager-create-btn"><?php esc_html_e('Create page', 'pn-customers-manager'); ?></button>
               </div>

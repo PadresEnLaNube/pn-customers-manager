@@ -82,7 +82,7 @@ class PN_CUSTOMERS_MANAGER_Tutorial
     <!-- Tutorial Onboarding Overlay -->
     <div id="pn-customers-manager-tutorial-overlay" class="pn-customers-manager-tutorial-overlay">
       <div class="pn-customers-manager-tutorial-spotlight"></div>
-      <div class="pn-customers-manager-tutorial-box">
+      <div class="pn-customers-manager-tutorial-box" role="dialog" aria-label="<?php esc_attr_e('Tutorial', 'pn-customers-manager'); ?>">
         <?php self::render_step_welcome(); ?>
         <?php self::render_step_marketing(); ?>
         <?php self::render_step_referrals(); ?>
@@ -109,10 +109,10 @@ class PN_CUSTOMERS_MANAGER_Tutorial
       <div class="pn-customers-manager-tutorial-content">
         <p><?php esc_html_e('Let us guide you through the main features of this powerful CRM and customer management plugin.', 'pn-customers-manager'); ?></p>
         <ul class="pn-customers-manager-tutorial-features">
-          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('AI chatbots for your website, WhatsApp and Instagram', 'pn-customers-manager'); ?></li>
-          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('Sales pipeline with automations and lead scoring', 'pn-customers-manager'); ?></li>
-          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('Budgets and invoices with Stripe payment links', 'pn-customers-manager'); ?></li>
-          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('Client portal, conversation connectors and CRM integrations', 'pn-customers-manager'); ?></li>
+          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('Manage organizations, budgets and invoices', 'pn-customers-manager'); ?></li>
+          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('AI-powered WhatsApp and Instagram chat integration', 'pn-customers-manager'); ?></li>
+          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('Referral system with tracking and rewards', 'pn-customers-manager'); ?></li>
+          <li><i class="material-icons-outlined">check_circle</i> <?php esc_html_e('Sales projections and business analytics', 'pn-customers-manager'); ?></li>
         </ul>
       </div>
       <div class="pn-customers-manager-tutorial-footer">

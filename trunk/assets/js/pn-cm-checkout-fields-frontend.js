@@ -258,7 +258,7 @@
 		columns.forEach(function(column) {
 			var columnId = 'col-' + column.replace(/[^a-zA-Z0-9]/g, '-');
 			var $item = $('<div class="pn-cm-csv-column-item">' +
-				'<input type="checkbox" id="' + columnId + '" class="pn-cm-csv-column-checkbox" value="' + column + '" checked>' +
+				'<input aria-label="' + columnId + '" type="checkbox" id="' + columnId + '" class="pn-cm-csv-column-checkbox" value="' + column + '" checked>' +
 				'<label for="' + columnId + '" class="pn-cm-csv-column-label">' + column + '</label>' +
 			'</div>');
 			$list.append($item);

@@ -386,13 +386,14 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Funnel {
               if (!empty($key_value)) {
                 foreach ($key_value as $key => $value) {
                   if (strpos((string)$key, 'pn_customers_manager_') !== false) {
-                    ${$key} = $value;
                     delete_post_meta($element_id, $key);
                   }
                 }
               }
 
               $post_functions = new PN_CUSTOMERS_MANAGER_Functions_Post();
+              $pn_cm_funnel_title = isset($key_value['pn_cm_funnel_title']) ? $key_value['pn_cm_funnel_title'] : '';
+              $pn_cm_funnel_description = isset($key_value['pn_cm_funnel_description']) ? $key_value['pn_cm_funnel_description'] : '';
               $funnel_id = $post_functions->pn_customers_manager_insert_post(esc_html($pn_cm_funnel_title), $pn_cm_funnel_description, '', sanitize_title(esc_html($pn_cm_funnel_title)), 'pn_cm_funnel', 'publish', get_current_user_id());
 
               if (!empty($key_value)) {
@@ -406,13 +407,14 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Funnel {
               if (!empty($key_value)) {
                 foreach ($key_value as $key => $value) {
                   if (strpos((string)$key, 'pn_customers_manager_') !== false) {
-                    ${$key} = $value;
                     delete_post_meta($element_id, $key);
                   }
                 }
               }
 
               $funnel_id = $element_id;
+              $pn_cm_funnel_title = isset($key_value['pn_cm_funnel_title']) ? $key_value['pn_cm_funnel_title'] : '';
+              $pn_cm_funnel_description = isset($key_value['pn_cm_funnel_description']) ? $key_value['pn_cm_funnel_description'] : '';
               wp_update_post(['ID' => $funnel_id, 'post_title' => $pn_cm_funnel_title, 'post_content' => $pn_cm_funnel_description,]);
 
               if (!empty($key_value)) {
@@ -473,7 +475,7 @@ class PN_CUSTOMERS_MANAGER_Post_Type_Funnel {
       <div class="pn-customers-manager-cpt-list pn-customers-manager-pn_cm_funnel-list pn-customers-manager-mb-100 pn-customers-manager-pb-100">
         <div class="pn-customers-manager-cpt-search-container pn-customers-manager-mb-20">
           <div class="pn-customers-manager-cpt-search-wrapper">
-            <input type="text" class="pn-customers-manager-cpt-search-input pn-customers-manager-input pn-customers-manager-display-none" placeholder="<?php esc_attr_e('Filter...', 'pn-customers-manager'); ?>" />
+            <input aria-label="Filter" type="text" class="pn-customers-manager-cpt-search-input pn-customers-manager-input pn-customers-manager-display-none" placeholder="<?php esc_attr_e('Filter...', 'pn-customers-manager'); ?>" />
             <i class="material-icons-outlined pn-customers-manager-cpt-search-toggle pn-customers-manager-tooltip" title="<?php esc_attr_e('Search Funnels', 'pn-customers-manager'); ?>">search</i>
 
             <a href="#" class="pn-customers-manager-popup-open-ajax pn-customers-manager-tooltip" title="<?php esc_attr_e('Add new Funnel', 'pn-customers-manager'); ?>" aria-label="<?php esc_attr_e('Add new Funnel', 'pn-customers-manager'); ?>" data-pn-customers-manager-popup-id="pn-customers-manager-popup-pn_cm_funnel-add" data-pn-customers-manager-ajax-type="pn_cm_funnel_new">

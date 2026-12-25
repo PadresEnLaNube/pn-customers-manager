@@ -295,6 +295,7 @@ class PN_CUSTOMERS_MANAGER_Common
 			'edit_files' => esc_html(__('Edit files', 'pn-customers-manager')),
 			'select_file' => esc_html(__('Select file', 'pn-customers-manager')),
 			'select_files' => esc_html(__('Select files', 'pn-customers-manager')),
+			'upload_remove' => esc_html(__('Remove', 'pn-customers-manager')),
 			'ordered_element' => esc_html(__('Ordered element', 'pn-customers-manager')),
 			'select_option' => esc_html(__('Select option', 'pn-customers-manager')),
 			'select_options' => esc_html(__('Select options', 'pn-customers-manager')),
@@ -354,6 +355,11 @@ class PN_CUSTOMERS_MANAGER_Common
 
 		// Initialize selectors
 		PN_CUSTOMERS_MANAGER_Selector::instance();
+		// Seasonal is instantiated while the enqueue hook is already
+		// running, so the callback it registers for that hook would
+		// never fire in this request; enqueue its stylesheet
+		// directly, the same way Common attaches the selector assets.
+		PN_CUSTOMERS_MANAGER_Seasonal::instance()->enqueue_scripts();
 	}
 
 	/**

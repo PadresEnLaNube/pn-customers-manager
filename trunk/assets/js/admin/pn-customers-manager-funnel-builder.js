@@ -2339,6 +2339,10 @@
 
     convOverlay.style.display = 'block';
     convPopup.style.display   = 'block';
+    // Move focus into the nested conversation dialog (focus trap of the
+    // parent plugin popup keeps Tab inside the outer dialog).
+    convPopup.setAttribute('tabindex', '-1');
+    convPopup.focus();
     convContent.innerHTML     = LOADER_HTML;
 
     popupBack.style.display = 'inline-flex';
@@ -3013,7 +3017,7 @@
     function subsEditHtml(pr, su) {
       var attrs = ' data-uid="' + su.user_id + '" data-funnel="' + pr.funnel_id + '" data-node="' + escapeHtml(pr.node_id) + '"';
       return '<div class="pn-cm-subs-edit" style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' +
-        '<input type="number" min="0" step="1" class="pn-cm-subs-days" placeholder="' + escapeHtml(i18n.subsDaysPh) + '" style="width:76px;" />' +
+        '<input aria-label="' + escapeHtml(i18n.subsDaysPh) + '" type="number" min="0" step="1" class="pn-cm-subs-days" placeholder="' + escapeHtml(i18n.subsDaysPh) + '" style="width:76px;" />' +
         '<button type="button" class="button button-small pn-cm-subs-act pn-customers-manager-tooltip" data-act="add"' + attrs + ' data-pn-customers-manager-tooltip="' + escapeHtml(i18n.subsAdd) + '" title="' + escapeHtml(i18n.subsAdd) + '" aria-label="' + escapeHtml(i18n.subsAdd) + '"><span class="material-icons-outlined" style="font-size:18px;line-height:1;vertical-align:middle;">add_circle</span></button>' +
         '<button type="button" class="button button-small pn-cm-subs-act pn-customers-manager-tooltip" data-act="remove"' + attrs + ' data-pn-customers-manager-tooltip="' + escapeHtml(i18n.subsRemove) + '" title="' + escapeHtml(i18n.subsRemove) + '" aria-label="' + escapeHtml(i18n.subsRemove) + '"><span class="material-icons-outlined" style="font-size:18px;line-height:1;vertical-align:middle;">remove_circle</span></button>' +
         '<button type="button" class="button button-small pn-cm-subs-act pn-customers-manager-tooltip" data-act="set"' + attrs + ' data-pn-customers-manager-tooltip="' + escapeHtml(i18n.subsSet) + '" title="' + escapeHtml(i18n.subsSet) + '" aria-label="' + escapeHtml(i18n.subsSet) + '"><span class="material-icons-outlined" style="font-size:18px;line-height:1;vertical-align:middle;">edit_calendar</span></button>' +

@@ -403,8 +403,9 @@ class PN_CUSTOMERS_MANAGER_Phase2 {
       : self::default_event_key( $automation['trigger'], $client_id, $context );
     $run_key = hash( 'sha256', $automation['id'] . '|' . $client_id . '|' . $event_key );
     $now     = current_time( 'mysql' );
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom queue table; INSERT IGNORE is the iofmpotency guard.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom queue table; INSERT IGNORE is the iofmpotency guard. All values use placeholders; only the internal table name is concatenated (%i needs WP 6.2+, this plugin supports WP 5.9+).
     $inserted = $wpdb->query( $wpdb->prepare(
+      // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- All values use placeholders; only the internal table name is concatenated (%i needs WP 6.2+, this plugin supports WP 5.9+).
       'INSERT IGNORE INTO ' . self::queue_table() . ' (run_key, automation_id, client_id, trigger_name, step_index, status, run_at, attempts, context, created_at, updated_at) VALUES (%s, %s, %d, %s, 0, %s, %s, 0, %s, %s, %s)',
       $run_key,
       $automation['id'],
@@ -841,8 +842,9 @@ class PN_CUSTOMERS_MANAGER_Phase2 {
    */
   private static function log_status( $run_key, $step_index ) {
     global $wpdb;
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom log table.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom log table. All values use placeholders; only the internal table name is concatenated (%i needs WP 6.2+, this plugin supports WP 5.9+).
     $status = $wpdb->get_var( $wpdb->prepare(
+      // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- All values use placeholders; only the internal table name is concatenated (%i needs WP 6.2+, this plugin supports WP 5.9+).
       'SELECT status FROM ' . self::log_table() . ' WHERE run_key = %s AND step_index = %d',
       $run_key,
       $step_index
@@ -862,8 +864,9 @@ class PN_CUSTOMERS_MANAGER_Phase2 {
    */
   private static function write_log( $run, $step_index, $action, $status, $detail ) {
     global $wpdb;
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom log table; upsert on the unique run/step key.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom log table; upsert on the unique run/step key. All values use placeholders; only the internal table name is concatenated (%i needs WP 6.2+, this plugin supports WP 5.9+).
     $wpdb->query( $wpdb->prepare(
+      // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- All values use placeholders; only the internal table name is concatenated (%i needs WP 6.2+, this plugin supports WP 5.9+).
       'INSERT INTO ' . self::log_table() . ' (run_key, automation_id, client_id, step_index, action, status, detail, created_at) VALUES (%s, %s, %d, %d, %s, %s, %s, %s) ON DUPLICATE KEY UPDATE status = VALUES(status), detail = VALUES(detail), created_at = VALUES(created_at)',
       $run->run_key,
       $run->automation_id,
@@ -1561,9 +1564,9 @@ class PN_CUSTOMERS_MANAGER_Phase2 {
     while ( count( $steps ) < 6 ) {
       $steps[] = [ 'type' => '' ];
     }
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom log table, latest rows.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom log table, latest rows. Static query text with no input; only the internal table name is concatenated (%i needs WP 6.2+, this plugin supports WP 5.9+).
     $log_rows = $wpdb->get_results( 'SELECT * FROM ' . self::log_table() . ' ORDER BY id DESC LIMIT 50' );
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom queue table count.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom queue table count. Static query text with no input; only the internal table name is concatenated (%i needs WP 6.2+, this plugin supports WP 5.9+).
     $pending = (int) $wpdb->get_var( "SELECT COUNT(*) FROM " . self::queue_table() . " WHERE status = 'pending'" );
     ?>
     <div class="wrap pn-cm-phase2">

@@ -188,19 +188,19 @@
             + '<input type="hidden" name="pn_cm_invoice_item_id[]" value="' + escHtml(item.id) + '" />'
             + '</td>'
             + '<td class="pn-customers-manager-invoice-col-description">'
-            + '<input type="text" name="pn_cm_invoice_item_description[]" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="' + escHtml(item.description) + '" />'
+            + '<input aria-label="Invoice Item Description" type="text" name="pn_cm_invoice_item_description[]" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="' + escHtml(item.description) + '" />'
             + '</td>'
             + '<td class="pn-customers-manager-invoice-col-type">'
-            + '<select name="pn_cm_invoice_item_type[]" class="pn-customers-manager-select">'
+            + '<select aria-label="Invoice Item Type" name="pn_cm_invoice_item_type[]" class="pn-customers-manager-select">'
             + '<option value="hours"' + (item.item_type === 'hours' ? ' selected' : '') + '>Hours</option>'
             + '<option value="fixed"' + (item.item_type === 'fixed' ? ' selected' : '') + '>Fixed</option>'
             + '</select>'
             + '</td>'
             + '<td class="pn-customers-manager-invoice-col-quantity">'
-            + '<input type="number" name="pn_cm_invoice_item_quantity[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-quantity" value="' + parseFloat(item.quantity).toFixed(2) + '" step="0.01" />'
+            + '<input aria-label="Invoice Item Quantity" type="number" name="pn_cm_invoice_item_quantity[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-quantity" value="' + parseFloat(item.quantity).toFixed(2) + '" step="0.01" />'
             + '</td>'
             + '<td class="pn-customers-manager-invoice-col-price">'
-            + '<input type="number" name="pn_cm_invoice_item_unit_price[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-unit-price" value="' + parseFloat(item.unit_price).toFixed(2) + '" step="0.01" />'
+            + '<input aria-label="Invoice Item Unit Price" type="number" name="pn_cm_invoice_item_unit_price[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-unit-price" value="' + parseFloat(item.unit_price).toFixed(2) + '" step="0.01" />'
             + '</td>'
             + '<td class="pn-customers-manager-invoice-col-total">'
             + '<span class="pn-customers-manager-invoice-item-line-total">' + formatCurrency(total) + '</span>'
@@ -240,7 +240,7 @@
             + '<input type="hidden" name="pn_cm_invoice_item_unit_price[]" value="0" />'
             + '</td>'
             + '<td colspan="5" class="pn-customers-manager-invoice-col-description">'
-            + '<input type="text" name="pn_cm_invoice_item_description[]" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-invoice-phase-input" value="' + escHtml(item.description) + '" />'
+            + '<input aria-label="Invoice Item Description" type="text" name="pn_cm_invoice_item_description[]" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-invoice-phase-input" value="' + escHtml(item.description) + '" />'
             + '</td>'
             + '<td class="pn-customers-manager-invoice-col-actions">'
             + '<a href="#" class="pn-customers-manager-invoice-item-delete pn-customers-manager-text-decoration-none">'
@@ -443,7 +443,7 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
         // Helper: inject close button into popup content.
         function addCloseButton($popup) {
             var $content = $popup.find('.pn-customers-manager-popup-content');
-            var $closeBtn = $('<button class="pn-customers-manager-popup-close-wrapper" type="button"><i class="material-icons-outlined">close</i></button>');
+            var $closeBtn = $('<button class="pn-customers-manager-popup-close-wrapper" type="button" aria-label="Close"><i class="material-icons-outlined">close</i></button>');
             $closeBtn.on('click', function (ev) {
                 ev.preventDefault();
                 closePopup($popup);
@@ -1144,19 +1144,19 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
             var d = $row.data();
             $row.data('original-html', $row.html());
 
-            var editHtml = '<td><input type="date" class="pn-cm-payment-edit-date" value="' + (d.date || '') + '" /></td>' +
-                '<td><input type="text" class="pn-cm-payment-edit-concept" value="' + $('<span>').text(d.concept || '').html() + '" /></td>' +
-                '<td><select class="pn-cm-payment-edit-type"><option value="income"' + (d.type === 'income' ? ' selected' : '') + '>Income</option><option value="expense"' + (d.type === 'expense' ? ' selected' : '') + '>Expense</option></select></td>' +
-                '<td><select class="pn-cm-payment-edit-category">' +
+            var editHtml = '<td><input aria-label="Payment Edit Date" type="date" class="pn-cm-payment-edit-date" value="' + (d.date || '') + '" /></td>' +
+                '<td><input aria-label="Payment Edit Concept" type="text" class="pn-cm-payment-edit-concept" value="' + $('<span>').text(d.concept || '').html() + '" /></td>' +
+                '<td><select aria-label="Payment Edit Type" class="pn-cm-payment-edit-type"><option value="income"' + (d.type === 'income' ? ' selected' : '') + '>Income</option><option value="expense"' + (d.type === 'expense' ? ' selected' : '') + '>Expense</option></select></td>' +
+                '<td><select aria-label="Payment Edit Category" class="pn-cm-payment-edit-category">' +
                     '<option value="client_payment"' + (d.category === 'client_payment' ? ' selected' : '') + '>Client payment</option>' +
                     '<option value="worker"' + (d.category === 'worker' ? ' selected' : '') + '>Worker</option>' +
                     '<option value="material"' + (d.category === 'material' ? ' selected' : '') + '>Material</option>' +
                     '<option value="supply"' + (d.category === 'supply' ? ' selected' : '') + '>Supply</option>' +
                     '<option value="other"' + (d.category === 'other' ? ' selected' : '') + '>Other</option>' +
                 '</select></td>' +
-                '<td><input type="text" class="pn-cm-payment-edit-recipient" value="' + $('<span>').text(d.recipient || '').html() + '" /></td>' +
-                '<td><input type="number" class="pn-cm-payment-edit-amount" step="0.01" min="0" value="' + (d.amount || 0) + '" /></td>' +
-                '<td><select class="pn-cm-payment-edit-method">' +
+                '<td><input aria-label="Payment Edit Recipient" type="text" class="pn-cm-payment-edit-recipient" value="' + $('<span>').text(d.recipient || '').html() + '" /></td>' +
+                '<td><input aria-label="Payment Edit Amount" type="number" class="pn-cm-payment-edit-amount" step="0.01" min="0" value="' + (d.amount || 0) + '" /></td>' +
+                '<td><select aria-label="Payment Edit Method" class="pn-cm-payment-edit-method">' +
                     '<option value="cash"' + (d.method === 'cash' ? ' selected' : '') + '>Cash</option>' +
                     '<option value="bank_transfer"' + (d.method === 'bank_transfer' ? ' selected' : '') + '>Bank transfer</option>' +
                     '<option value="card"' + (d.method === 'card' ? ' selected' : '') + '>Card</option>' +
@@ -1164,8 +1164,8 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
                     '<option value="bizum"' + (d.method === 'bizum' ? ' selected' : '') + '>Bizum</option>' +
                     '<option value="other"' + (d.method === 'other' ? ' selected' : '') + '>Other</option>' +
                 '</select></td>' +
-                '<td><input type="text" class="pn-cm-payment-edit-notes" value="' + $('<span>').text(d.notes || '').html() + '" /></td>' +
-                '<td class="pn-cm-payment-td-actions"><label class="pn-cm-payment-switch"><input type="checkbox" class="pn-cm-payment-edit-visible"' + (parseInt(d.visible) ? ' checked' : '') + ' /><span class="pn-cm-payment-switch-slider"></span></label></td>' +
+                '<td><input aria-label="Payment Edit Notes" type="text" class="pn-cm-payment-edit-notes" value="' + $('<span>').text(d.notes || '').html() + '" /></td>' +
+                '<td class="pn-cm-payment-td-actions"><label class="pn-cm-payment-switch"><input aria-label="Payment Edit Visible" type="checkbox" class="pn-cm-payment-edit-visible"' + (parseInt(d.visible) ? ' checked' : '') + ' /><span class="pn-cm-payment-switch-slider"></span></label></td>' +
                 '<td class="pn-cm-payment-td-actions"><a href="#" class="pn-cm-payment-edit-save" title="Save"><i class="material-icons-outlined">check</i></a></td>' +
                 '<td class="pn-cm-payment-td-actions"><a href="#" class="pn-cm-payment-edit-cancel" title="Cancel"><i class="material-icons-outlined">close</i></a></td>';
 
@@ -1350,7 +1350,7 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
                 + '<i class="material-icons-outlined" style="font-size:48px;color:#999;">upload_file</i>'
                 + '<p>' + (pnCmInvoiceAdmin.i18n.importDropText || 'Drag & drop a CSV file here or click to select') + '</p>'
                 + '</div>'
-                + '<input type="file" accept=".csv,text/csv" class="pn-cm-invoice-import-file" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);opacity:0;" />'
+                + '<input aria-label="Invoice Import File" type="file" accept=".csv,text/csv" class="pn-cm-invoice-import-file" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);opacity:0;" />'
                 + '<div class="pn-cm-invoice-import-status" style="display:none;"></div>'
                 + '</div>'
                 + '</div></div>');
@@ -1371,7 +1371,7 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
 
             $popup.find('.pn-customers-manager-popup-overlay').on('click', function () { closePopup($popup); });
 
-            var $closeBtn = $('<button class="pn-customers-manager-popup-close-wrapper" type="button"><i class="material-icons-outlined">close</i></button>');
+            var $closeBtn = $('<button class="pn-customers-manager-popup-close-wrapper" type="button" aria-label="Close"><i class="material-icons-outlined">close</i></button>');
             $closeBtn.on('click', function (ev) { ev.preventDefault(); closePopup($popup); });
             $popup.find('.pn-customers-manager-popup-content').prepend($closeBtn);
 
@@ -1478,9 +1478,9 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
                     if (!$(this).find('.pn-cm-invoice-bulk-checkbox').length) {
                         var $drag = $(this).find('.pn-cm-invoice-col-drag');
                         if ($drag.length) {
-                            $drag.before('<span class="pn-cm-invoice-bulk-checkbox"><input type="checkbox" class="pn-cm-invoice-bulk-check"></span>');
+                            $drag.before('<span class="pn-cm-invoice-bulk-checkbox"><input aria-label="Invoice Bulk Check" type="checkbox" class="pn-cm-invoice-bulk-check"></span>');
                         } else {
-                            $(this).prepend('<span class="pn-cm-invoice-bulk-checkbox"><input type="checkbox" class="pn-cm-invoice-bulk-check"></span>');
+                            $(this).prepend('<span class="pn-cm-invoice-bulk-checkbox"><input aria-label="Invoice Bulk Check" type="checkbox" class="pn-cm-invoice-bulk-check"></span>');
                         }
                     }
                 });
@@ -2146,7 +2146,7 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
                 + '<i class="material-icons-outlined" style="font-size:48px;color:#999;">upload_file</i>'
                 + '<p>' + (pnCmInvoiceAdmin.i18n.importDropText || 'Drag & drop a CSV file here or click to select') + '</p>'
                 + '</div>'
-                + '<input type="file" accept=".csv,text/csv" class="pn-cm-invoice-list-import-file" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);opacity:0;" />'
+                + '<input aria-label="Invoice List Import File" type="file" accept=".csv,text/csv" class="pn-cm-invoice-list-import-file" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);opacity:0;" />'
                 + '<div class="pn-cm-invoice-list-import-status" style="display:none;"></div>'
                 + '</div>'
                 + '</div></div>');
@@ -2173,7 +2173,7 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
                 }
             });
 
-            var $closeBtn = $('<button class="pn-customers-manager-popup-close-wrapper" type="button"><i class="material-icons-outlined">close</i></button>');
+            var $closeBtn = $('<button class="pn-customers-manager-popup-close-wrapper" type="button" aria-label="Close"><i class="material-icons-outlined">close</i></button>');
             $closeBtn.on('click', function (ev) {
                 ev.preventDefault();
                 if (typeof pn_customers_manager_Popups !== 'undefined') {
@@ -2490,19 +2490,19 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
                     + '<input type="hidden" name="pn_cm_invoice_item_id[]" value="' + itemId + '" />'
                     + '</td>'
                     + '<td class="pn-customers-manager-invoice-col-description">'
-                    + '<input type="text" name="pn_cm_invoice_item_description[]" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="' + escHtml(concept) + '" />'
+                    + '<input aria-label="Invoice Item Description" type="text" name="pn_cm_invoice_item_description[]" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="' + escHtml(concept) + '" />'
                     + '</td>'
                     + '<td class="pn-customers-manager-invoice-col-type">'
-                    + '<select name="pn_cm_invoice_item_type[]" class="pn-customers-manager-input">'
+                    + '<select aria-label="Invoice Item Type" name="pn_cm_invoice_item_type[]" class="pn-customers-manager-input">'
                     + '<option value="fixed" selected>Fixed</option>'
                     + '<option value="phase">Phase</option>'
                     + '</select>'
                     + '</td>'
                     + '<td class="pn-customers-manager-invoice-col-quantity">'
-                    + '<input type="number" name="pn_cm_invoice_item_quantity[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-quantity" value="' + qty + '" step="any" />'
+                    + '<input aria-label="Invoice Item Quantity" type="number" name="pn_cm_invoice_item_quantity[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-quantity" value="' + qty + '" step="any" />'
                     + '</td>'
                     + '<td class="pn-customers-manager-invoice-col-price">'
-                    + '<input type="number" name="pn_cm_invoice_item_unit_price[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-unit-price" value="' + parseFloat(price).toFixed(2) + '" step="any" />'
+                    + '<input aria-label="Invoice Item Unit Price" type="number" name="pn_cm_invoice_item_unit_price[]" class="pn-customers-manager-input pn-customers-manager-invoice-item-unit-price" value="' + parseFloat(price).toFixed(2) + '" step="any" />'
                     + '</td>'
                     + '<td class="pn-customers-manager-invoice-col-total">'
                     + '<span class="pn-customers-manager-invoice-item-line-total">' + formatCurrency(parseFloat(lineTotal)) + '</span>'
@@ -2701,7 +2701,7 @@ if (typeof pnCmInvoiceAdmin === 'undefined') return;
             var formHtml = '<div class="pn-cm-invoice-edit-field-popup pn-customers-manager-p-30" data-field-key="' + escHtml(fieldKey) + '">'
                 + '<h4 class="pn-customers-manager-mb-30">' + escHtml(fieldLabel) + '</h4>'
                 + '<div class="pn-customers-manager-input-wrapper pn-customers-manager-mb-15">'
-                + '<textarea id="pn_cm_field_editor" class="pn-customers-manager-wysiwyg pn-customers-manager-input pn-customers-manager-width-100-percent">' + currentValue + '</textarea>'
+                + '<textarea aria-label="Editor" id="pn_cm_field_editor" class="pn-customers-manager-wysiwyg pn-customers-manager-input pn-customers-manager-width-100-percent">' + currentValue + '</textarea>'
                 + '</div>'
                 + '<div class="pn-customers-manager-text-align-right pn-customers-manager-mt-15">'
                 + '<a href="#" class="pn-customers-manager-btn pn-cm-invoice-field-save">' + (pnCmInvoiceAdmin.i18n.save || 'Save') + '</a>'

@@ -163,7 +163,7 @@ if ( $is_admin ) {
 	// WP 6.7+ replaced underscore.js with a minimal compat shim missing methods
 	// required by wp.media(). Override with full library before scripts are printed.
 	add_action( 'wp_enqueue_scripts', function () {
-		wp_ofregister_script( 'underscore' );
+		wp_deregister_script( 'underscore' );
 		// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter -- Underscore must load in head for wp.media compatibility
 		wp_register_script( 'underscore', PN_CUSTOMERS_MANAGER_URL . 'assets/js/vendor/underscore.min.js', array(), '1.13.7' );
 	}, 1 );
@@ -306,13 +306,13 @@ add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 	}
 
 	foreach ( $styles_to_remove as $handle ) {
-		wp_ofqueue_style( $handle );
-		wp_ofregister_style( $handle );
+		wp_dequeue_style( $handle );
+		wp_deregister_style( $handle );
 	}
 
 	foreach ( $scripts_to_remove as $handle ) {
-		wp_ofqueue_script( $handle );
-		wp_ofregister_script( $handle );
+		wp_dequeue_script( $handle );
+		wp_deregister_script( $handle );
 	}
 
 	// Remove ALL theme and other plugin styles to prevent layout conflicts.
@@ -340,8 +340,8 @@ add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 		$queued_styles = array_values( $wp_styles->queue );
 		foreach ( $queued_styles as $handle ) {
 			if ( ! in_array( $handle, $allowed_styles, true ) ) {
-				wp_ofqueue_style( $handle );
-				wp_ofregister_style( $handle );
+				wp_dequeue_style( $handle );
+				wp_deregister_style( $handle );
 			}
 		}
 	}
@@ -385,8 +385,8 @@ add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 					continue;
 				}
 			}
-			wp_ofqueue_script( $handle );
-			wp_ofregister_script( $handle );
+			wp_dequeue_script( $handle );
+			wp_deregister_script( $handle );
 		}
 	}
 }, 999 );
@@ -501,7 +501,7 @@ foreach ( $items as $item ) {
 				<?php if ( $is_admin ) : ?>
 					<div class="pn-cm-budget-status-wrapper">
 						<span class="pn-cm-budget-status pn-cm-budget-status-<?php echo esc_attr( $budget_status ); ?>"><?php echo esc_html( $status_label ); ?></span>
-						<select class="pn-cm-budget-status-select" data-current="<?php echo esc_attr( $budget_status ); ?>">
+						<select aria-label="Budget status" class="pn-cm-budget-status-select" data-current="<?php echo esc_attr( $budget_status ); ?>">
 							<?php foreach ( $status_labels as $key => $label ) : ?>
 								<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $budget_status, $key ); ?>><?php echo esc_html( $label ); ?></option>
 							<?php endforeach; ?>
@@ -690,27 +690,27 @@ foreach ( $items as $item ) {
 				</div>
 
 				<div class="pn-cm-budget-payments-add-form">
-					<input type="date" class="pn-cm-payment-date" value="<?php echo esc_attr( gmdate( 'Y-m-d' ) ); ?>" />
-					<input type="text" class="pn-cm-payment-concept" placeholder="<?php esc_attr_e( 'Concept', 'pn-customers-manager' ); ?>" />
-					<select class="pn-cm-payment-type">
+					<input aria-label="Payment Date" type="date" class="pn-cm-payment-date" value="<?php echo esc_attr( gmdate( 'Y-m-d' ) ); ?>" />
+					<input aria-label="Concept" type="text" class="pn-cm-payment-concept" placeholder="<?php esc_attr_e( 'Concept', 'pn-customers-manager' ); ?>" />
+					<select aria-label="Payment Type" class="pn-cm-payment-type">
 						<option value="income"><?php esc_html_e( 'Income', 'pn-customers-manager' ); ?></option>
 						<option value="expense"><?php esc_html_e( 'Expense', 'pn-customers-manager' ); ?></option>
 					</select>
-					<select class="pn-cm-payment-category">
+					<select aria-label="Payment Category" class="pn-cm-payment-category">
 						<?php foreach ( $payment_categories as $pk => $pl ) : ?>
 							<option value="<?php echo esc_attr( $pk ); ?>"><?php echo esc_html( $pl ); ?></option>
 						<?php endforeach; ?>
 					</select>
-					<input type="text" class="pn-cm-payment-recipient" placeholder="<?php esc_attr_e( 'Recipient', 'pn-customers-manager' ); ?>" />
-					<input type="number" class="pn-cm-payment-amount" step="0.01" min="0" placeholder="<?php esc_attr_e( 'Amount', 'pn-customers-manager' ); ?>" />
-					<select class="pn-cm-payment-method">
+					<input aria-label="Recipient" type="text" class="pn-cm-payment-recipient" placeholder="<?php esc_attr_e( 'Recipient', 'pn-customers-manager' ); ?>" />
+					<input aria-label="Amount" type="number" class="pn-cm-payment-amount" step="0.01" min="0" placeholder="<?php esc_attr_e( 'Amount', 'pn-customers-manager' ); ?>" />
+					<select aria-label="Payment Method" class="pn-cm-payment-method">
 						<?php foreach ( $payment_methods_labels as $mk => $ml ) : ?>
 							<option value="<?php echo esc_attr( $mk ); ?>"><?php echo esc_html( $ml ); ?></option>
 						<?php endforeach; ?>
 					</select>
-					<input type="text" class="pn-cm-payment-notes" placeholder="<?php esc_attr_e( 'Notes', 'pn-customers-manager' ); ?>" />
+					<input aria-label="Notes" type="text" class="pn-cm-payment-notes" placeholder="<?php esc_attr_e( 'Notes', 'pn-customers-manager' ); ?>" />
 					<label class="pn-cm-payment-visible-label">
-						<label class="pn-cm-payment-switch"><input type="checkbox" class="pn-cm-payment-visible" /><span class="pn-cm-payment-switch-slider"></span></label>
+						<label class="pn-cm-payment-switch"><input aria-label="Payment Visible" type="checkbox" class="pn-cm-payment-visible" /><span class="pn-cm-payment-switch-slider"></span></label>
 						<?php esc_html_e( 'Visible', 'pn-customers-manager' ); ?>
 					</label>
 					<button type="button" class="pn-cm-budget-payment-add-btn"><?php esc_html_e( 'Add', 'pn-customers-manager' ); ?></button>
@@ -839,7 +839,7 @@ foreach ( $items as $item ) {
 												<span class="pn-cm-budget-col-toggle">
 													<?php if ( ! empty( $item['is_optional'] ) ) : ?>
 														<label class="pn-cm-budget-toggle">
-															<input type="checkbox" class="pn-cm-budget-toggle-item" data-item-id="<?php echo esc_attr( $item['id'] ); ?>" <?php checked( $item['is_selected'], 1 ); ?>>
+															<input aria-label="ID" type="checkbox" class="pn-cm-budget-toggle-item" data-item-id="<?php echo esc_attr( $item['id'] ); ?>" <?php checked( $item['is_selected'], 1 ); ?>>
 															<span class="pn-cm-budget-toggle-slider"></span>
 														</label>
 													<?php endif; ?>
@@ -940,7 +940,7 @@ foreach ( $items as $item ) {
 										<span class="pn-cm-budget-phase-total"><?php echo esc_html( $format_currency( $phase_total ) ); ?></span>
 										<?php if ( $phase_has_items && $all_optional ) : ?>
 											<label class="pn-cm-budget-toggle pn-cm-budget-phase-switch">
-												<input type="checkbox" class="pn-cm-budget-phase-switch-input" <?php checked( $all_selected ); ?>>
+												<input aria-label="Budget Phase Switch" type="checkbox" class="pn-cm-budget-phase-switch-input" <?php checked( $all_selected ); ?>>
 												<span class="pn-cm-budget-toggle-slider"></span>
 											</label>
 										<?php endif; ?>
@@ -1009,7 +1009,7 @@ foreach ( $items as $item ) {
 														<span class="pn-cm-budget-col-toggle">
 															<?php if ( ! empty( $item['is_optional'] ) ) : ?>
 																<label class="pn-cm-budget-toggle">
-																	<input type="checkbox" class="pn-cm-budget-toggle-item" data-item-id="<?php echo esc_attr( $item['id'] ); ?>" <?php checked( $item['is_selected'], 1 ); ?>>
+																	<input aria-label="ID" type="checkbox" class="pn-cm-budget-toggle-item" data-item-id="<?php echo esc_attr( $item['id'] ); ?>" <?php checked( $item['is_selected'], 1 ); ?>>
 																	<span class="pn-cm-budget-toggle-slider"></span>
 																</label>
 															<?php endif; ?>
@@ -1137,11 +1137,11 @@ foreach ( $items as $item ) {
 					</a>
 					<span class="pn-cm-budget-bulk-action-switch">
 						<span class="pn-cm-budget-bulk-action-label"><?php esc_html_e( 'Optional', 'pn-customers-manager' ); ?></span>
-						<label class="pn-cm-budget-toggle"><input type="checkbox" class="pn-cm-budget-bulk-optional-toggle"><span class="pn-cm-budget-toggle-slider"></span></label>
+						<label class="pn-cm-budget-toggle"><input aria-label="Budget Bulk Optional Toggle" type="checkbox" class="pn-cm-budget-bulk-optional-toggle"><span class="pn-cm-budget-toggle-slider"></span></label>
 					</span>
 					<span class="pn-cm-budget-bulk-action-switch">
 						<span class="pn-cm-budget-bulk-action-label"><?php esc_html_e( 'Recurring', 'pn-customers-manager' ); ?></span>
-						<label class="pn-cm-budget-toggle"><input type="checkbox" class="pn-cm-budget-bulk-recurring-toggle"><span class="pn-cm-budget-toggle-slider"></span></label>
+						<label class="pn-cm-budget-toggle"><input aria-label="Budget Bulk Recurring Toggle" type="checkbox" class="pn-cm-budget-bulk-recurring-toggle"><span class="pn-cm-budget-toggle-slider"></span></label>
 					</span>
 				</div>
 				<?php echo wp_kses_post( PN_CUSTOMERS_MANAGER_Post_Type_Budget::render_ai_prompt_block( $budget_id ) ); ?>

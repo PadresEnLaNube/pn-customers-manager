@@ -323,7 +323,7 @@
 	align-items: center;
 	justify-content: center;
 	background: #f0f0f0;
-	color: #999;
+	color: #666666;
 	font-size: 32px;
 }
 
@@ -545,12 +545,12 @@
 
 .pn-cm-mf-sidebar .button.button-link-delete {
 	border-color: #e53935;
-	color: #e53935;
+	color: #e32622;
 	background: #fff;
 }
 
 .pn-cm-mf-sidebar .button.button-link-delete:hover {
-	background: #e53935;
+	background: #e32622;
 	color: #fff;
 }
 
@@ -1156,7 +1156,7 @@
 
 .pn-cm-mf-comment-resolved-badge {
 	font-size: 10px;
-	background: #4caf50;
+	background: #367d3a;
 	color: #fff;
 	padding: 1px 6px;
 	border-radius: 3px;

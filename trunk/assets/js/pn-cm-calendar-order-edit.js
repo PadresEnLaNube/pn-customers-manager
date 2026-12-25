@@ -201,7 +201,7 @@
     var html = '<div class="pn-cm-calendar-qty-selector" style="margin-bottom: 16px;">';
     html += '<span class="pn-cm-calendar-qty-label">' + config.i18n.plazas + ':</span>';
     html += '<button type="button" class="pn-cm-calendar-qty-btn pn-cm-calendar-qty-minus" id="pn-cm-calendar-edit-qty-minus">\u2212</button>';
-    html += '<input type="number" class="pn-cm-calendar-qty-value" id="pn-cm-calendar-edit-qty-value" value="' + modalState.qty + '" min="1" max="100" />';
+    html += '<input aria-label="Quantity" type="number" class="pn-cm-calendar-qty-value" id="pn-cm-calendar-edit-qty-value" value="' + modalState.qty + '" min="1" max="100" />';
     html += '<button type="button" class="pn-cm-calendar-qty-btn pn-cm-calendar-qty-plus" id="pn-cm-calendar-edit-qty-plus">+</button>';
     html += '</div>';
     $('#pn-cm-calendar-edit-qty').html(html);
@@ -526,7 +526,7 @@
 
         html += '<div class="pn-cm-calendar-group-dist-row" style="display: flex; align-items: center; gap: 8px; padding: 4px 0;">';
         html += '<span class="pn-cm-calendar-group-dist-name" style="min-width: 120px; font-weight: 600;">' + escHtml(g.label) + '</span>';
-        html += '<input type="number" class="pn-cm-calendar-order-group-dist-input" data-group-id="' + escAttr(g.id) + '" ';
+        html += '<input aria-label="' + escAttr(g.id) + '" type="number" class="pn-cm-calendar-order-group-dist-input" data-group-id="' + escAttr(g.id) + '" ';
         html += 'value="' + currentVal + '" min="0" max="' + groupAvail + '" style="width: 60px;"';
         if (isGroupFull) html += ' disabled';
         html += ' />';

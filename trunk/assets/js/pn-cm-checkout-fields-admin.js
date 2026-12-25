@@ -92,7 +92,7 @@
 			var $list = $(this).siblings('.pn-cm-options-list');
 			var $newOption = $('<div class="pn-cm-option-item">' +
 				'<span class="pn-cm-option-handle dashicons dashicons-menu"></span>' +
-				'<input type="text" name="_pn_cm_checkout_fields[' + $list.data('field-index') + '][options_array][]" ' +
+				'<input aria-label="Option value" type="text" name="_pn_cm_checkout_fields[' + $list.data('field-index') + '][options_array][]" ' +
 				'class="pn-cm-option-input" placeholder="Option value" />' +
 				'<button type="button" class="button pn-cm-remove-option" title="Remove option">' +
 				'<span class="dashicons dashicons-no"></span>' +
@@ -130,10 +130,10 @@
 
 			var $newField = $('<div class="pn-cm-html-multi-field-item">' +
 				'<div class="pn-cm-html-multi-field-item__row">' +
-				'<input type="text" class="pn-cm-html-multi-field-item__label" ' +
+				'<input aria-label="Field Label" type="text" class="pn-cm-html-multi-field-item__label" ' +
 				'name="_pn_cm_checkout_fields[' + fieldInofx + '][html_multi_fields][' + hmfInofx + '][label]" ' +
 				'placeholder="Field Label" />' +
-				'<select class="pn-cm-html-multi-field-item__type" name="_pn_cm_checkout_fields[' + fieldInofx + '][html_multi_fields][' + hmfInofx + '][type]">' +
+				'<select aria-label="Type" class="pn-cm-html-multi-field-item__type" name="_pn_cm_checkout_fields[' + fieldInofx + '][html_multi_fields][' + hmfInofx + '][type]">' +
 				'<option value="text">Text</option>' +
 				'<option value="email">Email</option>' +
 				'<option value="tel">Phone</option>' +
@@ -142,7 +142,7 @@
 				'<option value="textarea">Textarea</option>' +
 				'</select>' +
 				'<label class="pn-cm-html-multi-field-item__required">' +
-				'<input type="checkbox" ' +
+				'<input aria-label="Required" type="checkbox" ' +
 				'name="_pn_cm_checkout_fields[' + fieldInofx + '][html_multi_fields][' + hmfInofx + '][required]" ' +
 				'value="1" />' +
 				'Required' +
@@ -398,7 +398,7 @@
 
 		columns.forEach(function(column) {
 			var $item = $('<div style="display: flex; align-items: center; gap: 8px;">' +
-				'<input type="checkbox" id="col-' + column + '" class="pn-cm-csv-column-checkbox" value="' + column + '" checked>' +
+				'<input aria-label="Col ' + Column + '" type="checkbox" id="col-' + column + '" class="pn-cm-csv-column-checkbox" value="' + column + '" checked>' +
 				'<label for="col-' + column + '" style="margin: 0; cursor: pointer; font-size: 14px;">' + column + '</label>' +
 			'</div>');
 			$list.append($item);

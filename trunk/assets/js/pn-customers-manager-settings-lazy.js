@@ -3,9 +3,7 @@
  *
  * Settings pages render only the header of each collapsible Forms section
  * plus the official Data loader. The first time a section is opened, its
- * fields are fetched by AJAX and injected; before any save, every section
- * that has not been loaded yet is loaded first (in order) so no value is
- * ever lost or reset by a save with collapsed sections.
+ * fields are fetched by AJAX and injected; saving does NOT load unopened sections first: they hold no edits, and the server only writes the option keys the request carries, so their stored values survive a save untouched (loading them all in series before every save was what made saving take so long).
  *
  * @package PN_CUSTOMERS_MANAGER
  */
@@ -274,9 +272,15 @@
     }
   }, true);
 
-  // Save protection: intercept the settings submit and the classic
-  // footer save button; load every pending section first so the
-  // request always carries the complete form.
+  // Save: the save runs immediately with the sections present in
+  // the DOM. Sections that were never opened hold no edits, and the
+  // server only writes the option keys the request actually
+  // carries, so their stored values survive a save untouched -
+  // loading them all in series before every save (with editors,
+  // selectors and sortables initialised, only to read untouched
+  // values) was what made saving take so long. The submit is only
+  // held while a section load the admin already triggered is still
+  // in flight, so no half-injected section is part of the request.
   document.addEventListener('submit', function (e) {
     var form = e.target;
     if (!form || !form.classList || !form.classList.contains(C + '-form')) {
@@ -285,38 +289,98 @@
     if (form._pnLazyReady) {
       return;
     }
+    var inflight = wrappersIn(form).some(function (w) {
+      return !!w._pnLazyPromise || !!w._pnLazyQueued;
+    });
+    if (!inflight) {
+      return;
+    }
     e.preventDefault();
+    e.stopPropagation();
     e.stopImmediatePropagation();
-    loadAllIn(form).then(function () {
+    loadQueue.then(function () {
       form._pnLazyReady = true;
       if (typeof form.requestSubmit === 'function') {
         form.requestSubmit();
       } else {
         form.submit();
       }
-    }).catch(function () {
-      showMainMessage();
     });
   }, true);
 
-  document.addEventListener('click', function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest('#' + P + '-save-settings, #' + cfg.slug + '-save-settings') : null;
-    if (!btn || btn._pnLazyReady) {
-      return;
+  // The footer Save button needs no click interception any more:
+  // it simply dispatches the submit guarded above, which no longer
+  // waits for unopened sections to load.
+
+  // Official Data loader next to the footer Save button: visible
+  // from the moment the settings save starts until the save
+  // request settles - on success and on error alike - and the
+  // button is disabled meanwhile and always recovers.
+  var saveLoaderTimer = null;
+  function saveButtonEl() {
+    return document.getElementById(cfg.slug + '-settings-save') || document.getElementById(cfg.slug + '-save-settings');
+  }
+  function showSaveLoader() {
+    var footer = document.getElementById(cfg.slug + '-settings-footer');
+    if (footer) {
+      var waiting = footer.querySelector('.' + C + '-waiting');
+      if (waiting) {
+        waiting.classList.remove(C + '-display-none');
+      }
     }
-    var form = btn.closest ? btn.closest('form.' + C + '-form') : null;
-    if (!form) {
-      return;
+    var btn = saveButtonEl();
+    if (btn) {
+      btn.disabled = true;
     }
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    loadAllIn(form).then(function () {
-      btn._pnLazyReady = true;
-      btn.click();
-    }).catch(function () {
-      showMainMessage();
-    });
+    if (saveLoaderTimer) {
+      clearTimeout(saveLoaderTimer);
+    }
+    saveLoaderTimer = setTimeout(hideSaveLoader, 60000);
+  }
+  function hideSaveLoader() {
+    var footer = document.getElementById(cfg.slug + '-settings-footer');
+    if (footer) {
+      var waiting = footer.querySelector('.' + C + '-waiting');
+      if (waiting) {
+        waiting.classList.add(C + '-display-none');
+      }
+    }
+    var btn = saveButtonEl();
+    if (btn) {
+      btn.disabled = false;
+    }
+    if (saveLoaderTimer) {
+      clearTimeout(saveLoaderTimer);
+      saveLoaderTimer = null;
+    }
+  }
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (form && (form.id === P + '_form' || form.id === cfg.slug + '-form-setting')) {
+      showSaveLoader();
+    }
   }, true);
+  if (window.jQuery) {
+    window.jQuery(document).ajaxComplete(function (event, xhr, opts) {
+      if (!opts || typeof opts.data === 'undefined') {
+        return;
+      }
+      var isSave = false;
+      if (typeof opts.data === 'string') {
+        isSave = opts.data.indexOf('form_save') !== -1;
+      } else if (opts.data && typeof opts.data === 'object') {
+        for (var key in opts.data) {
+          if (/_ajax_(nopriv_)?type$/.test(key) && String(opts.data[key]).indexOf('form_save') !== -1) {
+            isSave = true;
+            break;
+          }
+        }
+      }
+      if (isSave) {
+        hideSaveLoader();
+      }
+    });
+  }
 
   function autoload() {
     var wrappers = wrappersIn(document);

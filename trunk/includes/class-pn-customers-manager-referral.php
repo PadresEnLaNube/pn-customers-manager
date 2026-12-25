@@ -153,17 +153,17 @@ class PN_CUSTOMERS_MANAGER_Referral {
 
 		$popup_id = 'pn-cm-qr-referral-landing-popup';
 		?>
-		<div id="<?php echo esc_attr($popup_id); ?>" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft">
+		<div id="<?php echo esc_attr($popup_id); ?>" class="pn-customers-manager-popup pn-customers-manager-popup-size-medium pn-customers-manager-display-none-soft" role="dialog" aria-modal="true" aria-labelledby="<?php echo esc_attr($popup_id); ?>-title">
 			<div class="pn-customers-manager-popup-overlay"></div>
 			<div class="pn-customers-manager-popup-content">
 				<div class="pn-cm-qr-referral-landing-form">
-					<h3><?php echo esc_html(sprintf(
+					<h3 id="<?php echo esc_attr($popup_id); ?>-title"><?php echo esc_html(sprintf(
 						/* translators: %s: referrer name */
 						__('%s has invited you!', 'pn-customers-manager'),
 						$referrer_name
 					)); ?></h3>
 					<p><?php esc_html_e('Enter your email to complete your registration.', 'pn-customers-manager'); ?></p>
-					<input type="email" id="pn-cm-qr-referral-email" placeholder="<?php esc_attr_e('Your email', 'pn-customers-manager'); ?>" />
+					<input aria-label="Your email" type="email" id="pn-cm-qr-referral-email" placeholder="<?php esc_attr_e('Your email', 'pn-customers-manager'); ?>" />
 					<input type="hidden" id="pn-cm-qr-referral-code" value="<?php echo esc_attr(self::$qr_landing_code); ?>" />
 					<button type="button" id="pn-cm-qr-referral-submit" class="pn-cm-referral-submit"><?php esc_html_e('Sign up', 'pn-customers-manager'); ?></button>
 					<div class="pn-cm-qr-referral-landing-message" style="display:none;"></div>
@@ -209,13 +209,13 @@ class PN_CUSTOMERS_MANAGER_Referral {
 			<div class="pn-cm-referral-create">
 				<h3><?php esc_html_e('Invite someone', 'pn-customers-manager'); ?></h3>
 				<div class="pn-cm-referral-form">
-					<input type="email" class="pn-cm-referral-email" placeholder="<?php esc_attr_e('Enter email address', 'pn-customers-manager'); ?>" />
+					<input aria-label="Enter email address" type="email" class="pn-cm-referral-email" placeholder="<?php esc_attr_e('Enter email address', 'pn-customers-manager'); ?>" />
 					<button type="button" class="pn-cm-referral-submit"><?php esc_html_e('Send invitation', 'pn-customers-manager'); ?></button>
 				</div>
 				<div class="pn-cm-referral-link-display" style="display:none;">
 					<label><?php esc_html_e('Referral link:', 'pn-customers-manager'); ?></label>
 					<div class="pn-cm-referral-link-row">
-						<input type="text" class="pn-cm-referral-link-input" readonly />
+						<input aria-label="Referral link:" type="text" class="pn-cm-referral-link-input" readonly />
 						<button type="button" class="pn-cm-referral-copy-link"><?php esc_html_e('Copy', 'pn-customers-manager'); ?></button>
 					</div>
 				</div>
@@ -237,14 +237,14 @@ class PN_CUSTOMERS_MANAGER_Referral {
 			<div class="pn-cm-referral-share-section" data-referral-url="<?php echo esc_url($qr_url); ?>">
 				<h3><?php esc_html_e('Share your referral link', 'pn-customers-manager'); ?></h3>
 				<div class="pn-cm-referral-share-link-row">
-					<input type="text" class="pn-cm-referral-share-link-input" value="<?php echo esc_url($qr_url); ?>" readonly />
-					<button type="button" class="pn-cm-referral-share-copy">
+					<input aria-label="Referral Share Link" type="text" class="pn-cm-referral-share-link-input" value="<?php echo esc_url($qr_url); ?>" readonly />
+					<button type="button" class="pn-cm-referral-share-copy" aria-label="<?php esc_attr_e( 'Copy', 'pn-customers-manager' ); ?>">
 						<i class="material-icons-outlined">content_copy</i>
 					</button>
 				</div>
 				<div class="pn-cm-referral-share-text-row">
 					<label><?php esc_html_e('Customize your message:', 'pn-customers-manager'); ?></label>
-					<textarea class="pn-cm-referral-share-textarea" placeholder="<?php echo esc_attr($default_share_text); ?>"><?php echo esc_textarea($user_share_text); ?></textarea>
+					<textarea aria-label="Customize your message:" class="pn-cm-referral-share-textarea" placeholder="<?php echo esc_attr($default_share_text); ?>"><?php echo esc_textarea($user_share_text); ?></textarea>
 				</div>
 				<div class="pn-cm-referral-share-buttons">
 					<a href="#" target="_blank" class="pn-cm-referral-share-btn pn-cm-referral-share-whatsapp" title="WhatsApp" data-share="whatsapp">
@@ -285,7 +285,7 @@ class PN_CUSTOMERS_MANAGER_Referral {
 				<button type="button" class="pn-cm-referral-bizcard-btn"><?php esc_html_e('Generate business card', 'pn-customers-manager'); ?></button>
 			</div>
 
-			<div id="pn-cm-referral-bizcard-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true">
+			<div id="pn-cm-referral-bizcard-popup" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-disable-esc="true" data-pn-customers-manager-popup-disable-overlay-close="true" role="dialog" aria-modal="true">
 				<div class="pn-customers-manager-popup-overlay"></div>
 				<div class="pn-customers-manager-popup-content">
 					<div class="pn-cm-referral-bizcard-layout">
@@ -314,7 +314,7 @@ class PN_CUSTOMERS_MANAGER_Referral {
 								<div class="pn-cm-bizcard-user-select">
 									<div class="pn-cm-bizcard-user-selected" id="pn-cm-bizcard-user-selected" data-value=""><?php echo esc_html(wp_get_current_user()->display_name . ' (' . __('me', 'pn-customers-manager') . ')'); ?></div>
 									<div class="pn-cm-bizcard-user-dropdown">
-										<input type="text" class="pn-cm-bizcard-user-search" placeholder="<?php esc_attr_e('Search user...', 'pn-customers-manager'); ?>" />
+										<input aria-label="Generate as user" type="text" class="pn-cm-bizcard-user-search" placeholder="<?php esc_attr_e('Search user...', 'pn-customers-manager'); ?>" />
 										<div class="pn-cm-bizcard-user-list">
 											<div class="pn-cm-bizcard-user-option pn-cm-bizcard-user-option-active" data-value=""><?php echo esc_html(wp_get_current_user()->display_name . ' (' . __('me', 'pn-customers-manager') . ')'); ?></div>
 											<?php foreach ($bizcard_users as $bu) :
@@ -329,7 +329,7 @@ class PN_CUSTOMERS_MANAGER_Referral {
 							<?php endif; ?>
 							<div class="pn-cm-bizcard-option-group">
 								<label><?php esc_html_e('Background image', 'pn-customers-manager'); ?></label>
-								<input type="file" id="pn-cm-bizcard-bg-input" class="pn-cm-bizcard-bg-input" accept="image/*" />
+								<input aria-label="Background image" type="file" id="pn-cm-bizcard-bg-input" class="pn-cm-bizcard-bg-input" accept="image/*" />
 								<span class="pn-cm-bizcard-bg-label"><?php esc_html_e('Select image', 'pn-customers-manager'); ?></span>
 								<div class="pn-cm-bizcard-bg-preview">
 									<img class="pn-cm-bizcard-bg-thumb" src="" alt="" />

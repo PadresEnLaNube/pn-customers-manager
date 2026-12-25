@@ -12,8 +12,8 @@
  * @wordpress-plugin
  * Plugin Name:       PN Customers Manager – CRM
  * Plugin URI:        https://padresenlanube.com/plugins/pn-customers-manager/
- * Description:       WordPress CRM with AI-powered WhatsApp, Instagram and website chatbots, sales pipeline with automations, budgets, invoices with Stripe payments, client portal, conversation connectors and WooCommerce integration in one place.
- * Version:           1.2.292
+ * Description:       WordPress CRM with WhatsApp and Instagram chat, sales pipeline, quotes, invoices and WooCommerce customer history in one place.
+ * Version:           1.2.321
  * Requires at least: 5.9
  * Requires PHP:      7.2
  * Author:            Padres en la Nube
@@ -39,7 +39,7 @@ if ( file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define('PN_CUSTOMERS_MANAGER_VERSION', '1.2.292');
+define('PN_CUSTOMERS_MANAGER_VERSION', '1.2.321');
 define('PN_CUSTOMERS_MANAGER_DB_VERSION', '1.3.8');
 define('PN_CUSTOMERS_MANAGER_DIR', plugin_dir_path(__FILE__));
 define('PN_CUSTOMERS_MANAGER_URL', plugin_dir_url(__FILE__));
@@ -464,6 +464,20 @@ PN_CUSTOMERS_MANAGER_AI::register(__FILE__);
  */
 require_once plugin_dir_path(__FILE__) . 'includes/class-pn-customers-manager-payments.php';
 PN_CUSTOMERS_MANAGER_Payments::register();
+
+/**
+ * Encryption at rest for the integration credentials stored by the
+ * settings screen and the connectors (AI providers, messaging
+ * channels, Go High Level, Zoho, Gmail/Outlook OAuth): the
+ * "enc:v1:" option filters are registered for every secret option
+ * name the settings class inventories (CRM-3). Registered
+ * unconditionally, like the Payments and AI secrets, so reads and
+ * writes are transparent in every context. The settings class is
+ * required here directly (it is otherwise loaded later, from the
+ * main class constructor on init; require_once keeps that a no-op).
+ */
+require_once plugin_dir_path(__FILE__) . 'includes/class-pn-customers-manager-settings.php';
+PN_CUSTOMERS_MANAGER_Settings::register_secret_filters();
 require_once plugin_dir_path(__FILE__) . 'includes/class-pn-customers-manager-portal.php';
 PN_CUSTOMERS_MANAGER_Portal::register();
 

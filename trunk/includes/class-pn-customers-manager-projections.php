@@ -888,11 +888,11 @@ class PN_CUSTOMERS_MANAGER_Projections {
 			// Build the modal form field definitions for the Forms class.
 			$modal_fields = self::get_modal_form_fields($source_options);
 			?>
-			<div id="pn-cm-proj-modal" class="pn-cm-proj-modal" style="display:none;">
+			<div id="pn-cm-proj-modal" class="pn-cm-proj-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="pn-cm-proj-modal-title">
 				<div class="pn-cm-proj-modal-backdrop"></div>
 				<div class="pn-cm-proj-modal-content">
 					<button type="button" class="pn-cm-proj-modal-close" aria-label="<?php esc_attr_e('Close', 'pn-customers-manager'); ?>">&times;</button>
-					<h2><?php esc_html_e('Create projection', 'pn-customers-manager'); ?></h2>
+					<h2 id="pn-cm-proj-modal-title"><?php esc_html_e('Create projection', 'pn-customers-manager'); ?></h2>
 					<p class="pn-cm-proj-modal-intro"><?php esc_html_e('Enter a manual future estimate for a metric. Over time, the chart will show your projection against the actual values collected by the cron so you can compare results.', 'pn-customers-manager'); ?></p>
 					<form id="pn-cm-proj-form">
 						<?php foreach ($modal_fields as $field): ?>

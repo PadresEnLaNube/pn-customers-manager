@@ -238,7 +238,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Fila_Cero {
 
 		// ── Add-to-cart form ──
 		echo '<form class="pn-cm-fc-form" method="post" action="' . esc_url(apply_filters('woocommerce_add_to_cart_form_action', $product->get_permalink())) . '">';
-		echo '<input type="text" name="pn_cm_fila_cero_name" class="pn-cm-fc-form__input pn-customers-manager-input" placeholder="' . esc_attr__('Your name (optional)', 'pn-customers-manager') . '" />';
+		echo '<input aria-label="Your name (optional)" type="text" name="pn_cm_fila_cero_name" class="pn-cm-fc-form__input pn-customers-manager-input" placeholder="' . esc_attr__('Your name (optional)', 'pn-customers-manager') . '" />';
 		echo '<input type="hidden" name="add-to-cart" value="' . esc_attr($product_id) . '" />';
 		echo '<input type="hidden" name="quantity" value="1" />';
 		echo '<button type="submit" class="pn-cm-fc-form__button pn-customers-manager-btn pn-customers-manager-btn-transparent">' . esc_html($btn_text) . '</button>';

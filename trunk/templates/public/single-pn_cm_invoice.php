@@ -236,13 +236,13 @@ add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 	}
 
 	foreach ( $styles_to_remove as $handle ) {
-		wp_ofqueue_style( $handle );
-		wp_ofregister_style( $handle );
+		wp_dequeue_style( $handle );
+		wp_deregister_style( $handle );
 	}
 
 	foreach ( $scripts_to_remove as $handle ) {
-		wp_ofqueue_script( $handle );
-		wp_ofregister_script( $handle );
+		wp_dequeue_script( $handle );
+		wp_deregister_script( $handle );
 	}
 
 	// Also remove ALL theme and other plugin styles to prevent dark mode / layout conflicts.
@@ -262,8 +262,8 @@ add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 		$queued_styles = array_values( $wp_styles->queue );
 		foreach ( $queued_styles as $handle ) {
 			if ( ! in_array( $handle, $allowed_styles, true ) ) {
-				wp_ofqueue_style( $handle );
-				wp_ofregister_style( $handle );
+				wp_dequeue_style( $handle );
+				wp_deregister_style( $handle );
 			}
 		}
 	}
@@ -291,8 +291,8 @@ add_action( 'wp_enqueue_scripts', function () use ( $is_admin ) {
 		$queued_scripts = array_values( $wp_scripts->queue );
 		foreach ( $queued_scripts as $handle ) {
 			if ( ! in_array( $handle, $allowed_scripts, true ) ) {
-				wp_ofqueue_script( $handle );
-				wp_ofregister_script( $handle );
+				wp_dequeue_script( $handle );
+				wp_deregister_script( $handle );
 			}
 		}
 	}
@@ -426,7 +426,7 @@ foreach ( $items as $item ) {
 				<?php if ( $is_admin ) : ?>
 					<div class="pn-cm-invoice-status-wrapper">
 						<span class="pn-cm-invoice-status pn-cm-invoice-status-<?php echo esc_attr( $invoice_status ); ?>"><?php echo esc_html( $status_label ); ?></span>
-						<select class="pn-cm-invoice-status-select" data-current="<?php echo esc_attr( $invoice_status ); ?>">
+						<select aria-label="Invoice status" class="pn-cm-invoice-status-select" data-current="<?php echo esc_attr( $invoice_status ); ?>">
 							<?php foreach ( $status_labels as $key => $label ) : ?>
 								<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $invoice_status, $key ); ?>><?php echo esc_html( $label ); ?></option>
 							<?php endforeach; ?>
@@ -806,27 +806,27 @@ foreach ( $items as $item ) {
 				</div>
 
 				<div class="pn-cm-invoice-payments-add-form pn-cm-budget-payments-add-form">
-					<input type="date" class="pn-cm-payment-date" value="<?php echo esc_attr( gmdate( 'Y-m-d' ) ); ?>" />
-					<input type="text" class="pn-cm-payment-concept" placeholder="<?php esc_attr_e( 'Concept', 'pn-customers-manager' ); ?>" />
-					<select class="pn-cm-payment-type">
+					<input aria-label="Payment Date" type="date" class="pn-cm-payment-date" value="<?php echo esc_attr( gmdate( 'Y-m-d' ) ); ?>" />
+					<input aria-label="Concept" type="text" class="pn-cm-payment-concept" placeholder="<?php esc_attr_e( 'Concept', 'pn-customers-manager' ); ?>" />
+					<select aria-label="Payment Type" class="pn-cm-payment-type">
 						<option value="income"><?php esc_html_e( 'Income', 'pn-customers-manager' ); ?></option>
 						<option value="expense"><?php esc_html_e( 'Expense', 'pn-customers-manager' ); ?></option>
 					</select>
-					<select class="pn-cm-payment-category">
+					<select aria-label="Payment Category" class="pn-cm-payment-category">
 						<?php foreach ( $payment_categories as $pk => $pl ) : ?>
 							<option value="<?php echo esc_attr( $pk ); ?>"><?php echo esc_html( $pl ); ?></option>
 						<?php endforeach; ?>
 					</select>
-					<input type="text" class="pn-cm-payment-recipient" placeholder="<?php esc_attr_e( 'Recipient', 'pn-customers-manager' ); ?>" />
-					<input type="number" class="pn-cm-payment-amount" step="0.01" min="0" placeholder="<?php esc_attr_e( 'Amount', 'pn-customers-manager' ); ?>" />
-					<select class="pn-cm-payment-method">
+					<input aria-label="Recipient" type="text" class="pn-cm-payment-recipient" placeholder="<?php esc_attr_e( 'Recipient', 'pn-customers-manager' ); ?>" />
+					<input aria-label="Amount" type="number" class="pn-cm-payment-amount" step="0.01" min="0" placeholder="<?php esc_attr_e( 'Amount', 'pn-customers-manager' ); ?>" />
+					<select aria-label="Payment Method" class="pn-cm-payment-method">
 						<?php foreach ( $payment_methods_labels as $mk => $ml ) : ?>
 							<option value="<?php echo esc_attr( $mk ); ?>"><?php echo esc_html( $ml ); ?></option>
 						<?php endforeach; ?>
 					</select>
-					<input type="text" class="pn-cm-payment-notes" placeholder="<?php esc_attr_e( 'Notes', 'pn-customers-manager' ); ?>" />
+					<input aria-label="Notes" type="text" class="pn-cm-payment-notes" placeholder="<?php esc_attr_e( 'Notes', 'pn-customers-manager' ); ?>" />
 					<label class="pn-cm-payment-visible-label">
-						<label class="pn-cm-payment-switch"><input type="checkbox" class="pn-cm-payment-visible" /><span class="pn-cm-payment-switch-slider"></span></label>
+						<label class="pn-cm-payment-switch"><input aria-label="Payment Visible" type="checkbox" class="pn-cm-payment-visible" /><span class="pn-cm-payment-switch-slider"></span></label>
 						<?php esc_html_e( 'Visible', 'pn-customers-manager' ); ?>
 					</label>
 					<button type="button" class="pn-cm-invoice-payment-add-btn pn-cm-budget-payment-add-btn"><?php esc_html_e( 'Add', 'pn-customers-manager' ); ?></button>

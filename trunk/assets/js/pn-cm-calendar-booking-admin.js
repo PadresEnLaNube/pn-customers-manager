@@ -27,12 +27,12 @@
           '<div class="pn-cm-calendar-row">' +
             '<div class="pn-cm-calendar-field">' +
               '<label>Identifier</label>' +
-              '<input type="text" name="_pn_cm_woo_calendar_weeks[' + i + '][id]" value="" placeholder="bloque-' + n + '" />' +
+              '<input aria-label="Identifier" type="text" name="_pn_cm_woo_calendar_weeks[' + i + '][id]" value="" placeholder="bloque-' + n + '" />' +
               '<span class="pn-cm-calendar-field-hint">Internal use, no spaces</span>' +
             '</div>' +
             '<div class="pn-cm-calendar-field">' +
               '<label>Display name</label>' +
-              '<input type="text" name="_pn_cm_woo_calendar_weeks[' + i + '][label]" value="" placeholder="Block ' + n + '" class="pn-cm-calendar-label-input" />' +
+              '<input aria-label="Display name" type="text" name="_pn_cm_woo_calendar_weeks[' + i + '][label]" value="" placeholder="Block ' + n + '" class="pn-cm-calendar-label-input" />' +
             '</div>' +
           '</div>' +
           /* Calendario interactivo */
@@ -47,29 +47,29 @@
             '<div class="pn-cm-calendar-field pn-cm-calendar-capacity-field">' +
               '<label>Capacity/day</label>' +
               '<div class="pn-cm-calendar-input-with-suffix">' +
-                '<input type="number" name="_pn_cm_woo_calendar_weeks[' + i + '][capacity]" value="25" placeholder="25" min="1" />' +
+                '<input aria-label="Capacity/day" type="number" name="_pn_cm_woo_calendar_weeks[' + i + '][capacity]" value="25" placeholder="25" min="1" />' +
                 '<span class="pn-cm-calendar-suffix">spots</span>' +
               '</div>' +
             '</div>' +
             '<div class="pn-cm-calendar-field">' +
               '<label>Standard price</label>' +
               '<div class="pn-cm-calendar-input-with-suffix">' +
-                '<input type="number" name="_pn_cm_woo_calendar_weeks[' + i + '][price]" value="" placeholder="100.00" step="0.01" min="0" />' +
+                '<input aria-label="Standard price" type="number" name="_pn_cm_woo_calendar_weeks[' + i + '][price]" value="" placeholder="100.00" step="0.01" min="0" />' +
                 '<span class="pn-cm-calendar-suffix">&euro;</span>' +
               '</div>' +
             '</div>' +
             '<div class="pn-cm-calendar-field pn-cm-member-only-field"' + (enableMember ? '' : ' style="display:none;"') + '>' +
               '<label class="pn-cm-member-price-title">Precio (<span class="pn-cm-member-label-text">' + escHtml(memberLabel) + '</span>)</label>' +
               '<div class="pn-cm-calendar-input-with-suffix">' +
-                '<input type="number" name="_pn_cm_woo_calendar_weeks[' + i + '][member_price]" value="" placeholder="80.00" step="0.01" min="0" />' +
+                '<input aria-label="Precio (' + escHtml(memberLabel) + ')" type="number" name="_pn_cm_woo_calendar_weeks[' + i + '][member_price]" value="" placeholder="80.00" step="0.01" min="0" />' +
                 '<span class="pn-cm-calendar-suffix">&euro;</span>' +
               '</div>' +
             '</div>' +
             '<div class="pn-cm-calendar-field">' +
               '<label>Discount</label>' +
               '<div class="pn-cm-calendar-discount-inputs">' +
-                '<input type="number" name="_pn_cm_woo_calendar_weeks[' + i + '][discount]" value="0" placeholder="0" step="0.01" min="0" class="pn-cm-calendar-discount-amount" />' +
-                '<select name="_pn_cm_woo_calendar_weeks[' + i + '][discount_type]" class="pn-cm-calendar-discount-type">' +
+                '<input aria-label="Discount" type="number" name="_pn_cm_woo_calendar_weeks[' + i + '][discount]" value="0" placeholder="0" step="0.01" min="0" class="pn-cm-calendar-discount-amount" />' +
+                '<select aria-label="Discount Type" name="_pn_cm_woo_calendar_weeks[' + i + '][discount_type]" class="pn-cm-calendar-discount-type">' +
                   '<option value="percent">%</option>' +
                   '<option value="fixed">&euro;</option>' +
                 '</select>' +
@@ -342,10 +342,10 @@
     var html = '<div class="pn-cm-calendar-group-row" data-group-index="' + groupInofx + '">' +
       '<input type="hidden" name="_pn_cm_woo_calendar_weeks[' + rowInofx + '][groups][' + groupInofx + '][id]" value="" class="pn-cm-calendar-group-id" />' +
       '<div class="pn-cm-calendar-field">' +
-        '<input type="text" name="_pn_cm_woo_calendar_weeks[' + rowInofx + '][groups][' + groupInofx + '][label]" value="" placeholder="Group name" class="pn-cm-calendar-group-label" />' +
+        '<input aria-label="Group name" type="text" name="_pn_cm_woo_calendar_weeks[' + rowInofx + '][groups][' + groupInofx + '][label]" value="" placeholder="Group name" class="pn-cm-calendar-group-label" />' +
       '</div>' +
       '<div class="pn-cm-calendar-field pn-cm-calendar-field--narrow">' +
-        '<input type="number" name="_pn_cm_woo_calendar_weeks[' + rowInofx + '][groups][' + groupInofx + '][capacity]" value="15" placeholder="15" min="1" class="pn-cm-calendar-group-capacity" />' +
+        '<input aria-label="15" type="number" name="_pn_cm_woo_calendar_weeks[' + rowInofx + '][groups][' + groupInofx + '][capacity]" value="15" placeholder="15" min="1" class="pn-cm-calendar-group-capacity" />' +
       '</div>' +
       '<button type="button" class="pn-cm-calendar-remove-group" title="Delete group">' +
         '<span class="dashicons dashicons-no-alt"></span>' +

@@ -36,7 +36,7 @@
 .pn-cm-proj-status-card.pn-cm-proj-inactive {
   border-color: #ddd;
   background: #fafafa;
-  color: #888;
+  color: #6a6a6a;
 }
 
 .pn-cm-proj-status-icon {
@@ -360,7 +360,7 @@
 }
 
 /* ── Responsive ── */
-@media screen and (max-width: 782px) {
+@media screen and (max-width: 768px) {
   .pn-cm-proj-status-cards {
     flex-direction: column;
   }

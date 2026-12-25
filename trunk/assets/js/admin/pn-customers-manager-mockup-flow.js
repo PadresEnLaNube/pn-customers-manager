@@ -1441,31 +1441,31 @@
 		if (!m) return;
 
 		var html = '';
-		html += sidebarField(i18n.title, '<input type="text" class="pn-customers-manager-input pn-cm-mf-sb-title" value="' + escAttr(m.title) + '" />');
-		html += sidebarField(i18n.order, '<input type="number" class="pn-customers-manager-input pn-cm-mf-sb-order" value="' + m.order + '" min="1" />');
-		html += sidebarField('Slug', '<input type="text" class="pn-customers-manager-input pn-cm-mf-sb-slug" value="' + escAttr(m.slug || '') + '" placeholder="/pagina/" />');
-		html += sidebarField(i18n.description, '<textarea class="pn-customers-manager-input pn-cm-mf-sb-desc">' + escHtml(m.description) + '</textarea>');
+		html += sidebarField(i18n.title, '<input aria-label="Title" type="text" class="pn-customers-manager-input pn-cm-mf-sb-title" value="' + escAttr(m.title) + '" />');
+		html += sidebarField(i18n.order, '<input aria-label="Order" type="number" class="pn-customers-manager-input pn-cm-mf-sb-order" value="' + m.order + '" min="1" />');
+		html += sidebarField('Slug', '<input aria-label="Slug" type="text" class="pn-customers-manager-input pn-cm-mf-sb-slug" value="' + escAttr(m.slug || '') + '" placeholder="/pagina/" />');
+		html += sidebarField(i18n.description, '<textarea aria-label="Description" class="pn-customers-manager-input pn-cm-mf-sb-desc">' + escHtml(m.description) + '</textarea>');
 
 		// Desktop image
 		var dThumb = (m.desktop_image_id && imageUrls[m.desktop_image_id]) ? (imageUrls[m.desktop_image_id].medium || imageUrls[m.desktop_image_id].thumbnail) : '';
 		html += sidebarField(i18n.desktopImage,
-			(dThumb ? '<img class="pn-cm-mf-sidebar-image-preview" src="' + dThumb + '" />' : '') +
+			(dThumb ? '<img class="pn-cm-mf-sidebar-image-preview" src="' + dThumb + '" alt="" />' : '') +
 			'<div class="pn-cm-mf-sidebar-image-row">' +
-			'<button type="button" class="button pn-cm-mf-sb-icon-btn pn-cm-mf-sb-pick-desktop pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.selectImage || 'Select image') + '"><i class="material-icons-outlined">add_photo_alternate</i></button>' +
-			(m.desktop_image_id ? '<button type="button" class="button pn-cm-mf-sb-icon-btn pn-cm-mf-sb-icon-btn-danger pn-cm-mf-sb-remove-desktop pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.removeImage || 'Remove') + '"><i class="material-icons-outlined">delete_outline</i></button>' : '') +
+			'<button type="button" class="button pn-cm-mf-sb-icon-btn pn-cm-mf-sb-pick-desktop pn-customers-manager-tooltip" aria-label="' +  escAttr(i18n.selectImage || 'Select image')  + '" data-pn-customers-manager-tooltip="' + escAttr(i18n.selectImage || 'Select image') + '"><i class="material-icons-outlined">add_photo_alternate</i></button>' +
+			(m.desktop_image_id ? '<button type="button" class="button pn-cm-mf-sb-icon-btn pn-cm-mf-sb-icon-btn-danger pn-cm-mf-sb-remove-desktop pn-customers-manager-tooltip" aria-label="' +  escAttr(i18n.removeImage || 'Remove')  + '" data-pn-customers-manager-tooltip="' + escAttr(i18n.removeImage || 'Remove') + '"><i class="material-icons-outlined">delete_outline</i></button>' : '') +
 			'</div>');
 
 		// Mobile image
 		var mThumb = (m.mobile_image_id && imageUrls[m.mobile_image_id]) ? (imageUrls[m.mobile_image_id].medium || imageUrls[m.mobile_image_id].thumbnail) : '';
 		html += sidebarField(i18n.mobileImage,
-			(mThumb ? '<img class="pn-cm-mf-sidebar-image-preview" src="' + mThumb + '" />' : '') +
+			(mThumb ? '<img class="pn-cm-mf-sidebar-image-preview" src="' + mThumb + '" alt="" />' : '') +
 			'<div class="pn-cm-mf-sidebar-image-row">' +
-			'<button type="button" class="button pn-cm-mf-sb-icon-btn pn-cm-mf-sb-pick-mobile pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.selectImage || 'Select image') + '"><i class="material-icons-outlined">add_photo_alternate</i></button>' +
-			(m.mobile_image_id ? '<button type="button" class="button pn-cm-mf-sb-icon-btn pn-cm-mf-sb-icon-btn-danger pn-cm-mf-sb-remove-mobile pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.removeImage || 'Remove') + '"><i class="material-icons-outlined">delete_outline</i></button>' : '') +
+			'<button type="button" class="button pn-cm-mf-sb-icon-btn pn-cm-mf-sb-pick-mobile pn-customers-manager-tooltip" aria-label="' +  escAttr(i18n.selectImage || 'Select image')  + '" data-pn-customers-manager-tooltip="' + escAttr(i18n.selectImage || 'Select image') + '"><i class="material-icons-outlined">add_photo_alternate</i></button>' +
+			(m.mobile_image_id ? '<button type="button" class="button pn-cm-mf-sb-icon-btn pn-cm-mf-sb-icon-btn-danger pn-cm-mf-sb-remove-mobile pn-customers-manager-tooltip" aria-label="' +  escAttr(i18n.removeImage || 'Remove')  + '" data-pn-customers-manager-tooltip="' + escAttr(i18n.removeImage || 'Remove') + '"><i class="material-icons-outlined">delete_outline</i></button>' : '') +
 			'</div>');
 
 		html += '<div class="pn-cm-mf-sidebar-actions">';
-		html += '<button type="button" class="button pn-cm-mf-sb-icon-btn pn-cm-mf-sb-icon-btn-danger pn-cm-mf-sb-delete pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.deleteMockup || 'Delete mockup') + '"><i class="material-icons-outlined">delete_forever</i></button>';
+		html += '<button type="button" class="button pn-cm-mf-sb-icon-btn pn-cm-mf-sb-icon-btn-danger pn-cm-mf-sb-delete pn-customers-manager-tooltip" aria-label="' +  escAttr(i18n.deleteMockup || 'Delete mockup')  + '" data-pn-customers-manager-tooltip="' + escAttr(i18n.deleteMockup || 'Delete mockup') + '"><i class="material-icons-outlined">delete_forever</i></button>';
 		html += '</div>';
 
 		$sidebar.html(html);
@@ -1502,9 +1502,9 @@
 		if (!lbl) return;
 
 		var html = '';
-		html += sidebarField(i18n.text, '<input type="text" class="pn-customers-manager-input pn-cm-mf-sb-label-text" value="' + escAttr(lbl.text) + '" />');
-		html += sidebarField(i18n.fontSize, '<input type="number" class="pn-customers-manager-input pn-cm-mf-sb-font-size" value="' + lbl.fontSize + '" min="8" max="72" />');
-		html += sidebarField(i18n.color, '<input type="color" class="pn-cm-mf-sb-color" value="' + lbl.color + '" />');
+		html += sidebarField(i18n.text, '<input aria-label="Label text" type="text" class="pn-customers-manager-input pn-cm-mf-sb-label-text" value="' + escAttr(lbl.text) + '" />');
+		html += sidebarField(i18n.fontSize, '<input aria-label="Font size" type="number" class="pn-customers-manager-input pn-cm-mf-sb-font-size" value="' + lbl.fontSize + '" min="8" max="72" />');
+		html += sidebarField(i18n.color, '<input aria-label="Color" type="color" class="pn-cm-mf-sb-color" value="' + lbl.color + '" />');
 		html += '<div class="pn-cm-mf-sidebar-actions"><button type="button" class="button button-link-delete pn-cm-mf-sb-delete-label">' + (i18n.delete || 'Delete') + '</button></div>';
 
 		$sidebar.html(html);
@@ -1527,7 +1527,7 @@
 		if (!conn) return;
 
 		var html = '';
-		html += sidebarField(i18n.connectionLabel || 'Label', '<input type="text" class="pn-customers-manager-input pn-cm-mf-sb-conn-label" value="' + escAttr(conn.label || '') + '" />');
+		html += sidebarField(i18n.connectionLabel || 'Label', '<input aria-label="Connection label" type="text" class="pn-customers-manager-input pn-cm-mf-sb-conn-label" value="' + escAttr(conn.label || '') + '" />');
 		html += '<div class="pn-cm-mf-sidebar-actions"><button type="button" class="button button-link-delete pn-cm-mf-sb-delete-conn">' + (i18n.delete || 'Delete') + '</button></div>';
 
 		$sidebar.html(html);
@@ -1597,7 +1597,7 @@
 	 * @param {jQuery=} $preview Optional preview container to update inline.
 	 */
 	function pickImage(mockup, field, $preview) {
-		var $input = $('<input type="file" accept="image/*" style="display:none" />');
+		var $input = $('<input aria-label="Upload image" type="file" accept="image/*" style="display:none" />');
 		$('body').append($input);
 
 		$input.on('change', function () {
@@ -1641,7 +1641,7 @@
 
 					if ($preview && $preview.length) {
 						var thumb = (res.urls && (res.urls.medium || res.urls.thumbnail)) || '';
-						$preview.html(thumb ? '<img src="' + thumb + '" style="max-height:80px;margin-bottom:6px;" />' : '');
+						$preview.html(thumb ? '<img src="\' + thumb + \'" style="max-height:80px;margin-bottom:6px;" alt="" />' : '');
 					} else {
 						renderAll();
 						selectNode(mockup.id, 'mockup');
@@ -1672,17 +1672,17 @@
 
 		var html = '<div class="pn-cm-mf-popup-inner" style="padding:20px; max-width:500px;">';
 		html += '<h3>' + (i18n.editMockup || 'Edit Mockup') + '</h3>';
-		html += '<div class="pn-cm-mf-sidebar-field"><label>' + (i18n.title || 'Title') + '</label><input type="text" class="pn-cm-mf-popup-title widefat" value="' + escAttr(m.title) + '" /></div>';
-		html += '<div class="pn-cm-mf-sidebar-field"><label>Slug</label><input type="text" class="pn-cm-mf-popup-slug widefat" value="' + escAttr(m.slug || '') + '" placeholder="/pagina/" /></div>';
-		html += '<div class="pn-cm-mf-sidebar-field"><label>' + (i18n.description || 'Description') + '</label><textarea class="pn-cm-mf-popup-desc widefat" rows="3">' + escHtml(m.description) + '</textarea></div>';
-		html += '<div class="pn-cm-mf-sidebar-field"><label>' + (i18n.order || 'Order') + '</label><input type="number" class="pn-cm-mf-popup-order" value="' + m.order + '" min="1" /></div>';
+		html += '<div class="pn-cm-mf-sidebar-field"><label>' + (i18n.title || 'Title') + '</label><input aria-label="' + (i18n.title || 'Title') + '" type="text" class="pn-cm-mf-popup-title widefat" value="' + escAttr(m.title) + '" /></div>';
+		html += '<div class="pn-cm-mf-sidebar-field"><label>Slug</label><input aria-label="Slug" type="text" class="pn-cm-mf-popup-slug widefat" value="' + escAttr(m.slug || '') + '" placeholder="/pagina/" /></div>';
+		html += '<div class="pn-cm-mf-sidebar-field"><label>' + (i18n.description || 'Description') + '</label><textarea aria-label="' + (i18n.description || 'Description') + '" class="pn-cm-mf-popup-desc widefat" rows="3">' + escHtml(m.description) + '</textarea></div>';
+		html += '<div class="pn-cm-mf-sidebar-field"><label>' + (i18n.order || 'Order') + '</label><input aria-label="' + (i18n.order || 'Order') + '" type="number" class="pn-cm-mf-popup-order" value="' + m.order + '" min="1" /></div>';
 
 		html += '<div class="pn-cm-mf-sidebar-field"><label>' + (i18n.desktopImage || 'Desktop Image') + '</label>';
-		html += '<div class="pn-cm-mf-popup-desktop-preview">' + (dThumb ? '<img src="' + dThumb + '" style="max-height:80px;margin-bottom:6px;" />' : '') + '</div>';
+		html += '<div class="pn-cm-mf-popup-desktop-preview">' + (dThumb ? '<img src="\' + dThumb + \'" style="max-height:80px;margin-bottom:6px;" alt="" />' : '') + '</div>';
 		html += '<button type="button" class="button pn-cm-mf-popup-pick-desktop">' + (i18n.selectImage || 'Select') + '</button></div>';
 
 		html += '<div class="pn-cm-mf-sidebar-field"><label>' + (i18n.mobileImage || 'Mobile Image') + '</label>';
-		html += '<div class="pn-cm-mf-popup-mobile-preview">' + (mThumb ? '<img src="' + mThumb + '" style="max-height:80px;margin-bottom:6px;" />' : '') + '</div>';
+		html += '<div class="pn-cm-mf-popup-mobile-preview">' + (mThumb ? '<img src="\' + mThumb + \'" style="max-height:80px;margin-bottom:6px;" alt="" />' : '') + '</div>';
 		html += '<button type="button" class="button pn-cm-mf-popup-pick-mobile">' + (i18n.selectImage || 'Select') + '</button></div>';
 
 		html += '<div style="margin-top:16px;display:flex;gap:8px;">';
@@ -1798,12 +1798,12 @@
 		html += '<div class="pn-cm-mf-popup-header-actions">';
 		if (hasDesktop && hasMobile) {
 			html += '<div class="pn-cm-mf-popup-toggle">';
-			html += '<button type="button" data-view="desktop" class="pn-customers-manager-tooltip ' + (viewMoof === 'desktop' ? 'active' : '') + '" data-pn-customers-manager-tooltip="' + escAttr(i18n.desktop || 'Desktop') + '"><i class="material-icons-outlined">desktop_windows</i></button>';
-			html += '<button type="button" data-view="mobile" class="pn-customers-manager-tooltip ' + (viewMoof === 'mobile' ? 'active' : '') + '" data-pn-customers-manager-tooltip="' + escAttr(i18n.mobile || 'Mobile') + '"><i class="material-icons-outlined">smartphone</i></button>';
+			html += '<button type="button" data-view="desktop" class="pn-customers-manager-tooltip ' + (viewMoof === 'desktop' ? 'active' : '') + '" aria-label="' +  escAttr(i18n.desktop || 'Desktop')  + '" data-pn-customers-manager-tooltip="' + escAttr(i18n.desktop || 'Desktop') + '"><i class="material-icons-outlined">desktop_windows</i></button>';
+			html += '<button type="button" data-view="mobile" class="pn-customers-manager-tooltip ' + (viewMoof === 'mobile' ? 'active' : '') + '" aria-label="' +  escAttr(i18n.mobile || 'Mobile')  + '" data-pn-customers-manager-tooltip="' + escAttr(i18n.mobile || 'Mobile') + '"><i class="material-icons-outlined">smartphone</i></button>';
 			html += '</div>';
 		}
-		html += '<button type="button" class="pn-cm-mf-popup-fullscreen-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.fullscreen || 'Fullscreen') + '"><span class="pn-cm-mf-icon-fullscreen">&#x26F6;</span></button>';
-		html += '<button type="button" class="pn-cm-mf-popup-close-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.close || 'Close') + '">&times;</button>';
+		html += '<button type="button" class="pn-cm-mf-popup-fullscreen-btn pn-customers-manager-tooltip" aria-label="' +  escAttr(i18n.fullscreen || 'Fullscreen')  + '" data-pn-customers-manager-tooltip="' + escAttr(i18n.fullscreen || 'Fullscreen') + '"><span class="pn-cm-mf-icon-fullscreen">&#x26F6;</span></button>';
+		html += '<button type="button" class="pn-cm-mf-popup-close-btn pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.close || 'Close') + '" aria-label="Close">&times;</button>';
 		html += '</div>';
 		html += '</div>';
 
@@ -1831,7 +1831,7 @@
 
 		if (cfg.canComment) {
 			html += '<div class="pn-cm-mf-comment-form">';
-			html += '<textarea placeholder="' + (i18n.addComment || 'Add comment') + '"></textarea>';
+			html += '<textarea aria-label="' + (i18n.addComment || 'Add comment') + '" placeholder="' + (i18n.addComment || 'Add comment') + '"></textarea>';
 			html += '<button type="button">' + (i18n.send || 'Send') + '</button>';
 			html += '</div>';
 		} else if (!cfg.isAdmin) {
@@ -1955,7 +1955,7 @@
 
 		// Download button - always downloads the largest available image
 		var downloadUrl = (imgId && imageUrls[imgId] && imageUrls[imgId].original) ? imageUrls[imgId].original : imgUrl;
-		var $dlBtn = $('<a class="pn-cm-mf-download-hint pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.downloadImage || 'Download') + '" href="' + downloadUrl + '" download><i class="material-icons-outlined">cloud_download</i></a>');
+		var $dlBtn = $('<a class="pn-cm-mf-download-hint pn-customers-manager-tooltip" aria-label="' +  escAttr(i18n.downloadImage || 'Download')  + '" data-pn-customers-manager-tooltip="' + escAttr(i18n.downloadImage || 'Download') + '" href="' + downloadUrl + '" download><i class="material-icons-outlined">cloud_download</i></a>');
 		$wrap.append($dlBtn);
 
 		// Determine which view is currently shown
@@ -1992,13 +1992,13 @@
 		var toggleHtml = '';
 		if (showToggle) {
 			toggleHtml = '<div class="pn-cm-mf-lightbox-view-toggle">' +
-				'<button type="button" class="pn-cm-mf-lightbox-btn pn-cm-mf-lightbox-view-btn pn-customers-manager-tooltip' + (lbView === 'desktop' ? ' active' : '') + '" data-view="desktop" data-pn-customers-manager-tooltip="' + escAttr(i18n.desktop || 'Desktop') + '"><i class="material-icons-outlined">desktop_windows</i></button>' +
-				'<button type="button" class="pn-cm-mf-lightbox-btn pn-cm-mf-lightbox-view-btn pn-customers-manager-tooltip' + (lbView === 'mobile' ? ' active' : '') + '" data-view="mobile" data-pn-customers-manager-tooltip="' + escAttr(i18n.mobile || 'Mobile') + '"><i class="material-icons-outlined">smartphone</i></button>' +
+				'<button type="button" class="pn-cm-mf-lightbox-btn pn-cm-mf-lightbox-view-btn pn-customers-manager-tooltip' + (lbView === 'desktop' ? ' active' : '') + '" data-view="desktop" aria-label="' +  escAttr(i18n.desktop || 'Desktop')  + '" data-pn-customers-manager-tooltip="' + escAttr(i18n.desktop || 'Desktop') + '"><i class="material-icons-outlined">desktop_windows</i></button>' +
+				'<button type="button" class="pn-cm-mf-lightbox-btn pn-cm-mf-lightbox-view-btn pn-customers-manager-tooltip' + (lbView === 'mobile' ? ' active' : '') + '" data-view="mobile" aria-label="' +  escAttr(i18n.mobile || 'Mobile')  + '" data-pn-customers-manager-tooltip="' + escAttr(i18n.mobile || 'Mobile') + '"><i class="material-icons-outlined">smartphone</i></button>' +
 			'</div>';
 		}
 
 		var $lightbox = $(
-			'<div class="pn-cm-mf-lightbox">' +
+			'<div class="pn-cm-mf-lightbox" role="dialog" aria-modal="true" aria-label="' + escAttr(i18n.imagePreview || 'Image preview') + '">' +
 				'<div class="pn-cm-mf-lightbox-overlay"></div>' +
 				'<div class="pn-cm-mf-lightbox-content">' +
 					'<div class="pn-cm-mf-lightbox-img-wrap">' +
@@ -2006,20 +2006,21 @@
 					'</div>' +
 					'<div class="pn-cm-mf-lightbox-toolbar">' +
 						toggleHtml +
-						'<button type="button" class="pn-cm-mf-lightbox-btn pn-cm-mf-lightbox-zoom-out pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.zoomOut || 'Zoom out') + '">−</button>' +
+						'<button type="button" class="pn-cm-mf-lightbox-btn pn-cm-mf-lightbox-zoom-out pn-customers-manager-tooltip" aria-label="' +  escAttr(i18n.zoomOut || 'Zoom out')  + '" data-pn-customers-manager-tooltip="' + escAttr(i18n.zoomOut || 'Zoom out') + '">−</button>' +
 						'<span class="pn-cm-mf-lightbox-zoom-level">100%</span>' +
-						'<button type="button" class="pn-cm-mf-lightbox-btn pn-cm-mf-lightbox-zoom-in pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.zoomIn || 'Zoom in') + '">+</button>' +
-						'<button type="button" class="pn-cm-mf-lightbox-btn pn-cm-mf-lightbox-zoom-fit pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.fitToScreen || 'Fit') + '">↺</button>' +
+						'<button type="button" class="pn-cm-mf-lightbox-btn pn-cm-mf-lightbox-zoom-in pn-customers-manager-tooltip" aria-label="' +  escAttr(i18n.zoomIn || 'Zoom in')  + '" data-pn-customers-manager-tooltip="' + escAttr(i18n.zoomIn || 'Zoom in') + '">+</button>' +
+						'<button type="button" class="pn-cm-mf-lightbox-btn pn-cm-mf-lightbox-zoom-fit pn-customers-manager-tooltip" aria-label="' +  escAttr(i18n.fitToScreen || 'Fit')  + '" data-pn-customers-manager-tooltip="' + escAttr(i18n.fitToScreen || 'Fit') + '">↺</button>' +
 					'</div>' +
-					'<a class="pn-cm-mf-lightbox-download pn-customers-manager-tooltip" href="' + bestSrc + '" download data-pn-customers-manager-tooltip="' + escAttr(i18n.downloadImage || 'Download') + '"><i class="material-icons-outlined">cloud_download</i></a>' +
-					'<button type="button" class="pn-cm-mf-lightbox-close pn-customers-manager-tooltip" data-pn-customers-manager-tooltip="' + escAttr(i18n.close || 'Close') + '">&times;</button>' +
+					'<a class="pn-cm-mf-lightbox-download pn-customers-manager-tooltip" href="' + bestSrc + '" download aria-label="' +  escAttr(i18n.downloadImage || 'Download')  + '" data-pn-customers-manager-tooltip="' + escAttr(i18n.downloadImage || 'Download') + '"><i class="material-icons-outlined">cloud_download</i></a>' +
+					'<button type="button" class="pn-cm-mf-lightbox-close pn-customers-manager-tooltip" aria-label="' +  escAttr(i18n.close || 'Close')  + '" data-pn-customers-manager-tooltip="' + escAttr(i18n.close || 'Close') + '">&times;</button>' +
 				'</div>' +
 			'</div>'
 		);
 
 		// Append above everything: always to body to avoid stacking context issues
+		var lbPrevFocus = document.activeElement;
 		$('body').append($lightbox);
-		setTimeout(function () { $lightbox.addClass('pn-cm-mf-lightbox-active'); }, 10);
+		setTimeout(function () { $lightbox.addClass('pn-cm-mf-lightbox-active'); $lightbox.find('.pn-cm-mf-lightbox-close').trigger('focus'); }, 10);
 
 		var $imgWrap = $lightbox.find('.pn-cm-mf-lightbox-img-wrap');
 		var $lbImg = $imgWrap.find('img');
@@ -2072,6 +2073,7 @@
 			$lightbox.removeClass('pn-cm-mf-lightbox-active');
 			setTimeout(function () { $lightbox.remove(); }, 200);
 			$(document).off('keydown.pnCmMfLightbox mousemove.pnCmMfLightbox mouseup.pnCmMfLightbox');
+			if (lbPrevFocus && document.contains(lbPrevFocus)) { lbPrevFocus.focus(); }
 		}
 
 		// Close handlers
@@ -2254,6 +2256,15 @@
 		// Keyboard
 		$(document).off('keydown.pnCmMfLightbox').on('keydown.pnCmMfLightbox', function (e) {
 			if (e.key === 'Escape') closeLightbox();
+			if (e.key === 'Tab') {
+				// Focus trap: keep Tab cycling inside the lightbox.
+				var lbFocusable = $lightbox.find('a[href], button:not([disabled])').filter(':visible');
+				if (lbFocusable.length) {
+					var lbFirst = lbFocusable.first()[0], lbLast = lbFocusable.last()[0];
+					if (e.shiftKey && document.activeElement === lbFirst) { e.preventDefault(); lbLast.focus(); }
+					else if (!e.shiftKey && document.activeElement === lbLast) { e.preventDefault(); lbFirst.focus(); }
+				}
+			}
 			if (e.key === '+' || e.key === '=') lbZoomTo(lbZoom + 0.5);
 			if (e.key === '-') lbZoomTo(lbZoom - 0.5);
 			if (e.key === '0') lbZoomTo(1);

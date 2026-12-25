@@ -25,7 +25,7 @@
   #pn-customers-manager-popup-player { width: 100%; max-width: 800px; }
   .pn-customers-manager-carousel { width: 100%; }
 }
-@media (max-width: 782px) {
+@media (max-width: 768px) {
   .pn-customers-manager-funnel-wrapper { padding: 24px 16px; box-sizing: border-box; }
   .pn-customers-manager-icon-new { font-size: 140px !important; padding: 32px 0; }
 }

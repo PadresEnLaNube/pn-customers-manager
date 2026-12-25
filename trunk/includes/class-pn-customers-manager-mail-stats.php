@@ -692,7 +692,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 
 			<div id="pn-cm-ms-popup-organizations" class="pn-cm-ms-popup" style="display:none;" data-popup-type="organizations">
 				<div class="pn-cm-ms-popup-content">
-					<button class="pn-cm-ms-popup-close"><i class="material-icons-outlined">close</i></button>
+					<button class="pn-cm-ms-popup-close" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
 					<div class="pn-cm-ms-popup-inner">
 						<h2><?php echo esc_html($popup_titles['organizations']); ?></h2>
 						<div class="pn-cm-ms-popup-body"><?php echo wp_kses_post($organizations['html']); ?></div>
@@ -702,7 +702,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 
 			<div id="pn-cm-ms-popup-budgets" class="pn-cm-ms-popup" style="display:none;" data-popup-type="budgets">
 				<div class="pn-cm-ms-popup-content">
-					<button class="pn-cm-ms-popup-close"><i class="material-icons-outlined">close</i></button>
+					<button class="pn-cm-ms-popup-close" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
 					<div class="pn-cm-ms-popup-inner">
 						<h2><?php echo esc_html($popup_titles['budgets']); ?></h2>
 						<div class="pn-cm-ms-popup-body"><?php echo wp_kses_post($budgets['html']); ?></div>
@@ -712,7 +712,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 
 			<div id="pn-cm-ms-popup-invoices" class="pn-cm-ms-popup" style="display:none;" data-popup-type="invoices">
 				<div class="pn-cm-ms-popup-content">
-					<button class="pn-cm-ms-popup-close"><i class="material-icons-outlined">close</i></button>
+					<button class="pn-cm-ms-popup-close" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
 					<div class="pn-cm-ms-popup-inner">
 						<h2><?php echo esc_html($popup_titles['invoices']); ?></h2>
 						<div class="pn-cm-ms-popup-body"><?php echo wp_kses_post($invoices['html']); ?></div>
@@ -722,7 +722,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 
 			<div id="pn-cm-ms-popup-conversations" class="pn-cm-ms-popup" style="display:none;" data-popup-type="conversations">
 				<div class="pn-cm-ms-popup-content">
-					<button class="pn-cm-ms-popup-close"><i class="material-icons-outlined">close</i></button>
+					<button class="pn-cm-ms-popup-close" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
 					<div class="pn-cm-ms-popup-inner">
 						<h2><?php echo esc_html($popup_titles['conversations']); ?></h2>
 						<div class="pn-cm-ms-popup-body"><?php echo wp_kses_post($conversations['html']); ?></div>
@@ -732,7 +732,7 @@ class PN_CUSTOMERS_MANAGER_Mail_Stats {
 
 			<div id="pn-cm-ms-popup-messages" class="pn-cm-ms-popup" style="display:none;" data-popup-type="messages">
 				<div class="pn-cm-ms-popup-content">
-					<button class="pn-cm-ms-popup-close"><i class="material-icons-outlined">close</i></button>
+					<button class="pn-cm-ms-popup-close" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><i class="material-icons-outlined">close</i></button>
 					<div class="pn-cm-ms-popup-inner">
 						<h2><?php echo esc_html($popup_titles['messages']); ?></h2>
 						<div class="pn-cm-ms-popup-body"><?php echo wp_kses_post($messages['html']); ?></div>

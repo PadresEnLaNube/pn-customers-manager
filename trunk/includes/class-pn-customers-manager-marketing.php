@@ -554,14 +554,14 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 							<label class="pn-customers-manager-label pn-customers-manager-display-block pn-customers-manager-mb-5">
 								<?php esc_html_e('Business Name', 'pn-customers-manager'); ?>
 							</label>
-							<input type="text" name="business_name" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($data['business_name']); ?>">
+							<input aria-label="Business Name" type="text" name="business_name" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($data['business_name']); ?>">
 						</div>
 
 						<div class="pn-customers-manager-form-field pn-customers-manager-mb-20">
 							<label class="pn-customers-manager-label pn-customers-manager-display-block pn-customers-manager-mb-5">
 								<?php esc_html_e('Tagline', 'pn-customers-manager'); ?>
 							</label>
-							<textarea name="tagline" rows="2" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($data['tagline']); ?></textarea>
+							<textarea aria-label="Tagline" name="tagline" rows="2" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($data['tagline']); ?></textarea>
 							<p class="pn-customers-manager-description"><?php esc_html_e('Short catchphrase that describes your business (1 line).', 'pn-customers-manager'); ?></p>
 						</div>
 
@@ -569,7 +569,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 							<label class="pn-customers-manager-label pn-customers-manager-display-block pn-customers-manager-mb-5">
 								<?php esc_html_e('Business Description', 'pn-customers-manager'); ?>
 							</label>
-							<textarea name="description" rows="4" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($data['description']); ?></textarea>
+							<textarea aria-label="Business Description" name="description" rows="4" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($data['description']); ?></textarea>
 							<p class="pn-customers-manager-description"><?php esc_html_e('What your business does, what problem it solves (2-3 paragraphs).', 'pn-customers-manager'); ?></p>
 						</div>
 
@@ -577,7 +577,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 							<label class="pn-customers-manager-label pn-customers-manager-display-block pn-customers-manager-mb-5">
 								<?php esc_html_e('Target Audience', 'pn-customers-manager'); ?>
 							</label>
-							<textarea name="target_description" rows="3" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($data['target_description']); ?></textarea>
+							<textarea aria-label="Target Audience" name="target_description" rows="3" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($data['target_description']); ?></textarea>
 							<p class="pn-customers-manager-description"><?php esc_html_e('Who is your ideal customer? Describe their characteristics, problems, and needs.', 'pn-customers-manager'); ?></p>
 						</div>
 
@@ -592,7 +592,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 							}
 							foreach ($problems as $index => $problem) :
 							?>
-								<textarea name="problems[]" rows="2" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-10"><?php echo esc_textarea($problem); ?></textarea>
+								<textarea aria-label="Customer Problems" name="problems[]" rows="2" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-10"><?php echo esc_textarea($problem); ?></textarea>
 							<?php endforeach; ?>
 							<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-problem pn-cm-mt-5">
 								
@@ -605,7 +605,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 							<label class="pn-customers-manager-label pn-customers-manager-display-block pn-customers-manager-mb-5">
 								<?php esc_html_e('Solution Headline', 'pn-customers-manager'); ?>
 							</label>
-							<input type="text" name="solution_headline" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($data['solution_headline']); ?>">
+							<input aria-label="Solution Headline" type="text" name="solution_headline" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($data['solution_headline']); ?>">
 							<p class="pn-customers-manager-description"><?php esc_html_e('Brief headline describing your solution.', 'pn-customers-manager'); ?></p>
 						</div>
 
@@ -613,7 +613,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 							<label class="pn-customers-manager-label pn-customers-manager-display-block pn-customers-manager-mb-5">
 								<?php esc_html_e('Solution Description', 'pn-customers-manager'); ?>
 							</label>
-							<textarea name="solution_description" rows="4" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($data['solution_description']); ?></textarea>
+							<textarea aria-label="Solution Description" name="solution_description" rows="4" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($data['solution_description']); ?></textarea>
 							<p class="pn-customers-manager-description"><?php esc_html_e('Detailed explanation of how you solve the problems.', 'pn-customers-manager'); ?></p>
 						</div>
 
@@ -621,7 +621,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 							<label class="pn-customers-manager-label pn-customers-manager-display-block pn-customers-manager-mb-5">
 								<?php esc_html_e('Transformation Statement', 'pn-customers-manager'); ?>
 							</label>
-							<textarea name="transformation" rows="3" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($data['transformation']); ?></textarea>
+							<textarea aria-label="Transformation Statement" name="transformation" rows="3" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($data['transformation']); ?></textarea>
 							<p class="pn-customers-manager-description"><?php esc_html_e('Describe the transformation: from current state to desired state.', 'pn-customers-manager'); ?></p>
 						</div>
 
@@ -639,8 +639,8 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 							foreach ($process_titles as $index => $title) :
 							?>
 								<div class="pn-customers-manager-process-step-group pn-customers-manager-mb-15">
-									<input type="text" name="process_title[]" placeholder="<?php esc_attr_e('Step title', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-5" value="<?php echo esc_attr($title); ?>">
-									<textarea name="process_desc[]" rows="2" placeholder="<?php esc_attr_e('Step description', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($process_ofscs[$index] ?? ''); ?></textarea>
+									<input aria-label="Step title" type="text" name="process_title[]" placeholder="<?php esc_attr_e('Step title', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-5" value="<?php echo esc_attr($title); ?>">
+									<textarea aria-label="Step description" name="process_desc[]" rows="2" placeholder="<?php esc_attr_e('Step description', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($process_ofscs[$index] ?? ''); ?></textarea>
 								</div>
 							<?php endforeach; ?>
 							<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-process-step pn-cm-mt-5">
@@ -666,9 +666,9 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 							foreach ($services_names as $index => $name) :
 							?>
 								<div class="pn-customers-manager-service-group pn-customers-manager-mb-15">
-									<input type="text" name="services_name[]" placeholder="<?php esc_attr_e('Service name', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-5" value="<?php echo esc_attr($name); ?>">
-									<input type="text" name="services_price[]" placeholder="<?php esc_attr_e('Price', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-5" value="<?php echo esc_attr($services_prices[$index] ?? ''); ?>">
-									<textarea name="services_desc[]" rows="2" placeholder="<?php esc_attr_e('Description', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($services_ofscs[$index] ?? ''); ?></textarea>
+									<input aria-label="Service name" type="text" name="services_name[]" placeholder="<?php esc_attr_e('Service name', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-5" value="<?php echo esc_attr($name); ?>">
+									<input aria-label="Price" type="text" name="services_price[]" placeholder="<?php esc_attr_e('Price', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-5" value="<?php echo esc_attr($services_prices[$index] ?? ''); ?>">
+									<textarea aria-label="Description" name="services_desc[]" rows="2" placeholder="<?php esc_attr_e('Description', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($services_ofscs[$index] ?? ''); ?></textarea>
 								</div>
 							<?php endforeach; ?>
 							<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-service pn-cm-mt-5">
@@ -692,8 +692,8 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 							foreach ($testimonials as $index => $testimonial) :
 							?>
 								<div class="pn-customers-manager-testimonial-group pn-customers-manager-mb-15">
-									<textarea name="testimonials_text[]" rows="2" placeholder="<?php esc_attr_e('Testimonial quote', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-5"><?php echo esc_textarea($testimonial); ?></textarea>
-									<input type="text" name="testimonials_author[]" placeholder="<?php esc_attr_e('Author name and company', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($testimonial_authors[$index] ?? ''); ?>">
+									<textarea aria-label="Testimonial quote" name="testimonials_text[]" rows="2" placeholder="<?php esc_attr_e('Testimonial quote', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-5"><?php echo esc_textarea($testimonial); ?></textarea>
+									<input aria-label="Author name and company" type="text" name="testimonials_author[]" placeholder="<?php esc_attr_e('Author name and company', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($testimonial_authors[$index] ?? ''); ?>">
 								</div>
 							<?php endforeach; ?>
 							<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-testimonial pn-cm-mt-5">
@@ -707,7 +707,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 							<label class="pn-customers-manager-label pn-customers-manager-display-block pn-customers-manager-mb-5">
 								<?php esc_html_e('Primary CTA Text', 'pn-customers-manager'); ?>
 							</label>
-							<input type="text" name="cta_primary_text" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($data['cta_primary_text']); ?>">
+							<input aria-label="Primary CTA Text" type="text" name="cta_primary_text" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($data['cta_primary_text']); ?>">
 							<p class="pn-customers-manager-description"><?php esc_html_e('Text for the main call-to-action button.', 'pn-customers-manager'); ?></p>
 						</div>
 
@@ -715,7 +715,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 							<label class="pn-customers-manager-label pn-customers-manager-display-block pn-customers-manager-mb-5">
 								<?php esc_html_e('Primary CTA URL', 'pn-customers-manager'); ?>
 							</label>
-							<input type="url" name="cta_primary_url" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($data['cta_primary_url']); ?>">
+							<input aria-label="Primary CTA URL" type="url" name="cta_primary_url" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($data['cta_primary_url']); ?>">
 							<p class="pn-customers-manager-description"><?php esc_html_e('URL for the main call-to-action button.', 'pn-customers-manager'); ?></p>
 						</div>
 
@@ -723,7 +723,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 							<label class="pn-customers-manager-label pn-customers-manager-display-block pn-customers-manager-mb-5">
 								<?php esc_html_e('Additional Comments for AI', 'pn-customers-manager'); ?>
 							</label>
-							<textarea name="additional_comments" rows="3" class="pn-customers-manager-input pn-customers-manager-width-100-percent" placeholder="<?php esc_attr_e('Any specific instructions or context for the AI when generating the page...', 'pn-customers-manager'); ?>"></textarea>
+							<textarea aria-label="Additional Comments for AI" name="additional_comments" rows="3" class="pn-customers-manager-input pn-customers-manager-width-100-percent" placeholder="<?php esc_attr_e('Any specific instructions or context for the AI when generating the page...', 'pn-customers-manager'); ?>"></textarea>
 							<p class="pn-customers-manager-description"><?php esc_html_e('Optional: Provide additional context or instructions for the AI.', 'pn-customers-manager'); ?></p>
 						</div>
 
@@ -838,7 +838,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 				// Add problem field
 				$('.pn-cm-add-problem').on('click', function() {
 					var $container = $(this).prev();
-					var $newField = $('<textarea name="problems[]" rows="2" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-10"></textarea>');
+					var $newField = $('<textarea aria-label="Problems" name="problems[]" rows="2" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-10"></textarea>');
 					$(this).before($newField);
 				});
 
@@ -1145,14 +1145,14 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 									<label class="pn-customers-manager-label pn-customers-manager-display-block pn-customers-manager-mb-5">
 										<?php esc_html_e('Business Name', 'pn-customers-manager'); ?>
 									</label>
-									<input type="text" name="business_name" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($data['business_name']); ?>">
+									<input aria-label="Business Name" type="text" name="business_name" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($data['business_name']); ?>">
 								</div>
 
 								<div class="pn-customers-manager-form-field pn-customers-manager-mb-20">
 									<label class="pn-customers-manager-label pn-customers-manager-display-block pn-customers-manager-mb-5">
 										<?php esc_html_e('Tagline', 'pn-customers-manager'); ?>
 									</label>
-									<textarea name="tagline" rows="2" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($data['tagline']); ?></textarea>
+									<textarea aria-label="Tagline" name="tagline" rows="2" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($data['tagline']); ?></textarea>
 									<p class="pn-customers-manager-description"><?php esc_html_e('Short catchphrase (1 line).', 'pn-customers-manager'); ?></p>
 								</div>
 
@@ -1160,7 +1160,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 									<label class="pn-customers-manager-label pn-customers-manager-display-block pn-customers-manager-mb-5">
 										<?php esc_html_e('Business Description', 'pn-customers-manager'); ?>
 									</label>
-									<textarea name="description" rows="4" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($data['description']); ?></textarea>
+									<textarea aria-label="Business Description" name="description" rows="4" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($data['description']); ?></textarea>
 									<p class="pn-customers-manager-description"><?php esc_html_e('Brief overview of your business (2-3 paragraphs).', 'pn-customers-manager'); ?></p>
 								</div>
 							</div>
@@ -1187,9 +1187,9 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 									foreach ($services_names as $index => $name) :
 									?>
 										<div class="pn-customers-manager-service-group pn-customers-manager-mb-15">
-											<input type="text" name="services_name[]" placeholder="<?php esc_attr_e('Service name', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-5" value="<?php echo esc_attr($name); ?>">
-											<input type="text" name="services_price[]" placeholder="<?php esc_attr_e('Price', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-5" value="<?php echo esc_attr($services_prices[$index] ?? ''); ?>">
-											<textarea name="services_desc[]" rows="2" placeholder="<?php esc_attr_e('Description', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($services_ofscs[$index] ?? ''); ?></textarea>
+											<input aria-label="Service name" type="text" name="services_name[]" placeholder="<?php esc_attr_e('Service name', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-5" value="<?php echo esc_attr($name); ?>">
+											<input aria-label="Price" type="text" name="services_price[]" placeholder="<?php esc_attr_e('Price', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-5" value="<?php echo esc_attr($services_prices[$index] ?? ''); ?>">
+											<textarea aria-label="Description" name="services_desc[]" rows="2" placeholder="<?php esc_attr_e('Description', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent"><?php echo esc_textarea($services_ofscs[$index] ?? ''); ?></textarea>
 										</div>
 									<?php endforeach; ?>
 									<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-service-sp pn-cm-mt-5">
@@ -1220,8 +1220,8 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 									foreach ($testimonials as $index => $testimonial) :
 									?>
 										<div class="pn-customers-manager-testimonial-group pn-customers-manager-mb-15">
-											<textarea name="testimonials_text[]" rows="2" placeholder="<?php esc_attr_e('Testimonial quote', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-5"><?php echo esc_textarea($testimonial); ?></textarea>
-											<input type="text" name="testimonials_author[]" placeholder="<?php esc_attr_e('Author name and company', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($testimonial_authors[$index] ?? ''); ?>">
+											<textarea aria-label="Testimonial quote" name="testimonials_text[]" rows="2" placeholder="<?php esc_attr_e('Testimonial quote', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent pn-customers-manager-mb-5"><?php echo esc_textarea($testimonial); ?></textarea>
+											<input aria-label="Author name and company" type="text" name="testimonials_author[]" placeholder="<?php esc_attr_e('Author name and company', 'pn-customers-manager'); ?>" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($testimonial_authors[$index] ?? ''); ?>">
 										</div>
 									<?php endforeach; ?>
 									<button type="button" class="pn-customers-manager-btn pn-customers-manager-btn-transparent pn-cm-add-testimonial-sp pn-cm-mt-5">
@@ -1245,14 +1245,14 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 									<label class="pn-customers-manager-label pn-customers-manager-display-block pn-customers-manager-mb-5">
 										<?php esc_html_e('Primary CTA Text', 'pn-customers-manager'); ?>
 									</label>
-									<input type="text" name="cta_primary_text" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($data['cta_primary_text']); ?>">
+									<input aria-label="Primary CTA Text" type="text" name="cta_primary_text" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($data['cta_primary_text']); ?>">
 								</div>
 
 								<div class="pn-customers-manager-form-field pn-customers-manager-mb-20">
 									<label class="pn-customers-manager-label pn-customers-manager-display-block pn-customers-manager-mb-5">
 										<?php esc_html_e('Primary CTA URL', 'pn-customers-manager'); ?>
 									</label>
-									<input type="url" name="cta_primary_url" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($data['cta_primary_url']); ?>">
+									<input aria-label="Primary CTA URL" type="url" name="cta_primary_url" class="pn-customers-manager-input pn-customers-manager-width-100-percent" value="<?php echo esc_attr($data['cta_primary_url']); ?>">
 								</div>
 							</div>
 						</div>
@@ -1261,7 +1261,7 @@ class PN_CUSTOMERS_MANAGER_Marketing {
 							<label class="pn-customers-manager-label pn-customers-manager-display-block pn-customers-manager-mb-5">
 								<?php esc_html_e('Additional Comments for AI', 'pn-customers-manager'); ?>
 							</label>
-							<textarea name="additional_comments" rows="3" class="pn-customers-manager-input pn-customers-manager-width-100-percent" placeholder="<?php esc_attr_e('Any specific instructions or context for the AI when generating the page...', 'pn-customers-manager'); ?>"></textarea>
+							<textarea aria-label="Additional Comments for AI" name="additional_comments" rows="3" class="pn-customers-manager-input pn-customers-manager-width-100-percent" placeholder="<?php esc_attr_e('Any specific instructions or context for the AI when generating the page...', 'pn-customers-manager'); ?>"></textarea>
 							<p class="pn-customers-manager-description"><?php esc_html_e('Optional: Provide additional context or instructions for the AI.', 'pn-customers-manager'); ?></p>
 						</div>
 

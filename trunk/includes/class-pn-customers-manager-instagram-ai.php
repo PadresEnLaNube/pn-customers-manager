@@ -732,13 +732,13 @@ class PN_CUSTOMERS_MANAGER_Instagram_AI {
     ob_start();
     ?>
     <div class="pn-cm-wa-popup-header">
-      <div class="pn-cm-wa-popup-title">
+      <div class="pn-cm-wa-popup-title" role="heading" aria-level="2">
         <?php echo esc_html($conv->contact_name ?: $conv->ig_user_id); ?>
         <span class="pn-cm-wa-status pn-cm-wa-status-<?php echo esc_attr($conv->status); ?>">
           <?php echo $conv->status === 'active' ? esc_html__('Active', 'pn-customers-manager') : esc_html__('Closed', 'pn-customers-manager'); ?>
         </span>
       </div>
-      <button type="button" class="pn-cm-wa-popup-close"><span class="material-icons-outlined">close</span></button>
+      <button type="button" class="pn-cm-wa-popup-close" aria-label="<?php esc_attr_e( 'Close', 'pn-customers-manager' ); ?>"><span class="material-icons-outlined">close</span></button>
     </div>
     <div class="pn-cm-wa-conv-meta">
       <span><strong><?php esc_html_e('Instagram User:', 'pn-customers-manager'); ?></strong> <?php echo esc_html($conv->ig_user_id); ?></span>

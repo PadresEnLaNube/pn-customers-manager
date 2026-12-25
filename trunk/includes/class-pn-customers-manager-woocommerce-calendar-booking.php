@@ -487,7 +487,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 				?>
 				<p class="form-field">
 					<label class="pn-cm-admin-main-label"><?php esc_html_e('Roles with special / member discount', 'pn-customers-manager'); ?></label>
-					<select name="_pn_cm_woo_calendar_member_roles[]" multiple style="width:100%;min-height:100px;">
+					<select aria-label="Roles with special / member discount" name="_pn_cm_woo_calendar_member_roles[]" multiple style="width:100%;min-height:100px;">
 						<?php foreach ($all_roles as $role_key => $role_name): ?>
 							<option value="<?php echo esc_attr($role_key); ?>" <?php echo in_array($role_key, $selected_roles) ? 'selected' : ''; ?>>
 								<?php echo esc_html($role_name); ?>
@@ -506,7 +506,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 						<div class="pn-cm-admin-price-item">
 							<label class="pn-cm-admin-sub-label"><?php esc_html_e('Standard rate', 'pn-customers-manager'); ?></label>
 							<div class="pn-cm-calendar-input-with-suffix">
-								<input type="number" id="_pn_cm_woo_calendar_day_price" name="_pn_cm_woo_calendar_day_price"
+								<input aria-label="Standard rate" type="number" id="_pn_cm_woo_calendar_day_price" name="_pn_cm_woo_calendar_day_price"
 								       value="<?php echo esc_attr($day_price); ?>"
 								       placeholder="25.00" step="0.01" min="0" class="short" />
 								<span class="pn-cm-calendar-suffix">&euro;</span>
@@ -517,7 +517,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 								<?php esc_html_e('Single day price', 'pn-customers-manager'); ?> (<span class="pn-cm-member-label-text"><?php echo esc_html($member_label); ?></span>)
 							</label>
 							<div class="pn-cm-calendar-input-with-suffix">
-								<input type="number" id="_pn_cm_woo_calendar_member_day_price" name="_pn_cm_woo_calendar_member_day_price"
+								<input aria-label="Single day price" type="number" id="_pn_cm_woo_calendar_member_day_price" name="_pn_cm_woo_calendar_member_day_price"
 								       value="<?php echo esc_attr($member_day_price); ?>"
 								       placeholder="20.00" step="0.01" min="0" class="short" />
 								<span class="pn-cm-calendar-suffix">&euro;</span>
@@ -586,14 +586,14 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 				<div class="pn-cm-calendar-row">
 					<div class="pn-cm-calendar-field">
 						<label class="pn-cm-admin-sub-label"><?php esc_html_e('Identifier', 'pn-customers-manager'); ?></label>
-						<input type="text" name="_pn_cm_woo_calendar_weeks[<?php echo esc_attr($index); ?>][id]"
+						<input aria-label="Identifier" type="text" name="_pn_cm_woo_calendar_weeks[<?php echo esc_attr($index); ?>][id]"
 						       value="<?php echo esc_attr($week['id']); ?>"
 						       placeholder="bloque-1" />
 						<span class="pn-cm-calendar-field-hint"><?php esc_html_e('Internal use, no spaces', 'pn-customers-manager'); ?></span>
 					</div>
 					<div class="pn-cm-calendar-field">
 						<label class="pn-cm-admin-sub-label"><?php esc_html_e('Display name', 'pn-customers-manager'); ?></label>
-						<input type="text" name="_pn_cm_woo_calendar_weeks[<?php echo esc_attr($index); ?>][label]"
+						<input aria-label="Display name" type="text" name="_pn_cm_woo_calendar_weeks[<?php echo esc_attr($index); ?>][label]"
 						       value="<?php echo esc_attr($week['label']); ?>"
 						       placeholder="Bloque 1" class="pn-cm-calendar-label-input" />
 					</div>
@@ -612,7 +612,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 					<div class="pn-cm-calendar-field pn-cm-calendar-capacity-field" <?php echo $has_groups ? 'style="display:none;"' : ''; ?>>
 						<label class="pn-cm-admin-sub-label"><?php esc_html_e('Capacity/day', 'pn-customers-manager'); ?></label>
 						<div class="pn-cm-calendar-input-with-suffix">
-							<input type="number" name="_pn_cm_woo_calendar_weeks[<?php echo esc_attr($index); ?>][capacity]"
+							<input aria-label="Capacity/day" type="number" name="_pn_cm_woo_calendar_weeks[<?php echo esc_attr($index); ?>][capacity]"
 							       value="<?php echo esc_attr($week['capacity']); ?>"
 							       placeholder="25" min="1" />
 							<span class="pn-cm-calendar-suffix"><?php esc_html_e('spots', 'pn-customers-manager'); ?></span>
@@ -621,7 +621,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 					<div class="pn-cm-calendar-field">
 						<label class="pn-cm-admin-sub-label"><?php esc_html_e('Standard price', 'pn-customers-manager'); ?></label>
 						<div class="pn-cm-calendar-input-with-suffix">
-							<input type="number" name="_pn_cm_woo_calendar_weeks[<?php echo esc_attr($index); ?>][price]"
+							<input aria-label="Standard price" type="number" name="_pn_cm_woo_calendar_weeks[<?php echo esc_attr($index); ?>][price]"
 							       value="<?php echo esc_attr($week['price']); ?>"
 							       placeholder="100.00" step="0.01" min="0" />
 							<span class="pn-cm-calendar-suffix">&euro;</span>
@@ -632,7 +632,7 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 							<?php esc_html_e('Price', 'pn-customers-manager'); ?> (<span class="pn-cm-member-label-text"><?php echo esc_html($member_label); ?></span>)
 						</label>
 						<div class="pn-cm-calendar-input-with-suffix">
-							<input type="number" name="_pn_cm_woo_calendar_weeks[<?php echo esc_attr($index); ?>][member_price]"
+							<input aria-label="Price" type="number" name="_pn_cm_woo_calendar_weeks[<?php echo esc_attr($index); ?>][member_price]"
 							       value="<?php echo esc_attr($week['member_price']); ?>"
 							       placeholder="80.00" step="0.01" min="0" />
 							<span class="pn-cm-calendar-suffix">&euro;</span>
@@ -641,10 +641,10 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 					<div class="pn-cm-calendar-field">
 						<label class="pn-cm-admin-sub-label"><?php esc_html_e('Discount', 'pn-customers-manager'); ?></label>
 						<div class="pn-cm-calendar-discount-inputs">
-							<input type="number" name="_pn_cm_woo_calendar_weeks[<?php echo esc_attr($index); ?>][discount]"
+							<input aria-label="Discount" type="number" name="_pn_cm_woo_calendar_weeks[<?php echo esc_attr($index); ?>][discount]"
 							       value="<?php echo esc_attr($week['discount']); ?>"
 							       placeholder="0" step="0.01" min="0" class="pn-cm-calendar-discount-amount" />
-							<select name="_pn_cm_woo_calendar_weeks[<?php echo esc_attr($index); ?>][discount_type]" class="pn-cm-calendar-discount-type">
+							<select aria-label="Discount Type" name="_pn_cm_woo_calendar_weeks[<?php echo esc_attr($index); ?>][discount_type]" class="pn-cm-calendar-discount-type">
 								<option value="percent" <?php selected($week['discount_type'], 'percent'); ?>>%</option>
 								<option value="fixed" <?php selected($week['discount_type'], 'fixed'); ?>>&euro;</option>
 							</select>
@@ -666,12 +666,12 @@ class PN_CUSTOMERS_MANAGER_WooCommerce_Calendar_Booking
 									<input type="hidden" name="_pn_cm_woo_calendar_weeks[<?php echo esc_attr($index); ?>][groups][<?php echo esc_attr($gi); ?>][id]"
 									       value="<?php echo esc_attr($group['id']); ?>" class="pn-cm-calendar-group-id" />
 									<div class="pn-cm-calendar-field">
-										<input type="text" name="_pn_cm_woo_calendar_weeks[<?php echo esc_attr($index); ?>][groups][<?php echo esc_attr($gi); ?>][label]"
+										<input aria-label="Group name" type="text" name="_pn_cm_woo_calendar_weeks[<?php echo esc_attr($index); ?>][groups][<?php echo esc_attr($gi); ?>][label]"
 										       value="<?php echo esc_attr($group['label']); ?>"
 										       placeholder="<?php esc_attr_e('Group name', 'pn-customers-manager'); ?>" class="pn-cm-calendar-group-label" />
 									</div>
 									<div class="pn-cm-calendar-field pn-cm-calendar-field--narrow">
-										<input type="number" name="_pn_cm_woo_calendar_weeks[<?php echo esc_attr($index); ?>][groups][<?php echo esc_attr($gi); ?>][capacity]"
+										<input aria-label="15" type="number" name="_pn_cm_woo_calendar_weeks[<?php echo esc_attr($index); ?>][groups][<?php echo esc_attr($gi); ?>][capacity]"
 										       value="<?php echo esc_attr($group['capacity']); ?>"
 										       placeholder="15" min="1" class="pn-cm-calendar-group-capacity" />
 									</div>

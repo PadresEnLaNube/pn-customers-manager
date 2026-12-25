@@ -181,7 +181,7 @@ body.admin-bar .pn-cm-wa-drawer-overlay {
 
 .pn-cm-wa-drawer-header-btn:hover {
   background: #f0f0f0;
-  color: #d63638;
+  color: #cd2a2c;
 }
 
 .pn-cm-wa-panel-select {
@@ -341,12 +341,12 @@ body.admin-bar .pn-cm-wa-drawer-overlay {
 
 .pn-cm-wa-status-active {
   background: #e6f4ea;
-  color: #1e7e34;
+  color: #1c7430;
 }
 
 .pn-cm-wa-status-closed {
   background: #f0f0f1;
-  color: #787c82;
+  color: #66696f;
 }
 
 /* ── Table ── */
@@ -866,7 +866,7 @@ body.admin-bar .pn-cm-wa-drawer-overlay {
 }
 
 .pn-cm-wa-stats-range-btn.active {
-  background: #25D366;
+  background: #17803e;
   border-color: #25D366;
   color: #fff;
 }
@@ -991,7 +991,7 @@ body.admin-bar .pn-cm-wa-drawer-overlay {
 }
 
 /* ── Responsive ── */
-@media (max-width: 782px) {
+@media (max-width: 768px) {
   .pn-cm-wa-topbar {
     flex-direction: column;
     align-items: flex-start;

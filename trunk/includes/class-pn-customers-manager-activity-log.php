@@ -194,14 +194,14 @@ class PN_CUSTOMERS_MANAGER_Activity_Log {
 			</div>
 
 			<div class="pn-cm-al-filters">
-				<input type="text" id="pn-cm-al-search" placeholder="<?php esc_attr_e('Search...', 'pn-customers-manager'); ?>" />
-				<select id="pn-cm-al-action-type">
+				<input aria-label="Search" type="text" id="pn-cm-al-search" placeholder="<?php esc_attr_e('Search...', 'pn-customers-manager'); ?>" />
+				<select aria-label="Al Action Type" id="pn-cm-al-action-type">
 					<option value=""><?php esc_html_e('All actions', 'pn-customers-manager'); ?></option>
 					<?php foreach ($action_types as $key => $label) : ?>
 						<option value="<?php echo esc_attr($key); ?>"><?php echo esc_html($label); ?></option>
 					<?php endforeach; ?>
 				</select>
-				<select id="pn-cm-al-object-type">
+				<select aria-label="Al Object Type" id="pn-cm-al-object-type">
 					<option value=""><?php esc_html_e('All types', 'pn-customers-manager'); ?></option>
 					<?php foreach ($object_types as $key => $label) : ?>
 						<option value="<?php echo esc_attr($key); ?>"><?php echo esc_html($label); ?></option>

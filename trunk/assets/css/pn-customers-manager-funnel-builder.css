@@ -99,7 +99,7 @@
   border-top: 1px solid #eceef1;
 }
 
-@media (max-width: 782px) {
+@media (max-width: 768px) {
   #pn-cm-fb-settings-popup .pn-cm-flex-between {
     margin-bottom: 20px;
     padding-top: 12px;
@@ -240,7 +240,7 @@
 }
 
 .pn-cm-fb-btn-danger {
-  background: #ef4444;
+  background: #dd1313;
   color: #fff;
   justify-content: center;
 }
@@ -670,7 +670,7 @@
   top: -8px;
   right: -8px;
   font-size: 18px;
-  color: #f59e0b;
+  color: #a36906;
   background: #fff;
   border-radius: 50%;
   line-height: 1;
@@ -710,7 +710,7 @@
   gap: 4px;
   padding: 6px 10px;
   margin-top: 4px;
-  background: #f59e0b;
+  background: #a36906;
   color: #fff;
   font-size: 11px;
   font-weight: 600;
@@ -720,7 +720,7 @@
 }
 
 .pn-cm-fb-api-banner-btn:hover {
-  background: #d97706;
+  background: #a95d06;
   color: #fff;
 }
 
@@ -832,7 +832,7 @@
 .pn-cm-fb-btn-wa-chat {
   width: 100%;
   justify-content: center;
-  background: #25d366;
+  background: #17803e;
   color: #fff;
 }
 
@@ -1231,7 +1231,7 @@
 
 .pn-cm-fb-wa-status-closed {
   background: #f0f0f0;
-  color: #888;
+  color: #6a6a6a;
 }
 
 .pn-cm-fb-wa-conv-count {
@@ -1339,7 +1339,7 @@
 .pn-cm-fb-conv-action-delete:hover {
   border-color: #d63638;
   background: #fbeaea;
-  color: #d63638;
+  color: #cd2a2c;
 }
 
 /* ---- Chat view action buttons bar ---- */
@@ -1376,7 +1376,7 @@
   border: none;
   border-radius: 6px;
   background: #f0f0f5;
-  color: #64748b;
+  color: #5c6b80;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
@@ -1530,12 +1530,12 @@
 
 .pn-cm-fb-ig-status-active {
   background: #e6f4ea;
-  color: #1e7e34;
+  color: #1c7430;
 }
 
 .pn-cm-fb-ig-status-closed {
   background: #f0f0f0;
-  color: #888;
+  color: #6a6a6a;
 }
 
 .pn-cm-fb-ig-conv-count {

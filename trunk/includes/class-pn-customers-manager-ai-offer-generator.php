@@ -123,14 +123,14 @@ class PN_CUSTOMERS_MANAGER_AI_Offer_Generator {
 					<h3><?php esc_html_e('Step 1: Choose Offer Type', 'pn-customers-manager'); ?></h3>
 					<div class="pn-cm-offer-gen-radio-group">
 						<label class="pn-cm-offer-gen-radio-card">
-							<input type="radio" name="offer_type" value="genuine" checked>
+							<input aria-label="Offer Type" type="radio" name="offer_type" value="genuine" checked>
 							<div class="pn-cm-offer-gen-radio-content">
 								<h4><?php esc_html_e('Business Offer', 'pn-customers-manager'); ?></h4>
 								<p><?php esc_html_e('Complete offer page with problems, solution, transformation, pricing, and social proof.', 'pn-customers-manager'); ?></p>
 							</div>
 						</label>
 						<label class="pn-cm-offer-gen-radio-card">
-							<input type="radio" name="offer_type" value="sales_presentation">
+							<input aria-label="Business Offer" type="radio" name="offer_type" value="sales_presentation">
 							<div class="pn-cm-offer-gen-radio-content">
 								<h4><?php esc_html_e('Sales Presentation', 'pn-customers-manager'); ?></h4>
 								<p><?php esc_html_e('Professional presentation page focused on services and results.', 'pn-customers-manager'); ?></p>
@@ -153,22 +153,22 @@ class PN_CUSTOMERS_MANAGER_AI_Offer_Generator {
 
 					<div class="pn-cm-offer-gen-field">
 						<label><?php esc_html_e('Business Name', 'pn-customers-manager'); ?></label>
-						<input type="text" name="business_name" value="<?php echo esc_attr($business_data['business_name']); ?>" required>
+						<input aria-label="Business Name" type="text" name="business_name" value="<?php echo esc_attr($business_data['business_name']); ?>" required>
 					</div>
 
 					<div class="pn-cm-offer-gen-field">
 						<label><?php esc_html_e('Tagline', 'pn-customers-manager'); ?></label>
-						<textarea name="tagline" rows="2"><?php echo esc_textarea($business_data['tagline']); ?></textarea>
+						<textarea aria-label="Tagline" name="tagline" rows="2"><?php echo esc_textarea($business_data['tagline']); ?></textarea>
 					</div>
 
 					<div class="pn-cm-offer-gen-field">
 						<label><?php esc_html_e('Business Description', 'pn-customers-manager'); ?></label>
-						<textarea name="description" rows="4" required><?php echo esc_textarea($business_data['description']); ?></textarea>
+						<textarea aria-label="Business Description" name="description" rows="4" required><?php echo esc_textarea($business_data['description']); ?></textarea>
 					</div>
 
 					<div class="pn-cm-offer-gen-field">
 						<label><?php esc_html_e('Target Audience', 'pn-customers-manager'); ?></label>
-						<textarea name="target_audience" rows="3" required><?php echo esc_textarea($business_data['target_audience']); ?></textarea>
+						<textarea aria-label="Target Audience" name="target_audience" rows="3" required><?php echo esc_textarea($business_data['target_audience']); ?></textarea>
 					</div>
 
 					<div class="pn-cm-offer-gen-actions">
@@ -187,22 +187,22 @@ class PN_CUSTOMERS_MANAGER_AI_Offer_Generator {
 
 					<div class="pn-cm-offer-gen-field">
 						<label><?php esc_html_e('Offer Title', 'pn-customers-manager'); ?></label>
-						<input type="text" name="offer_title" placeholder="<?php esc_attr_e('My Premium Consulting Package', 'pn-customers-manager'); ?>" required>
+						<input aria-label="Offer Title" type="text" name="offer_title" placeholder="<?php esc_attr_e('My Premium Consulting Package', 'pn-customers-manager'); ?>" required>
 					</div>
 
 					<div class="pn-cm-offer-gen-field">
 						<label><?php esc_html_e('What\'s Included?', 'pn-customers-manager'); ?></label>
-						<textarea name="offer_includes" rows="4" placeholder="<?php esc_attr_e('List what the client gets...', 'pn-customers-manager'); ?>" required></textarea>
+						<textarea aria-label="What" name="offer_includes" rows="4" placeholder="<?php esc_attr_e('List what the client gets...', 'pn-customers-manager'); ?>" required></textarea>
 					</div>
 
 					<div class="pn-cm-offer-gen-field">
 						<label><?php esc_html_e('Transformation / Results', 'pn-customers-manager'); ?></label>
-						<textarea name="transformation" rows="3" placeholder="<?php esc_attr_e('From struggling with X to achieving Y...', 'pn-customers-manager'); ?>" required></textarea>
+						<textarea aria-label="Transformation / Results" name="transformation" rows="3" placeholder="<?php esc_attr_e('From struggling with X to achieving Y...', 'pn-customers-manager'); ?>" required></textarea>
 					</div>
 
 					<div class="pn-cm-offer-gen-field">
 						<label><?php esc_html_e('Price', 'pn-customers-manager'); ?></label>
-						<input type="text" name="price" placeholder="<?php esc_attr_e('€997', 'pn-customers-manager'); ?>">
+						<input aria-label="Price" type="text" name="price" placeholder="<?php esc_attr_e('€997', 'pn-customers-manager'); ?>">
 					</div>
 
 					<div class="pn-cm-offer-gen-actions">
@@ -221,7 +221,7 @@ class PN_CUSTOMERS_MANAGER_AI_Offer_Generator {
 
 					<div class="pn-cm-offer-gen-field">
 						<label><?php esc_html_e('Tone of Voice', 'pn-customers-manager'); ?></label>
-						<select name="tone">
+						<select aria-label="Tone of Voice" name="tone">
 							<option value="professional"><?php esc_html_e('Professional', 'pn-customers-manager'); ?></option>
 							<option value="conversational" selected><?php esc_html_e('Conversational', 'pn-customers-manager'); ?></option>
 							<option value="inspirational"><?php esc_html_e('Inspirational', 'pn-customers-manager'); ?></option>
@@ -230,7 +230,7 @@ class PN_CUSTOMERS_MANAGER_AI_Offer_Generator {
 
 					<div class="pn-cm-offer-gen-field">
 						<label><?php esc_html_e('Content Length', 'pn-customers-manager'); ?></label>
-						<select name="length">
+						<select aria-label="Content Length" name="length">
 							<option value="short"><?php esc_html_e('Short (concise)', 'pn-customers-manager'); ?></option>
 							<option value="medium" selected><?php esc_html_e('Medium (balanced)', 'pn-customers-manager'); ?></option>
 							<option value="long"><?php esc_html_e('Long (detailed)', 'pn-customers-manager'); ?></option>
@@ -239,7 +239,7 @@ class PN_CUSTOMERS_MANAGER_AI_Offer_Generator {
 
 					<div class="pn-cm-offer-gen-field">
 						<label>
-							<input type="checkbox" name="include_faq" value="yes" checked>
+							<input aria-label="Include Faq" type="checkbox" name="include_faq" value="yes" checked>
 							<?php esc_html_e('Include FAQ section', 'pn-customers-manager'); ?>
 						</label>
 					</div>

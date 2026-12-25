@@ -32,6 +32,12 @@
             const control = $('<div class="pn-customers-manager-selector__control"></div>');
             const valueContainer = $('<div class="pn-customers-manager-selector__value-container"></div>');
             const input = $('<input type="text" class="pn-customers-manager-selector__input" />');
+            // Accessible name: reuse the original select's aria-label or its associated <label>.
+            var selectorLabel = $(this.element).attr('aria-label') || '';
+            if (!selectorLabel && this.element.id) {
+                selectorLabel = $('label[for="' + this.element.id + '"]').first().text().trim();
+            }
+            input.attr('aria-label', selectorLabel || 'Select an option');
             const indicator = $('<span class="pn-customers-manager-selector__indicator"><i class="material-icons-outlined pn-customers-manager-selector__indicator-icon">keyboard_arrow_down</i></span>');
             
             valueContainer.append(input);
@@ -42,7 +48,7 @@
             
             if (this.options.searchable) {
                 const searchContainer = $('<div class="pn-customers-manager-selector__search"></div>');
-                const searchInput = $('<input type="text" placeholder="Search..." />');
+                const searchInput = $('<input aria-label="Search" type="text" placeholder="Search..." />');
                 searchContainer.append(searchInput);
                 this.menu.append(searchContainer);
                 this.searchInput = searchInput;

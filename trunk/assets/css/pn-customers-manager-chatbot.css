@@ -317,7 +317,7 @@
   align-self: flex-start;
   padding: 10px 14px;
   background: #f3f4f6;
-  color: #6b7280;
+  color: #636976;
   border-radius: 16px;
   border-bottom-left-radius: 4px;
   font-size: 14px;
@@ -388,7 +388,7 @@
 
 .pn-cm-chatbot-input:disabled {
   background: #f9fafb;
-  color: #9ca3af;
+  color: #636c7b;
 }
 
 .pn-cm-chatbot-send {

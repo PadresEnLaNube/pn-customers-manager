@@ -17,17 +17,17 @@ class PN_CUSTOMERS_MANAGER_Shortcodes {
 	 * @since    1.0.0
 	 */
 	public function pn_customers_manager_test($atts) {
-    $a = extract(shortcode_atts([
+    $a = shortcode_atts([
       'user_id' => 0,
       'post_id' => 0,
-    ], $atts));
+    ], $atts);
 
     
 	}
 
   public function pn_customers_manager_call_to_action($atts) {
     // echo do_shortcode('[pn-customers-manager-call-to-action pn_customers_manager_call_to_action_icon="error_outline" pn_customers_manager_call_to_action_title="' . esc_html(__('Default title', 'pn-customers-manager')) . '" pn_customers_manager_call_to_action_content="' . esc_html(__('Default content', 'pn-customers-manager')) . '" pn_customers_manager_call_to_action_button_link="#" pn_customers_manager_call_to_action_button_text="' . esc_html(__('Button text', 'pn-customers-manager')) . '" pn_customers_manager_call_to_action_button_class="pn-customers-manager-class"]');
-    $a = extract(shortcode_atts(array(
+    $a = shortcode_atts(array(
       'pn_customers_manager_call_to_action_class' => '',
       'pn_customers_manager_call_to_action_icon' => '',
       'pn_customers_manager_call_to_action_title' => '',
@@ -38,7 +38,17 @@ class PN_CUSTOMERS_MANAGER_Shortcodes {
       'pn_customers_manager_call_to_action_button_data_key' => '',
       'pn_customers_manager_call_to_action_button_data_value' => '',
       'pn_customers_manager_call_to_action_button_blank' => 0,
-    ), $atts));
+    ), $atts);
+    $pn_customers_manager_call_to_action_class = $a['pn_customers_manager_call_to_action_class'];
+    $pn_customers_manager_call_to_action_icon = $a['pn_customers_manager_call_to_action_icon'];
+    $pn_customers_manager_call_to_action_title = $a['pn_customers_manager_call_to_action_title'];
+    $pn_customers_manager_call_to_action_content = $a['pn_customers_manager_call_to_action_content'];
+    $pn_customers_manager_call_to_action_button_link = $a['pn_customers_manager_call_to_action_button_link'];
+    $pn_customers_manager_call_to_action_button_text = $a['pn_customers_manager_call_to_action_button_text'];
+    $pn_customers_manager_call_to_action_button_class = $a['pn_customers_manager_call_to_action_button_class'];
+    $pn_customers_manager_call_to_action_button_data_key = $a['pn_customers_manager_call_to_action_button_data_key'];
+    $pn_customers_manager_call_to_action_button_data_value = $a['pn_customers_manager_call_to_action_button_data_value'];
+    $pn_customers_manager_call_to_action_button_blank = $a['pn_customers_manager_call_to_action_button_blank'];
 
     ob_start();
     ?>
@@ -689,7 +699,7 @@ class PN_CUSTOMERS_MANAGER_Shortcodes {
       <?php
         $popup_id = 'pn-cm-conv-popup-' . esc_attr($platform);
       ?>
-      <div id="<?php echo esc_attr($popup_id); ?>" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-id="<?php echo esc_attr($popup_id); ?>">
+      <div id="<?php echo esc_attr($popup_id); ?>" class="pn-customers-manager-popup pn-customers-manager-popup-size-large pn-customers-manager-display-none-soft" data-pn-customers-manager-popup-id="<?php echo esc_attr($popup_id); ?>" role="dialog" aria-modal="true">
         <div class="pn-customers-manager-popup-overlay"></div>
         <div class="pn-customers-manager-popup-content pn-cm-conv-popup-content">
           <div class="pn-cm-conv-popup-body"></div>

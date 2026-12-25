@@ -4,15 +4,15 @@
  */
 
 :root {
-    --pncm-financial-income: #10b981;
+    --pncm-financial-income: #0c835c;
     --pncm-financial-income-light: #d1fae5;
-    --pncm-financial-income-dark: #059669;
-    --pncm-financial-expense: #ef4444;
+    --pncm-financial-income-dark: #057350;
+    --pncm-financial-expense: #dd1313;
     --pncm-financial-expense-light: #fee2e2;
-    --pncm-financial-expense-dark: #dc2626;
-    --pncm-financial-balance: #3b82f6;
+    --pncm-financial-expense-dark: #bd1e1e;
+    --pncm-financial-balance: #1067f4;
     --pncm-financial-balance-light: #dbeafe;
-    --pncm-financial-balance-dark: #2563eb;
+    --pncm-financial-balance-dark: #1556e6;
     --pncm-financial-gray-50: #f9fafb;
     --pncm-financial-gray-100: #f3f4f6;
     --pncm-financial-gray-200: #e5e7eb;

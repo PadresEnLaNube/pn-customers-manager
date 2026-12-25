@@ -41,7 +41,7 @@
     popupContent.find('.pn-customers-manager-popup-close-wrapper, .pn-customers-manager-popup-close').remove();
 
     // Add the close button
-    var closeButton = $('<button class="pn-customers-manager-popup-close-wrapper" type="button"><i class="material-icons-outlined">close</i></button>');
+    var closeButton = $('<button class="pn-customers-manager-popup-close-wrapper" type="button" aria-label="Close"><i class="material-icons-outlined">close</i></button>');
     closeButton.on('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
@@ -229,6 +229,11 @@
         }
 
         pn_customers_manager_btn.removeClass('pn-customers-manager-link-disabled').siblings('.pn-customers-manager-waiting').addClass('pn-customers-manager-display-none');
+      }).fail(function() {
+        // Transport-level failure: recover the button and its loader
+        // exactly as on success, and tell the admin it did not save.
+        pn_customers_manager_btn.removeClass('pn-customers-manager-link-disabled').siblings('.pn-customers-manager-waiting').addClass('pn-customers-manager-display-none');
+        pn_customers_manager_get_main_message(pn_customers_manager_i18n.an_error_has_occurred);
       });
 
       delete window['pn_customers_manager_window_vars'];
